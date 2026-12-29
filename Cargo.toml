@@ -1,0 +1,33 @@
+[package]
+name = "virtax-twin"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+description = "Virtax Twin — hash-chained Ed25519 evidence ledger, offline verifier, and CLI scaffold for live incident-response twins on stock virtax"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "virtax_twin"
+path = "src/lib.rs"
+
+[[bin]]
+name = "twin"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+hex = "0.4"
+rand_core = { version = "0.6", features = ["getrandom"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

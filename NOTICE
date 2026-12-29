@@ -1,0 +1,128 @@
+Virtax Twin
+Copyright 2026 the Virtax Twin authors
+
+Virtax Twin is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository is an independent Apache-2.0 app that targets stock virtax
+0.1.26. It copies no virtax core or kernel source. The facts below are quoted
+or paraphrased from the virtax 0.1.26 LICENSE / NOTICE / REUSE.toml read on
+2026-12-29; they are recorded here for attribution and claim discipline.
+
+================================================================================
+virtax 0.1.26 — three licences
+================================================================================
+
+Virtax is under three licenses. Which one applies to a file depends on the
+part of the repository it is in.
+
+1. Edge: Apache-2.0 (open source)
+   Paths: sdk/, cli/, control/api/, client/, cluster/protocol/,
+   cluster/proto/, machine/, fabric/names/, program/, guest/program/,
+   monitoring/, README.md, CONTRIBUTING.md, .github/pull_request_template.md.
+   This is the surface Virtax Twin is built against (SDK, vx CLI, API).
+   "What you build against the SDKs, CLI and API is yours, under any license
+   you choose."
+
+2. Core: source-available, PolyForm Noncommercial 1.0.0 with the Virtax Small
+   Company Exception
+   Everything that is not edge or kernel: the virtual machine monitor, the
+   control plane, the cluster, storage, networking, ingress, images, the
+   console, the installer and the release tooling.
+   The source is public, but the core is not open source. Permitted uses:
+   any noncommercial purpose; the benefit of a company with fewer than 25
+   employees and independent contractors and less than USD 10,000,000 revenue
+   in the prior tax year (whole group); and evaluation by any company for up
+   to 30 consecutive days, not in production. A company that grows past those
+   limits keeps that use for 6 months to get a commercial licence.
+   Any other use for the benefit of a company needs a commercial licence:
+   <https://virtax.dev/register>.
+   If the licensor publishes no new release, or offers no commercial licence,
+   for 9 consecutive months, the core of the last release is also licensed
+   under Apache-2.0. The kernel code stays under GPL-2.0-only.
+   Governing law: the laws of the Netherlands apply, and the courts of
+   Amsterdam.
+
+   Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+3. Kernel: GPL-2.0-only
+   Paths: worker/kernel/ (c, zig), guest/kernel/ (c, zig), worker/ebpf/,
+   ingress/ebpf/, guest/linux/configs/, release/config-*.
+   The shared kernel/core ABI headers (worker/kernel/c/abi.h,
+   worker/kernel/zig/abi.zig, worker/network/maps/, fabric/maps/) are under
+   GPL-2.0-only OR MIT.
+
+Virtax Twin's own licence position:
+- Virtax Twin is Apache-2.0.
+- It builds against virtax's Apache-2.0 edge (SDK / CLI / API).
+- It contains no virtax core source (PolyForm Noncommercial) and no virtax
+  kernel/eBPF source (GPL-2.0-only).
+- Running virtax core commercially at >=25 people or >=USD 10M revenue needs
+  the customer's own virtax licence; a hackathon entry is non-commercial and
+  needs no licence.
+
+================================================================================
+Third-party tools used by the planned Twin workflow (not bundled here)
+================================================================================
+
+- AVML — Microsoft, MIT License. Static memory acquisition binary run inside
+  the disposable fork (`avml acquire --source /proc/kcore`).
+- Volatility 3 — Volatility Foundation, Volatility Software License 1.0
+  (VSL-1.0). Memory analysis inside the analyst OCI image.
+- YARA — VirusTotal, BSD-3-Clause. Rule matching on the memory image.
+- LiME — Joe Sylve, GPL-2.0. Optional Linux Memory Extractor fallback; kept
+  as a separate component/image, not re-licensed as Apache-2.0.
+- OWASP Juice Shop — MIT License. Deliberately vulnerable OSS app used only
+  as the victim application in the controlled scenario.
+- Python 3 standard library (PSF License) for `scripts/verify_reference.py`
+  and `scenario/mock_c2/mock_c2.py`.
+
+Each third-party component keeps its own licence and is used as a separate
+tool/image; none is vendored into this repository.
+
+================================================================================
+Rust dependencies (from Cargo.lock; grouped by declared licence)
+================================================================================
+
+### (MIT OR Apache-2.0) AND Unicode-3.0
+unicode-ident 1.0.27
+
+### Apache-2.0 OR MIT
+base64ct 1.8.3, const-oid 0.9.6, der 0.7.10, ed25519 2.2.3, fastrand 2.5.0,
+pkcs8 0.10.2, signature 2.2.0, spki 0.7.3, utf8parse 0.2.2, zeroize 1.9.2
+
+### Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+linux-raw-sys 0.12.1, rustix 1.1.7, wasi 0.11.1+wasi-snapshot-preview1
+
+### BSD-3-Clause
+curve25519-dalek 4.1.4, ed25519-dalek 2.2.0, subtle 2.6.1
+
+### MIT
+generic-array 0.14.7, strsim 0.11.1, zmij 1.0.23
+
+### MIT OR Apache-2.0
+anstream 1.0.1, anstyle 1.0.15, anstyle-parse 1.0.1, anstyle-query 1.1.6,
+anstyle-wincon 3.0.12, bitflags 2.13.3, block-buffer 0.10.4, cfg-if 1.0.5,
+clap 4.6.10, clap_builder 4.6.10, clap_derive 4.6.9, clap_lex 1.1.2,
+colorchoice 1.0.6, cpufeatures 0.2.17, crypto-common 0.1.7, digest 0.10.7,
+errno 0.3.15, getrandom 0.2.17, getrandom 0.4.4, heck 0.5.0, hex 0.4.3,
+is_terminal_polyfill 1.70.2, itoa 1.0.19, libc 0.2.192, once_cell 1.21.4,
+once_cell_polyfill 1.70.2, proc-macro2 1.0.113, quote 1.0.47, rand_core 0.6.4,
+rustc_version 0.4.1, semver 1.0.28, serde 1.0.230, serde_core 1.0.230,
+serde_derive 1.0.230, serde_json 1.0.157, sha2 0.10.9, syn 2.0.119,
+syn 3.0.12, tempfile 3.27.0, typenum 1.20.1, windows-link 0.101.0,
+windows-link 0.2.1, windows-sys 0.101.0, windows-sys 0.61.2
+
+### MIT OR Apache-2.0 OR BSD-1-Clause
+fiat-crypto 0.2.9
+
+### MIT OR Apache-2.0 OR LGPL-2.1-or-later
+r-efi 7.2.0
+
+### MIT/Apache-2.0
+curve25519-dalek-derive 0.1.1, version_check 0.9.5
+
+### Unlicense OR MIT
+memchr 2.8.4
+
+Regenerate this inventory with:
+  cargo metadata --format-version 1 --locked

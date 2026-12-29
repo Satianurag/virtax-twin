@@ -1,0 +1,5 @@
+# Controlled-scenario persistence fixture (BENIGN) — Virtax Twin demo only.
+# Installed by scenario/harness/compromise.sh inside the victim OCI machine so
+# that Volatility 3 + YARA + bash-history ground truth has a persistence
+# artifact to find. It only starts the benign beacon; it does nothing else.
+* * * * * root /opt/beacon/beacon --host 10.64.0.50 --port 4444 --attempts 3 --log /var/log/twin-beacon.log >> /var/log/twin-beacon.log 2>&1

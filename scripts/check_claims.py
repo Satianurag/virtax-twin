@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Claim-discipline guard for the public docs.
+
+Fails when a forbidden phrase appears in public docs (unless explicitly negated on the same line)
+or when a required sentence/wording is missing. `docs/claims.md` and `docs/demo-script.md` are
+excluded because they intentionally list the forbidden phrases as a never-say list / checklist.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+PUBLIC_DOCS = [
+    "README.md",
+    "SECURITY.md",
+    "NOTICE",
+    "docs/architecture.md",
+    "docs/ledger.md",
+    "docs/isolation.md",
+    "docs/evidence-program.md",
+    "docs/scenario.md",
+]
+
+FORBIDDEN = [
+    "no equivalent anywhere",
+    "first ever",
+    "only possible with virtax",
+    "zero competitors",
+    "only product",
+    "court-admissible",
+    "legally admissible",
+    "iso 27037 compliant",
+    "certified chain of custody",
+    "tamper-proof",
+    "agentless memory acquisition",
+    "agentless live incident response",
+    "hypervisor hardware dump",
+    "hypervisor-level memory dump",
+    "no code runs in the guest",
+    "bit-exact",
+    "zero impact",
+    "zero pause",
+    "rootkit-proof",
+    "immune to anti-forensics",
+    "isolates the machine",
+    "stops lateral movement",
+    "automatically remediates production",
+    "virtax 0.1.26 is apache-2.0",
+    "virtax app manifest",
+    "boxd ships it",
+    "cloud snapshots are disk-only",
+    "works on windows server",
+    "replaces edr",
+    "replaces volatility",
+    "replaces velociraptor",
+    "real attacker replay",
+    "no software does this anywhere",
+]
+
+NEGATIONS = [
+    "not ",
+    "never ",
+    "no ",
+    "cannot ",
+    "without ",
+    "isn't ",
+    "doesn't ",
+    "do not ",
+    "don't ",
+    "neither ",
+    "nor ",
+    "rather than ",
+    "instead of ",
+    "must never",
+    "must not",
+]
+
+REQUIRED = [
+    (
+        "README.md",
+        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-29 we found no shipping product that does this full loop, though adjacent tools cover parts of it.",
+        "HOME-117 §6 exact claim sentence",
+    ),
+    (
+        "README.md",
+        "agentless on the original; acquisition runs inside the fork",
+        "qualifier wording for agentless",
+    ),
+    (
+        "README.md",
+        "PolyForm Noncommercial 1.0.0",
+        "tri-licence wording (core)",
+    ),
+    (
+        "README.md",
+        "GPL-2.0-only",
+        "tri-licence wording (kernel)",
+    ),
+    ("README.md", "TODO(evidence)", "honest placeholders present"),
+    ("NOTICE", "Azin Tech Operating Company B.V.", "upstream required notice"),
+    ("NOTICE", "PolyForm Noncommercial 1.0.0", "tri-licence wording (core)"),
+    ("NOTICE", "GPL-2.0-only", "tri-licence wording (kernel)"),
+]
+
+
+def main() -> int:
+    problems: list[str] = []
+    checked = 0
+
+    for rel in PUBLIC_DOCS:
+        path = ROOT / rel
+        if not path.exists():
+            problems.append(f"missing public doc: {rel}")
+            continue
+        checked += 1
+        text = path.read_text(encoding="utf-8")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            lowered = line.lower()
+            for phrase in FORBIDDEN:
+                start = 0
+                while True:
+                    idx = lowered.find(phrase, start)
+                    if idx < 0:
+                        break
+                    window = lowered[max(0, idx - 40) : idx]
+                    if not any(neg in window for neg in NEGATIONS):
+                        problems.append(f"{rel}:{lineno}: forbidden phrase {phrase!r}: {line.strip()[:120]}")
+                    start = idx + len(phrase)
+
+    for rel, needle, label in REQUIRED:
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        normalized = re.sub(r"\s+", " ", text)
+        if re.sub(r"\s+", " ", needle) not in normalized:
+            problems.append(f"{rel}: missing required {label}: {needle[:80]!r}")
+
+    if problems:
+        print(f"CLAIM CHECK FAILED ({len(problems)} problems; {checked} docs scanned)")
+        for p in problems:
+            print("  - " + p)
+        return 1
+    print(f"CLAIM CHECK OK: {checked} public docs scanned; no un-negated forbidden phrases; required wording present")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

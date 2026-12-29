@@ -1,0 +1,25 @@
+# Virtax Twin local ledger microbenchmark
+# scope: local-microbench:not-tier1-evidence — this is NOT the boxd capture/fork/acquisition evidence
+# see docs/evidence-program.md for the Tier-1 evidence program (TODO(evidence))
+# date_utc: 2026-12-29T19:50:41Z
+# uname: Darwin MacBook-Pro.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64
+# cpu: Apple M1 Pro
+# rustc: rustc 1.98.1 (48a229cea 2026-09-01)
+# entries: 1000
+
+{
+  "append_ms_max": 0.145,
+  "append_ms_median": 0.028,
+  "append_ms_p95": 0.034,
+  "append_ms_total": 37.559,
+  "entries": 1000,
+  "host": {
+    "arch": "aarch64",
+    "os": "macos"
+  },
+  "note": "in-process make_entry (canonical JSON + SHA-256 + Ed25519 sign + file write) and full offline verify on this machine; NOT the boxd capture/fork/acquisition evidence (docs/evidence-program.md, TODO(evidence))",
+  "scope": "local-microbench:not-tier1-evidence",
+  "verify_ms_per_entry": 0.044,
+  "verify_ms_total": 44.091,
+  "verify_ok": true
+}

@@ -1,0 +1,31 @@
+# build output
+/target/
+
+# signing keys — never commit a private seed (docs/ledger.md, SECURITY.md)
+*.key
+keys/
+!docs/examples/**
+
+# memory / disk evidence never belongs in git (SECURITY.md)
+*.lime
+*.raw
+*.dmp
+*.mem
+*.vmem
+dumps/
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Gate F live install state and raw machine-local evidence (created by HOME-321 in this
+# folder; contains cluster secrets — api-key, node-key, kek, ca-key — never commit)
+/bin/
+/cluster/
+/evidence/
+
+# python bytecode
+__pycache__/
+*.pyc

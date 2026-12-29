@@ -1,0 +1,13 @@
+//! Virtax Twin core library: canonical JSON, Ed25519 helpers, RFC 6962-style
+//! Merkle tree, hash-chained evidence ledger, and offline verification.
+//!
+//! The ledger format is specified in `docs/ledger.md`. Every public function
+//! here is used by both the `twin` CLI and the integration tests.
+
+pub mod canonical;
+pub mod crypto;
+pub mod ledger;
+pub mod merkle;
+pub mod stubs;
+pub mod time;
+pub mod verify;
