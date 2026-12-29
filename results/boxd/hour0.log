@@ -1,0 +1,132 @@
+# results/boxd/hour0.log — T-F5 EFI Linux fallback + T-F1b-EFI (HOME-323) on twin-b, 2026-12-29 UTC
+# Host: twin-b (boxd 16 vCPU · 32 GiB, fra, private), Ubuntu 24.04.5, kernel 6.18.0-boxd6, /dev/kvm, Docker 29.1.3
+# Raw logs: evidence/tf5/ (local, gitignored). Scripts: scripts/build-efi-image.sh, scripts/efi-collector.sh, scripts/efi-analyze.sh, scripts/twin_efi_markers.yar
+# Times are UTC 2026-12-29 unless noted.
+
+================================================================================
+A. CLUSTER + PREFLIGHT (twin-b)
+================================================================================
+20:10  boxd machine get twin-b: running, 16x32G, fra, private, id 863009f0-f8d4-4f45-ba05-19f266905900; auto-hibernate set off; delete-after 168h.
+20:10  DOCKER-USER rules added on twin-b (persisted not possible: netfilter-persistent absent):
+         -A DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+         -A DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+20:11  virtax-install 0.1.26 up (first attempt) REFUSED at preflight: worker-0: "this host runs kernel 6.18.0-boxd6, and the host module cannot be built for it:
+         its configuration is in neither /lib/modules/6.18.0-boxd6/build nor /boot/config-6.18.0-boxd6".
+       Fix: apt-get install -y linux-headers-6.18.0-boxd6 (boxd-guest-kernel apt repo) -> /lib/modules/6.18.0-boxd6/build/.config present.
+       (This step was not in the HOME-101 checklist; note for the clean-shell repro.)
+20:13  virtax-install up cluster.toml (single-node, 48GiB pool, ssh=twin-b.boxd, at=10.44.85.84, outside=eth0): EXIT 0 in 62.5 s.
+       "Virtax 0.1.26 is up!"; ctl-0 + worker-0 + ingress-0 all alive/serving (ingress came up on twin-b; unlike twin-a's earlier netns failure).
+       API: 10.44.85.84:7400. State + API key saved outside repo: ~/.capy/work/home323/cluster/.virtax-state/ (Mac) and /home/boxd/.virtax-api-key (twin-b host).
+       vx 0.1.26 installed on twin-b host (~/.local/bin/vx); VIRTAX_API=10.44.85.84 (plain API port 7400; Mac tunnel on 127.0.0.1:7400 belonged to twin-a, so vx runs on the twin-b host).
+20:46  vx cluster pool: local 48 GiB, 5.8 GiB used, 42.2 GiB free, 12 GiB kept; overcommit 1; put_away not enabled.
+20:52  Steal probe 60 s: steal 0.02% (19/95691 jiffies), busy 1.37%.
+
+================================================================================
+B. EFI IMAGE BUILD (Debian 13 nocloud/genericcloud)
+================================================================================
+Source image: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.raw (3,221,225,472 B; kernel 6.12.122+deb13-cloud-amd64)
+20:16  Downloaded to twin-b host ~/tf5/debian-13.raw; AVML v0.21.0 static-pie x86-64 (7,581,584 B, sha256 e75597dcdcaaa8475fdc61643effb050f72aaa9cff677c7271386a9781bf4460).
+20:18  scripts/build-efi-image.sh (loop-mount root ext4 p1, chroot update-grub; ESP grub.cfg already chainloads /boot/grub/grub.cfg):
+         - /usr/local/bin/avml (0755), /usr/local/bin/twin-collector (0755)
+         - /etc/default/grub.d/99-no5lvl.cfg -> GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX no5lvl"
+         - /etc/systemd/network/10-all-ether.network: [Match] Type=ether / [Network] DHCP=ipv4 (so an EFI fork's new NIC gets DHCP)
+         - update-grub; fixed root=/dev/loop0p1 -> root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd in /boot/grub/grub.cfg (GRUB_DISABLE_LINUX_UUID=true).
+       Generated linux line: /boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl
+       Customized image sha256 7da0709bf85bcf1580827113fc3b44cceb298dc6e27dfd02d9349633e366b6f5 (3,221,225,472 B).
+20:18  cloud-init seed (genisoimage -volid cidata, 374,784 B, sha256 6c00a9587aad43183495f35b1c8018228a104fcc89d3e062459e0be6230cc1b0):
+         meta-data: instance-id tf5-efi-1, local-hostname twin-efi
+         user-data: user twin (NOPASSWD sudo, ssh key ed25519 twin-efi-tf5), ssh_pwauth false, disable_root true, no package_update/upgrade.
+       Both files served once over HTTP via a boxd raw proxy (twin-b.boxd.sh:51387 -> twin-b:18080, since vx disk from-url only fetches public addresses);
+       proxy removed + server stopped at 20:27 after disks were in the pool.
+
+================================================================================
+C. EFI MACHINE BOOT + VERIFY (original)
+================================================================================
+20:19  vx disk from-url boot (3 GiB, ~3 min through boxd edge ~11 MB/s) + seed (366 KiB); vx disk grow boot 6G.
+20:22  vx machine create BOOT --kind efi --name tf5-efi-orig --cpus 2 --memory 2G --block seed=SEED --net eth0=$NET1 --egress eth0=none --wait
+       -> mch_e5a9c67638c3ce26e609, running on worker-0, eth0 net net_6df9598ba8a55f6b4eb4 10.64.0.2 out: nothing.
+       vx port allocate ports tcp --to M:eth0:22 -> prt_3b3cd182fe592d526712 10.44.85.84:32676; boxd raw proxy 32676 -> twin-b.boxd.sh:50591 (ingress public ports are on the host address; reached from outside through the boxd proxy).
+20:24  SSH OK (user twin): hostname twin-efi; kernel 6.12.122+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15).
+       /proc/cmdline: BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl  [no5lvl present]
+       /sys/firmware/efi present; fw_platform_size 64; DMI product "virtax machine"  [EFI boot confirmed]
+       NIC ens3 10.64.0.2/10, MAC 02:00:0a:40:00:02, DHCP via 10.64.0.1 (systemd-networkd).
+       /proc/cpuinfo: processors=2, la57_lines=0 (twin-b host itself exposes no la57: AMD EPYC, /proc/cpuinfo la57 lines 0; kernel also clears X86_FEATURE_LA57 when pgtable_l5_enabled() is false — arch/x86/kernel/cpu/common.c:1649-1650 v6.12 — so on a la57 host no5lvl also removes la57 from /proc/cpuinfo).
+       Paging proof (read from /proc/kcore ELF segments, symbol values via kallsyms+kcore):
+         __pgtable_l5_enabled = 0x0
+         page_offset_base     = 0xffff8db900000000   (4-level direct map range ffff888000000000+; 5-level would be ff11000000000000+)
+         vmalloc_base         = 0xffffd29dc0000000   (4-level ffffc90000000000+; 5-level ffa0000000000000+)
+         vmemmap_base         = 0xfffff36c40000000
+         kcore PT_LOAD segments 9, all in 4-level ranges (kernel text 0xffffffffa7000000, direct map 0xffff8db9..., vmalloc 0xffffd29d..., vmemmap 0xfffff36c...)
+       /proc/kcore readable as root: size 140,737,471,594,496 B; 1 MiB head sha256 e5c58bee35943a0b2e8bf6aaa234c15e43fa5b267d1aee1f488db8061b545870.
+       /proc/iomem System RAM 3 ranges (0x1000-0x9ffff, 0x100000-0x7f0eefff, 0x7f3ff000-0x7ff7bfff).
+20:25  Ground-truth markers planted (user twin): /opt/twin/shell.py (TWIN_EFI_WEBSHELL_MARKER_2026); python3 -m http.server 8080; bash -c "echo TWIN_EFI_BASH_MARKER_2026; sleep 100000"; sleep with env TWIN_EFI_PROVENANCE_MARKER=TWIN_EFI_ORIG_MARKER_7f3a9c.
+20:25:57-20:26:27  twin-collector /var/tmp/tf5 in original: avml 0.21.0 acquire --source /proc/kcore -> rc=0, 1,170,258,144 B, sha256 c527a466b8b28da4eb7baa0831e31bbcda4e9b13e1e8f3fa65ad36c4b89c1564, wall 28,686 ms (40.8 MiB/s).
+       (First attempt wrote to /tmp = tmpfs 986 MiB and hit ENOSPC at 1,033,216,000 B; collector default changed to /var/tmp/tf5. Guest root fs is 5.8 GiB on the 6 GiB grown disk.)
+       Original dump markers: WEBSHELL=4 BASH=8 ORIG_MARKER=4 FORK_MARKER=0.
+
+================================================================================
+D. T-F5 CAPTURE -> FORK ON FRESH NETWORK (egress none) -> DHCP -> ACQUIRE
+================================================================================
+20:26:5x  vx machine capture tf5-efi-orig --name tf5-efi-point -> pnt_d6799fb7b1d0306e1cd5 (capture cmd 11 ms; vx point wait 2,070 ms; total ready 2,084 ms).
+           point: kind efi, 2 cpus, 2 GiB, disks boot dsk_a6af0254d514684d81ca + seed dsk_a03965fda2b51be7f49d, ready yes.
+20:27  fresh network tf5-fork-iso net_45f6a411c31c1d4fa152; disk copies tf5-fork-boot dsk_eaec9f4bfe524dc38700 + tf5-fork-seed dsk_7b311914d886c81c53ce (instant).
+       vx machine create COPY --point POINT --name tf5-efi-fork --block seed=SEEDCOPY --net eth0=NET2 --egress eth0=none --wait
+       -> mch_53d350b305eecebc08ca in 131 ms; running; eth0 net net_45f6a411c31c1d4fa152 10.64.0.3 out: nothing.
+       vx port allocate -> prt_5096437b6540db93b788 10.44.85.84:30568; boxd proxy 30568 -> twin-b.boxd.sh:54177.
+20:27:21  SSH into fork OK. Key risk PASSED — network resumed on the fork:
+           new NIC ens6 (original ens3), MAC 02:00:0a:40:00:03 (original 02:00:0a:40:00:02);
+           DHCP re-ran on the new adapter: ens6 UP 10.64.0.3/10, default via 10.64.0.1 dev ens6 proto dhcp; hostname twin-efi; uptime continues from the point.
+           (10-all-ether.network Type=ether is what makes the new adapter get DHCP; cloud-init's generated match would have been for the original interface.)
+       Memory continued: /opt/twin/shell.py present; python3 http.server 8080 and 2 sleep marker processes present.
+       Fork-only marker added: sleep with env TWIN_EFI_FORK_MARKER=TWIN_EFI_FORK_MARKER_4c1d88.
+20:27:21  Isolation checks inside fork: dns example.com FAIL (NXDOMAIN); TCP 1.1.1.1:80 FAIL timeout; https://example.com FAIL; local_8080 OK 200; orig 10.64.0.2:22 FAIL timeout; gateway 10.64.0.1:53 connected (own network).
+20:27:29-20:28:24  twin-collector in fork: avml rc=0, 1,640,021,088 B, sha256 d0a150267d315d33a3091c065498741fdf8d04a770cf8121cd354c6332441618, wall 53,931 ms.
+       Copy-out: scp via boxd proxy -> Mac (1564 MiB in 3:02, 8.6 MB/s), sha256 out-of-fork d0a150... == in-fork (hash_match true).
+       Upload Mac -> twin-b host (1640 MB in 8:33, 3.2 MB/s), sha256 matches again.
+20:28  Negative control: same point, fresh network tf5-open net_38e3da151bef7a799662, --egress eth0=all -> mch_437fc646544dbeb6e494 in 159 ms, 10.64.0.4 out: everything; ens6 10.64.0.4; https example.com 200; DNS resolves 172.66.147.243; local_8080 200.
+       Cross-network: open(10.64.0.4) -> fork(10.64.0.3:22) timeout; open -> orig(10.64.0.2:22) timeout; orig -> fork/open timeout.
+       Negative-control machine/port/proxy removed at 21:15 (cleanup); orig + fork + point kept.
+20:38  Original untouched check: vx machine get unchanged (running, eth0 net net_6df9598ba8a55f6b4eb4 10.64.0.2 out: nothing, same disks); SSH OK; ens3 10.64.0.2 MAC 02:00:0a:40:00:02; uptime 15 min; 2 marker sleeps (no fork marker); shell.py intact; local 8080 200; https example.com FAIL.
+       Fork dump markers (raw grep): WEBSHELL=3 BASH=8 ORIG_MARKER=6 FORK_MARKER=14.
+
+================================================================================
+E. T-F1b-EFI: VOLATILITY 3 + YARA + ISF ON THE EFI DUMP (4-level paging)
+================================================================================
+Analysis host: twin-b host ~/tf5 (32 GiB, x86-64 Linux) — separate from the guest.
+  Volatility 3 2.28.2 (venv), yara-python 4.5.4 / yara CLI 4.5.0, dwarf2json v0.9.0.
+  Debug symbols: linux-image-6.12.122+deb13-cloud-amd64-dbg 6.12.122-1 from security.debian.org/debian-security/pool/updates/main/l/linux/
+    linux-image-6.12.122+deb13-cloud-amd64-dbg_6.12.122-1_amd64.deb, 325,981,132 B, sha256 c357a073cb93061bbfb831f37e0e8f0118ce1a64fb820a416311f414abda45ac.
+    Extracted vmlinux: /usr/lib/debug/boot/vmlinux-6.12.122+deb13-cloud-amd64 (350,808,792 B, DWARF).
+  ISF build: /usr/bin/time -v dwarf2json linux --elf vmlinux-6.12.122+deb13-cloud-amd64 > 6.12.122+deb13-cloud-amd64.json
+    wall 26.31 s, max RSS 3,719,688 KB, exit 0; ISF 49,989,871 B, sha256 a4c9265a256f2c3b2da6f3b443ecd408c66d4146b0642c3c65315ca6a64054e7.
+    ISF linux_banner (base64 constant_data) = "Linux version 6.12.122+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15)"
+    == guest /proc/version exactly. ISF has init_top_pgt (no init_level4_pgt) -> Vol3 LinuxIntel32e (4-level walk, _maxvirtaddr=48) stacks and resolves.
+
+Vol3 + YARA on fork dump #1 (fork-mem.lime, 1,640,021,088 B, sha256 d0a150...):
+  plugin     rc  wall     peak RSS     result
+  banners     0  9.91 s   326,328 KB   banner matched at 0x6591c38 (exact linux_banner string); several copies found
+  pslist      0  4.10 s   513,508 KB   121 processes listed (systemd, sshd 788, python3 980, sleep 982/984/1246, bash 1236, twin-collector 1258, avml 1300, sshd-session 1227/1235, systemd-network 683)
+  psaux       0  3.98 s   513,428 KB   python3 -m http.server 8080 --bind 0.0.0.0 (980); sleep 100000 (982/984/1246); bash -c ... TWIN_EFI_FORK_MARKER_4c1d88 (1236); /usr/local/bin/avml acquire --source /proc/kcore /var/tmp/tf5/mem.lime (1300)
+  bash        0  3.89 s   512,940 KB   header only — no interactive bash history in this dump (expected: the bash marker was a `bash -c` cmdline, recovered via psaux; see fork dump #2 below)
+  sockstat    0 10.37 s   765,908 KB   python3 980 LISTEN TCP 0.0.0.0:8080; sshd 788 LISTEN 0.0.0.0:22; sshd-session 1227/1235 ESTABLISHED 10.64.0.3:22 <-> 10.44.0.236:60158; systemd-network 683 UDP 10.64.0.3:68 (DHCP) + AF_PACKET ens6
+  malfind     0 14.54 s   808,852 KB   header only (0 injections; expected for benign userland)
+  envars      0  3.96 s   513,464 KB   pid 984 sleep TWIN_EFI_PROVENANCE_MARKER=TWIN_EFI_ORIG_MARKER_7f3a9c; pid 1246 sleep TWIN_EFI_FORK_MARKER=TWIN_EFI_FORK_MARKER_4c1d88
+  yara        0  2.44 s 1,616,240 KB   rule twin_efi_markers: $webshell x3, $bash x8, $orig_prov x6, $fork_prov x14
+  Note: `linux.netsockstat` is not a plugin name in 2.28.2 (rc=2, "invalid choice"); the socket plugin is `linux.sockstat` (run above; evidence/tf5/analysis/netsockstat.* kept as the failed attempt).
+  Total plugin wall (banners+pslist+psaux+bash+sockstat+malfind+envars+yara) = 52.2 s; peak RSS 1.58 GiB (yara).
+
+Fork dump #2 (fork-mem2.lime, 2,143,338,528 B, sha256 18669f366e13657c1333111e16b0c4df2cbf067f6eb220a5d8e221a4f270b294) — interactive bash history test:
+  In fork: python3 pty.fork -> bash --norc -i, typed `echo TWIN_EFI_BASH_HISTORY_MARKER_2026`, `export KEEPALIVE_TWIN=1` (pid 1792).
+  twin-collector 21:13:40-21:13:48: avml rc=0, 2,143,338,528 B, wall 4,401 ms (pages cached; 2 GiB RAM fully written; earlier 53.9 s on dump #1). sha256 matched in-fork/out-of-fork (18669f36...).
+  Vol3 on Mac (venv volatility3 2.28.2, same ISF; no yara-python wheel for Python 3.15):
+    bash rc=0 4.80 s rss 689 MiB: PID 1792 bash 2026-12-29 21:13:35 UTC "echo TWIN_EFI_BASH_HISTORY_MARKER_2026"; "export KEEPALIVE_TWIN=1"
+    pslist rc=0 (pid 1792 present); psaux rc=0 (python3 http.server 8080, sleep 982/984/1246, bash --norc -i 1792); sockstat rc=0 7.96 s (8080 LISTEN, 10.64.0.3:22<->10.44.0.236:60909, DHCP 10.64.0.3:68); envars rc=0 3.15 s (both markers); malfind rc=0 10.67 s (0 rows).
+  -> linux.bash works on the 4-level paging EFI dump.
+
+Ground-truth match (fork dump #1): pslist expected procs present (systemd/sshd/python3/sleep/bash/avml) TRUE; psaux cmdlines TRUE; bash history TRUE (dump #2); sockstat listener 8080 + sshd 22 + ESTABLISHED 10.64.0.3 TRUE; malfind empty as expected TRUE; YARA all four markers TRUE; envars provenance markers TRUE. 7/7 checks.
+
+================================================================================
+F. DECISION
+================================================================================
+EFI path PASSES on twin-b: boot with no5lvl (4-level paging verified via __pgtable_l5_enabled=0 and direct-map/vmalloc bases; note twin-b's CPU exposes no la57 at all), SSH, /proc/kcore, AVML v0.21.0 dump + SHA-256, capture -> fork on a fresh network with --egress eth0=none, DHCP/network resume on the new NIC (ens6), in-fork acquisition, hash match in/out, isolation + negative control, original untouched, Volatility 3 2.28.2 + YARA + distro dbgsym ISF parsing pslist/psaux/bash/sockstat/malfind/envars on 4-level paging.
+Caveat: the OCI-path la57 contrast ("cpuinfo shows la57") could not be reproduced on twin-b because the boxd host exposes no la57; the no5lvl+4-level behavior is verified directly from kernel state.

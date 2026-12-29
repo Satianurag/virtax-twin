@@ -1,0 +1,43 @@
+# results/boxd/controls.log — T-F5 EFI controls on twin-b (HOME-323), 2026-12-29 UTC
+# Scenario: EFI Debian 13 original (net tf5-orig, egress none) → point pnt_d6799fb7b1d0306e1cd5 →
+# fork tf5-efi-fork (fresh net tf5-fork-iso, --egress eth0=none) + negative-control fork tf5-efi-open (fresh net tf5-open, --egress eth0=all).
+
+[PASS] 1. fork shows out: nothing
+  vx machine get mch_53d350b305eecebc08ca: Kind efi, Phase running, eth0 net net_45f6a411c31c1d4fa152 10.64.0.3 out: nothing
+  vx machine get mch_e5a9c67638c3ce26e609 (orig): eth0 net net_6df9598ba8a55f6b4eb4 10.64.0.2 out: nothing
+
+[PASS] 2. egress-none fork (10.64.0.3) cannot reach the internet; memory-carried service still answers locally
+  dns_example_com: FAIL gaierror [Errno -2] Name or service not known
+  tcp_1.1.1.1:80: FAIL TimeoutError timed out
+  https_example_com: FAIL URLError <urlopen error [Errno -2] Name or service not known>
+  local_8080: OK 200 (python3 -m http.server 8080 carried over from the point)
+  dns_server_10.64.0.1:53_tcp: connected (own-network gateway; DNS answers NXDOMAIN)
+
+[PASS] 3. negative control — same point, fresh net tf5-open, --egress eth0=all reaches the internet
+  tf5-efi-open (mch_437fc646544dbeb6e494): ens6 10.64.0.4, out: everything
+  https_example_com: OK 200
+  dns_example_com: OK 172.66.147.243
+  local_8080: OK 200
+  → failures in (2) are the egress policy, not a dead uplink or broken DHCP
+
+[PASS] 4. cross-network isolation (nc/socket to another network fails)
+  fork(10.64.0.3) → orig(10.64.0.2:22): FAIL TimeoutError timed out
+  orig(10.64.0.2) → fork(10.64.0.3:22): FAIL TimeoutError timed out
+  orig(10.64.0.2) → open(10.64.0.4:22): FAIL TimeoutError timed out
+  open(10.64.0.4) → fork(10.64.0.3:22): FAIL TimeoutError timed out
+  open(10.64.0.4) → orig(10.64.0.2:22): FAIL TimeoutError timed out
+
+[PASS] 5. original unaffected
+  vx machine get mch_e5a9c67638c3ce26e609 unchanged: Phase running, eth0 net net_6df9598ba8a55f6b4eb4 10.64.0.2 out: nothing, same disks
+  SSH to original OK; hostname twin-efi; ens3 10.64.0.2, MAC 02:00:0a:40:00:02; uptime continues (15 min at check)
+  marker procs: 2 sleep 100000 (no fork marker process); /opt/twin/shell.py intact; local 8080 OK 200; https example.com FAIL (egress none)
+
+[PASS] 6. EFI fork network resume (the key risk)
+  fork resumed from point memory/state with a new NIC: ens6, MAC 02:00:0a:40:00:03 (orig ens3, MAC 02:00:0a:40:00:02)
+  DHCP re-ran on the new adapter (systemd-networkd, 10-all-ether.network Type=ether): ens6 UP 10.64.0.3/10, default via 10.64.0.1
+  SSH reachable via ingress public port 30568 → 10.44.85.84:30568 → fork eth0:22; hostname twin-efi; uptime continues from the point
+
+[PASS] 7. copy-out hash match and provenance markers
+  in-fork sha256 == out-of-fork sha256: d0a150267d315d33a3091c065498741fdf8d04a770cf8121cd354c6332441618 (1,640,021,088 bytes)
+  fork dump markers: WEBSHELL=3 BASH=8 ORIG_MARKER=6 FORK_MARKER=14
+  original dump (acquired before fork creation): WEBSHELL=4 BASH=8 ORIG_MARKER=4 FORK_MARKER=0

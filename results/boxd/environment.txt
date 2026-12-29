@@ -1,0 +1,32 @@
+# results/boxd/environment.txt — T-F5 EFI Linux fallback track (HOME-323), twin-b, collected 2026-12-29 UTC
+# twin-b is a boxd standalone machine, 16 vCPU / 32 GiB, region fra, private.
+
+uname -a (twin-b host): Linux twin-b 6.18.0-boxd6 #1 SMP PREEMPT_DYNAMIC Thu Dec 24 23:03:15 UTC 2026 x86_64 GNU/Linux
+os-release (twin-b host): Ubuntu 24.04.5 LTS
+rustc -V: rustc 1.98.1 (48a229cea 2026-09-01)   [Mac scaffold host; rustc not installed on twin-b]
+vx version: vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150
+virtax-install: 0.1.26 (release https://storage.googleapis.com/virtax-releases, single-node; preflight needed linux-headers-6.18.0-boxd6 installed from the boxd-guest-kernel apt repo)
+vx cluster version:
+  The cluster runs build 8879778c328afbbf.
+  It applies changes by rules 14.
+vx node list:
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 8879778c328afbbf  5-14
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   8879778c328afbbf  5-14
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   8879778c328afbbf  5-14
+vx cluster pool:
+  VOLUME  SIZE    USED    HANDED  FREE    WORKERS
+  local   48 GiB  5.8 GiB 48 GiB  42.2 GiB  worker-0 5.8 GiB of 48 GiB
+  Kept for new disks, points and memory: 12 GiB.
+df -h / (twin-b host): /dev/vda 98G 22G 72G 24% /
+CPU model: AMD EPYC (16 vCPU exposed to twin-b); /proc/cpuinfo la57 lines on twin-b host: 0 (this boxd host exposes no la57)
+60 s steal probe (twin-b host, 2026-12-29T20:52-20:53Z): steal 0.02% (19 jiffies of 95691 total; busy 1.37%), window 60.00 s
+machine: twin-b, 16 vCPU · 32 GiB, fra, id 863009f0-f8d4-4f45-ba05-19f266905900, auto-hibernate off
+pool size: 48 GiB local file /var/lib/virtax/pool.img (51,539,607,552 bytes)
+put_away: not enabled (single-node; overcommit 1.0; no put_away field in vx node get worker-0)
+host kernel config (6.18.0-boxd6, /lib/modules/6.18.0-boxd6/build/.config):
+  CONFIG_MAPPING_DIRTY_HELPERS=y  CONFIG_DUMMY=y  CONFIG_VHOST_NET=y  CONFIG_KVM=y  CONFIG_KVM_AMD=y
+EFI guest: Debian GNU/Linux 13 (trixie), kernel 6.12.122+deb13-cloud-amd64
+  image: debian-13-genericcloud-amd64.raw (3,221,225,472 B) grown to 6 GiB; cloud-init NoCloud seed ISO (374,784 B)
+  AVML v0.21.0 static-pie x86-64, sha256 e75597dcdcaaa8475fdc61643effb050f72aaa9cff677c7271386a9781bf4460
+analysis host (twin-b host, ~/tf5): Volatility 3 2.28.2 (venv), yara-python 4.5.4 / yara CLI 4.5.0, dwarf2json v0.9.0, linux-image-6.12.122+deb13-cloud-amd64-dbg 6.12.122-1 (sha256 c357a073cb93061bbfb831f37e0e8f0118ce1a64fb820a416311f414abda45ac)
