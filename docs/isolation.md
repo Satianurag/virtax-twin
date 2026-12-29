@@ -1,8 +1,9 @@
 # Network isolation, egress rules, containment and fork fidelity
 
 How Virtax Twin keeps a twin away from production and from the internet on stock virtax 0.1.26, what
-egress rules actually cover, and what a fork does **not** copy from the original. Every boxd check
-listed here is `TODO(evidence)` until Gate F (HOME-321) runs it on the boxd machine.
+egress rules actually cover, and what a fork does **not** copy from the original. Fork isolation
+controls ran on `twin-a` on 2026-12-29 (N=1, 22/22 PASS in `results/boxd/controls.log`); repeated
+trials, replay differential and containment checks remain `TODO(evidence)`.
 
 Sources: virtax 0.1.26 docs `build/fork`, `build/isolate`, `concepts/networks`, `concepts/points`,
 `internals/machine-network`, `internals/node-guard` and the CLI read in HOME-120; corrections in
@@ -47,7 +48,7 @@ no egress field. A machine with several net devices can have a different rule on
 **Wording:** "cuts outbound internet immediately; peer isolation requires a separate network or
 pause/stop/unplug." Never "isolates the machine" or "stops lateral movement".
 
-## 3. Proof that a twin has no egress (5 checks + negative control, `TODO(evidence)`)
+## 3. Proof that a twin has no egress (5 checks + negative control; N=1 on twin-a)
 
 1. **Control-plane state:** `vx machine get $TWIN` shows `eth0 net ... out: nothing`.
 2. **Inside the twin** (`vx machine exec`, control path not network): `getent hosts example.com`
@@ -63,6 +64,14 @@ pause/stop/unplug." Never "isolates the machine" or "stops lateral movement".
    egress; the fork has a new address/MAC/hostname; `vx machine get $ORIG` is unchanged.
 6. Optional worker-side evidence: `sudo conntrack -L` on the boxd host shows no new NAT entries for
    the twin during its outbound attempts.
+
+**Measured N=1 on twin-a (2026-12-29, `results/boxd/controls.log`):** `acq-1` on its fresh network
+with `--egress eth0=none` failed external DNS and TCP 1.1.1.1:80/443 and could not reach cross-network
+peers, while the carried-over DVWA service still answered locally (HTTP 200); `open-1` on the mock-C2
+network with `--egress eth0=all` reached DNS, 1.1.1.1:80/443 and mock C2 `10.64.0.2:4444`; `r1b` on
+the mock-C2 network with `--egress eth0=none` still reached mock C2 (same-network probe); the original
+victim stayed untouched (HTTP 200, marker file present, `vx machine get` unchanged). Repeated trials
+and the containment checks on the original remain `TODO(evidence)`.
 
 ## 4. Replay design: three twins, one variable at a time
 
@@ -129,4 +138,6 @@ Consequences for claims and ledger entries:
   overcommit 1, 2 GiB demo machine, ≤ 4 forks, 6 GiB analyst machine, dumps off the pool.
 - Keep ≥ 10 GiB filesystem headroom after pool + 20 GiB local reserve; delete per-run forks, disk
   copies and dumps after hashing/encryption; keep only the retained point + final evidence bundle.
-- Measured `df -h /`, `vx cluster pool`, `vx node get` and RAM headroom: `TODO(evidence)` (T-F7).
+- Measured `df -h /`, `vx cluster pool`, `vx node get` and RAM headroom: N=1 on twin-a in
+  `evidence/p0/logs/pool-after-cleanup.txt` (48 GiB free after cleanup) and `results/boxd/hour0.log`;
+  repeated-trial headroom measurements remain `TODO(evidence)` (T-F7).

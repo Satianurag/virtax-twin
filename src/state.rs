@@ -1,0 +1,119 @@
+//! Per-case stage state shared between `twin capture`, `twin fork`, `twin
+//! acquire` and `twin analyze`.
+//!
+//! The state file is a convenience index only; the sealed ledger remains the
+//! audit record. It holds provenance markers (machine → random token), points,
+//! forks and acquired dumps. No credentials ever go into it.
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct State {
+    #[serde(default)]
+    pub markers: BTreeMap<String, MarkerRecord>,
+    #[serde(default)]
+    pub points: BTreeMap<String, PointRecord>,
+    #[serde(default)]
+    pub forks: BTreeMap<String, ForkRecord>,
+    #[serde(default)]
+    pub acquisitions: BTreeMap<String, AcquisitionRecord>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarkerRecord {
+    pub machine: String,
+    pub token: String,
+    pub planted_at: String,
+    pub pid: u64,
+    pub file: String,
+    pub readback_ok: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PointRecord {
+    pub point_id: String,
+    pub of_machine: String,
+    pub name: String,
+    pub marker_token: String,
+    pub made: String,
+    pub ready: bool,
+    pub disks: Vec<String>,
+    pub shape: Value,
+    pub pinned: Value,
+    pub captured_at: String,
+    pub capture_pause_ms: u64,
+    pub point_ready_ms: u64,
+    pub event_anchor: Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ForkRecord {
+    pub fork_id: String,
+    pub point_id: String,
+    pub of_machine: String,
+    pub name: String,
+    pub network_id: String,
+    pub network_name: String,
+    pub egress: String,
+    pub boot_disk_id: String,
+    pub start_latency_ms: u64,
+    pub isolation_checks: Value,
+    pub event_anchor: Value,
+    pub created_at: String,
+    pub address: String,
+    pub worker: String,
+    pub allow_non_none: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AcquisitionRecord {
+    pub fork_id: String,
+    pub point_id: String,
+    pub dump_path: String,
+    pub sha256: String,
+    pub size_bytes: u64,
+    pub marker_occurrences: u64,
+    pub provenance_marker_ok: bool,
+    pub acquired_at: String,
+}
+
+impl State {
+    pub fn load(path: &Path) -> Result<State, String> {
+        match fs::read_to_string(path) {
+            Ok(text) => serde_json::from_str(&text)
+                .map_err(|e| format!("invalid state file {}: {e}", path.display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(State::default()),
+            Err(e) => Err(format!("cannot read state {}: {e}", path.display())),
+        }
+    }
+
+    pub fn save(&self, path: &Path) -> Result<(), String> {
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        }
+        let text = serde_json::to_string_pretty(self)
+            .map_err(|e| format!("cannot serialize state: {e}"))?;
+        fs::write(path, format!("{text}\n"))
+            .map_err(|e| format!("cannot write state {}: {e}", path.display()))
+    }
+}
+
+/// Resolve `--state`: explicit path, `TWIN_STATE`, then `twin-state.json`.
+pub fn resolve_state_path(explicit: Option<&Path>) -> PathBuf {
+    if let Some(p) = explicit {
+        return p.to_path_buf();
+    }
+    if let Ok(p) = std::env::var("TWIN_STATE")
+        && !p.is_empty()
+    {
+        return PathBuf::from(p);
+    }
+    PathBuf::from("twin-state.json")
+}

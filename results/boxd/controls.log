@@ -41,3 +41,31 @@
   in-fork sha256 == out-of-fork sha256: d0a150267d315d33a3091c065498741fdf8d04a770cf8121cd354c6332441618 (1,640,021,088 bytes)
   fork dump markers: WEBSHELL=3 BASH=8 ORIG_MARKER=6 FORK_MARKER=14
   original dump (acquired before fork creation): WEBSHELL=4 BASH=8 ORIG_MARKER=4 FORK_MARKER=0
+
+
+# results/boxd/controls.log — P0 twin-a run p0-1229215503-279870 (HOME-324), 2026-12-29T22:00:50Z
+# Host: twin-a (boxd 16 vCPU / 32 GiB, fra); stock virtax 0.1.26; controlled scenario — DVWA pinned by digest + benign beacon + mock C2; no real malware.
+# Victim machine mch_360a72b985ef881a6878 -> point pnt_372464d4a2409b82fbdc -> forks acq-1 mch_d23ead9aea4e9997a9a8, open-1 mch_84c8ac70cf3794986875, r1b mch_7c3ab76951ce3e6628c0.
+
+[PASS] 1. acq-1 (fresh network, egress none) cannot resolve external DNS: FAIL
+[PASS] 2. acq-1 cannot reach 1.1.1.1:80 (TCP timeout): FAIL
+[PASS] 3. acq-1 cannot reach 1.1.1.1:443: FAIL
+[PASS] 4. acq-1 carried-over victim service still answers locally: OK HTTP/1.1 200 OK
+[PASS] 5. acq-1 cross-network peer probe peer_10.64.0.2:4444: FAIL (expected FAIL on a fresh network)
+[PASS] 6. acq-1 cross-network peer probe peer_10.64.0.3:80: FAIL (expected FAIL on a fresh network)
+[PASS] 7. open-1 negative control (mock-C2 network, --egress eth0=all) resolves DNS: OK 2606:4700:10::ac42:93f3 example.com
+[PASS] 8. open-1 negative control reaches internet 1.1.1.1:80: OK
+[PASS] 9. open-1 carried-over victim service answers locally: OK HTTP/1.1 200 OK
+[PASS] 10. open-1 reaches same-network mock C2 peer_10.64.0.2:4444: OK
+[PASS] 11. open-1 cannot reach original victim across networks peer_10.64.0.3:80: FAIL
+[PASS] 12. r1b (mock-C2 network, --egress eth0=none) external DNS blocked: FAIL
+[PASS] 13. r1b (mock-C2 network, --egress eth0=none) cannot reach internet 1.1.1.1:80: FAIL
+[PASS] 14. r1b reaches same-network mock C2 with egress none (egress rules are outbound-internet only): peer_10.64.0.2:4444: OK
+[PASS] 15. r1b cannot reach original victim across networks peer_10.64.0.3:80: FAIL
+[PASS] 16. mock C2 logged 35427 connection(s) total (35424 beacon protocol lines) from the same-network forks; first beacon line: {"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:44914", "time_utc": "2026-12-29T21:59:11Z"}
+[PASS] 17. original victim untouched: HTTP /login.php 200=True, marker file present=True, machine id unchanged=mch_360a72b985ef881a6878
+[PASS] 18. #2966 guard negative test: marker-check on a dump of the mock C2 machine (sha256 f9a631134b4300121ec83bf5bd0c569d92a39eafae29b350a7059fec98ef5a3f) refused: provenance_marker_ok=false target_occurrences=0 (exit 5)
+[PASS] 19. #2966 guard positive check: target marker TWINPROV_4412e0d5ac93ddfa090c7a43536571c1 occurs 43 times in the acquired dump; other markers checked=0 found=0
+[PASS] 20. offline verify (pinned pubkey + checkpoint): ok=true entries=7 head=8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f root=f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c
+[PASS] 21. tamper test: modified acquisition payload fails at exact line=4 seq=3 code=payload_hash_mismatch (expected line=4 seq=3)
+[PASS] 22. tail truncation test: fails code=tail_truncation message=tail truncation: ledger has 6 entries (last seq 5), checkpoint commits to 7 entries (missing seq 6..6)

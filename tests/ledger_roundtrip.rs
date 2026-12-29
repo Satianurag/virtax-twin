@@ -282,25 +282,32 @@ fn reference_verifier_accepts_clean_ledger_and_rejects_tamper() {
 }
 
 #[test]
-fn stubs_are_plans_only_and_fork_guard_refuses_open_egress() {
+fn stages_are_real_fork_guard_refuses_open_egress_and_p1_stays_plan() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = dir.path().join("state.json");
+
     let capture = run(&[
         "capture".into(),
         "--machine".into(),
         "victim".into(),
         "--name".into(),
         "incident-1".into(),
+        "--state".into(),
+        state.display().to_string(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
         "--json".into(),
     ]);
-    assert_eq!(code(&capture), 4, "stub exit code");
-    let plan: Value = serde_json::from_str(&stdout(&capture)).unwrap();
-    assert!(
-        plan["status"]
-            .as_str()
-            .unwrap()
-            .starts_with("unimplemented")
+    assert_ne!(
+        code(&capture),
+        0,
+        "capture must be a real stage, not a plan"
     );
-    assert_eq!(plan["stage"], "capture");
-    assert!(!plan["commands"].as_array().unwrap().is_empty());
+    assert!(
+        stderr(&capture).contains("cannot run"),
+        "{}",
+        stderr(&capture)
+    );
 
     let fork = run(&[
         "fork".into(),
@@ -312,6 +319,8 @@ fn stubs_are_plans_only_and_fork_guard_refuses_open_egress() {
         "net-twin".into(),
         "--egress".into(),
         "eth0=all".into(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
     ]);
     assert_eq!(code(&fork), 2);
     assert!(
@@ -330,9 +339,134 @@ fn stubs_are_plans_only_and_fork_guard_refuses_open_egress() {
         "net-twin".into(),
         "--egress".into(),
         "eth0=none".into(),
+        "--state".into(),
+        state.display().to_string(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
     ]);
-    assert_eq!(code(&fork_ok), 4);
-    assert!(stdout(&fork_ok).contains("--egress eth0=none"));
+    assert_ne!(code(&fork_ok), 4, "fork is no longer a stub plan");
+    assert!(
+        stderr(&fork_ok).contains("cannot run"),
+        "{}",
+        stderr(&fork_ok)
+    );
+
+    let replay = run(&[
+        "replay".into(),
+        "--point".into(),
+        "p-1".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(code(&replay), 4, "P1 replay remains a plan");
+    let plan: Value = serde_json::from_str(&stdout(&replay)).unwrap();
+    assert_eq!(plan["stage"], "replay");
+    assert!(
+        plan["status"]
+            .as_str()
+            .unwrap()
+            .starts_with("unimplemented")
+    );
+}
+
+#[test]
+fn marker_check_accepts_target_and_refuses_missing_or_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let state_path = dir.path().join("state.json");
+    let state = serde_json::json!({
+        "markers": {
+            "mch_a": {
+                "machine": "mch_a",
+                "token": "TWINPROV_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "planted_at": "2026-12-30T00:00:00Z",
+                "pid": 1,
+                "file": "/dev/shm/twin-provenance-x",
+                "readback_ok": true
+            }
+        },
+        "points": {},
+        "forks": {},
+        "acquisitions": {}
+    });
+    fs::write(&state_path, state.to_string()).unwrap();
+
+    let dump = dir.path().join("dump.bin");
+    fs::write(&dump, b"....TWINPROV_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....").unwrap();
+    let ok = run(&[
+        "marker-check".into(),
+        "--dump".into(),
+        dump.display().to_string(),
+        "--state".into(),
+        state_path.display().to_string(),
+        "--machine".into(),
+        "mch_a".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(code(&ok), 0, "stderr={}", stderr(&ok));
+    let p: Value = serde_json::from_str(&stdout(&ok)).unwrap();
+    assert_eq!(p["provenance_marker_ok"], Value::Bool(true));
+    assert_eq!(p["marker_occurrences"], 1);
+
+    let wrong = dir.path().join("wrong.bin");
+    fs::write(&wrong, b"no marker here").unwrap();
+    let refused = run(&[
+        "marker-check".into(),
+        "--dump".into(),
+        wrong.display().to_string(),
+        "--state".into(),
+        state_path.display().to_string(),
+        "--machine".into(),
+        "mch_a".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(code(&refused), 5);
+    let p2: Value = serde_json::from_str(&stdout(&refused)).unwrap();
+    assert_eq!(p2["provenance_marker_ok"], Value::Bool(false));
+
+    let state2 = serde_json::json!({
+        "markers": {
+            "mch_a": {
+                "machine": "mch_a",
+                "token": "TWINPROV_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "planted_at": "2026-12-30T00:00:00Z",
+                "pid": 1,
+                "file": "/dev/shm/twin-provenance-x",
+                "readback_ok": true
+            },
+            "mch_b": {
+                "machine": "mch_b",
+                "token": "TWINPROV_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "planted_at": "2026-12-30T00:00:00Z",
+                "pid": 2,
+                "file": "/dev/shm/twin-provenance-y",
+                "readback_ok": true
+            }
+        },
+        "points": {},
+        "forks": {},
+        "acquisitions": {}
+    });
+    let state2_path = dir.path().join("state2.json");
+    fs::write(&state2_path, state2.to_string()).unwrap();
+    let both = dir.path().join("both.bin");
+    fs::write(
+        &both,
+        b"TWINPROV_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa TWINPROV_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    )
+    .unwrap();
+    let refused2 = run(&[
+        "marker-check".into(),
+        "--dump".into(),
+        both.display().to_string(),
+        "--state".into(),
+        state2_path.display().to_string(),
+        "--machine".into(),
+        "mch_a".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(code(&refused2), 5);
+    let p3: Value = serde_json::from_str(&stdout(&refused2)).unwrap();
+    assert_eq!(p3["provenance_marker_ok"], Value::Bool(false));
+    assert_eq!(p3["other_marker_occurrences"], 1);
 }
 
 #[test]

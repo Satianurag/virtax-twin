@@ -1,5 +1,6 @@
-//! `twin` CLI: real for keys, ledger, checkpoint, proof, verify, bench;
-//! explicit plans (stubs) for the boxd/virtax stages pending Gate F.
+//! `twin` CLI: real for keys, ledger, checkpoint, proof, verify, bench and the
+//! P0 stages capture, fork, acquire, analyze (+ provenance marker check);
+//! explicit plans (stubs) for the P1 stages replay, contain, remediate.
 
 use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
@@ -13,6 +14,10 @@ use virtax_twin::ledger::{
     write_checkpoint,
 };
 use virtax_twin::merkle::{inclusion_proof, merkle_root, verify_inclusion};
+use virtax_twin::stages::{
+    self, AcquireOptions, AnalyzeOptions, CaptureOptions, ForkOptions, MarkerCheckOptions, Seal,
+    StageFailure, StageResult,
+};
 use virtax_twin::stubs;
 use virtax_twin::verify::{VerifyOptions, verify_file, verify_str};
 
@@ -34,6 +39,7 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
+#[allow(clippy::large_enum_variant)]
 enum Commands {
     /// Generate an Ed25519 case key pair: <out>.key (0600 seed) and <out>.pub
     Keygen(KeygenArgs),
@@ -43,14 +49,16 @@ enum Commands {
     Verify(VerifyArgs),
     /// Ledger operations (real): init, append, checkpoint, show, proof, verify, bench
     Ledger(LedgerArgs),
-    /// [STUB] Capture a point of a live machine (needs Gate F / boxd)
+    /// Capture a point of a live machine: plant a provenance marker, capture, wait, pin, seal
     Capture(CaptureArgs),
-    /// [STUB] Fork a twin from a point on an explicit network + egress rule
+    /// Fork a twin from a point on a fresh network with explicit --egress eth0=none
     Fork(ForkArgs),
-    /// [STUB] Acquire memory inside the fork (AVML) and hash the dump
+    /// Acquire memory inside the fork (AVML), copy out, verify hashes and provenance marker
     Acquire(AcquireArgs),
-    /// [STUB] Analyse a dump with Volatility 3 + YARA in an isolated analyst machine
+    /// Analyse a dump with Volatility 3 (OCI LA57 via vol5.py, or EFI stock) + YARA
     Analyze(AnalyzeArgs),
+    /// Check a dump for the target machine's provenance marker and no other machine's
+    MarkerCheck(MarkerCheckArgs),
     /// [STUB] Branching replay: isolated twin vs mock-C2-answering control twin
     Replay(ReplayArgs),
     /// [STUB] Contain the original machine's outbound internet egress
@@ -194,55 +202,196 @@ struct LedgerBenchArgs {
 
 #[derive(Args)]
 struct CaptureArgs {
+    /// Machine id or name to capture
     #[arg(long)]
     machine: String,
+    /// Point name
     #[arg(long)]
     name: String,
+    /// Case ledger (must be passed together with --key to seal)
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    /// Case signing key (never committed)
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    /// Stage state file (markers/points/forks); default twin-state.json or $TWIN_STATE
+    #[arg(long)]
+    state: Option<PathBuf>,
+    /// vx CLI path; default $TWIN_VX, $HOME/bin/vx, then vx
+    #[arg(long)]
+    vx: Option<String>,
+    /// Explicit marker token (default: random TWINPROV_<32 hex>)
+    #[arg(long)]
+    marker_token: Option<String>,
+    /// Skip the /var/lib/virtax/worker/held.json (#2966) guard (not recommended)
+    #[arg(long)]
+    skip_held_guard: bool,
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 struct ForkArgs {
+    /// Point id to fork from
     #[arg(long)]
     point: String,
+    /// Fork machine name
     #[arg(long)]
     name: String,
+    /// Fresh network name (created if missing) or existing net_... id
     #[arg(long)]
     network: String,
     /// Egress rule for eth0; must be `eth0=none` unless --allow-non-none (negative control)
     #[arg(long)]
     egress: String,
+    /// Boot disk to copy (default: the point's boot disk)
     #[arg(long)]
     boot_disk: Option<String>,
+    /// Allow an egress rule other than eth0=none (labelled negative control only)
     #[arg(long)]
     allow_non_none: bool,
+    /// Reuse an existing network with this name (not fresh; controls only)
+    #[arg(long)]
+    reuse_network: bool,
+    /// Port on 127.0.0.1 inside the twin to probe for the carried-over service
+    #[arg(long)]
+    probe_port: Option<u16>,
+    /// HTTP path for the local service probe (default /)
+    #[arg(long)]
+    probe_path: Option<String>,
+    /// ip:port to probe from inside the twin (e.g. original machine, mock C2); repeatable
+    #[arg(long)]
+    check_peer: Vec<String>,
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    #[arg(long)]
+    state: Option<PathBuf>,
+    #[arg(long)]
+    vx: Option<String>,
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 struct AcquireArgs {
+    /// Fork id (from twin fork / state)
     #[arg(long)]
     fork: String,
+    /// Acquisition tool (P0: avml)
     #[arg(long, default_value = "avml")]
     tool: String,
+    /// Output directory on this host for the copied-out dump
     #[arg(long, default_value = "evidence")]
-    out: String,
+    out: PathBuf,
+    /// Local AVML v0.21.0 binary to upload into the fork (default $HOME/bin/avml)
+    #[arg(long)]
+    avml: Option<PathBuf>,
+    /// Dump path inside the fork (root disk, not /tmp tmpfs)
+    #[arg(long, default_value = "/mem-twin.lime")]
+    in_fork_path: String,
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    #[arg(long)]
+    state: Option<PathBuf>,
+    #[arg(long)]
+    vx: Option<String>,
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 struct AnalyzeArgs {
+    /// Dump file on this host
     #[arg(long)]
-    dump: String,
+    dump: PathBuf,
+    /// ISF directory or JSON file (6.18.66 for OCI/LA57; Debian dbgsym for EFI)
     #[arg(long, default_value = "/opt/isf")]
-    isf: String,
+    isf: PathBuf,
+    /// YARA rules file
     #[arg(long, default_value = "/opt/rules/twin_beacon.yar")]
-    rules: String,
+    rules: PathBuf,
+    /// Output directory for per-plugin outputs + summary.json
     #[arg(long, default_value = "analysis")]
-    out: String,
+    out: PathBuf,
+    /// Analysis path: oci (LA57 + vol5.py), efi (stock Vol3), or auto
+    #[arg(long, default_value = "auto")]
+    path: String,
+    /// Python with volatility3 for the LA57 patched runner (default $HOME/vol/bin/python)
+    #[arg(long)]
+    vol_python: Option<PathBuf>,
+    /// vol5.py 5-level patch (default $HOME/evidence/vol5.py)
+    #[arg(long)]
+    vol5: Option<PathBuf>,
+    /// stock Volatility 3 launcher (default $HOME/vol/bin/vol)
+    #[arg(long)]
+    vol_bin: Option<PathBuf>,
+    /// YARA binary (default yara)
+    #[arg(long)]
+    yara_bin: Option<PathBuf>,
+    /// Comma-separated plugin list (default banners,linux.pslist,linux.psaux,linux.bash,linux.sockstat,linux.malfind)
+    #[arg(long)]
+    plugins: Option<String>,
+    /// Expected kernel banner substring (e.g. "Linux version 6.18.66")
+    #[arg(long)]
+    expect_banner: Option<String>,
+    /// Substring expected in pslist/psaux (repeatable)
+    #[arg(long)]
+    expect_pslist: Vec<String>,
+    /// Substring expected in linux.bash output (repeatable)
+    #[arg(long)]
+    expect_bash: Vec<String>,
+    /// Substring expected in linux.sockstat output (repeatable)
+    #[arg(long)]
+    expect_sockstat: Vec<String>,
+    /// malfind expectation: empty or nonempty
+    #[arg(long)]
+    malfind_expected: Option<String>,
+    /// YARA rule name expected to match
+    #[arg(long)]
+    expect_yara_rule: Option<String>,
+    /// YARA matched string expected in the output (repeatable)
+    #[arg(long)]
+    expect_yara_string: Vec<String>,
+    /// Minimum pslist rows required (header-only output is always refused)
+    #[arg(long)]
+    min_pslist_rows: Option<u64>,
+    /// Analyst machine id recorded in the ledger (default: hostname)
+    #[arg(long)]
+    analyst_machine_id: Option<String>,
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct MarkerCheckArgs {
+    /// Dump file to scan for provenance markers
+    #[arg(long)]
+    dump: PathBuf,
+    /// Stage state file holding registered machine markers
+    #[arg(long)]
+    state: Option<PathBuf>,
+    /// Target machine id whose marker must be present
+    #[arg(long)]
+    machine: Option<String>,
+    /// Explicit target marker token (alternative to --machine)
+    #[arg(long)]
+    token: Option<String>,
     #[arg(long)]
     json: bool,
 }
@@ -290,24 +439,103 @@ fn main() {
         Commands::Pubkey(a) => cmd_pubkey(&a),
         Commands::Verify(a) => run_verify(&a),
         Commands::Ledger(a) => run_ledger(a),
-        Commands::Capture(a) => print_plan(stubs::capture_plan(&a.machine, &a.name), a.json),
-        Commands::Fork(a) => match stubs::fork_plan(
-            &a.point,
-            &a.name,
-            &a.network,
-            &a.egress,
-            a.boot_disk.as_deref(),
-            a.allow_non_none,
-        ) {
-            Ok(p) => print_plan(p, a.json),
-            Err(e) => {
-                eprintln!("error: {e}");
-                EXIT_USAGE_OR_IO
-            }
-        },
-        Commands::Acquire(a) => print_plan(stubs::acquire_plan(&a.fork, &a.tool, &a.out), a.json),
-        Commands::Analyze(a) => print_plan(
-            stubs::analyze_plan(&a.dump, &a.isf, &a.rules, &a.out),
+        Commands::Capture(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                stages::capture(
+                    &CaptureOptions {
+                        machine: a.machine.clone(),
+                        name: a.name.clone(),
+                        marker_token: a.marker_token.clone(),
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                        skip_held_guard: a.skip_held_guard,
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::Fork(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                stages::fork(
+                    &ForkOptions {
+                        point: a.point.clone(),
+                        name: a.name.clone(),
+                        network: a.network.clone(),
+                        egress: a.egress.clone(),
+                        boot_disk: a.boot_disk.clone(),
+                        allow_non_none: a.allow_non_none,
+                        reuse_network: a.reuse_network,
+                        probe_port: a.probe_port,
+                        probe_path: a.probe_path.clone(),
+                        check_peer: a.check_peer.clone(),
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::Acquire(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                stages::acquire(
+                    &AcquireOptions {
+                        fork: a.fork.clone(),
+                        tool: a.tool.clone(),
+                        out: a.out.clone(),
+                        avml: a.avml.clone(),
+                        in_fork_path: a.in_fork_path.clone(),
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::Analyze(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                stages::analyze(
+                    &AnalyzeOptions {
+                        dump: a.dump.clone(),
+                        isf: a.isf.clone(),
+                        rules: a.rules.clone(),
+                        out: a.out.clone(),
+                        path: a.path.clone(),
+                        vol_python: a.vol_python.clone(),
+                        vol5: a.vol5.clone(),
+                        vol_bin: a.vol_bin.clone(),
+                        yara_bin: a.yara_bin.clone(),
+                        plugins: a.plugins.clone(),
+                        expect_banner: a.expect_banner.clone(),
+                        expect_pslist: a.expect_pslist.clone(),
+                        expect_bash: a.expect_bash.clone(),
+                        expect_sockstat: a.expect_sockstat.clone(),
+                        malfind_expected: a.malfind_expected.clone(),
+                        expect_yara_rule: a.expect_yara_rule.clone(),
+                        expect_yara_string: a.expect_yara_string.clone(),
+                        min_pslist_rows: a.min_pslist_rows,
+                        analyst_machine_id: a.analyst_machine_id.clone(),
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::MarkerCheck(a) => run_stage(
+            || {
+                stages::marker_check(&MarkerCheckOptions {
+                    dump: a.dump.clone(),
+                    state: a.state.clone(),
+                    machine: a.machine.clone(),
+                    token: a.token.clone(),
+                })
+            },
             a.json,
         ),
         Commands::Replay(a) => print_plan(
@@ -320,6 +548,38 @@ fn main() {
         }
     };
     std::process::exit(code);
+}
+
+fn run_stage<F>(f: F, as_json: bool) -> i32
+where
+    F: FnOnce() -> Result<StageResult, StageFailure>,
+{
+    match f() {
+        Ok(result) => {
+            if as_json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result.payload).expect("payload serializes")
+                );
+            } else {
+                if let Some(obj) = result.payload.as_object() {
+                    for (k, v) in obj {
+                        match v {
+                            Value::String(s) => println!("{k}: {s}"),
+                            other => println!("{k}: {other}"),
+                        }
+                    }
+                } else {
+                    println!("{}", result.payload);
+                }
+            }
+            result.exit_code
+        }
+        Err(e) => {
+            eprintln!("error: {}", e.message);
+            e.code
+        }
+    }
 }
 
 fn print_plan(plan: stubs::StagePlan, as_json: bool) -> i32 {

@@ -3,7 +3,9 @@
 The Tier-1 evidence bar (HOME-116 `bar.md` §3–§4, HOME-122 P0-7): repeated measured runs, raw logs
 committed, public CI, one-command repro, a real failure injection, and a ≤3:00 video of a real run.
 This file defines every artifact and its columns, and marks what is **real today** versus
-`TODO(evidence)` until Gate F (HOME-321) runs on the boxd machine.
+`TODO(evidence)`. A first full P0 run (N=1) ran on boxd machine `twin-a` on 2026-12-29 (controlled
+scenario; raw bundle in `evidence/p0/`); repeated trials (N≥100 / N≥20) and the replay/containment/
+remediation stages remain `TODO(evidence)`.
 
 **Rule:** no number enters README/docs/video without N, host, CPU steal, and a link to a committed
 artifact. Unmeasured values stay `TODO(evidence)`. Vendor figures (virtax capture 0.118 s, start from
@@ -13,9 +15,9 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 
 | # | Requirement | Target | Status | Artifact |
 |---:|---|---|---|---|
-| E1 | Capture pause + point-ready + fork-to-running trials on boxd | N ≥ 100 | `TODO(evidence)` | `results/boxd/capture_fork.csv` |
-| E2 | In-fork acquisition + hash + copy-out + marker check | N ≥ 20 | `TODO(evidence)` | `results/boxd/acquisition.csv`, `results/boxd/marker_check.log` |
-| E3 | Volatility 3 + YARA analysis matches ground truth | N ≥ 20 | `TODO(evidence)` | `results/boxd/analysis.csv` |
+| E1 | Capture pause + point-ready + fork-to-running trials on boxd | N ≥ 100 | **N=1 measured** on twin-a (1 capture + 3 forks incl. controls; 5 / 1374 / 127·126·90 ms; steal 0.02%); N≥100 `TODO(evidence)` | `results/boxd/capture_fork.csv`, `evidence/p0/` |
+| E2 | In-fork acquisition + hash + copy-out + marker check | N ≥ 20 | **N=1 measured** on twin-a (1/1: AVML 0.21.0, 2,147,086,368 B, in==out sha256, marker 43×, other 0); N≥20 `TODO(evidence)` | `results/boxd/acquisition.csv`, `results/boxd/controls.log`, `evidence/p0/` |
+| E3 | Volatility 3 + YARA analysis matches ground truth | N ≥ 20 | **N=1 measured** on twin-a (1/1 ground truth; Vol3 2.28.2 OCI LA57; ISF/rules hashes; analyst host = twin-a); EFI stock path also 1/1; N≥20 `TODO(evidence)` | `results/boxd/analysis.csv`, `evidence/p0/analysis/`, `evidence/p0/efi-analyze-result.json` |
 | E4 | Branching replay differential (R1 vs R2 vs R1b) | N ≥ 20 | `TODO(evidence)` | `results/boxd/replay.csv` |
 | E5 | Containment checks (outbound cut, DNS, original health, same-network peer) | N ≥ 20 | `TODO(evidence)` | `results/boxd/containment.csv` |
 | E6 | Remediation proof (probe patched fails / unpatched passes / original untouched) | N ≥ 20 | `TODO(evidence)` | `results/boxd/remediation.csv` |
@@ -23,13 +25,13 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 | E8 | Clean-shell ledger + tamper demo | 19 checks | **DONE — 19/19 pass** | `scripts/demo.sh`, `results/local/demo-run.txt` |
 | E9 | Independent Python reference verifier cross-check | clean + edited + truncated | **DONE** | `scripts/verify_reference.py`, `tests/ledger_roundtrip.rs` |
 | E10 | Failure injection ≥ 1 real fault with recovery | ≥ 1 | `TODO(evidence)` | `results/boxd/failure_injection.log` |
-| E11 | Raw logs/CSVs committed under `results/` | — | local logs **DONE**; boxd logs `TODO(evidence)` | `results/local/`, `results/boxd/` |
+| E11 | Raw logs/CSVs committed under `results/` | — | local logs **DONE**; boxd N=1 logs **DONE** (`results/boxd/`, `evidence/p0/`); repeated-trial logs `TODO(evidence)` | `results/local/`, `results/boxd/`, `evidence/p0/` |
 | E12 | Public CI green (fmt, clippy, test, tamper suite, demo, local bench) | — | workflow committed; run URL `TODO(evidence)` until pushed | `.github/workflows/ci.yml` |
 | E13 | `make bench` (local microbench real; boxd bench pending) | — | local **DONE**; boxd `TODO(evidence)` | `scripts/bench.sh`, `results/local/ledger-bench.txt` |
-| E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; boxd quickstart `TODO(evidence)` | `scripts/demo.sh`, `results/boxd/quickstart.log` |
+| E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; P0 quickstart **DONE** on twin-a (`scripts/p0-quickstart.sh`, N=1 run log committed); fresh-host rerun `TODO(evidence)` | `scripts/demo.sh`, `scripts/p0-quickstart.sh`, `evidence/p0/logs/p0-twin-a-run.log` |
 | E15 | Demo video ≤ 3:00 of a real run | ≤ 180 s | script ready; recording `TODO(evidence)` | `docs/demo-script.md` |
-| E16 | Negative/control tests on boxd | ≥ 4 | `TODO(evidence)` | `results/boxd/controls.log` |
-| E17 | Environment + steal + disk/pool/RAM measurements | 1 run | `TODO(evidence)` | `results/boxd/environment.txt` |
+| E16 | Negative/control tests on boxd | ≥ 4 | **22/22 PASS** on twin-a (N=1) + twin-b EFI controls | `results/boxd/controls.log` |
+| E17 | Environment + steal + disk/pool/RAM measurements | 1 run | **DONE** (twin-a: 16 vCPU / 32 GiB, steal 0.02%, pool 48 GiB free after cleanup; twin-b EFI environment) | `results/boxd/environment.txt`, `results/boxd/hour0.log` |
 
 ## 2. Headline numbers table (fill from `results/boxd/` only)
 
@@ -48,10 +50,35 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 | Local ledger append (ms/entry) | 1000 | 0.028 | 0.034 | 0.146 | Apple M1 Pro, local | local microbench only, not Tier-1 | **DONE (local)** |
 | Local ledger verify (ms/entry) | 1000 | 0.044 | — | — | Apple M1 Pro, local | 44.134 ms total for 1000 entries | **DONE (local)** |
 
+### Measured P0 run on twin-a (N=1, 2026-12-29, controlled scenario)
+
+Single run, host `twin-a` (boxd 16 vCPU / 32 GiB, fra), CPU steal 0.02%, stock virtax 0.1.26, kernel
+6.18.0-boxd6. Raw bundle: `evidence/p0/`; logs: `results/boxd/hour0.log`, `results/boxd/controls.log`.
+These are N=1 observations — not medians/p95 and not reliability claims.
+
+| Metric | Value | Artifact |
+|---|---|---|
+| Capture pause | 5 ms | `results/boxd/capture_fork.csv` |
+| Point ready | 1374 ms | `results/boxd/capture_fork.csv` |
+| Fork → running (acq-1 / open-1 / r1b) | 127 / 126 / 90 ms | `results/boxd/capture_fork.csv` |
+| Dump size | 2,147,086,368 B (LiME image of non-zero physical ranges; zero 16 MiB blocks elided) | `results/boxd/acquisition.csv` |
+| AVML wall / copy-out | 31,759 ms / 5,442 ms | `results/boxd/acquisition.csv`, `results/boxd/hour0.log` |
+| In-fork vs out-of-fork sha256 | equal (`68b4c6c2…21a8`) | `results/boxd/acquisition.csv` |
+| Provenance marker occurrences | 43 target; 0 other | `results/boxd/acquisition.csv`, `evidence/p0/` |
+| Analysis wall / peak RSS | 71,122 ms / 2,111,404 KiB (analyst host `twin-a`) | `results/boxd/analysis.csv` |
+| Ground-truth match | 1/1 (banner, pslist 79 rows, bash 7 rows, sockstat 99 rows, malfind 0 expected, YARA 1 rule / 137 strings) | `results/boxd/analysis.csv` |
+| EFI stock Vol3 path (separate dump `mem-efi2.lime`) | 1/1, wall 37,151 ms, peak RSS 2,073,756 KiB | `evidence/p0/efi-analyze-result.json` |
+| Ledger + offline verify | 7 entries; VERIFIED; root `f2a67a71…`; tamper refused at line 4 seq 3; tail truncation refused | `evidence/p0/ledger.jsonl`, `evidence/p0/verify-*.json` |
+| Negative/control checks | 22/22 PASS | `results/boxd/controls.log` |
+
 ## 3. Artifact schemas (`results/boxd/`)
 
 All CSVs are committed raw with a header row. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`). No tokens,
-API keys, dumps or personal data in any file.
+API keys, dumps or personal data in any file. `results/boxd/acquisition.csv` merges twin-b EFI rows
+(1–3) and the twin-a P0 row (4); `results/boxd/controls.log` and `results/boxd/hour0.log` append the
+twin-a P0 section after the twin-b EFI section. The full twin-a P0 raw bundle (ledger, checkpoint,
+pubkey, stage JSONs, verify/tamper outputs, analysis outputs, trimmed mock-C2 sample, run log) is in
+`evidence/p0/`; the case signing key and the 2.1 GB dump are not committed.
 
 ### `capture_fork.csv` (E1, N ≥ 100 trials)
 
@@ -129,13 +156,16 @@ discarded, not used).
   --all-features -- -D warnings`, `cargo test --all-targets`, the explicit tamper suite, the
   clean-shell `scripts/demo.sh`, `make bench`, and uploads `results/local/`.
 - Live boxd E2E cannot run on a GitHub-hosted runner (needs a boxd machine with nested KVM and the
-  virtax 0.1.26 install). It is a gated manual/scripted job: run `docs/architecture.md` §7 steps on
-  `twin-a`, commit `results/boxd/*`, and link the run. `TODO(evidence)` until Gate F lands.
+  virtax 0.1.26 install). It is a gated manual/scripted job: `scripts/p0-quickstart.sh` on the boxd
+  machine runs the P0 loop (capture → fork acq-1 → acquire → analyze → control forks → checkpoint →
+  verify/tamper/truncation → cleanup → emit). The 2026-12-29 N=1 run on `twin-a` is committed under
+  `results/boxd/` and `evidence/p0/`; a fresh-host rerun and repeated trials remain `TODO(evidence)`.
 - `make bench` runs `scripts/bench.sh` (local ledger microbenchmark, labelled
   `scope: local-microbench:not-tier1-evidence`). The boxd bench is `TODO(evidence)`:
   `scripts/bench_boxd.sh` will wrap the `capture_fork.csv` loop once Gate F fixes the exact CLI flags.
 - Clean-shell repro: `./scripts/demo.sh` (ledger + tamper + reference verifier, 19/19 checks) works
-  today on a clean checkout. The boxd one-command quickstart is `TODO(evidence)`.
+  today on a clean checkout. The boxd one-command quickstart is `scripts/p0-quickstart.sh` (N=1 run
+  log in `evidence/p0/logs/p0-twin-a-run.log`).
 
 ## 6. Video
 
@@ -154,3 +184,7 @@ referenced in the video. `TODO(evidence)` until recorded.
 5. **Negative control for remediation:** probe passes on the unpatched twin, fails on the patched one.
 6. **Unanchored verify:** truncated tail passes chain-only (`UNANCHORED`, exit 3) but fails anchored
    (`tail_truncation`, exit 1) — why checkpoints are required.
+7. **#2966 provenance refusal:** `twin marker-check` on a dump of the mock-C2 machine (different
+   machine, no target marker) exits 5 (`provenance.refused`) with `target_occurrences=0`, while the
+   acquired dump has the target marker 43 times; `held.json` guard checked on the worker (2 machines,
+   0 region collisions, `target_unsure=false`).

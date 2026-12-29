@@ -7,8 +7,11 @@ Specification for the Virtax Twin case ledger (`ledger.jsonl`), signed Merkle ch
 and `tests/merkle_vectors.rs`.
 
 Status: **implemented and tested in this repository.** Boxd-stage entry payloads (point id, dump
-hash, analysis findings, …) are defined in `docs/architecture.md` and are `TODO(evidence)` until
-Gate F.
+hash, analysis findings, …) are defined in `docs/architecture.md` §7.2. One controlled P0 loop on
+`twin-a` sealed 7 entries (`evidence/p0/ledger.jsonl`: `case.open`, `point.captured`, 3×
+`fork.created`, `acquisition`, `analysis`), verified anchored against a pinned public key and
+signed checkpoint, and refused a tampered payload at line 4 seq 3 (`payload_hash_mismatch`) and a
+tail truncation (`tail_truncation`). Repeated-trial evidence remains `TODO(evidence)`.
 
 ## 1. Model
 
@@ -153,7 +156,7 @@ known) plus a stable failure code. If all entries pass and a checkpoint is suppl
 | 1 | verification failed (tamper, truncation, rewrite, bad signature, bad checkpoint) |
 | 2 | usage / I/O error (unreadable file, invalid pubkey, bad args) |
 | 3 | chain intact but **unanchored** (no checkpoint supplied) — tail truncation is not detectable |
-| 4 | stage stub plan printed (boxd side pending Gate F) |
+| 4 | stage stub plan printed (`replay`, `contain`, `remediate` plan-only) |
 
 Exit 3 fails closed on purpose: a script that only checks for exit 0 cannot silently accept an
 unanchored ledger. `--allow-unanchored` exists for development and is labelled `OK (unanchored)`.

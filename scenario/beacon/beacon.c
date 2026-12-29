@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
             answered++;
         }
         if (loop || i + 1 < attempts) {
-            sleep_seconds(delay > 0 ? delay : 1);
+            sleep_seconds(delay > 0 ? delay : 0);
         }
     }
     return answered > 0 ? 0 : 1;

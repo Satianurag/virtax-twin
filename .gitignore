@@ -24,7 +24,8 @@ dumps/
 # folder; contains cluster secrets — api-key, node-key, kek, ca-key — never commit)
 /bin/
 /cluster/
-/evidence/
+/evidence/gate-f/
+/evidence/tf5/
 
 # python bytecode
 __pycache__/

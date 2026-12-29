@@ -2,9 +2,10 @@
 
 ## Status and scope
 
-This repository is a P0 scaffold (2026-12-30): the evidence ledger and offline verifier are real; the
-boxd/virtax stage commands (`capture`, `fork`, `acquire`, `analyze`, `replay`, `contain`,
-`remediate`) are plan-only stubs that do not contact boxd or any cluster.
+This repository is a P0 implementation (2026-12-30): the evidence ledger, offline verifier and the
+boxd/virtax stages `capture`, `fork`, `acquire`, `analyze` and `marker-check` are real and completed
+one controlled loop on boxd machine `twin-a` (N=1, 2026-12-29; `results/boxd/`, `evidence/p0/`).
+`replay`, `contain` and `remediate` remain plan-only stubs that do not contact boxd or any cluster.
 
 ## Reporting a vulnerability
 
@@ -61,7 +62,10 @@ Not protected (documented limits):
   them off the virtax pool; delete per-case forks, dumps and temporary copies after hashing and
   retention expiry; record the retention/delete action in the case ledger.
 - Run analysis in an isolated analyst OCI machine with `--egress eth0=none`, on a fresh network with
-  no public ports.
+  no public ports. The 2026-12-29 P0 run ran `twin analyze` on the boxd host (`analyst_location:
+  boxd-host` in the ledger); the isolated analyst OCI machine is planned packaging (`TODO(evidence)`).
+  The acquired dump is a LiME image of non-zero physical ranges (AVML elides all-zero 16 MiB blocks),
+  not a full RAM image; the point is retained as primary evidence.
 - **Never use real malware or a real C2.** The controlled scenario uses a benign beacon
   (`scenario/beacon/beacon.c`) and a local mock listener (`scenario/mock_c2/mock_c2.py`) only.
 - Only run the workflow against machines you own or are explicitly authorized to investigate. The
@@ -71,8 +75,10 @@ Not protected (documented limits):
 
 ## Container / command hygiene
 
-- The stage stubs print commands and exit 4; they never execute `vx` commands. Wiring them to a live
-  cluster requires Gate F sign-off and review.
+- The P0 stages (`capture`, `fork`, `acquire`, `analyze`, `marker-check`) execute explicit `vx`
+  commands against the configured cluster; `replay`, `contain` and `remediate` still print plans and
+  exit 4. Secrets (API key, tokens, case signing key) are never written into ledger entries, stage
+  JSON, evidence CSVs or logs; the case key stays 0600 on the boxd host and is never committed.
 - `twin fork` refuses any egress rule other than `eth0=none` unless `--allow-non-none` is passed
   (negative-control twins only). Do not remove that guard.
 - `twin ledger append` re-verifies the whole chain before appending and refuses to extend a ledger
@@ -84,5 +90,7 @@ Not protected (documented limits):
 
 - Rust crates are pinned by `Cargo.lock`; licences are listed in `NOTICE`. `cargo audit` is
   recommended before submission (TODO(evidence): record the audit output in `results/local/`).
-- Third-party tools (AVML, Volatility 3, YARA, LiME, OWASP Juice Shop) run as separate images/tools
-  under their own licences; verify their pinned versions/hashes at Gate F.
+- Third-party tools (AVML 0.21.0, Volatility 3 2.28.2, YARA 4.5.0, LiME, OWASP Juice Shop / DVWA)
+  run as separate images/tools under their own licences; the P0 run recorded tool/ISF/rules hashes
+  in `results/boxd/` and `evidence/p0/`. The pinned Juice Shop image was shell-less, so the DVWA
+  fallback was used and recorded; Juice Shop is not claimed for that run.
