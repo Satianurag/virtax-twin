@@ -1,0 +1,9 @@
+scenario=twin-controlled-v1-efi-acq2
+acq2_fork=mch_caf24d66203436363d6f ip=10.64.0.4 fork_ms=129 net=net_7e22f14b4769ec49569e egress=none
+syn_sent_seen_before_avml=true ss_at_start=TIME-WAIT 0      0          10.64.0.3:48192      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:43760      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:57122      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:48218      10.64.0.2:4444 ;
+started_at=2026-12-29T22:32:56Z
+dump_size_bytes=2109784032 sha256_in_fork=3e1500806aa19aa577dca4bdf417c24dab8f88059f4cf0a6f05b26f093f32b90 sha256_out_of_fork=3e1500806aa19aa577dca4bdf417c24dab8f88059f4cf0a6f05b26f093f32b90 hash_match=true
+avml_wall_ms=47342 copy_out_ms=9513
+sockstat_c2_rows=0 sock_lines=
+yara_hits=1
+sockstat_time=	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.83 	Maximum resident set size (kbytes): 777816 

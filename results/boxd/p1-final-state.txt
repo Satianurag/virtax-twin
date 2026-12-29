@@ -1,0 +1,19 @@
+=== 2026-12-29T23:07:30Z original final state (contained)
+phase=running
+egress=false
+victim_http_from_host=200
+local_http=200
+beacon_pid=13859
+beacon_sha=ee17247ab5777b52bf10b442805322c0bddcbde1134fa88487dd6e2f5136a2d3
+cron_sha=c5cc2d3cb172970dbc847606a29b01c338b5decfc0110287a3a35f1d8f6b8d49
+curl_internet=000
+dns_fresh=nxdomain
+peer_c2=ok
+--- restore DNS with 1s settle test (then re-contain)
+restore_dns_after_1s=fail
+restore_http=200
+recontained_egress=false
+--- c2 log last 3
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=p1-victim pid=13859 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.3:43142", "time_utc": "2026-12-29T23:07:31Z"}
+{"action": "ack", "line": "", "peer": "10.64.0.3:43144", "time_utc": "2026-12-29T23:07:33Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=p1-victim pid=13859 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.3:43160", "time_utc": "2026-12-29T23:07:33Z"}

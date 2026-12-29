@@ -1,0 +1,11 @@
+pre_fix_point=pnt_b7862f4f1c62c9013328
+fix_fork=mch_08cbaef1233a9e90ea0a ip=10.64.0.4 remediated_point=pnt_05593263c0411690d432 proof_fork=mch_d11776944d9c269c8555 ip=10.64.0.5
+patch=zeroed_bytes=943718400
+beacon_after=
+bin_after=no
+cron_after=no
+app_after=200
+probe=pid=none bin=no cron=no app=200
+proof_dump_size_bytes=2076229536 sha256_in_fork=560cb46d5597afa0e53781fe51415af6e9eafb1391a9ba497b9c8d984e769de2 sha256_out_of_fork=560cb46d5597afa0e53781fe51415af6e9eafb1391a9ba497b9c8d984e769de2 hash_match=true
+proof_yara_hits=1 proof_yara_lines=5
+proof_pslist_beacon_rows=0 proof_pslist_apache_rows=6

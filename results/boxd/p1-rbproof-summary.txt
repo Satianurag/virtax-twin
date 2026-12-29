@@ -1,0 +1,7 @@
+pre_fix_point=pnt_b7862f4f1c62c9013328
+fix_fork=mch_f6e8ab5e629177071c3b ip=10.64.0.4 remediated_point=pnt_610a12aaab1f60e317d6 proof_fork=mch_bdb3197ff1fcb4b4b7c0 ip=10.64.0.5
+reboot_ms=16061
+probe_after_reboot=pid=none bin=no cron=no app=200 uptime_s=8.12
+proof_dump_size_bytes=2109784032 sha256_in_fork=5700520e3a35781f89bdc07637e9b798f7f527edbd0e50ef1f95a200067d0e99 sha256_out_of_fork=5700520e3a35781f89bdc07637e9b798f7f527edbd0e50ef1f95a200067d0e99 hash_match=true
+proof_yara_hits=0 proof_yara_lines=0
+proof_pslist_beacon_rows=0 proof_pslist_apache_rows=6 proof_pslist_mariadb_rows=1

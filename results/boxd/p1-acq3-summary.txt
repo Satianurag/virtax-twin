@@ -1,0 +1,12 @@
+scenario=twin-controlled-v1-efi-acq3
+acq3_fork=mch_7326262371caa4227749 ip=10.64.0.5 fork_ms=145 net=net_fdb814563288f3ced48b egress=none point=pnt_afb71c5a14d2a8b60d0e
+frozen_mid_syn_sent=true state_at_freeze=SYN-SENT fd3+pid13859; process_state=Ts
+dump_size_bytes=2109784032 sha256_in_fork=7f03e4157027f02bb3bfa1ca8ea486ebd13d5b3b0656e38589c5cc2ff1bbd859 sha256_out_of_fork=7f03e4157027f02bb3bfa1ca8ea486ebd13d5b3b0656e38589c5cc2ff1bbd859 hash_match=true
+avml_wall_ms=51788 copy_out_ms=10053
+pslist_beacon_rows=1
+sockstat_c2_rows=1 sock_lines=4026531840	beacon	13859	13859	3	0x8aee42626880	AF_INET	STREAM	TCP	10.64.0.5	49076	10.64.0.2	4444	SYN_SENT	-| beacon_c2_sock=4026531840	beacon	13859	13859	3	0x8aee42626880	AF_INET	STREAM	TCP	10.64.0.5	49076	10.64.0.2	4444	SYN_SENT	-|
+yara_hits=1
+sockstat_time=	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.42 	Maximum resident set size (kbytes): 778912 
+pslist_time=	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.91 	Maximum resident set size (kbytes): 513476 
+banner_match=true
+banners_time=	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.91 	Maximum resident set size (kbytes): 326284 

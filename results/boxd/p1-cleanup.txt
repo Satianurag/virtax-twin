@@ -1,0 +1,22 @@
+=== cleanup start 2026-12-29T23:15:21Z
+stop/remove mch_ec47b5e04e5279dc9c08
+stop/remove mch_f404295b76f6d2215913
+point remove pnt_afb71c5a14d2a8b60d0e
+point remove pnt_b7862f4f1c62c9013328
+disk remove dsk_cb5e4acd7210f4f2964d
+disk remove dsk_e7151bc471e037f129e6
+disk remove dsk_e1016db7fbe6348d921d
+disk remove dsk_38d411381f61b752a2ea
+disk remove dsk_3bf7167ea3e758b71a0e
+disk remove dsk_0066907ba9b14f78ec94
+net remove net_681aab417ff113c5fbe3
+=== final state
+0
+0
+0
+0
+       Memory in use: 4 GiB
+           Pool free: 48 GiB
+           Disk used: 40.8 GiB
+/dev/vda         98G   40G   54G  43% /
+9.8G	/home/boxd/p1/dumps
