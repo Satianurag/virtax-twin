@@ -902,8 +902,9 @@ export VIRTAX_API="$HOST_IP"
 export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
 cd "$HOME/virtax-twin"
 curl -fsSI "$IMAGE_BASE_URL/seed.iso" | head -1
-IMAGE_BASE_URL="$IMAGE_BASE_URL" scripts/efi-scenario-up.sh
-scripts/p1-setup-scenario.sh
+# Redirect stdin: both scripts call ssh without -n, which would otherwise consume the rest of this bash -s script.
+IMAGE_BASE_URL="$IMAGE_BASE_URL" scripts/efi-scenario-up.sh < /dev/null
+scripts/p1-setup-scenario.sh < /dev/null
 # shellcheck disable=SC1091
 . "$HOME/p1/state.env"
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$VIP:8080/login.php")"
