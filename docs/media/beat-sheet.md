@@ -26,11 +26,11 @@ Title: **Virtax Twin**
 
 Subtitle: A live virtax point → fresh-network forensic fork → full System RAM → Vol3 + YARA + YARA-X → replay → contain/isolate → cold-boot proof → RFC 3161 ledger
 
-Claim: Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 154 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.
+Claim: Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 155 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.
 
 Qualifier: **agentless on the original; acquisition runs inside the fork**
 
-Evidence strip: Evidence: results/boxd/ + results/boxd/hardening/ · hosts twin-a (OCI) + twin-b (EFI), boxd 16 vCPU / 32 GiB, fra · stock virtax 0.1.26 · CPU steal 0.02% · controlled benign scenario · 2026-12-29/30
+Evidence strip: Evidence: results/boxd/ + results/boxd/hardening/ + results/prior-art/ · hosts twin-a (OCI) + twin-b (EFI), boxd 16 vCPU / 32 GiB, fra · stock virtax 0.1.26 · CPU steal 0.02% · controlled benign scenario · 2026-12-29/30
 
 ### 2. PROBLEM / STATUS QUO — 0:08–0:19 (11 s)
 
@@ -44,7 +44,7 @@ What this demo shows — real boxd runs on twin-a (OCI) + twin-b (EFI), 2026-12-
 
 Flow: point → fresh-network fork → full-zero System RAM → Vol3 + YARA 4.6.0 + YARA-X 1.25.0 → replay → contain/isolate → cold-boot proof → RFC 3161-anchored ledger + offline verify
 
-Callout: **as of 2026-12-30, our sweep of vendor docs, release notes and 154 public virtax repos found no shipping product and no other public entry performing all eight stages**
+Callout: **as of 2026-12-30, our sweep of vendor docs, release notes and 155 public virtax repos found no shipping product and no other public entry performing all eight stages**
 
 ### 3. CONTROLLED SCENARIO — 0:19–0:34 (15 s)
 
@@ -81,7 +81,7 @@ $ twin fork --point <point> --name acq-1 --network <fresh> --egress eth0=none
   isolation 100/100: DNS FAIL · TCP 1.1.1.1:80 FAIL · TCP 1.1.1.1:443 FAIL · local 200 OK
   vx machine get $TWIN → out: nothing
   ✓ fresh dedicated network: members 1 · public ports 0 · gateway/peer/reverse probes FAIL
-  negative control R2 on its own network, --egress eth0=all → reaches mock C2
+  negative control R2 on the mock-C2 network, --egress eth0=all → reaches mock C2
 ```
 
 ### 5. IN-FORK ACQUISITION — FULL SYSTEM RAM + FAILURE INJECTION — 0:56–1:16 (20 s)
@@ -123,7 +123,7 @@ $ twin replay --point <point> --control-network p1-open --c2-machine p1-c2 --run
   same-network probe: egress rules are outbound-internet only
   → a separate network is the isolation
   capture 6–13 ms · point ready 22–83 ms · fork 114–258 ms · fresh net members 1 / ports 0
-  differential 20/20 · 20/20 runs left only the 2 base machines
+  differential 20/20 · three twins per run from one point (R1/R2/R1b)
 ```
 
 ### 8. CONTAINMENT — EGRESS FLIP + --ISOLATE UNPLUG — 1:48–2:01 (13 s)

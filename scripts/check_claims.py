@@ -88,8 +88,13 @@ NEGATIONS = [
 REQUIRED = [
     (
         "README.md",
-        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 154 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.",
+        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 155 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.",
         "HOME-134 §4 exact claim sentence",
+    ),
+    (
+        "README.md",
+        "results/prior-art/virtax-repos-scan-2026-12-30.json",
+        "prior-art field-scan artifact link",
     ),
     (
         "README.md",
@@ -109,7 +114,7 @@ REQUIRED = [
     ("README.md", "TODO(evidence)", "honest placeholders present"),
     (
         "docs/submission.md",
-        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 154 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.",
+        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 155 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.",
         "HOME-134 §4 exact claim sentence (submission sheet)",
     ),
     (

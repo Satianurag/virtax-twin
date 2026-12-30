@@ -149,7 +149,7 @@ the same profile from `scenario/ground_truth.json` (`profiles.dvwa-beacon`).
   `proof` and passes on the unpatched twin; the original remains compromised and untouched (API/events
   + probe). **Measured N=20 on twin-b EFI (`results/boxd/remediation.csv`): 20/20 differential**
   (`beacon_absent_app_200` vs `beacon_present_app_200`), **20/20 original untouched**, **20/20
-  rollback**; patch sha `f3a29741…` (historical) / `dc0ebe46…` (2026-12-30). **Cold-boot clean-memory
+  rollback**; historical N=20 remediation patch sha `f3a29741…` / cold-boot N=20 `dc0ebe46…` (2026-12-30) / incident runs `996fb589…`. **Cold-boot clean-memory
   proof (default, 2026-12-30, `results/boxd/hardening/cold_boot/`): N=20 on twin-b EFI, 20/20 pass** —
   the patch script stops the beacon, zeros/removes the beacon files and logs, removes journal files
   containing beacon strings, restarts journald and drops caches; a random `TWIN_COLD_MARKER_<32hex>`
@@ -161,8 +161,13 @@ the same profile from `scenario/ground_truth.json` (`profiles.dvwa-beacon`).
   100–109), marker occurrences 0 and prefix 0 20/20, hash in==out 20/20, boot_id changed 20/20;
   trial duration 105–117 s (median 112 s). Warm reboot is an **opt-in diagnostic**
   (`--warm-reboot-diagnostic`), never a pass gate: freed-page/slab copies of the beacon protocol line
-  can survive a warm reboot (P1 1 rule hit / 4 offsets then 0 after reboot, N=1; incident 1 rule hit /
-  1–2 offsets after warm reboot, N=2). `twin remediate --yara-proof` runs the cold-boot proof by
+  can survive a warm reboot (P1 patched in-memory proof 1 rule hit / 4 offsets then 0 after
+  reboot 16,061 ms, N=1; incident runs with YARA proof: inc-2 1 rule hit / 12 string hits in patched
+  memory and 1 rule hit / 24 string hits after warm reboot 14,817 ms; quickstart inc-1 0/0 and
+  1 rule hit / 1 string hit after warm reboot 16,562 ms; inc-3 ran `--no-reboot-proof`, no YARA
+  proof; 2026-12-30 inc-4/inc-5 use the cold-boot gate: pre-fix 1 rule hit / 10,816 and 1 / 10,623
+  string hits, cold-boot dump 0 hits on YARA 4.6.0 and YARA-X 1.25.0, marker 0,
+  `warm_reboot_diagnostic=null`). `twin remediate --yara-proof` runs the cold-boot proof by
   default (`--no-reboot-proof` skips it); pass = probe differential + original untouched + rollback +
   cold-boot proof (probe patched, hash match, YARA 4.6.0 + YARA-X 1.25.0 clean, pslist beacon 0,
   marker zero, boot_id changed) (`results/boxd/p1-proof-summary.txt`, `results/boxd/p1-rbproof-summary.txt`).
@@ -269,8 +274,12 @@ committed). The case evidence written to `<case>/`: `ledger.jsonl`, `checkpoint.
   sockstat finding as measured and does not weaken the ground-truth predicate.
 - **Warm reboot is a diagnostic; the gate is a cold boot:** the beacon's protocol line survives in
   freed-page/slab copies after the process is killed and files removed; P1 saw 1 rule hit / 4 offsets
-  in-memory and 0 after reboot (N=1), incident runs saw 0 in-memory and 1 rule hit / 1–2 offsets after
-  a warm reboot (N=2). The cold-boot clean-memory proof (patched disk booted without a point on a
+  in-memory and 0 after reboot (N=1); incident runs with YARA proof: inc-2 1 rule hit / 12 string hits
+  in patched memory and 1 rule hit / 24 string hits after warm reboot (14,817 ms); quickstart inc-1
+  0/0 in patched memory and 1 rule hit / 1 string hit after warm reboot (16,562 ms); inc-3 ran
+  `--no-reboot-proof` (no YARA proof); 2026-12-30 inc-4/inc-5 use the cold-boot gate (pre-fix
+  1 rule hit / 10,816 and 1 / 10,623 string hits; cold-boot dump 0 hits on YARA 4.6.0 and YARA-X
+  1.25.0, marker 0, `warm_reboot_diagnostic=null`). The cold-boot clean-memory proof (patched disk booted without a point on a
   fresh network, fresh anonymous memory) shows 0 YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, pslist beacon
   0 and marker 0 in 20/20 runs on twin-b EFI; remediation passes on the probe differential, original
   untouched, rollback and cold-boot proof.

@@ -173,7 +173,7 @@ EOF
 
 The DVWA tarball sha256 is `83a79f2e…` and `mock_c2.py` is `1c2260bb…`
 (`scenario/ground_truth.json`). The beacon build is `gcc -static -O2`; its
-sha256 is recorded in the incident preflight (`scenario_beacon_sha_match`).
+sha256 is recorded in the incident preflight (`preflight.victim.scenario_beacon_sha_match`).
 
 ## 5. Serve image + seed on a public URL
 

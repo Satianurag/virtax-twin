@@ -60,7 +60,7 @@ pause/stop/unplug." Never "isolates the machine" or "stops lateral movement".
 2. **Inside the twin** (`vx machine exec`, control path not network): `getent hosts example.com`
    fails / `NXDOMAIN`; `curl -m 3 -sS http://1.1.1.1/` times out; `ip route` shows only the /32 and
    default via 10.64.0.1; the carried-over service still answers on `127.0.0.1` (memory continued).
-3. **Negative control:** a twin forked from the *same point* on its own network with
+3. **Negative control:** a twin forked from the *same point* on the mock-C2 network with
    `--egress eth0=all` reaches the internet (e.g. `curl -sS -m 5 https://example.com` → HTTP 200) —
    proving the failure in (2) is the egress policy, not a dead uplink. If boxd has no outbound
    internet, use a local canary on the control network.
@@ -84,7 +84,7 @@ three twins from it (create 114–258 ms): R1 on a fresh `p1-iso-<r>` network wi
 (3 attempts/run, 60 total, **0 answered**), R2 on `p1-open` with `--egress eth0=all` (6–7 attempts,
 123 total, **129 ACK lines** from the fork IP), R1b on `p1-open` with `--egress eth0=none` (6–7
 attempts, 122 total, **126 ACK lines**) — **20/20 differential**, `conntrack_method=flush`
-(`sudo conntrack -F`) every run, 20/20 runs left only the two base machines. On this cluster host
+(`sudo conntrack -F`) every run; each run captured a point and forked three twins (R1/R2/R1b ids in `results/boxd/replay.csv`). On this cluster host
 conntrack does not see guest→guest traffic (`conntrack -L`/`-D` filters fail on conntrack-tools
 1.4.8; `-F` works); the forks visibly inherit the original's `TIME_WAIT` sockets in `ss`. Details:
 `results/boxd/replay.csv`, `results/boxd/p1-scenario.json`.
@@ -237,6 +237,6 @@ Consequences for claims and ledger entries:
 - Measured `df -h /`, `vx cluster pool`, `vx node get` and RAM headroom: N=1 on twin-a in
   `evidence/p0/logs/pool-after-cleanup.txt` (48 GiB free after cleanup) and `results/boxd/hour0.log`;
   twin-b EFI P1 runs kept ≤ 4 EFI machines of 2 GiB at a time (victim + mock C2 + ≤ 3 forks; peak
-  ~12 GiB of 31 GiB), and after cleanup `vx machine list` = 2 base machines, 0 points, 1 network,
-  6 disks, pool 48 GiB free (`results/boxd/p1-cleanup.txt`); repeated-trial headroom measurements
+  ~12 GiB of 31 GiB), and after cleanup `results/boxd/p1-cleanup.txt` records final state 0
+  machines / 0 points / 0 disks / 0 networks, pool 48 GiB free; repeated-trial headroom measurements
   beyond that remain `TODO(evidence)` (T-F7).

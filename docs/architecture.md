@@ -12,8 +12,9 @@ Measured on boxd: P0 loop N=1 on `twin-a` OCI (2026-12-29, `evidence/p0/`); N=10
 N=20 acquisition/analysis on `twin-a` (`results/boxd/summary.md`, analysis ground truth 15/20 due to
 timing-sensitive `linux.sockstat`); N=20 branching replay (20/20), N=20 containment (20/20) and
 N=20 remediation proof (20/20) on `twin-b` EFI Debian 13 (`results/boxd/{replay,containment,remediation}.csv`);
-one-command `twin incident` runs on `twin-b` EFI (`results/boxd/incident/`). OCI image packaging,
-public CI URL and the demo video remain `TODO(evidence)`.
+one-command `twin incident` runs on `twin-b` EFI (`results/boxd/incident/`). OCI image packaging
+remains `TODO(evidence)`; the public CI run ([52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956))
+is green and the demo video is recorded ([docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4)).
 
 ## 1. The loop
 
@@ -68,7 +69,7 @@ tools on the boxd host (`twin-b`).
 | Acquisition (`twin-memcap` 1.0.0 full-zero + AVML 0.22.0 coverage mode) | `tools/twin-memcap/`, `src/coverage.rs` | **ran twin-memcap full-zero in-fork** on twin-a OCI (default `twin acquire --tool auto`: every byte of every System RAM range including zero pages, `coverage.json` manifest, N=20) and AVML 0.22.0 in-fork for cold-boot proof dumps on twin-b EFI (N=20) and `--tool avml` coverage mode (fails closed if an elided zero chunk changed before verification); OCI image packaging `TODO(evidence)` |
 | Analyst image (Volatility 3 2.28.2 + YARA 4.6.0 + YARA-X 1.25.0 + ISF) | planned OCI image | **ran `twin analyze` on the boxd host** (`twin-a` OCI: Vol3 2.28.2 + vol5.py + ISF + YARA; `twin-b` EFI: stock Vol3 2.28.2 + Debian dbgsym ISF `6.12.122+deb13-cloud-amd64.json` + YARA 4.6.0 + YARA-X 1.25.0, agreement required on the scenario rule/strings; isolated analyst OCI image `TODO(evidence)`) |
 | Packaging | OCI images + `twin` CLI + optional host/guest service (`cluster.toml`) | `TODO(evidence)`; no App manifest claim |
-| CI | `.github/workflows/ci.yml` | workflow committed; run URL `TODO(evidence)` |
+| CI | `.github/workflows/ci.yml` | workflow committed; latest run green: [run 52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956) |
 
 ## 3. Stage-by-stage contract
 
@@ -298,7 +299,7 @@ Evidence: `results/boxd/incident/`, `src/incident.rs`, `src/scenario.rs`.
 | Primitive | Removed / control | Expected failure (N=1 on twin-a; N=100/20 evidence program on twin-a; N=20 replay/containment/remediation on twin-b EFI) |
 |---|---|---|
 | Point + fork (memory CoW) | No point → no twin; fork on original network | No frozen state / twin reaches production peers |
-| Fresh network + per-device `--egress eth0=none` | Control twin R2 (`open-1`) with `--egress eth0=all` on its own network | R2 reaches internet / mock C2; R1 (`acq-1`) does not — **measured N=1** (`results/boxd/controls.log`) |
+| Fresh network + per-device `--egress eth0=none` | Control twin R2 (`open-1`) with `--egress eth0=all` on the mock-C2 network | R2 reaches internet / mock C2; R1 (`acq-1`) does not — **measured N=1** (`results/boxd/controls.log`) |
 | Separate network | R1b on the mock-C2 network with `--egress eth0=none` | R1b **still** reaches the mock C2 (egress rules are outbound-internet only) — **measured N=1** (`results/boxd/controls.log`) |
 | Live egress change | Containment on the original | outbound curl `blocked_timeout`, DNS `nxdomain`, original HTTP 200, running, same-network peer still reachable — **N=20 on twin-b EFI, 20/20** (`results/boxd/containment.csv`); `--isolate` unplug + restore — **N=20 on twin-a OCI** (`results/boxd/hardening/containment/containment_matrix.csv`) |
 | Branching replay | R1 vs R2 vs R1b from one point | R1 0 answered, R2 answered, R1b same-network answered — **N=20 on twin-b EFI, 20/20** (`results/boxd/replay.csv`) |
@@ -337,7 +338,7 @@ one-command loop is `src/incident.rs` (`twin incident --scenario dvwa-beacon --c
 EFI). Raw logs/CSVs under `results/boxd/`, raw P0 bundle under `evidence/p0/`. The clean-host
 rerun is done (wiped `twin-a` → verified 8-entry incident PASS in 21m59s on 2026-12-30; see
 `docs/fresh-host-quickstart.md`, `docs/quickstart-validation.md`, `results/boxd/quickstart.log`).
-Remaining `TODO(evidence)`: OCI image packaging, public CI URL, demo video. Keep secrets
+Remaining `TODO(evidence)`: OCI image packaging (public CI is green — run 52712915956 — and the demo video is recorded). Keep secrets
 (API key, tokens, signing key) out of every file.
 
 **EFI control channel (twin-b):** EFI machines have no virtax guest channel, so `src/guest.rs` uses

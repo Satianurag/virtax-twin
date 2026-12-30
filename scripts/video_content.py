@@ -20,7 +20,7 @@ CLAIM_SENTENCE = (
     "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, "
     "acquires and analyses memory inside it, replays the attack on branches, contains "
     "the original, proves the fix in a patched twin, and verifies the evidence offline; "
-    "as of 2026-12-30, our sweep of vendor documentation, release notes and 154 public "
+    "as of 2026-12-30, our sweep of vendor documentation, release notes and 155 public "
     "virtax repositories found no shipping product and no other public entry that "
     "performs all eight stages, though adjacent platforms and public virtax projects "
     "cover parts of the loop."
@@ -32,7 +32,7 @@ COMMIT = "dafd3fa"
 DATE = "2026-12-29/30 UTC"
 
 EVIDENCE_STRIP = (
-    "Evidence: results/boxd/ + results/boxd/hardening/ · hosts twin-a (OCI) + twin-b (EFI), "
+    "Evidence: results/boxd/ + results/boxd/hardening/ + results/prior-art/ · hosts twin-a (OCI) + twin-b (EFI), "
     "boxd 16 vCPU / 32 GiB, fra · stock virtax 0.1.26 · CPU steal 0.02% · controlled benign scenario · 2026-12-29/30"
 )
 
@@ -113,7 +113,7 @@ BEATS = [
                     "replay → contain/isolate → cold-boot proof → RFC 3161-anchored ledger + offline verify"
                 ),
                 "callout": (
-                    "as of 2026-12-30, our sweep of vendor docs, release notes and 154 public virtax repos "
+                    "as of 2026-12-30, our sweep of vendor docs, release notes and 155 public virtax repos "
                     "found no shipping product and no other public entry performing all eight stages"
                 ),
             },
@@ -208,7 +208,7 @@ BEATS = [
                     _term("out", "  isolation 100/100: DNS FAIL · TCP 1.1.1.1:80 FAIL · TCP 1.1.1.1:443 FAIL · local 200 OK"),
                     _term("out", "  vx machine get $TWIN → out: nothing"),
                     _term("ok", "  ✓ fresh dedicated network: members 1 · public ports 0 · gateway/peer/reverse probes FAIL"),
-                    _term("accent", "  negative control R2 on its own network, --egress eth0=all → reaches mock C2"),
+                    _term("accent", "  negative control R2 on the mock-C2 network, --egress eth0=all → reaches mock C2"),
                 ],
             },
         ],
@@ -294,7 +294,7 @@ BEATS = [
                     _term("ok", "    banner 20/20 · pslist 20/20 (77–78 rows) · bash 20/20 (7 rows)"),
                     _term("ok", "    malfind empty 20/20 · YARA 20/20 (1 rule hit, 48–121 string hits)"),
                     _term("warn", "    linux.sockstat 15/20 — timing-sensitive: beacon connect() cycles SYN_SENT → close"),
-                    _term("warn", "    2 runs showed CLOSE, 3 runs had no beacon socket at dump time; failed rows kept"),
+                    _term("warn", "    5 runs missed the SYN_SENT row (sockstat timing); failed rows kept"),
                     _term("out", "  malfind: 0 rows expected — userland beacon, recorded honestly"),
                 ],
             },
@@ -340,7 +340,7 @@ BEATS = [
                     _term("accent", "  same-network probe: egress rules are outbound-internet only"),
                     _term("accent", "  → a separate network is the isolation"),
                     _term("out", "  capture 6–13 ms · point ready 22–83 ms · fork 114–258 ms · fresh net members 1 / ports 0"),
-                    _term("key", "  differential 20/20 · 20/20 runs left only the 2 base machines"),
+                    _term("key", "  differential 20/20 · three twins per run from one point (R1/R2/R1b)"),
                 ],
             },
         ],

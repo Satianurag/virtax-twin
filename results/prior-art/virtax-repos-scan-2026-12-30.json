@@ -1,0 +1,1117 @@
+{
+  "scan": "GitHub repository search — virtax hackathon field scan",
+  "query": "virtax created:>2026-12-19",
+  "api_endpoint": "GET https://api.github.com/search/repositories",
+  "request_params": {
+    "q": "virtax created:>2026-12-19",
+    "per_page": 100,
+    "page": "1..n"
+  },
+  "started_utc": "2026-12-30T09:01:07Z",
+  "finished_utc": "2026-12-30T09:01:12Z",
+  "total_count": 155,
+  "incomplete_results": false,
+  "pages": [
+    {
+      "page": 1,
+      "items": 100,
+      "total_count": 155,
+      "incomplete_results": false
+    },
+    {
+      "page": 2,
+      "items": 55,
+      "total_count": 155,
+      "incomplete_results": false
+    }
+  ],
+  "items_returned": 155,
+  "note": "total_count is GitHub's count for the exact query at the recorded UTC time; items_returned is the number of repository objects fetched across pages (GitHub search returns at most 1000). Each repository records name (short name), full_name (owner/repo), created_at, description and html_url. Counts drift as repositories are created, renamed or deleted; re-run to refresh. The list includes this project's own repo (Satianurag/virtax-twin).",
+  "repositories": [
+    {
+      "name": "Virtax",
+      "full_name": "Modemola/Virtax",
+      "created_at": "2026-12-26T22:34:12Z",
+      "description": null,
+      "html_url": "https://github.com/Modemola/Virtax"
+    },
+    {
+      "name": "virtax-python-sdk",
+      "full_name": "revan997/virtax-python-sdk",
+      "created_at": "2026-12-21T20:20:34Z",
+      "description": "Python SDK for Virtax microVM platform — virtax holiday hackathon entry",
+      "html_url": "https://github.com/revan997/virtax-python-sdk"
+    },
+    {
+      "name": "virtax-dotnet",
+      "full_name": "efimov-agent/virtax-dotnet",
+      "created_at": "2026-12-28T15:32:36Z",
+      "description": ".NET client for the Virtax control API (gRPC): machines, exec, logs, files, points, fork, hibernate",
+      "html_url": "https://github.com/efimov-agent/virtax-dotnet"
+    },
+    {
+      "name": "virtax-cut",
+      "full_name": "Automationbot24x7/virtax-cut",
+      "created_at": "2026-12-29T19:20:10Z",
+      "description": "Fork a live virtax cluster with packets in flight. Replay a Memcached race in either order, even after the clients exit.",
+      "html_url": "https://github.com/Automationbot24x7/virtax-cut"
+    },
+    {
+      "name": "forkdiff-virtax",
+      "full_name": "Eren-dotcom/forkdiff-virtax",
+      "created_at": "2026-12-27T10:12:07Z",
+      "description": "ForkDiff same-Point HTTP regression diffing on virtax microVMs",
+      "html_url": "https://github.com/Eren-dotcom/forkdiff-virtax"
+    },
+    {
+      "name": "afterpoint-virtax",
+      "full_name": "CallumMales11/afterpoint-virtax",
+      "created_at": "2026-12-29T10:26:34Z",
+      "description": "Reproducible Virtax workspace recovery protocol and evidence console",
+      "html_url": "https://github.com/CallumMales11/afterpoint-virtax"
+    },
+    {
+      "name": "virtax-fieldkit",
+      "full_name": "Dewforest/virtax-fieldkit",
+      "created_at": "2026-12-27T14:20:39Z",
+      "description": "Read-only Virtax allocation metering with verifiable event history and explicit gaps.",
+      "html_url": "https://github.com/Dewforest/virtax-fieldkit"
+    },
+    {
+      "name": "agenttaint-virtax",
+      "full_name": "Marouane2005/agenttaint-virtax",
+      "created_at": "2026-12-29T21:05:41Z",
+      "description": null,
+      "html_url": "https://github.com/Marouane2005/agenttaint-virtax"
+    },
+    {
+      "name": "virtax-csi",
+      "full_name": "Alafedoyinsola/virtax-csi",
+      "created_at": "2026-12-26T10:30:57Z",
+      "description": "Kubernetes volumes on virtax disks: a CSI driver (work in progress)",
+      "html_url": "https://github.com/Alafedoyinsola/virtax-csi"
+    },
+    {
+      "name": "virtax-gpu",
+      "full_name": "wezn/virtax-gpu",
+      "created_at": "2026-12-26T15:31:14Z",
+      "description": "Virtax GPU virtualization and forkable GPU state on ARM64",
+      "html_url": "https://github.com/wezn/virtax-gpu"
+    },
+    {
+      "name": "cubiczan-virtax-sandbox",
+      "full_name": "Cubiczan/cubiczan-virtax-sandbox",
+      "created_at": "2026-12-26T15:06:13Z",
+      "description": "Governed AI-agent sandbox orchestrator built on Virtax (Virtax Holiday Hackathon)",
+      "html_url": "https://github.com/Cubiczan/cubiczan-virtax-sandbox"
+    },
+    {
+      "name": "virtax-sandbox",
+      "full_name": "ahnjongara/virtax-sandbox",
+      "created_at": "2026-12-29T18:09:53Z",
+      "description": "Ephemeral microVM sandboxes for AI agents on virtax: per-session TTL, snapshot/restore, and usage metering. Virtax Holiday Hackathon entry by team Salasa.",
+      "html_url": "https://github.com/ahnjongara/virtax-sandbox"
+    },
+    {
+      "name": "hackmasters-virtax",
+      "full_name": "brianobot/hackmasters-virtax",
+      "created_at": "2026-12-28T20:53:49Z",
+      "description": "Repository Containing Experimentation and Hackathon during the Virtax and Boxd Hackathon",
+      "html_url": "https://github.com/brianobot/hackmasters-virtax"
+    },
+    {
+      "name": "virtax-twin",
+      "full_name": "Satianurag/virtax-twin",
+      "created_at": "2026-12-30T04:45:46Z",
+      "description": "Virtax Twin — live incident twin on stock virtax 0.1.26: point -> egress-isolated fork -> in-fork memory acquisition -> Volatility 3/YARA -> branching replay -> containment -> remediation proof -> hash-chained Ed25519 ledger (agentless on the original; acquisition runs inside the fork). Hackathon entry.",
+      "html_url": "https://github.com/Satianurag/virtax-twin"
+    },
+    {
+      "name": "virtax-meter",
+      "full_name": "SCDO-MEL/virtax-meter",
+      "created_at": "2026-12-26T08:22:59Z",
+      "description": "Per-microVM eBPF metering, lineage-accurate billing, and zero-decryption egress audit for Virtax",
+      "html_url": "https://github.com/SCDO-MEL/virtax-meter"
+    },
+    {
+      "name": "vxsandbox",
+      "full_name": "breakneo/vxsandbox",
+      "created_at": "2026-12-24T14:52:18Z",
+      "description": "Five-layer Linux VMM process jailer for virtax (boxd-sh/virtax) — Apache-2.0",
+      "html_url": "https://github.com/breakneo/vxsandbox"
+    },
+    {
+      "name": "forkrace-virtax",
+      "full_name": "agungvg/forkrace-virtax",
+      "created_at": "2026-12-26T06:31:22Z",
+      "description": "ForkRace: fork a running Virtax machine, race N agent strategies, keep the winner. + vx doctor preflight.",
+      "html_url": "https://github.com/agungvg/forkrace-virtax"
+    },
+    {
+      "name": "virtax-lab",
+      "full_name": "skillmerc/virtax-lab",
+      "created_at": "2026-12-30T01:22:23Z",
+      "description": "Work in progress on virtax. Made by SKILLMERC.",
+      "html_url": "https://github.com/skillmerc/virtax-lab"
+    },
+    {
+      "name": "virtax-pointtree",
+      "full_name": "zuhalsicim/virtax-pointtree",
+      "created_at": "2026-12-26T11:57:52Z",
+      "description": "Speculative Memory-CoW Parallel Agent Sandbox & Sub-Second O(log N) Live-Memory Regression Bisector built on Virtax 0.1.21",
+      "html_url": "https://github.com/zuhalsicim/virtax-pointtree"
+    },
+    {
+      "name": "forklab-virtax",
+      "full_name": "senzybiggy/forklab-virtax",
+      "created_at": "2026-12-25T18:12:11Z",
+      "description": "ForkLab — incident rehearsals on Virtax: fork a running machine, break the copies, prove invariants, promote only what passes.",
+      "html_url": "https://github.com/senzybiggy/forklab-virtax"
+    },
+    {
+      "name": "virtax-pool",
+      "full_name": "SCDO-MEL/virtax-pool",
+      "created_at": "2026-12-28T05:55:51Z",
+      "description": "A warm pool of virtax microVMs: forked from one point, handed out in ~0.3 s, replaced clean",
+      "html_url": "https://github.com/SCDO-MEL/virtax-pool"
+    },
+    {
+      "name": "virtax-rewind",
+      "full_name": "iamrobertmoore/virtax-rewind",
+      "created_at": "2026-12-28T18:26:23Z",
+      "description": "Rewind for virtax: put a running microVM back to its latest point in place, in milliseconds. Built on virtax v0.1.25.",
+      "html_url": "https://github.com/iamrobertmoore/virtax-rewind"
+    },
+    {
+      "name": "virtax-fold",
+      "full_name": "akhilgurrala1-hub/virtax-fold",
+      "created_at": "2026-12-26T03:00:50Z",
+      "description": "Fold: running Virtax machines that hold the same memory share one copy of it again",
+      "html_url": "https://github.com/akhilgurrala1-hub/virtax-fold"
+    },
+    {
+      "name": "virtax-hostmeter",
+      "full_name": "mdsraihaniqbal1999/virtax-hostmeter",
+      "created_at": "2026-12-27T09:55:34Z",
+      "description": null,
+      "html_url": "https://github.com/mdsraihaniqbal1999/virtax-hostmeter"
+    },
+    {
+      "name": "virtax-repack",
+      "full_name": "markmdev/virtax-repack",
+      "created_at": "2026-12-29T14:51:15Z",
+      "description": "Repack: offline snapshot chain compaction and storage reclamation for Virtax microVMs (Virtax Holiday Hackathon)",
+      "html_url": "https://github.com/markmdev/virtax-repack"
+    },
+    {
+      "name": "virtax-declarative",
+      "full_name": "rafaelqas/virtax-declarative",
+      "created_at": "2026-12-29T00:25:16Z",
+      "description": "OpenTofu and Terraform provider for Virtax machines, Points and live forks",
+      "html_url": "https://github.com/rafaelqas/virtax-declarative"
+    },
+    {
+      "name": "virtax-sentry",
+      "full_name": "shiran-yu/virtax-sentry",
+      "created_at": "2026-12-25T22:29:00Z",
+      "description": "Egress by name and one byte budget for a virtax machine and all its forks, enforced in eBPF",
+      "html_url": "https://github.com/shiran-yu/virtax-sentry"
+    },
+    {
+      "name": "virtax-lab",
+      "full_name": "Ramy888/virtax-lab",
+      "created_at": "2026-12-27T14:10:07Z",
+      "description": "Experiments on virtax machines, on GitHub's free runners",
+      "html_url": "https://github.com/Ramy888/virtax-lab"
+    },
+    {
+      "name": "virtax-runner-test",
+      "full_name": "dr4ken-soul/virtax-runner-test",
+      "created_at": "2026-12-28T20:30:42Z",
+      "description": null,
+      "html_url": "https://github.com/dr4ken-soul/virtax-runner-test"
+    },
+    {
+      "name": "offshoot",
+      "full_name": "beyond-vibe/offshoot",
+      "created_at": "2026-12-24T02:44:42Z",
+      "description": "Fork a running Postgres into an isolated, writable branch on virtax (virtax Holiday Hackathon 2026)",
+      "html_url": "https://github.com/beyond-vibe/offshoot"
+    },
+    {
+      "name": "virtax-pulse",
+      "full_name": "AshunFeiyu/virtax-pulse",
+      "created_at": "2026-12-25T06:06:22Z",
+      "description": "Zero-intrusion CO-RE BTF eBPF metering, CoW Point lineage attribution, and Machine/Hibernate + Host --wakes circuit-breaker for Virtax 0.1.19",
+      "html_url": "https://github.com/AshunFeiyu/virtax-pulse"
+    },
+    {
+      "name": "virtax-probe",
+      "full_name": "lumuti118/virtax-probe",
+      "created_at": "2026-12-26T12:05:31Z",
+      "description": null,
+      "html_url": "https://github.com/lumuti118/virtax-probe"
+    },
+    {
+      "name": "virtax-hackathon",
+      "full_name": "Patricio1981/virtax-hackathon",
+      "created_at": "2026-12-23T00:29:17Z",
+      "description": "Copy a running group of virtax machines at one instant, without cutting their connections, and test what each copy lost",
+      "html_url": "https://github.com/Patricio1981/virtax-hackathon"
+    },
+    {
+      "name": "virtax-go",
+      "full_name": "backburner036-prog/virtax-go",
+      "created_at": "2026-12-26T01:17:37Z",
+      "description": "Go SDK for virtax — fast microVMs under one API (virtax Holiday Hackathon entry)",
+      "html_url": "https://github.com/backburner036-prog/virtax-go"
+    },
+    {
+      "name": "virtax-h",
+      "full_name": "toufiqfarhan0/virtax-h",
+      "created_at": "2026-12-25T02:42:58Z",
+      "description": null,
+      "html_url": "https://github.com/toufiqfarhan0/virtax-h"
+    },
+    {
+      "name": "virtax-hackathon",
+      "full_name": "nikolas-sapa/virtax-hackathon",
+      "created_at": "2026-12-22T14:39:54Z",
+      "description": "Undo for AI agents: when a guess was wrong, every running virtax machine that could have heard of it goes back, memory included. The others keep running.",
+      "html_url": "https://github.com/nikolas-sapa/virtax-hackathon"
+    },
+    {
+      "name": "virtax-meter",
+      "full_name": "Ilhamzjr/virtax-meter",
+      "created_at": "2026-12-29T19:14:43Z",
+      "description": "Usage metering, per-tenant billing and idle hibernation for virtax clusters. Pure stdlib.",
+      "html_url": "https://github.com/Ilhamzjr/virtax-meter"
+    },
+    {
+      "name": "parallax-virtax",
+      "full_name": "johaankjis/parallax-virtax",
+      "created_at": "2026-12-29T16:46:32Z",
+      "description": "Fork your infrastructure, not just your code. State-preserving branching of live distributed systems powered by Virtax, Rust, eBPF and TypeScript. Validated with 20 consecutive four-machine PostgreSQL forks. Copy",
+      "html_url": "https://github.com/johaankjis/parallax-virtax"
+    },
+    {
+      "name": "virtax-entry",
+      "full_name": "foggysteam/virtax-entry",
+      "created_at": "2026-12-27T11:02:08Z",
+      "description": "transplant: moves a running Docker container into a virtax microVM without stopping it, with its memory and open connections. Then fork it, put it to sleep, take it back.",
+      "html_url": "https://github.com/foggysteam/virtax-entry"
+    },
+    {
+      "name": "virtex-agent",
+      "full_name": "nightloom-dev/virtex-agent",
+      "created_at": "2026-12-23T20:35:35Z",
+      "description": "Lazarus: virtax Holiday Hackathon",
+      "html_url": "https://github.com/nightloom-dev/virtex-agent"
+    },
+    {
+      "name": "virtax-keygate",
+      "full_name": "bO-05/virtax-keygate",
+      "created_at": "2026-12-26T04:04:38Z",
+      "description": "Secrets gateway host service for virtax: dummy tokens bound to machine identity, fork-safe credential renewal",
+      "html_url": "https://github.com/bO-05/virtax-keygate"
+    },
+    {
+      "name": "virtax-rewind",
+      "full_name": "0Smallcat0/virtax-rewind",
+      "created_at": "2026-12-28T08:46:13Z",
+      "description": "Rewind in place for Virtax: takes a running machine back to a captured point of its disks, memory and programs, with the same id, address, ports and VMM process.",
+      "html_url": "https://github.com/0Smallcat0/virtax-rewind"
+    },
+    {
+      "name": "warmfork",
+      "full_name": "bejenaru1/warmfork",
+      "created_at": "2026-12-24T10:15:14Z",
+      "description": "Kubernetes nodes that are forked, not booted, on virtax. Virtax holiday hackathon 2026.",
+      "html_url": "https://github.com/bejenaru1/warmfork"
+    },
+    {
+      "name": "underglass",
+      "full_name": "caelum0x/underglass",
+      "created_at": "2026-12-25T02:12:55Z",
+      "description": "Reads running virtax machines from outside",
+      "html_url": "https://github.com/caelum0x/underglass"
+    },
+    {
+      "name": "virtax-canonical-boundary",
+      "full_name": "jin0502/virtax-canonical-boundary",
+      "created_at": "2026-12-28T04:49:06Z",
+      "description": null,
+      "html_url": "https://github.com/jin0502/virtax-canonical-boundary"
+    },
+    {
+      "name": "terraform-provider-virtax",
+      "full_name": "munirlv1/terraform-provider-virtax",
+      "created_at": "2026-12-27T05:52:30Z",
+      "description": "Terraform provider for virtax resources: machines, networks, disks, points, hosts, public ports, secrets, SSH keys",
+      "html_url": "https://github.com/munirlv1/terraform-provider-virtax"
+    },
+    {
+      "name": "virtax-pulse",
+      "full_name": "kittenlabsxrm-web/virtax-pulse",
+      "created_at": "2026-12-26T06:14:18Z",
+      "description": "Host IMDSv2 service, Guest lifecycle-hook agent, Prometheus exporter, metering ledger, and fork orchestrator for Virtax",
+      "html_url": "https://github.com/kittenlabsxrm-web/virtax-pulse"
+    },
+    {
+      "name": "virtax-blueprint",
+      "full_name": "mikeseun/virtax-blueprint",
+      "created_at": "2026-12-26T09:04:21Z",
+      "description": null,
+      "html_url": "https://github.com/mikeseun/virtax-blueprint"
+    },
+    {
+      "name": "headstart",
+      "full_name": "SaltyTaro/headstart",
+      "created_at": "2026-12-29T09:41:49Z",
+      "description": "virtax machines that start before their memory has arrived. An entry to the virtax holiday hackathon.",
+      "html_url": "https://github.com/SaltyTaro/headstart"
+    },
+    {
+      "name": "rewind-virtax",
+      "full_name": "khsbory/rewind-virtax",
+      "created_at": "2026-12-22T22:04:17Z",
+      "description": "Rewind: capture a running workload on Virtax, try competing repairs from the same memory point, and keep the one that passes.",
+      "html_url": "https://github.com/khsbory/rewind-virtax"
+    },
+    {
+      "name": "virtax-hackathon",
+      "full_name": "agadape/virtax-hackathon",
+      "created_at": "2026-12-22T13:40:00Z",
+      "description": "Gives copies of a running virtax machine their own random state",
+      "html_url": "https://github.com/agadape/virtax-hackathon"
+    },
+    {
+      "name": "virtax-python",
+      "full_name": "tejas0111/virtax-python",
+      "created_at": "2026-12-22T19:38:49Z",
+      "description": null,
+      "html_url": "https://github.com/tejas0111/virtax-python"
+    },
+    {
+      "name": "virtax-ci-test",
+      "full_name": "raj921/virtax-ci-test",
+      "created_at": "2026-12-22T09:58:51Z",
+      "description": "Does virtax run on a GitHub-hosted runner?",
+      "html_url": "https://github.com/raj921/virtax-ci-test"
+    },
+    {
+      "name": "virtax-restore-drill",
+      "full_name": "maziazi-labs/virtax-restore-drill",
+      "created_at": "2026-12-25T03:26:33Z",
+      "description": "Shows that a ready virtax point may not start, on real virtax in CI. First step of a restore drill.",
+      "html_url": "https://github.com/maziazi-labs/virtax-restore-drill"
+    },
+    {
+      "name": "virtax-perf-arena",
+      "full_name": "jollyroger1480/virtax-perf-arena",
+      "created_at": "2026-12-25T18:57:40Z",
+      "description": "CoW microVM patch evaluation arena and timing-variance benchmark for Virtax",
+      "html_url": "https://github.com/jollyroger1480/virtax-perf-arena"
+    },
+    {
+      "name": "cockroach-virtax-sandbox",
+      "full_name": "usmanbalouch2762/cockroach-virtax-sandbox",
+      "created_at": "2026-12-27T12:49:16Z",
+      "description": "Cockroach MiniBot — lightweight WhatsApp bot",
+      "html_url": "https://github.com/usmanbalouch2762/cockroach-virtax-sandbox"
+    },
+    {
+      "name": "virtax-holiday-hackathon-2026-2027",
+      "full_name": "hibi89/virtax-holiday-hackathon-2026-2027",
+      "created_at": "2026-12-27T06:49:44Z",
+      "description": "LOWTIDE | Review preview network leases by ID, block stale cleanup plans and verify the surviving networks on virtax.",
+      "html_url": "https://github.com/hibi89/virtax-holiday-hackathon-2026-2027"
+    },
+    {
+      "name": "control-plane-plugins-for-virtax",
+      "full_name": "Zeddli/control-plane-plugins-for-virtax",
+      "created_at": "2026-12-29T07:42:05Z",
+      "description": null,
+      "html_url": "https://github.com/Zeddli/control-plane-plugins-for-virtax"
+    },
+    {
+      "name": "vessi",
+      "full_name": "Emmo00/vessi",
+      "created_at": "2026-12-27T23:35:18Z",
+      "description": "Kubernetes pods built on virtax",
+      "html_url": "https://github.com/Emmo00/vessi"
+    },
+    {
+      "name": "ferry",
+      "full_name": "iftikar0016/ferry",
+      "created_at": "2026-12-25T11:20:01Z",
+      "description": "A running virtax machine becomes a link",
+      "html_url": "https://github.com/iftikar0016/ferry"
+    },
+    {
+      "name": "vx-karpenter",
+      "full_name": "AryanMashalkar/vx-karpenter",
+      "created_at": "2026-12-24T05:25:04Z",
+      "description": "Kubernetes nodes restored from virtax points",
+      "html_url": "https://github.com/AryanMashalkar/vx-karpenter"
+    },
+    {
+      "name": "virtax-merge-feasibility",
+      "full_name": "Dad872/virtax-merge-feasibility",
+      "created_at": "2026-12-26T02:44:30Z",
+      "description": null,
+      "html_url": "https://github.com/Dad872/virtax-merge-feasibility"
+    },
+    {
+      "name": "virtax-smoke-test",
+      "full_name": "StephenSook/virtax-smoke-test",
+      "created_at": "2026-12-22T20:52:00Z",
+      "description": "A smoke test of virtax on one empty Linux server",
+      "html_url": "https://github.com/StephenSook/virtax-smoke-test"
+    },
+    {
+      "name": "terraform-provider-virtaxinstall",
+      "full_name": "boxd-sh/terraform-provider-virtaxinstall",
+      "created_at": "2026-12-22T16:51:59Z",
+      "description": "Terraform provider for the Virtax installer: write the cluster file from the stack that makes your servers",
+      "html_url": "https://github.com/boxd-sh/terraform-provider-virtaxinstall"
+    },
+    {
+      "name": "warmbranch",
+      "full_name": "itsolaph/warmbranch",
+      "created_at": "2026-12-23T09:13:05Z",
+      "description": "Memory-preserving PostgreSQL branching on Virtax",
+      "html_url": "https://github.com/itsolaph/warmbranch"
+    },
+    {
+      "name": "virtax-miniapp-scan",
+      "full_name": "mohammad-modares/virtax-miniapp-scan",
+      "created_at": "2026-12-27T10:51:37Z",
+      "description": "Isolated Telegram Mini App trust scan in a disposable virtax microVM",
+      "html_url": "https://github.com/mohammad-modares/virtax-miniapp-scan"
+    },
+    {
+      "name": "virtax-actions-probe",
+      "full_name": "lalangweb3/virtax-actions-probe",
+      "created_at": "2026-12-27T13:55:08Z",
+      "description": "Probe: virtax single-node on free GitHub Actions runner (KVM, kernel>=6.17)",
+      "html_url": "https://github.com/lalangweb3/virtax-actions-probe"
+    },
+    {
+      "name": "virtax-holiday-hackathon-2026",
+      "full_name": "nifoche/virtax-holiday-hackathon-2026",
+      "created_at": "2026-12-28T02:31:55Z",
+      "description": "virtax Holiday Hackathon project and timeline",
+      "html_url": "https://github.com/nifoche/virtax-holiday-hackathon-2026"
+    },
+    {
+      "name": "unrun",
+      "full_name": "victorjayeoba/unrun",
+      "created_at": "2026-12-28T16:14:25Z",
+      "description": "Undo for Jupyter notebooks, on virtax snapshots",
+      "html_url": "https://github.com/victorjayeoba/unrun"
+    },
+    {
+      "name": "ballast",
+      "full_name": "norchan/ballast",
+      "created_at": "2026-12-29T16:09:46Z",
+      "description": "Append-capable storage backend for virtax bucket pools",
+      "html_url": "https://github.com/norchan/ballast"
+    },
+    {
+      "name": "holdfast",
+      "full_name": "GGGODLIN/holdfast",
+      "created_at": "2026-12-23T06:19:39Z",
+      "description": "Idle virtax machines go to sleep. Their TCP connections do not notice.",
+      "html_url": "https://github.com/GGGODLIN/holdfast"
+    },
+    {
+      "name": "labfork",
+      "full_name": "lucab85/labfork",
+      "created_at": "2026-12-24T22:18:04Z",
+      "description": "Fork and reset multi-node Kubernetes labs on Virtax points",
+      "html_url": "https://github.com/lucab85/labfork"
+    },
+    {
+      "name": "earlyriser",
+      "full_name": "edycutjong/earlyriser",
+      "created_at": "2026-12-24T19:08:03Z",
+      "description": "🌅 Lets a sleeping virtax machine answer before its memory has arrived: 17 patches to virtax's host module, storage server and worker",
+      "html_url": "https://github.com/edycutjong/earlyriser"
+    },
+    {
+      "name": "branchdb",
+      "full_name": "sajadxdp0/branchdb",
+      "created_at": "2026-12-22T13:41:37Z",
+      "description": "Private copy-on-write PostgreSQL branches on Virtax",
+      "html_url": "https://github.com/sajadxdp0/branchdb"
+    },
+    {
+      "name": "forkbox",
+      "full_name": "zfamsz/forkbox",
+      "created_at": "2026-12-26T20:52:55Z",
+      "description": "Disposable dev sandboxes on Virtax: fork, hibernate, wake, roll back",
+      "html_url": "https://github.com/zfamsz/forkbox"
+    },
+    {
+      "name": "sandbar",
+      "full_name": "amit-ksh/sandbar",
+      "created_at": "2026-12-30T06:03:59Z",
+      "description": "E2B's sandbox API on your own virtax cluster",
+      "html_url": "https://github.com/amit-ksh/sandbar"
+    },
+    {
+      "name": "openvault",
+      "full_name": "anandh8x/openvault",
+      "created_at": "2026-12-29T06:48:43Z",
+      "description": "Off-cluster encrypted deduplicated VM backups, cross-cluster disaster recovery, and read-only dead-VM rescue for Virtax (solves boxd-sh/virtax#2391).",
+      "html_url": "https://github.com/anandh8x/openvault"
+    },
+    {
+      "name": "checkpoint-agent",
+      "full_name": "Ghost-Quantum/checkpoint-agent",
+      "created_at": "2026-12-26T16:57:21Z",
+      "description": "Safe execution for AI agents on virtax points: checkpoint, verify, rollback, fork-and-race. Virtax holiday hackathon entry by GHOST CORP QUANTUM.",
+      "html_url": "https://github.com/Ghost-Quantum/checkpoint-agent"
+    },
+    {
+      "name": "vx-pack",
+      "full_name": "koredeve/vx-pack",
+      "created_at": "2026-12-26T13:45:24Z",
+      "description": "CoW-Memory Affinity Placement, Selective Point Pinning & Live Defragmenter for Virtax",
+      "html_url": "https://github.com/koredeve/vx-pack"
+    },
+    {
+      "name": "branchbox",
+      "full_name": "gyubinh001/branchbox",
+      "created_at": "2026-12-26T04:46:36Z",
+      "description": "Branchable, transactional sandboxes for AI agents on Virtax — hackathon entry",
+      "html_url": "https://github.com/gyubinh001/branchbox"
+    },
+    {
+      "name": "fission",
+      "full_name": "sameerbandaru/fission",
+      "created_at": "2026-12-28T10:23:07Z",
+      "description": "FISSION: cooperative distributed execution branching for PostgreSQL on Virtax microVMs",
+      "html_url": "https://github.com/sameerbandaru/fission"
+    },
+    {
+      "name": "darwin",
+      "full_name": "0xrard/darwin",
+      "created_at": "2026-12-29T21:10:07Z",
+      "description": "An evolutionary execution runtime for living machines. Powered by Virtax.",
+      "html_url": "https://github.com/0xrard/darwin"
+    },
+    {
+      "name": "RewindLens",
+      "full_name": "alexandrubala/RewindLens",
+      "created_at": "2026-12-26T11:58:59Z",
+      "description": "Causal incident debugging through live-state snapshots and isolated Virtax microVM forks.",
+      "html_url": "https://github.com/alexandrubala/RewindLens"
+    },
+    {
+      "name": "uchron",
+      "full_name": "Shenhan01-sys/uchron",
+      "created_at": "2026-12-24T18:21:01Z",
+      "description": "Patch today, effective before the break-in",
+      "html_url": "https://github.com/Shenhan01-sys/uchron"
+    },
+    {
+      "name": "awayctl",
+      "full_name": "Alvinagustus/awayctl",
+      "created_at": "2026-12-26T11:30:59Z",
+      "description": "Live /dev/virtax-control CLI and additive ABI v2 virtax_host.ko patch (v0.1.25): zero-drain keep tuning, CoW attribution, and tiered noisy-neighbor eviction isolation.",
+      "html_url": "https://github.com/Alvinagustus/awayctl"
+    },
+    {
+      "name": "touchdown",
+      "full_name": "Pavilion-devs/touchdown",
+      "created_at": "2026-12-27T01:00:30Z",
+      "description": "Moves a live Linux server into Virtax while it keeps working",
+      "html_url": "https://github.com/Pavilion-devs/touchdown"
+    },
+    {
+      "name": "forkmount",
+      "full_name": "ZonaHu/forkmount",
+      "created_at": "2026-12-27T02:32:44Z",
+      "description": "A shared folder for virtax machines that forks when a machine is forked",
+      "html_url": "https://github.com/ZonaHu/forkmount"
+    },
+    {
+      "name": "forkyard",
+      "full_name": "0x65dead/forkyard",
+      "created_at": "2026-12-21T23:37:01Z",
+      "description": "Fork a running app with its database copied. Preview environments on virtax.",
+      "html_url": "https://github.com/0x65dead/forkyard"
+    },
+    {
+      "name": "counterpoint",
+      "full_name": "r0ebn/counterpoint",
+      "created_at": "2026-12-26T05:55:08Z",
+      "description": "Safe counterfactual forks on Virtax. Paired fork estimator with a WhoIs secrets layer.",
+      "html_url": "https://github.com/r0ebn/counterpoint"
+    },
+    {
+      "name": "vxsandbox",
+      "full_name": "Misterram143s/vxsandbox",
+      "created_at": "2026-12-29T14:13:26Z",
+      "description": "A warm pool of virtax machines that hands one to each task",
+      "html_url": "https://github.com/Misterram143s/vxsandbox"
+    },
+    {
+      "name": "nine-lives",
+      "full_name": "LSUDOKO/nine-lives",
+      "created_at": "2026-12-26T20:37:20Z",
+      "description": "A running virtax machine that survives kill -9 of its own monitor",
+      "html_url": "https://github.com/LSUDOKO/nine-lives"
+    },
+    {
+      "name": "aegis-vx",
+      "full_name": "rainman456/aegis-vx",
+      "created_at": "2026-12-24T14:35:45Z",
+      "description": "Aegis-VX: self-healing checkpoint failover and eBPF flight recorder for virtax microVMs",
+      "html_url": "https://github.com/rainman456/aegis-vx"
+    },
+    {
+      "name": "snapreacher",
+      "full_name": "Lambersonistaken/snapreacher",
+      "created_at": "2026-12-24T23:04:22Z",
+      "description": "Restart an AI agent from any step: time-travel debugging on Virtax",
+      "html_url": "https://github.com/Lambersonistaken/snapreacher"
+    },
+    {
+      "name": "parallax",
+      "full_name": "Sohamkhrt/parallax",
+      "created_at": "2026-12-25T07:50:54Z",
+      "description": "A livestream where any viewer can grab the controller. Built on virtax.",
+      "html_url": "https://github.com/Sohamkhrt/parallax"
+    },
+    {
+      "name": "vxlet",
+      "full_name": "Manuel-dev01/vxlet",
+      "created_at": "2026-12-22T21:28:52Z",
+      "description": "Kubernetes where every pod is a virtax machine, and scaling out is a fork",
+      "html_url": "https://github.com/Manuel-dev01/vxlet"
+    },
+    {
+      "name": "planarian",
+      "full_name": "KamyarTaher/planarian",
+      "created_at": "2026-12-29T15:33:02Z",
+      "description": "Split a running Valkey shard by forking its Virtax machine. Both copies keep serving.",
+      "html_url": "https://github.com/KamyarTaher/planarian"
+    },
+    {
+      "name": "splitbrain",
+      "full_name": "satanrayshe/splitbrain",
+      "created_at": "2026-12-25T13:27:21Z",
+      "description": "Fork a whole running cluster on virtax microVMs and give every copy a different failure. First target: Redis Sentinel.",
+      "html_url": "https://github.com/satanrayshe/splitbrain"
+    },
+    {
+      "name": "forkline",
+      "full_name": "boothlord/forkline",
+      "created_at": "2026-12-26T07:50:54Z",
+      "description": "Branching runtime for AI agents on Virtax: fork a live machine, try strategies in parallel, promote the winner",
+      "html_url": "https://github.com/boothlord/forkline"
+    },
+    {
+      "name": "mayfly",
+      "full_name": "Sauer-gao/mayfly",
+      "created_at": "2026-12-25T17:02:19Z",
+      "description": "A Lambda-compatible endpoint on virtax in which every request gets a machine of its own",
+      "html_url": "https://github.com/Sauer-gao/mayfly"
+    },
+    {
+      "name": "selfsame",
+      "full_name": "Paulos-ui/selfsame",
+      "created_at": "2026-12-26T00:24:24Z",
+      "description": "Finds the random values a cloned virtual machine repeats from its source. Built on virtax.",
+      "html_url": "https://github.com/Paulos-ui/selfsame"
+    },
+    {
+      "name": "receipt-drill",
+      "full_name": "dc-infosec/receipt-drill",
+      "created_at": "2026-12-27T06:57:08Z",
+      "description": "Reproduce a lost reservation with live Virtax Points and five cold boots. Verify the evidence offline.",
+      "html_url": "https://github.com/dc-infosec/receipt-drill"
+    },
+    {
+      "name": "shade",
+      "full_name": "whp-wessel/shade",
+      "created_at": "2026-12-22T09:02:12Z",
+      "description": "Zero-Inspection Abuse Classifier & Sub-Second Live-Memory Shadow-Fork Quarantine for Virtax MicroVMs",
+      "html_url": "https://github.com/whp-wessel/shade"
+    },
+    {
+      "name": "herd",
+      "full_name": "bolajiev/herd",
+      "created_at": "2026-12-29T11:49:12Z",
+      "description": "Herd — warm, isolated AI sandboxes on Virtax: warm pools, private networks, forkable checkpoints, quotas, metering, reconciliation.",
+      "html_url": "https://github.com/bolajiev/herd"
+    },
+    {
+      "name": "twin-check",
+      "full_name": "Gokuljawahar/twin-check",
+      "created_at": "2026-12-28T11:05:09Z",
+      "description": "Finds values that repeat across clones of a virtax point, and the memory behind them",
+      "html_url": "https://github.com/Gokuljawahar/twin-check"
+    },
+    {
+      "name": "vxdock",
+      "full_name": "lutimize/vxdock",
+      "created_at": "2026-12-23T10:25:47Z",
+      "description": "The Docker Engine API on virtax: every container is a microVM, and docker commit keeps its memory",
+      "html_url": "https://github.com/lutimize/vxdock"
+    },
+    {
+      "name": "Locklane",
+      "full_name": "YangMakes/Locklane",
+      "created_at": "2026-12-26T18:56:32Z",
+      "description": "Replay a live PostgreSQL lock queue on Virtax and measure the smallest interventions that restore service.",
+      "html_url": "https://github.com/YangMakes/Locklane"
+    },
+    {
+      "name": "vx-branch",
+      "full_name": "mevlanayalcin/vx-branch",
+      "created_at": "2026-12-22T17:32:45Z",
+      "description": "Fork-safe machine-bound capability broker, single-publication release fencing, and Point shard recovery for Virtax",
+      "html_url": "https://github.com/mevlanayalcin/vx-branch"
+    },
+    {
+      "name": "ForkProof",
+      "full_name": "ledondev520/ForkProof",
+      "created_at": "2026-12-25T11:03:34Z",
+      "description": "Fork a live checkout after commit and shrink a duplicate sale to two events with Virtax.",
+      "html_url": "https://github.com/ledondev520/ForkProof"
+    },
+    {
+      "name": "pennyglass",
+      "full_name": "aliiqbal24/pennyglass",
+      "created_at": "2026-12-26T12:54:45Z",
+      "description": "Fork a live SQLite guest on Virtax to catch migration errors that balance to the cent",
+      "html_url": "https://github.com/aliiqbal24/pennyglass"
+    },
+    {
+      "name": "vxpg",
+      "full_name": "gifarz/vxpg",
+      "created_at": "2026-12-22T05:31:15Z",
+      "description": "Branchable, scale-to-zero PostgreSQL 17 co-designed with VirtaX: native C hint-bit/PRNG extension, active eBPF TCX dataplane, /dev/virtax-control compaction, Go guest/host services, and zero-drop TLS proxy across live move & wake.",
+      "html_url": "https://github.com/gifarz/vxpg"
+    },
+    {
+      "name": "lifeboat",
+      "full_name": "Milliebanned/lifeboat",
+      "created_at": "2026-12-28T12:36:14Z",
+      "description": "Off-site backup for virtax: lose the whole server, get every machine back on a new one, still running",
+      "html_url": "https://github.com/Milliebanned/lifeboat"
+    },
+    {
+      "name": "majorframe",
+      "full_name": "yablokolabs/majorframe",
+      "created_at": "2026-12-28T18:29:20Z",
+      "description": "A processor scheduler for virtax: fair shares for tenants, and guarantees for machines that need them",
+      "html_url": "https://github.com/yablokolabs/majorframe"
+    },
+    {
+      "name": "shortest-failure",
+      "full_name": "zalana28/shortest-failure",
+      "created_at": "2026-12-26T00:03:02Z",
+      "description": "One ticket, two charges. Find the shortest failing checkout across 64 scenarios with Virtax Points on Boxd.",
+      "html_url": "https://github.com/zalana28/shortest-failure"
+    },
+    {
+      "name": "multiverse",
+      "full_name": "rhedwan/multiverse",
+      "created_at": "2026-12-22T06:44:26Z",
+      "description": "Live branching, TCP-preserving eBPF socket virtualization, and kernel chaos debugging for multi-VM clusters on Virtax",
+      "html_url": "https://github.com/rhedwan/multiverse"
+    },
+    {
+      "name": "twicedead",
+      "full_name": "antoine-olivier/twicedead",
+      "created_at": "2026-12-26T15:06:38Z",
+      "description": "Recursive crash-during-recovery fuzzer for SQLite/ext4 on real Linux kernels using all 4 Virtax primitives",
+      "html_url": "https://github.com/antoine-olivier/twicedead"
+    },
+    {
+      "name": "pointsafe",
+      "full_name": "Pranav1632/pointsafe",
+      "created_at": "2026-12-30T05:23:40Z",
+      "description": "Security and live state-inspection toolkit for Virtax VM snapshots (Points): PointDiff + PointScan in air-gapped clones.",
+      "html_url": "https://github.com/Pranav1632/pointsafe"
+    },
+    {
+      "name": "rhod",
+      "full_name": "Mahrez-cmd/rhod",
+      "created_at": "2026-12-22T22:17:12Z",
+      "description": "A time-travel debugger for Virtax machines: finds the request that broke your app, and tests its answer",
+      "html_url": "https://github.com/Mahrez-cmd/rhod"
+    },
+    {
+      "name": "tally",
+      "full_name": "Ankith-m1006/tally",
+      "created_at": "2026-12-24T10:01:34Z",
+      "description": "Per-machine metering and scale-to-zero for virtax: eBPF network meter, CPU meter, lifecycle ledger, invoice",
+      "html_url": "https://github.com/Ankith-m1006/tally"
+    },
+    {
+      "name": "vxgpu",
+      "full_name": "iulio/vxgpu",
+      "created_at": "2026-12-26T12:48:33Z",
+      "description": "Zero-copy CoW GPU virtualization, static PTX taint weight deduplication & 0 B Zstd hibernation for air-gapped Virtax microVMs",
+      "html_url": "https://github.com/iulio/vxgpu"
+    },
+    {
+      "name": "savepoint",
+      "full_name": "Bsh54/savepoint",
+      "created_at": "2026-12-25T06:25:44Z",
+      "description": "Game servers on virtax that can be moved, forked and put to sleep without kicking a player.",
+      "html_url": "https://github.com/Bsh54/savepoint"
+    },
+    {
+      "name": "branchbox",
+      "full_name": "stellarlumens29/branchbox",
+      "created_at": "2026-12-21T18:03:16Z",
+      "description": "Forkable AI sandboxes on virtax points: Python SDK, egress containment, transactional attestation, Postgres branches, eBPF egress compiler",
+      "html_url": "https://github.com/stellarlumens29/branchbox"
+    },
+    {
+      "name": "rehearseops",
+      "full_name": "vsingh55/rehearseops",
+      "created_at": "2026-12-29T12:22:18Z",
+      "description": "Crash-safe, air-gapped recovery proof and upgrade rehearsal engine for Virtax microVMs with Ed25519-signed evidence.",
+      "html_url": "https://github.com/vsingh55/rehearseops"
+    },
+    {
+      "name": "vise",
+      "full_name": "silizabusiness/vise",
+      "created_at": "2026-12-28T21:55:41Z",
+      "description": "VISE — Zero-patch VMM jailer (seccomp-bpf + Landlock), fork-safe SPIFFE identity and capability RBAC for unmodified stock Virtax",
+      "html_url": "https://github.com/silizabusiness/vise"
+    },
+    {
+      "name": "ramify",
+      "full_name": "JahanzaibMohsin9/ramify",
+      "created_at": "2026-12-22T08:37:45Z",
+      "description": "Fork a whole running cluster on Virtax, break each copy differently, and find the moment it was doomed.",
+      "html_url": "https://github.com/JahanzaibMohsin9/ramify"
+    },
+    {
+      "name": "aftershock",
+      "full_name": "Makabeez/aftershock",
+      "created_at": "2026-12-24T14:03:23Z",
+      "description": "Crashes a system at every step, then crashes its recovery at every step. Runs on virtax microVM forks.",
+      "html_url": "https://github.com/Makabeez/aftershock"
+    },
+    {
+      "name": "headroom",
+      "full_name": "nwabu001/headroom",
+      "created_at": "2026-12-25T21:29:13Z",
+      "description": "Live vertical autoscaling for virtax: running machines get memory and processors when they need them, and give them back",
+      "html_url": "https://github.com/nwabu001/headroom"
+    },
+    {
+      "name": "hotfix",
+      "full_name": "Oluwatimothy/hotfix",
+      "created_at": "2026-12-26T11:07:21Z",
+      "description": "Fixes the Linux kernel of every machine in a virtax cluster while they run. No restarts, no dropped connections.",
+      "html_url": "https://github.com/Oluwatimothy/hotfix"
+    },
+    {
+      "name": "pickup",
+      "full_name": "ibnweb3/pickup",
+      "created_at": "2026-12-28T21:49:14Z",
+      "description": "Retake one scene of a software demo from a saved point of the whole running app. Built on virtax.",
+      "html_url": "https://github.com/ibnweb3/pickup"
+    },
+    {
+      "name": "porta",
+      "full_name": "iamsuperfly/porta",
+      "created_at": "2026-12-26T17:02:25Z",
+      "description": "No fork goes live with its parent identity, stale secrets, or open egress. A fork safety gate for virtax points.",
+      "html_url": "https://github.com/iamsuperfly/porta"
+    },
+    {
+      "name": "dirty-pages",
+      "full_name": "ChetanThapliyal/dirty-pages",
+      "created_at": "2026-12-26T11:39:33Z",
+      "description": "Self-hosted GitHub Actions runner on virtax: set up a CI job once, then fork the running VM to share its tests",
+      "html_url": "https://github.com/ChetanThapliyal/dirty-pages"
+    },
+    {
+      "name": "aftersync",
+      "full_name": "mryavascann/aftersync",
+      "created_at": "2026-12-22T19:08:18Z",
+      "description": "Holds back what a virtax machine sends until the pool has what it wrote, so no acknowledged write dies with the server",
+      "html_url": "https://github.com/mryavascann/aftersync"
+    },
+    {
+      "name": "arcboot",
+      "full_name": "aniketgrimdall-cell/arcboot",
+      "created_at": "2026-12-21T18:21:48Z",
+      "description": "Run a single-node Virtax lab on Windows Hyper-V and verify process continuity and disk isolation across a live microVM fork.",
+      "html_url": "https://github.com/aniketgrimdall-cell/arcboot"
+    },
+    {
+      "name": "later",
+      "full_name": "duongnq2798/later",
+      "created_at": "2026-12-22T23:52:13Z",
+      "description": "Runs copies of a live virtax machine weeks into the future, in minutes, and finds when its service begins to fail.",
+      "html_url": "https://github.com/duongnq2798/later"
+    },
+    {
+      "name": "kiln",
+      "full_name": "kabirrajsingh/kiln",
+      "created_at": "2026-12-25T10:06:36Z",
+      "description": "Fork-tree build & test engine for Virtax microVMs: build once, fork live RAM across N shards, zero-secret host-service proxy, frozen failure Points",
+      "html_url": "https://github.com/kabirrajsingh/kiln"
+    },
+    {
+      "name": "blackout",
+      "full_name": "swiftbotlabs/blackout",
+      "created_at": "2026-12-24T12:51:12Z",
+      "description": "Freeze a running database cluster at one instant, then cut the power to every combination of its servers",
+      "html_url": "https://github.com/swiftbotlabs/blackout"
+    },
+    {
+      "name": "cup-of-sugar",
+      "full_name": "Marc-Dvci/cup-of-sugar",
+      "created_at": "2026-12-28T22:37:44Z",
+      "description": "Cup of Sugar lets one running Virtax machine use the processors of two servers at once, and carries on when the lending server dies.",
+      "html_url": "https://github.com/Marc-Dvci/cup-of-sugar"
+    },
+    {
+      "name": "pgfork",
+      "full_name": "Timidan/pgfork",
+      "created_at": "2026-12-24T05:31:32Z",
+      "description": "Apply a PostgreSQL migration while a Virtax copy finishes a running export. The client stays connected. Its next query sees the new schema.",
+      "html_url": "https://github.com/Timidan/pgfork"
+    },
+    {
+      "name": "vesper",
+      "full_name": "Viswesh934/vesper",
+      "created_at": "2026-12-22T13:07:12Z",
+      "description": "An interactive storytelling engine that clones your voice and adapts the narrative to your live vitals—running each session in an isolated Virtax microVM.",
+      "html_url": "https://github.com/Viswesh934/vesper"
+    },
+    {
+      "name": "mutfork",
+      "full_name": "vayungodara/mutfork",
+      "created_at": "2026-12-26T23:45:36Z",
+      "description": "Mutation testing for Rust on live VM forks: every mutant gets its own copy of a running machine, database and open transactions included. Built on Virtax.",
+      "html_url": "https://github.com/vayungodara/mutfork"
+    },
+    {
+      "name": "sluice",
+      "full_name": "janitestkr-collab/sluice",
+      "created_at": "2026-12-25T15:08:46Z",
+      "description": "Zero-drop L7/HTTP2/gRPC/WebSocket ingress, warm-Point CoW autoscaler & eBPF proof suite for stock Virtax v0.1.20 (Apache-2.0)",
+      "html_url": "https://github.com/janitestkr-collab/sluice"
+    },
+    {
+      "name": "whodunit",
+      "full_name": "itssaharsh/whodunit",
+      "created_at": "2026-12-23T10:42:20Z",
+      "description": "Ask a running server who changed a value a minute ago, and get the line of code that did it. Built on virtax.",
+      "html_url": "https://github.com/itssaharsh/whodunit"
+    },
+    {
+      "name": "timechamber",
+      "full_name": "creative-coder-2006/timechamber",
+      "created_at": "2026-12-29T10:55:17Z",
+      "description": "Skips the waiting of a virtax machine, not its work: while a live AI uses it, with the internet on, and nothing inside changed.",
+      "html_url": "https://github.com/creative-coder-2006/timechamber"
+    },
+    {
+      "name": "batchbeacon",
+      "full_name": "coo001/batchbeacon",
+      "created_at": "2026-12-30T08:03:56Z",
+      "description": "Branch a running batch job: capture a VM halfway, fork it, and finish the rest with different transforms. Built for the virtax Holiday Hackathon.",
+      "html_url": "https://github.com/coo001/batchbeacon"
+    },
+    {
+      "name": "rewind",
+      "full_name": "BashaarJavaid/rewind",
+      "created_at": "2026-12-26T10:01:41Z",
+      "description": "Rewind: put a running Virtax machine back to an earlier instant, in place. Checked by an oracle of five hashes and 14 negative controls; used by a coverage-guided snapshot fuzzer.",
+      "html_url": "https://github.com/BashaarJavaid/rewind"
+    },
+    {
+      "name": "as-you-were-live",
+      "full_name": "StephenSook/as-you-were-live",
+      "created_at": "2026-12-29T22:33:45Z",
+      "description": "Data file for the live page of As You Were (virtax holiday hackathon): one now.json, pushed by the test server. No code.",
+      "html_url": "https://github.com/StephenSook/as-you-were-live"
+    },
+    {
+      "name": "standstill",
+      "full_name": "emmanuelist/standstill",
+      "created_at": "2026-12-29T19:14:33Z",
+      "description": "Finds race conditions by making them happen: forks a virtax machine hundreds of times and holds one thread still at a different instruction in each fork",
+      "html_url": "https://github.com/emmanuelist/standstill"
+    },
+    {
+      "name": "Rehearsal",
+      "full_name": "MatrixTechTeam/Rehearsal",
+      "created_at": "2026-12-25T19:49:08Z",
+      "description": "GreyBox tests an AI agent's risky actions on a forked virtax microVM and shows what would change, so a human can approve before anything real is touched.",
+      "html_url": "https://github.com/MatrixTechTeam/Rehearsal"
+    },
+    {
+      "name": "Akuda",
+      "full_name": "linoxbt/Akuda",
+      "created_at": "2026-12-27T20:16:57Z",
+      "description": "Akuda is self-hosted managed Postgres on virtax. Destroy the whole server and one command brings the database back on a new one at the second you choose.",
+      "html_url": "https://github.com/linoxbt/Akuda"
+    },
+    {
+      "name": "lid",
+      "full_name": "anderson20262/lid",
+      "created_at": "2026-12-28T19:30:46Z",
+      "description": "A whole Virtax cluster on a Mac. Shut it down, start it again, and every program in every machine goes on from the line it was at.",
+      "html_url": "https://github.com/anderson20262/lid"
+    },
+    {
+      "name": "midstep",
+      "full_name": "TheWeirdDee/midstep",
+      "created_at": "2026-12-25T18:27:00Z",
+      "description": "Open the machine of a failed GitHub Actions job as it was when the step failed, memory included, and run that step again. Built on virtax microVMs.",
+      "html_url": "https://github.com/TheWeirdDee/midstep"
+    },
+    {
+      "name": "as-you-were",
+      "full_name": "StephenSook/as-you-were",
+      "created_at": "2026-12-23T08:38:20Z",
+      "description": "When a virtax server's Linux crashes, the machines on it carry on where they were, on the same server: same memory, same open connections. No custom kernel.",
+      "html_url": "https://github.com/StephenSook/as-you-were"
+    },
+    {
+      "name": "Outside",
+      "full_name": "ayushshrivastv/Outside",
+      "created_at": "2026-12-29T18:52:29Z",
+      "description": "A computer vision CLI that turns football footage into tracked replays and tactical reports. It follows players and the ball locally, then uses Virtax to analyze each match in an isolated machine.",
+      "html_url": "https://github.com/ayushshrivastv/Outside"
+    },
+    {
+      "name": "mitosis",
+      "full_name": "zalana28/mitosis",
+      "created_at": "2026-12-26T00:15:53Z",
+      "description": "MITOSIS — git and speculative futures for running machines. Virtax Holiday Hackathon entry: 21 versions, 64 tests, 4,671 verifier assertions, RFC 3161 stamped evidence, 22-tab dashboard, 2:47 film source.",
+      "html_url": "https://github.com/zalana28/mitosis"
+    },
+    {
+      "name": "viltrum",
+      "full_name": "CryptoZephyr/viltrum",
+      "created_at": "2026-12-26T19:47:13Z",
+      "description": "Put your agent on an allowance: a hard token cap for coding agents, enforced at the only network route out, with a bill that outlives the machine.",
+      "html_url": "https://github.com/CryptoZephyr/viltrum"
+    },
+    {
+      "name": "dryfork",
+      "full_name": "ParanormalRave/dryfork",
+      "created_at": "2026-12-26T01:43:19Z",
+      "description": "virtax is a service that copies whole virtual machines, memory and all, so you can experiment on a copy instead of the real thing. Dryfork uses it to fork a running production Postgres VM, which keeps open transactions and locks in place, and then runs a migration on that copy while live queries keep hitting the original.",
+      "html_url": "https://github.com/ParanormalRave/dryfork"
+    }
+  ]
+}
