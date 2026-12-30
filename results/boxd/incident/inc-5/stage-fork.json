@@ -1,0 +1,54 @@
+{
+  "address": "10.64.0.4",
+  "allow_non_none": false,
+  "boot_disk_id": "dsk_d6c7a54a5c2e40a51468",
+  "control_plane_eth0_egress": false,
+  "disk_copy_id": "dsk_22b0973da6171a638f0a",
+  "disk_copy_ids": {
+    "boot": "dsk_22b0973da6171a638f0a",
+    "seed": "dsk_1214fcabdcb517a125a7"
+  },
+  "disk_copy_ms": 19,
+  "egress": "eth0=none",
+  "event_anchor": {
+    "events_seen": 4,
+    "first_at": 11177,
+    "last_at": 11180,
+    "last_what": "machine-phase",
+    "source": "vx cluster events --json"
+  },
+  "guest_ready_ms": 1429,
+  "guest_transport": "ssh",
+  "isolation_checks": {
+    "dns_example_com": "FAIL",
+    "gateway": "10.64.0.1",
+    "gateway_ping": "FAIL",
+    "gateway_tcp_22": "FAIL",
+    "gateway_tcp_443": "FAIL",
+    "gateway_tcp_80": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "FAIL",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "ledger": {
+    "entry_hash": "5e22dc62837ffe77bdf1dfee1df4edf5c3b01cf9f41e32363cee00b8699c3ea1",
+    "kind": "fork.created",
+    "payload_hash": "a167130cfdf2fdf2cfd2a1477ce93225ee422b6a7dcdb0ec78736db31d6c7def",
+    "seq": 2
+  },
+  "network_created": true,
+  "network_fresh": true,
+  "network_id": "net_1e58d192b379aecc87bb",
+  "network_member_ids": [
+    "mch_f9c1ca525bf596d34cab"
+  ],
+  "network_members": 1,
+  "network_name": "twin-acq-iso-1798619110",
+  "point_id": "pnt_6e9ac79cf92bcf0e35df",
+  "public_port_count": 0,
+  "public_ports": [],
+  "start_latency_ms": 219,
+  "twin_id": "mch_f9c1ca525bf596d34cab",
+  "worker": "worker-0"
+}

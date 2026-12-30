@@ -1,0 +1,81 @@
+{
+  "capture_pause_ms": 5,
+  "disks": [
+    {
+      "disk": "dsk_ab2a985f85e5d0972c03",
+      "name": "boot"
+    }
+  ],
+  "event_anchor": {
+    "events_seen": 5,
+    "first_at": 2681,
+    "last_at": 2692,
+    "last_what": "changed",
+    "source": "vx cluster events --json"
+  },
+  "guard": {
+    "held_guard": {
+      "checked": true,
+      "machines": 2,
+      "path": "/var/lib/virtax/worker/held.json",
+      "region_collisions": 0,
+      "target_regions": 1,
+      "target_unsure": false
+    },
+    "host_module_reloads": 0,
+    "one_marked_machine_per_worker": true,
+    "other_marked_running": [],
+    "running_machines": 2
+  },
+  "guest_transport": "vx-exec",
+  "ledger": {
+    "entry_hash": "c07fa4be25d76944bad90044d023e4fb368ad3e0faa49122ad6c5a84d2de3bdd",
+    "kind": "point.captured",
+    "payload_hash": "495f6819c54b97315595e3a05be57d6162d23018f882d633bdfd5d05473a6112",
+    "seq": 1
+  },
+  "made": "2026-12-30T08:09:47.556632850Z",
+  "marker_file": "/dev/shm/twin-provenance-TWINPROV_070a21fd2bb05373bc5bb110f812aff3",
+  "marker_pid": 3838,
+  "marker_planted": true,
+  "marker_readback_ok": true,
+  "marker_token": "TWINPROV_070a21fd2bb05373bc5bb110f812aff3",
+  "name": "oci-yara-point",
+  "of_machine": "mch_ed0e8182466a0ca776f9",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "pinned_wait_ms": 2456,
+  "point_id": "pnt_ba3dcc3cb623d364612e",
+  "point_ready_ms": 582,
+  "point_wait_call_ms": 576,
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_044bb10634ce271da946",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_4ffb6141dd66cce452f2"
+      }
+    ],
+    "kind": "oci",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "worker": "worker-0"
+}

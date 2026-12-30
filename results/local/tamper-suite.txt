@@ -1,33 +1,34 @@
-# Virtax Twin ledger tamper suite — raw output
-# date_utc: 2026-12-29T19:46:29Z
-# command: cargo test --test tamper -- --nocapture
-# host: Darwin arm64 / rustc 1.98.1 (48a229cea 2026-09-01)
-
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
      Running tests/tamper.rs (target/debug/deps/tamper-435e03b788e44c72)
 
-running 21 tests
+running 27 tests
 test case_option_mismatch_fails ... ok
-test edit_signature_byte_fails_at_exact_entry ... ok
-test delete_middle_entry_fails_at_gap ... ok
-test corrupt_json_line_fails_at_exact_line ... ok
-test append_refuses_tampered_ledger ... ok
-test edit_kind_byte_fails_at_exact_entry ... ok
-test duplicate_last_entry_fails_at_exact_line ... ok
-test edit_payload_byte_fails_at_exact_entry ... ok
 test checkpoint_from_longer_ledger_detects_truncation_naming_missing_seq ... ok
-test float_payload_is_rejected_on_append ... ok
-test reorder_entries_fails_at_first_out_of_order_line ... ok
+test append_refuses_tampered_ledger ... ok
+test anchor_missing_with_require_anchor_fails_closed ... ok
+test corrupt_json_line_fails_at_exact_line ... ok
 test clean_ledger_verifies_anchored ... ok
-test json_report_on_failure_is_machine_readable ... ok
+test delete_middle_entry_fails_at_gap ... ok
+test edit_kind_byte_fails_at_exact_entry ... ok
+test edit_payload_byte_fails_at_exact_entry ... ok
+test duplicate_last_entry_fails_at_exact_line ... ok
+test float_payload_is_rejected_on_append ... ok
+test edit_signature_byte_fails_at_exact_entry ... ok
 test forged_append_signed_with_wrong_key_fails_at_exact_line ... ok
-test truncate_tail_fails_with_checkpoint ... ok
-test wrong_pinned_pubkey_fails_at_entry_zero ... ok
+test json_report_on_failure_is_machine_readable ... ok
+test anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch ... ok
+test reorder_entries_fails_at_first_out_of_order_line ... ok
+test anchor_mutated_token_fails_anchor_signature_invalid ... ok
 test resign_with_wrong_key_fails_at_entry_zero_and_pinning_is_why ... ok
+test truncate_tail_fails_with_checkpoint ... ok
+test tampered_checkpoint_body_and_signature_fail ... ok
 test tamper_and_resign_with_real_key_is_caught_by_checkpoint ... ok
 test truncate_tail_without_checkpoint_is_unanchored ... ok
-test tampered_checkpoint_body_and_signature_fail ... ok
+test wrong_pinned_pubkey_fails_at_entry_zero ... ok
 test ledger_longer_than_checkpoint_is_rejected ... ok
+test anchor_manifest_mismatch_fails ... ok
+test anchor_fixture_verifies_offline_externally_anchored ... ok
+test anchor_unpinned_root_and_unpinned_tsa_fail_chain_untrusted ... ok
 
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
 
