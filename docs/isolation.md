@@ -67,7 +67,9 @@ pause/stop/unplug." Never "isolates the machine" or "stops lateral movement".
 4. **Cross-network isolation:** a machine on another network fails
    `nc -zv -w2 <twin-ip> <port>` in both directions.
 5. **Original unaffected:** the original still serves its HTTP endpoint (200) and keeps its own
-   egress; the fork has a new address/MAC/hostname; `vx machine get $ORIG` is unchanged.
+   egress; the fork has a new address and MAC on its fresh network (hostname and
+   `/etc/machine-id` are copied from the source disk; see §6); `vx machine get $ORIG` is
+   unchanged.
 6. Optional worker-side evidence: `sudo conntrack -L` on the boxd host shows no new NAT entries for
    the twin during its outbound attempts.
 
@@ -212,10 +214,11 @@ A fork is a disposable replica started from the point; the point stays as primar
 | Property | Point | Fork |
 |---|---|---|
 | Memory/CPU/devices/disks at one instant | frozen exact instant | starts from that state, then runs and drifts |
-| Address / MAC / hostname / generation id | original values | **new** values |
+| Address / MAC / generation id | original values | **new** values on a fresh network (measured on twin-b EFI: addresses distinct 10/10, MACs distinct 10/10, per-fork `02:00:0a:40:00:0N`) |
+| `/etc/hostname` | original | **copied unchanged** (`twin-efi` in every fork; measured 0/10 distinct on twin-b EFI) |
 | Clock | original | **set by init** |
-| RNG | original state | **reseeded by init**; userspace RNG duplication persists (#2980, fixed by PR #2995 after v0.1.26) |
-| `/etc/machine-id`, SSH host keys | original | **copied unchanged** (identity collision with the original) |
+| RNG | original state | **not reseeded in EFI Debian guests**; the #2980 RNG reseed at carry applies to the virtax guest kernel module only, and userspace RNG duplication persists in stock 0.1.26 (PR #2995 fixed #2980 after v0.1.26) |
+| `/etc/machine-id`, SSH host keys | original | **copied unchanged** (identity collision with the original; machine-id measured 0/10 distinct, `f5f07e6ff62985058167d3a42b7511f2`, on twin-b EFI) |
 | Conntrack | original | **inherited** from the point (#2824) |
 | Worker memory | point memory counted once | fork can take up to **2×** its memory on the worker |
 | Cross-host portability | — | arm64 only on the same CPU model; x86-64 single-box demo avoids the question |
@@ -235,6 +238,12 @@ Consequences for claims and ledger entries:
   `boot_id`. **Measured N=20 on twin-b EFI: 20/20 pass** — see
   `results/boxd/hardening/cold_boot/cold_boot.csv` and `summary.json` (warm reboot is an opt-in
   diagnostic only, never a pass gate).
+- **Cold restore is not from a point's frozen disk.** On the twin-b EFI lab, a machine created
+  without `--point` from a copy of a point's frozen disk did not boot (phase `running`, SSH
+  `Connection refused` for 13+ min); cold boot worked from copies of the machine's **live**
+  boot+seed disks (10/10, 11.7–12.8 s, median 12.2 s, fresh `boot_id`) — see
+  `docs/design/fixtures-lab-results.md` and `results/boxd/fixtures/efix2/`. This is an
+  implementation constraint, not a virtax guarantee.
 - Record fork identity (twin id, network, egress, start time) alongside the dump hash; note the
   point id as the primary evidence.
 - Record conntrack handling for replay; record the RNG caveat in `docs/claims.md` C16.

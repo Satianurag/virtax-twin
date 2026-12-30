@@ -24,7 +24,22 @@ pub struct State {
     #[serde(default)]
     pub analyses: BTreeMap<String, AnalysisRecord>,
     #[serde(default)]
+    pub proofs: BTreeMap<String, ProofRecord>,
+    #[serde(default)]
     pub last_analysis: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProofRecord {
+    pub point_id: String,
+    pub proof_fork_id: String,
+    pub memory_resumed: bool,
+    pub cold_fallback: bool,
+    pub cold_fallback_authorized: bool,
+    pub marker_sha256: String,
+    pub boot_id: String,
+    pub fork_ms: u64,
+    pub proven_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -52,6 +67,20 @@ pub struct PointRecord {
     pub capture_pause_ms: u64,
     pub point_ready_ms: u64,
     pub event_anchor: Value,
+    #[serde(default)]
+    pub pre_marker_token: String,
+    #[serde(default)]
+    pub post_marker_token: String,
+    #[serde(default)]
+    pub pre_marker_sha256: String,
+    #[serde(default)]
+    pub post_marker_sha256: String,
+    #[serde(default)]
+    pub post_marker_written_at: String,
+    #[serde(default)]
+    pub boot_id: String,
+    #[serde(default)]
+    pub uptime_s: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -75,6 +104,14 @@ pub struct ForkRecord {
     pub network_fresh: bool,
     #[serde(default)]
     pub network_members: u64,
+    #[serde(default)]
+    pub point_proof_ok: bool,
+    #[serde(default)]
+    pub cold_fallback_authorized: bool,
+    #[serde(default)]
+    pub branch_token_sha256: String,
+    #[serde(default)]
+    pub branch_token_unique: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -87,6 +124,12 @@ pub struct AcquisitionRecord {
     pub marker_occurrences: u64,
     pub provenance_marker_ok: bool,
     pub acquired_at: String,
+    #[serde(default)]
+    pub pre_marker_ok: bool,
+    #[serde(default)]
+    pub post_marker_absent: bool,
+    #[serde(default)]
+    pub point_in_time_ok: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
