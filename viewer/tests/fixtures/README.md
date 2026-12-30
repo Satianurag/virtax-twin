@@ -1,0 +1,38 @@
+# Viewer test fixtures
+
+All case fixtures are derived from the real P0 case (`evidence/p0`, 7 ledger entries, case id
+`p0-1229215503-279870`, checkpoint tree_size 7, checkpoint_hash
+`c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90`). They are committed as
+complete case directories so `viewer/tests/test_viewer.py` can rebuild them offline with
+`viewer/build.py` into `viewer/tests/out/<fixture>/`.
+
+The anchored fixtures add the public test-only RFC 3161 material from `test-tsa/`:
+`checkpoint.tsr` (DER TimeStampResp), `checkpoint.anchor.json` (manifest) and `tsa-root.pem`
+(the test root certificate, public only). **No private key is committed anywhere.**
+
+| Fixture | Base | Mutation | Expected verification state / reason |
+|---|---|---|---|
+| `clean` | p0 + test anchor | none | `valid` / `ok` — ledger, checkpoint, Merkle and RFC 3161 anchor (CMS RSA signature + chain to the pinned test root + manifest) all verify offline |
+| `unanchored` | p0 | no anchor files | `unanchored` / `anchor_absent` — never reported as valid |
+| `tail-truncated` | p0 + test anchor | last ledger line (seq 6) removed | `invalid` / `tail_truncation`, reason names seq 6 |
+| `altered-entry` | p0 + test anchor | acquisition payload (`size_bytes`) at line 4, seq 3 edited | `invalid` / `payload_hash_mismatch`, reason names line 4 seq 3 |
+| `wrong-key` | p0 + test anchor | `case.pub` replaced with inc-2's valid Ed25519 public key (`ec23fcac…2cbb`) | `invalid` / `key_mismatch`, reason names line 1 seq 0 |
+| `missing-artifact` | p0 | `ledger.jsonl` removed | `incomplete` / `missing_ledger` |
+| `hostile-XSS` | p0 + test anchor | XSS/bidi/long-string payloads in `state.json` fork names, `stage-capture.json` `operator_note`, `logs/operator-notes.log`, appended mock-C2 sample line, appended `analysis/bash.txt` line | `valid` / `ok` (crypto unaffected); HTML escapes every payload, 3 inline scripts, 0 img/iframe/onerror/onload, no script execution in headless Chrome |
+| `redaction-canary` | p0 + test anchor | fake canary secrets in `logs/operator-notes.log` + `stage-capture.json`; fake `case.key`; fake PEM block in `logs/leaked-notes.log`; fake `mem.lime` | `valid` / `ok`; all 10 canaries absent from HTML + bundle JSON, 7 `[REDACTED:*]` markers, 3 skipped files, sealed fields byte-exact, benign `TWINPROV_*` / `TWIN_BENIGN_*` markers preserved |
+
+`test-tsa/` holds the public test TSA material (see its own README):
+`test-tsa-root.pem`, `test-tsa-signer.pem`, `checkpoint.tsr`, `checkpoint.anchor.json`.
+It is a self-signed test root/signer created only for this test suite; `tsa_url` is
+`fixture://test-tsa`. It is **not** a trusted public timestamp authority and its private key
+is not committed.
+
+The fake private-key block in `redaction-canary/logs/leaked-notes.log` and the fake
+`redaction-canary/case.key` / `redaction-canary/mem.lime` are clearly labelled fixture
+material ("FAKE FIXTURE … NOT A SECRET", base64 body decodes to `FAKEFIXTURENOTREALKEY`).
+They exist to prove that `build.py` skips private-key files, files containing a PEM
+private-key block and raw memory dumps; they are never included in any built bundle or HTML
+output. Because the repository `.gitignore` excludes `*.key` and `*.lime`, those two fake
+canary files are materialized by `test_viewer.py` at test time rather than committed.
+
+Regenerate outputs: `python3 viewer/tests/test_viewer.py` (or `./viewer/tests/test.sh`).

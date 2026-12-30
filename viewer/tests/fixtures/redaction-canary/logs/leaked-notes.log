@@ -1,0 +1,4 @@
+# fixture: fake leaked key block (not a real key, skipped by build.py)
+-----BEGIN PRIVATE KEY-----
+RkFLRUZJWFRVUkVOT1RSRUFMS0VZCg== CANARY_REDACT_PRIVATEKEY_8a44
+-----END PRIVATE KEY-----

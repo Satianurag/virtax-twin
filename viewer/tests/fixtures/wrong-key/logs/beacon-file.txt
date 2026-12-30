@@ -1,0 +1,1 @@
+/home/boxd/virtax-twin/bin/beacon: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=3d35421abbc814952b3a74dfe249d0e44ff13490, for GNU/Linux 3.2.0, not stripped

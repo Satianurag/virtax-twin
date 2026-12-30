@@ -1,0 +1,1 @@
+VERIFIED case=p0-1229215503-279870 entries=7 head=8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f merkle_root=f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c checkpoint_tree_size=7 key_fp=fa5f329524d6e455
