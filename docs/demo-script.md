@@ -5,7 +5,7 @@ Screen recording of a **real run** on the boxd machine (`twin-a` OCI and `twin-b
 Measured today: N=100 capture/fork and N=20 acquisition/analysis on twin-a (2026-12-29/30, steal
 0.02%), failure injection on twin-a, and N=20 replay/containment/remediation on twin-b EFI
 (2026-12-29/30). The one-command driver is `twin incident --scenario dvwa-beacon --case <dir>` on
-twin-b; the remaining `TODO(evidence)` item is a public CI URL (the video is recorded: `docs/media/virtax-twin-demo.mp4`, 174.0 s, 1280x720, H.264, rendered by `make video`).
+twin-b; the video is recorded (`docs/media/virtax-twin-demo.mp4`, 174.0 s, 1280x720, H.264, rendered by `make video`), public CI is green ([run 52681455871](https://github.com/Satianurag/virtax-twin/actions/runs/52681455871)), and OCI image packaging remains `TODO(evidence)`.
 Wording must pass `python3 scripts/check_claims.py` and match `docs/claims.md`.
 
 ## Timeline (sums to 180 s — do not exceed)

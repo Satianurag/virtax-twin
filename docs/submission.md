@@ -59,10 +59,11 @@ logs are in [results/boxd/](../results/boxd/); the generated table is
 | One-command `twin incident --scenario dvwa-beacon --case <dir>` — twin-b EFI, 2026-12-30, steal 0.02% | 2 | **2/2 PASS**: `inc-2` 6m28s (replay 1/1, contain flip 12 ms, remediate differential, YARA pre-fix 1 / in-memory 1 / after reboot 1 measured); `inc-3` 4m36s (replay 2/2, contain flip 5 ms, `--no-reboot-proof`); 8-entry ledger verified offline anchored, tamper line 2 `payload_hash_mismatch`, truncation `tail_truncation` in both; cleanup back to 2 machines / 0 points / 1 network / 6 disks | [inc-2/summary.md](../results/boxd/incident/inc-2/summary.md), [inc-3/summary.md](../results/boxd/incident/inc-3/summary.md) |
 | Ledger verify + tamper (local + boxd cases) | 21 tamper cases + 19 demo checks + incident ledgers | `twin verify` anchored **VERIFIED** on the 8-entry `inc-2` ledger (head `9b1c05f7…707d58`, root `e6ab5ade…556953`, key fp `ec397a6b30e4c65f`); edit one payload byte → `FAIL line=2 seq=1 code=payload_hash_mismatch`; truncate tail → `FAIL seq=7 code=tail_truncation` (missing seq 7..7); wrong key → `FAIL line=1 seq=0 code=key_mismatch`; P0 7-entry ledger tamper line 4 seq 3, truncation seq 6..6; tamper suite 21/21, clean-shell demo 19/19 (local Apple M1 Pro, labelled local) | [tests/tamper.rs](../tests/tamper.rs), [results/local/](../results/local/), [inc-2/verify.json](../results/boxd/incident/inc-2/verify.json) |
 
-## Links (fill on the form when public)
+## Links
 
-- **Repository URL:** `<repo URL placeholder — local git at ~/Desktop/virtax-twin; remote push pending>`.
-- **Video URL:** `<public video URL placeholder — upload docs/media/virtax-twin-demo.mp4>`.
+- **Repository URL:** [https://github.com/Satianurag/virtax-twin](https://github.com/Satianurag/virtax-twin) — public, branch `main`.
+- **Video URL:** [https://github.com/Satianurag/virtax-twin/blob/main/docs/media/virtax-twin-demo.mp4](https://github.com/Satianurag/virtax-twin/blob/main/docs/media/virtax-twin-demo.mp4) — raw download: [https://raw.githubusercontent.com/Satianurag/virtax-twin/main/docs/media/virtax-twin-demo.mp4](https://raw.githubusercontent.com/Satianurag/virtax-twin/main/docs/media/virtax-twin-demo.mp4).
+- **Public CI run:** [https://github.com/Satianurag/virtax-twin/actions/runs/52681455871](https://github.com/Satianurag/virtax-twin/actions/runs/52681455871) — workflow `ci`, job `fmt + clippy + tests + ledger tamper suite`, conclusion success.
 - **Video file (in repo):** [docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4) —
   **174.0 s (2:54, ≤180 s)**, **1280x720**, H.264 High / yuv420p, 10 fps, faststart,
   2,192,129 B (2.09 MiB), sha256 `e1eda6f5a7005f3144e3243581a13c584a9963134f54ab79a7155002a2fc93bb`.
@@ -72,9 +73,9 @@ logs are in [results/boxd/](../results/boxd/); the generated table is
 - **Beat sheet:** [docs/media/beat-sheet.md](media/beat-sheet.md); regenerate with
   `make video` (`scripts/make-video.py` + `scripts/video_content.py`; `scripts/check_claims.py`
   scans all 317 on-screen strings).
-- **Commit hash:** `40a73ff` (demo video, poster, beat sheet, generator) + `681b7dd` (executable
-  bit), evidence baseline `e92a28c` (shown on screen); local `main` head at handover: see the
-  handover reply / `git log -1`.
+- **Commit hash:** `40a73ff` (demo video, poster, beat sheet, generator), `681b7dd` (executable
+  bit), `9a0aa85` (README/E15 links + this submission sheet), plus the links/CI update commit on
+  `main`; evidence baseline `e92a28c` (shown on screen).
 
 ## Licence
 
@@ -138,6 +139,6 @@ the ledger is a case-scoped integrity record complementary to RBAC and boxd audi
 implements neither. There is no disk export, no auto-remediation (the fix is proven in a twin only;
 the original is never patched), and no fleet/multi-worker claim. A fork can take up to 2× its
 memory on the worker; capture pauses the machine briefly (5 ms median on twin-a, N=100). OCI image
-packaging and a public CI run URL remain `TODO(evidence)`; the fresh-host quickstart is validated
+packaging remains `TODO(evidence)`; the fresh-host quickstart is validated
 from a wiped `twin-a` (21m59s). The demo video is rendered from the recorded evidence, not a live
 re-recording of the run; raw logs are committed under [results/boxd/](../results/boxd/).
