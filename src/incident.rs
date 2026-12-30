@@ -556,6 +556,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         }),
         analyst_machine_id: opts.analyst_machine_id.clone(),
         state: Some(state_path.clone()),
+        point: Some(point.clone()),
     };
     let analyze = stage_or_fail(
         "analyze",
@@ -1202,6 +1203,33 @@ mod tests {
         assert_eq!(url_path("http://127.0.0.1:8080/login.php"), "/login.php");
         assert_eq!(url_path("http://1.1.1.1/"), "/");
         assert_eq!(url_path("http://example.com"), "/");
+    }
+
+    #[test]
+    fn stage_or_fail_propagates_nonzero_stage_exit_code() {
+        let dir = tempfile::tempdir().unwrap();
+        let res = Ok(StageResult {
+            payload: json!({"point_id": "pnt_1", "memory_resumed": false}),
+            exit_code: stages::EXIT_GUARD,
+        });
+        let err = stage_or_fail("point_proof", res, dir.path()).unwrap_err();
+        assert_eq!(err.code, stages::EXIT_GUARD);
+        assert!(err.message.contains("stage point_proof exited 6"));
+        let saved: Value = serde_json::from_str(
+            &fs::read_to_string(dir.path().join("stage-point_proof.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(saved["point_id"], "pnt_1");
+        let propagated = stage_or_fail(
+            "acquire",
+            Err(StageFailure {
+                code: stages::EXIT_PROVENANCE_REFUSED,
+                message: "refused".into(),
+            }),
+            dir.path(),
+        )
+        .unwrap_err();
+        assert_eq!(propagated.code, stages::EXIT_PROVENANCE_REFUSED);
     }
 
     #[test]

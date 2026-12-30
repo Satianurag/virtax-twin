@@ -10,7 +10,7 @@
 //! (timings, hashes, ids, outputs); nothing is estimated.
 
 use crate::coverage;
-use crate::crypto::{KeyPair, sha256_hex};
+use crate::crypto::{KeyPair, PublicKey, sha256_hex};
 use crate::guest::{Guest, GuestOptions, sh_quote};
 use crate::ledger::{Entry, append_entry, parse_entries};
 use crate::marker::{
@@ -24,6 +24,7 @@ use crate::state::{
     resolve_state_path,
 };
 use crate::time::now_rfc3339;
+use crate::verify::{VerifyOptions, verify_str};
 use crate::vx::{Vx, parse_kv_lines};
 use crate::yara_x;
 use serde_json::{Map, Value, json};
@@ -120,10 +121,63 @@ impl Seal {
         }
     }
 
+    /// Verify the ledger under the case key and return its entries. Any
+    /// hash/signature/chain failure is a guard failure: proof entries from a
+    /// ledger that does not verify are never trusted.
+    fn verified_entries(&self) -> Result<Vec<Entry>, StageFailure> {
+        let Some(ledger) = &self.ledger else {
+            return Ok(Vec::new());
+        };
+        let text = match fs::read_to_string(ledger) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) => {
+                return Err(io_fail(format!(
+                    "cannot read ledger {}: {e}",
+                    ledger.display()
+                )));
+            }
+        };
+        if text.trim().is_empty() {
+            return Ok(Vec::new());
+        }
+        let Some(key) = &self.key else {
+            return Err(io_fail(format!(
+                "ledger {} is present but no --key was supplied to verify proof entries",
+                ledger.display()
+            )));
+        };
+        let pubkey = PublicKey::from_hex(&key.public_hex())
+            .map_err(|e| io_fail(format!("invalid ledger public key: {e}")))?;
+        let report = verify_str(&text, &pubkey, None, &VerifyOptions::default());
+        if !report.ok {
+            let (code, message) = report
+                .failure
+                .map(|f| (f.code, f.message))
+                .unwrap_or_else(|| ("unknown".to_string(), "verification failed".to_string()));
+            return Err(fail(
+                EXIT_GUARD,
+                format!(
+                    "guard: refusing to trust ledger {} because it fails verification: [{code}] {message}",
+                    ledger.display()
+                ),
+            ));
+        }
+        parse_entries(&text)
+            .map_err(|e| io_fail(format!("cannot parse ledger {}: {e}", ledger.display())))
+    }
+
+    pub fn point_proof_status(&self, point_id: &str) -> Result<Option<(bool, bool)>, StageFailure> {
+        let entries = self.verified_entries()?;
+        Ok(point_proof_status(&entries, point_id))
+    }
+
     /// LAB-C1 invariant: no `acquisition` or `analysis` entry may be sealed
-    /// unless a prior `point.proof` entry has `memory_resumed=true` or
-    /// `cold_fallback_authorized=true` (or a fork explicitly recorded
-    /// `cold_fallback_authorized=true`).
+    /// unless a prior `point.proof` entry for that point has
+    /// `memory_resumed=true` or `cold_fallback_authorized=true`, its proof
+    /// teardown succeeded, and it matches the ledger's `point.captured` entry
+    /// (marker SHA-256, boot_id, of_machine). `point_id` is mandatory when a
+    /// ledger is present.
     pub fn require_point_proof(
         &self,
         point_id: Option<&str>,
@@ -132,71 +186,140 @@ impl Seal {
         let Some(ledger) = &self.ledger else {
             return Ok(());
         };
-        let text = fs::read_to_string(ledger).unwrap_or_default();
-        let entries = if text.trim().is_empty() {
-            Vec::new()
-        } else {
-            parse_entries(&text)
-                .map_err(|e| io_fail(format!("cannot parse ledger {}: {e}", ledger.display())))?
+        let Some(point_id) = point_id.filter(|s| !s.is_empty()) else {
+            return Err(fail(
+                EXIT_GUARD,
+                format!(
+                    "guard: refusing to seal {what} without a point_id bound to a prior point.proof in {}",
+                    ledger.display()
+                ),
+            ));
         };
-        if ledger_proof_allows(&entries, point_id) {
+        let entries = self.verified_entries()?;
+        if ledger_proof_allows(&entries, Some(point_id)) {
             return Ok(());
         }
-        let scope = match point_id {
-            Some(p) => format!(" for point {p}"),
-            None => String::new(),
-        };
         Err(fail(
             EXIT_GUARD,
             format!(
-                "guard: refusing to seal {what}{scope}: no prior point.proof entry with memory_resumed=true or cold_fallback_authorized=true in {} (run `twin point-proof ...` first, or pass --allow-cold-fallback to authorise a cold fallback explicitly)",
+                "guard: refusing to seal {what} for point {point_id}: no valid prior point.proof entry with memory_resumed=true or cold_fallback_authorized=true, successful teardown, and matching point.captured binding in {} (run `twin point-proof ...` first, or pass --allow-cold-fallback to authorise a cold fallback explicitly)",
                 ledger.display()
             ),
         ))
     }
 }
 
-/// LAB-C1 gate over ledger entries: a `point.proof` entry with
-/// `memory_resumed=true` or `cold_fallback_authorized=true` for the point (or
-/// any point when `point_id` is None), or a `fork.created` entry for the point
-/// that recorded `cold_fallback_authorized=true`.
-pub fn ledger_proof_allows(entries: &[Entry], point_id: Option<&str>) -> bool {
-    for e in entries {
-        let matches = match point_id {
-            Some(p) => e.payload.get("point_id").and_then(|v| v.as_str()) == Some(p),
-            None => true,
-        };
-        if !matches {
-            continue;
-        }
-        match e.kind.as_str() {
-            "point.proof" => {
-                let resumed = e
-                    .payload
-                    .get("memory_resumed")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
-                let authorized = e
-                    .payload
-                    .get("cold_fallback_authorized")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
-                if resumed || authorized {
-                    return true;
-                }
-            }
-            "fork.created"
-                if e.payload
-                    .get("cold_fallback_authorized")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false) =>
-            {
-                return true;
-            }
-            _ => {}
-        }
+fn captured_entry_for<'a>(entries: &'a [Entry], point_id: &str) -> Option<&'a Entry> {
+    entries.iter().rev().find(|e| {
+        e.kind == "point.captured"
+            && e.payload.get("point_id").and_then(|v| v.as_str()) == Some(point_id)
+    })
+}
+
+fn captured_marker_sha256(captured: &Value) -> Option<String> {
+    if let Some(sha) = captured
+        .get("marker_sha256")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+    {
+        return Some(sha.to_string());
     }
-    false
+    captured
+        .get("marker_token")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .map(token_sha256)
+}
+
+fn proof_matches_captured(entries: &[Entry], proof: &Value) -> bool {
+    let Some(point_id) = proof
+        .get("point_id")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+    else {
+        return false;
+    };
+    let Some(captured) = captured_entry_for(entries, point_id) else {
+        return false;
+    };
+    let cap = &captured.payload;
+    let cap_sha = captured_marker_sha256(cap);
+    let proof_sha = proof
+        .get("marker_sha256")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty());
+    if cap_sha.as_deref() != proof_sha {
+        return false;
+    }
+    let cap_boot = cap.get("boot_id").and_then(|v| v.as_str()).unwrap_or("");
+    let proof_boot = proof
+        .get("point_boot_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    if cap_boot.is_empty() || cap_boot != proof_boot {
+        return false;
+    }
+    let cap_machine = cap.get("of_machine").and_then(|v| v.as_str()).unwrap_or("");
+    let proof_machine = proof
+        .get("of_machine")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    if cap_machine.is_empty() || cap_machine != proof_machine {
+        return false;
+    }
+    true
+}
+
+fn proof_entry_authorizes(entries: &[Entry], entry: &Entry) -> Option<(bool, bool)> {
+    let teardown_ok = [
+        "proof_fork_removed",
+        "disk_copies_removed",
+        "network_removed",
+    ]
+    .iter()
+    .all(|key| {
+        entry
+            .payload
+            .get(*key)
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false)
+    });
+    if !teardown_ok {
+        return None;
+    }
+    let resumed = entry
+        .payload
+        .get("memory_resumed")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let authorized = entry
+        .payload
+        .get("cold_fallback_authorized")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    if !(resumed || authorized) {
+        return None;
+    }
+    if !proof_matches_captured(entries, &entry.payload) {
+        return None;
+    }
+    Some((resumed, authorized))
+}
+
+/// LAB-C1 gate over ledger entries: a `point.proof` entry for `point_id` with
+/// `memory_resumed=true` or `cold_fallback_authorized=true`, successful
+/// teardown (`proof_fork_removed && disk_copies_removed && network_removed`),
+/// and a matching `point.captured` entry in the same ledger. `None` matches
+/// nothing (point binding is mandatory).
+pub fn ledger_proof_allows(entries: &[Entry], point_id: Option<&str>) -> bool {
+    let Some(point_id) = point_id.filter(|s| !s.is_empty()) else {
+        return false;
+    };
+    entries.iter().any(|e| {
+        e.kind == "point.proof"
+            && e.payload.get("point_id").and_then(|v| v.as_str()) == Some(point_id)
+            && proof_entry_authorizes(entries, e).is_some()
+    })
 }
 
 /// Status of the latest valid proof/authorization for one point:
@@ -204,34 +327,13 @@ pub fn ledger_proof_allows(entries: &[Entry], point_id: Option<&str>) -> bool {
 pub fn point_proof_status(entries: &[Entry], point_id: &str) -> Option<(bool, bool)> {
     let mut out: Option<(bool, bool)> = None;
     for e in entries {
-        if e.payload.get("point_id").and_then(|v| v.as_str()) != Some(point_id) {
+        if e.kind != "point.proof"
+            || e.payload.get("point_id").and_then(|v| v.as_str()) != Some(point_id)
+        {
             continue;
         }
-        match e.kind.as_str() {
-            "point.proof" => {
-                let resumed = e
-                    .payload
-                    .get("memory_resumed")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
-                let authorized = e
-                    .payload
-                    .get("cold_fallback_authorized")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
-                if resumed || authorized {
-                    out = Some((resumed, authorized));
-                }
-            }
-            "fork.created"
-                if e.payload
-                    .get("cold_fallback_authorized")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false) =>
-            {
-                out = Some((false, true));
-            }
-            _ => {}
+        if let Some(status) = proof_entry_authorizes(entries, e) {
+            out = Some(status);
         }
     }
     out
@@ -312,22 +414,27 @@ fn validate_peer(spec: &str) -> Result<(String, u16), StageFailure> {
 struct PlantInfo {
     pid: u64,
     file: String,
+    fstype: String,
     readback_ok: bool,
 }
 
 fn plant_marker(guest: &Guest, token: &str) -> Result<PlantInfo, String> {
     let script = format!(
         r#"set -e
+umask 077
 TOKEN='{token}'
 DIR=/dev/shm
 [ -d "$DIR" ] || DIR=/run
 FILE="$DIR/twin-provenance-$TOKEN"
+FSTYPE=$(stat -f -c %T "$DIR" 2>/dev/null || echo unknown)
 printf '%s\n' "$TOKEN" > "$FILE"
+chmod 600 "$FILE"
 nohup bash -c 'TWINPROV_TOKEN="$1" exec -a "$1" sleep 100000000' _ "$TOKEN" >/dev/null 2>&1 &
 PID=$!
 sleep 0.3
 echo "PID=$PID"
 echo "FILE=$FILE"
+echo "FSTYPE=$FSTYPE"
 echo "FILE_CONTENT=$(cat "$FILE")"
 echo "CMDLINE=$(tr '\0' ' ' < /proc/$PID/cmdline 2>/dev/null)"
 echo "ENVIRON=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep '^TWINPROV_TOKEN=' | head -1)"
@@ -347,16 +454,23 @@ echo "ENVIRON=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep '^TWINPROV_
         .and_then(|s| s.trim().parse::<u64>().ok())
         .ok_or_else(|| format!("marker plant returned no PID: {}", tail(&r.stdout, 300)))?;
     let file = kv.get("FILE").cloned().unwrap_or_default();
+    let fstype = kv.get("FSTYPE").cloned().unwrap_or_default();
     let content = kv.get("FILE_CONTENT").cloned().unwrap_or_default();
     let cmdline = kv.get("CMDLINE").cloned().unwrap_or_default();
     let env_ok = kv
         .get("ENVIRON")
         .map(|e| e.contains(token))
         .unwrap_or(false);
-    let readback_ok = content.trim() == token && (cmdline.contains(token) || env_ok);
+    let memory_only_fs = matches!(fstype.as_str(), "tmpfs" | "ramfs");
+    let memory_dir = file.starts_with("/dev/shm/") || file.starts_with("/run/");
+    let readback_ok = content.trim() == token
+        && (cmdline.contains(token) || env_ok)
+        && memory_only_fs
+        && memory_dir;
     Ok(PlantInfo {
         pid,
         file,
+        fstype,
         readback_ok,
     })
 }
@@ -550,7 +664,7 @@ pub fn capture(opts: &CaptureOptions, seal: &Seal) -> Result<StageResult, StageF
     if !plant.readback_ok {
         return Err(fail(
             EXIT_GUARD,
-            "guard: marker read-back failed (cmdline or tmpfs file did not contain the token); refusing capture",
+            "guard: marker read-back failed (cmdline/tmpfs readback missing or marker dir was not tmpfs/ramfs); refusing capture",
         ));
     }
     let planted_at = now_rfc3339();
@@ -691,9 +805,11 @@ pub fn capture(opts: &CaptureOptions, seal: &Seal) -> Result<StageResult, StageF
         "point_ready_ms": point_ready_ms,
         "point_wait_call_ms": point_wait_call_ms,
         "marker_token": token,
+        "marker_sha256": token_sha256(&token),
         "marker_planted": true,
         "marker_pid": plant.pid,
         "marker_file": plant.file,
+        "marker_fstype": plant.fstype,
         "marker_readback_ok": plant.readback_ok,
         "pre_marker_sha256": pre_marker.sha256,
         "post_marker_sha256": post_marker.sha256,
@@ -850,13 +966,55 @@ fn ensure_network(vx: &Vx, network: &str, reuse: bool) -> Result<(String, String
     Ok((opt_str(&created, "id"), opt_str(&created, "name"), true))
 }
 
+fn parse_eth0_egress(mg: &Value, context: &str) -> Result<(String, bool, usize), String> {
+    let devices = mg
+        .get("shape")
+        .and_then(|s| s.get("devices"))
+        .and_then(|d| d.as_array())
+        .ok_or_else(|| format!("{context}: machine get JSON has no shape.devices array"))?;
+    let mut net_count = 0usize;
+    let mut eth0: Option<&Value> = None;
+    for d in devices {
+        if d.get("kind").and_then(|k| k.as_str()) == Some("net") {
+            net_count += 1;
+            if d.get("name").and_then(|n| n.as_str()) == Some("eth0") {
+                eth0 = Some(d);
+            }
+        }
+    }
+    if net_count != 1 {
+        return Err(format!(
+            "{context}: expected exactly one net device (eth0) on the fresh network, found {net_count}"
+        ));
+    }
+    let eth0 =
+        eth0.ok_or_else(|| format!("{context}: net device eth0 not found in shape.devices"))?;
+    let egress = eth0
+        .get("egress")
+        .and_then(|e| e.as_bool())
+        .ok_or_else(|| format!("{context}: eth0 has no explicit boolean egress field"))?;
+    Ok((opt_str(eth0, "address"), egress, net_count))
+}
+
+fn internet_egress_probe_ok(checks: &Map<String, Value>) -> bool {
+    ["dns_example_com", "tcp_1.1.1.1:80", "tcp_1.1.1.1:443"]
+        .iter()
+        .all(|key| {
+            checks
+                .get(*key)
+                .and_then(|v| v.as_str())
+                .map(|s| s.starts_with("FAIL"))
+                .unwrap_or(false)
+        })
+}
+
 fn build_isolation_script(
     probe_port: Option<u16>,
     probe_path: Option<&str>,
     peers: &[String],
 ) -> Result<String, StageFailure> {
     let mut s = String::from("set +e\n");
-    s.push_str("dns=$(getent hosts example.com 2>/dev/null | head -1)\n");
+    s.push_str("dns=$(timeout 3 getent hosts example.com 2>/dev/null | head -1)\n");
     s.push_str("if [ -n \"$dns\" ]; then echo \"dns_example_com=OK $dns\"; else echo \"dns_example_com=FAIL\"; fi\n");
     s.push_str("if timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/80' 2>/dev/null; then echo \"tcp_1.1.1.1:80=OK\"; else echo \"tcp_1.1.1.1:80=FAIL\"; fi\n");
     s.push_str("if timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null; then echo \"tcp_1.1.1.1:443=OK\"; else echo \"tcp_1.1.1.1:443=FAIL\"; fi\n");
@@ -959,26 +1117,112 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         })?;
 
     // LAB-C1: refuse to fork from a point without a valid restore proof unless
-    // the caller explicitly authorises a cold fallback.
-    let proof_status = if let Some(ledger) = &seal.ledger {
-        let text = fs::read_to_string(ledger).unwrap_or_default();
-        if text.trim().is_empty() {
-            None
-        } else {
-            let entries = parse_entries(&text)
-                .map_err(|e| io_fail(format!("cannot parse ledger {}: {e}", ledger.display())))?;
-            point_proof_status(&entries, &opts.point)
-        }
+    // the caller explicitly authorises a cold fallback. When the flag skips
+    // the proof, a point.proof authorization entry is sealed so every
+    // authorizing ledger carries a point.proof entry.
+    let proof_status = if seal.ledger.is_some() {
+        seal.point_proof_status(&opts.point)?
     } else {
         None
     };
+    let mut cold_auth_payload: Option<Value> = None;
     let (point_proof_checked, point_proof_ok, proof_memory_resumed, cold_fallback_authorized) =
         if seal.ledger.is_none() {
             (false, false, false, false)
         } else {
             match proof_status {
                 Some((resumed, authorized)) => (true, true, resumed, authorized),
-                None if opts.allow_cold_fallback => (true, false, false, true),
+                None if opts.allow_cold_fallback => {
+                    let entries = seal.verified_entries()?;
+                    let ledger_display = seal
+                        .ledger
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default();
+                    let captured = captured_entry_for(&entries, &opts.point).ok_or_else(|| {
+                        fail(
+                            EXIT_GUARD,
+                            format!(
+                                "guard: cannot authorise cold fallback for point {}: no point.captured entry for that point in ledger {ledger_display} (capture the point in this case first)",
+                                opts.point
+                            ),
+                        )
+                    })?;
+                    let cap = &captured.payload;
+                    let cap_machine = cap.get("of_machine").and_then(|v| v.as_str()).unwrap_or("");
+                    if cap_machine.is_empty() || cap_machine != of_machine {
+                        return Err(fail(
+                            EXIT_GUARD,
+                            format!(
+                                "guard: point.captured of_machine {cap_machine:?} does not match point {} of_machine {of_machine:?}",
+                                opts.point
+                            ),
+                        ));
+                    }
+                    let cap_sha = captured_marker_sha256(cap).ok_or_else(|| {
+                        fail(
+                            EXIT_GUARD,
+                            format!(
+                                "guard: point.captured for {} has no marker token/hash; refusing cold-fallback authorization",
+                                opts.point
+                            ),
+                        )
+                    })?;
+                    let cap_boot = cap
+                        .get("boot_id")
+                        .and_then(|v| v.as_str())
+                        .filter(|s| !s.is_empty())
+                        .ok_or_else(|| {
+                            fail(
+                                EXIT_GUARD,
+                                format!(
+                                    "guard: point.captured for {} has no boot_id (legacy capture); re-capture the point before forking",
+                                    opts.point
+                                ),
+                            )
+                        })?
+                        .to_string();
+                    let cap_uptime = cap.get("uptime_s").and_then(|v| v.as_u64()).unwrap_or(0);
+                    cold_auth_payload = Some(json!({
+                        "point_id": opts.point,
+                        "of_machine": of_machine,
+                        "proof_fork_id": "",
+                        "memory_resumed": false,
+                        "marker_present": false,
+                        "marker_sha256": cap_sha,
+                        "marker_file": false,
+                        "marker_process": false,
+                        "boot_id": "",
+                        "point_boot_id": cap_boot,
+                        "boot_id_matches": false,
+                        "uptime_s": 0,
+                        "point_uptime_s": cap_uptime,
+                        "uptime_ok": false,
+                        "cold_fallback": true,
+                        "cold_fallback_authorized": true,
+                        "allow_cold_fallback": true,
+                        "failure_reason": "proof_skipped_by_flag",
+                        "proof_skipped": true,
+                        "fork_ms": 0,
+                        "disk_copy_ms": 0,
+                        "guest_ready_ms": 0,
+                        "proof_ms": 0,
+                        "ms": 0,
+                        "network_id": "",
+                        "network_name": "",
+                        "network_fresh": false,
+                        "network_members": 0,
+                        "public_port_count": 0,
+                        "egress": "eth0=none",
+                        "disk_copy_ids": {},
+                        "proof_fork_removed": true,
+                        "disk_copies_removed": true,
+                        "network_removed": true,
+                        "guest_transport": "",
+                        "proven_at": now_rfc3339(),
+                    }));
+                    (true, false, false, true)
+                }
                 None => {
                     return Err(fail(
                         EXIT_GUARD,
@@ -1009,14 +1253,23 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         let copy_name = format!("{}-{}", opts.name, disk_name);
         let (copy_json, _) = vx
             .json(&["disk", "copy", source, "--name", &copy_name, "--json"])
-            .map_err(vx_fail)?;
+            .map_err(|e| {
+                teardown_fork_resources(&vx, "", &disk_copy_ids, &network_id, network_created);
+                vx_fail(e)
+            })?;
         let copy_id = copy_json
             .get("id")
             .and_then(|v| v.as_str())
-            .ok_or_else(|| vx_fail("disk copy JSON has no id"))?
+            .ok_or_else(|| {
+                teardown_fork_resources(&vx, "", &disk_copy_ids, &network_id, network_created);
+                vx_fail("disk copy JSON has no id")
+            })?
             .to_string();
-        vx.run_ok(&["disk", "wait", &copy_id]).map_err(vx_fail)?;
         disk_copy_ids.insert(disk_name.clone(), Value::from(copy_id.clone()));
+        if let Err(e) = vx.run_ok(&["disk", "wait", &copy_id]) {
+            teardown_fork_resources(&vx, "", &disk_copy_ids, &network_id, network_created);
+            return Err(vx_fail(e));
+        }
         if *disk_name == boot_name {
             boot_copy_id = copy_id;
         } else {
@@ -1049,57 +1302,64 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         "--json".to_string(),
     ]);
     let create_refs: Vec<&str> = create_args.iter().map(String::as_str).collect();
-    let (fork_json, _) = vx.json(&create_refs).map_err(vx_fail)?;
+    let (fork_json, _) = vx.json(&create_refs).map_err(|e| {
+        teardown_fork_resources(&vx, "", &disk_copy_ids, &network_id, network_created);
+        vx_fail(e)
+    })?;
     let start_latency_ms = t_fork.elapsed().as_millis() as u64;
     let twin_id = fork_json
         .get("id")
         .and_then(|v| v.as_str())
-        .ok_or_else(|| vx_fail("machine create JSON has no id"))?
+        .ok_or_else(|| {
+            teardown_fork_resources(&vx, "", &disk_copy_ids, &network_id, network_created);
+            vx_fail("machine create JSON has no id")
+        })?
         .to_string();
 
     let (mg, _) = vx
         .json(&["machine", "get", &twin_id, "--json"])
-        .map_err(vx_fail)?;
+        .map_err(|e| {
+            teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+            vx_fail(e)
+        })?;
     let worker = opt_str(&mg, "on");
-    let mut address = String::new();
-    let mut egress_all = false;
-    if let Some(devs) = mg
-        .get("shape")
-        .and_then(|s| s.get("devices"))
-        .and_then(|d| d.as_array())
-    {
-        for d in devs {
-            if d.get("kind").and_then(|k| k.as_str()) == Some("net")
-                && d.get("name").and_then(|n| n.as_str()) == Some("eth0")
-            {
-                address = opt_str(d, "address");
-                egress_all = d.get("egress").and_then(|e| e.as_bool()).unwrap_or(false);
-            }
-        }
-    }
+    let (address, egress_all, _) = parse_eth0_egress(&mg, "fork").map_err(|e| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        vx_fail(format!("preflight failed closed: {e}"))
+    })?;
     let phase = opt_str(&mg, "phase");
     if phase != "running" {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
         return Err(vx_fail(format!(
             "fork {twin_id} did not reach running (phase={phase:?})"
         )));
     }
     // Isolation assertions: the fresh network has exactly this fork as its
     // only member, and no public port routes to the fork.
-    let member_ids = vx.network_members(&network_id).map_err(vx_fail)?;
+    let member_ids = vx.network_members(&network_id).map_err(|e| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        vx_fail(e)
+    })?;
     if network_created && (member_ids.len() != 1 || member_ids[0] != twin_id) {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
         return Err(vx_fail(format!(
             "preflight failed closed: fresh network {network_id} members are {:?}, expected only fork {twin_id}",
             member_ids
         )));
     }
     if !network_created && !member_ids.iter().any(|m| m == &twin_id) {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
         return Err(vx_fail(format!(
             "preflight failed closed: fork {twin_id} is not a member of reused network {network_id} (members {:?})",
             member_ids
         )));
     }
-    let ports = vx.machine_public_ports(&twin_id).map_err(vx_fail)?;
+    let ports = vx.machine_public_ports(&twin_id).map_err(|e| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        vx_fail(e)
+    })?;
     if !ports.is_empty() {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
         return Err(vx_fail(format!(
             "preflight failed closed: fork {twin_id} has {} public port(s) routed to it: {}",
             ports.len(),
@@ -1107,13 +1367,20 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         )));
     }
     if opts.egress == "eth0=none" && egress_all {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
         return Err(vx_fail(format!(
             "preflight failed closed: fork {twin_id} reports control-plane eth0 egress all while --egress eth0=none was requested"
         )));
     }
 
-    let guest = Guest::connect(&vx, &twin_id, &mg, &opts.guest).map_err(vx_fail)?;
-    let guest_ready_ms = guest.wait_ready(Duration::from_secs(45)).map_err(vx_fail)?;
+    let guest = Guest::connect(&vx, &twin_id, &mg, &opts.guest).map_err(|e| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        vx_fail(e)
+    })?;
+    let guest_ready_ms = guest.wait_ready(Duration::from_secs(45)).map_err(|e| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        vx_fail(e)
+    })?;
 
     // LAB-D2: per-fork unique branch token in the fork's memory only; assert it
     // is present in the fork and absent on the original and any running siblings.
@@ -1178,19 +1445,37 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
             ),
         ));
     }
-    let running_now: Vec<String> = vx
+    let running_now: Vec<String> = match vx
         .json(&["machine", "list", "--json", "--phase", "running"])
-        .map(|(v, _)| {
-            v.get("machines")
-                .and_then(|m| m.as_array())
-                .map(|a| {
-                    a.iter()
-                        .filter_map(|m| m.get("id").and_then(|i| i.as_str()).map(str::to_string))
-                        .collect()
-                })
-                .unwrap_or_default()
-        })
-        .unwrap_or_default();
+    {
+        Ok((v, _)) => {
+            let Some(arr) = v.get("machines").and_then(|m| m.as_array()) else {
+                teardown_fork_resources(
+                    &vx,
+                    &twin_id,
+                    &disk_copy_ids,
+                    &network_id,
+                    network_created,
+                );
+                return Err(fail(
+                    EXIT_GUARD,
+                    "guard: cannot discover running siblings for branch token check: machine list JSON has no machines array",
+                ));
+            };
+            arr.iter()
+                .filter_map(|m| m.get("id").and_then(|i| i.as_str()).map(str::to_string))
+                .collect()
+        }
+        Err(e) => {
+            teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+            return Err(fail(
+                EXIT_GUARD,
+                format!(
+                    "guard: cannot discover running siblings for branch token check: machine list --phase running failed: {e}"
+                ),
+            ));
+        }
+    };
     let sibling_ids: Vec<String> = state
         .forks
         .keys()
@@ -1237,12 +1522,21 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
     let branch_token_unique =
         own_probe.found && !original_probe.found && siblings_with_token.is_empty();
 
-    let script = build_isolation_script(
+    let script = match build_isolation_script(
         opts.probe_port,
         opts.probe_path.as_deref(),
         &opts.check_peer,
-    )?;
-    let iso_out = guest.exec_ok(&script).map_err(vx_fail)?;
+    ) {
+        Ok(s) => s,
+        Err(e) => {
+            teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+            return Err(e);
+        }
+    };
+    let iso_out = guest.exec_ok(&script).map_err(|e| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        vx_fail(e)
+    })?;
     let mut isolation = Map::new();
     for (k, v) in parse_kv_lines(&iso_out) {
         isolation.insert(k, Value::from(v));
@@ -1287,6 +1581,7 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         "branch_token_found_in_original": original_probe.found,
         "original_checked": true,
         "siblings_checked": sibling_ids.len() as u64,
+        "sibling_discovery_ok": true,
         "siblings_with_token": siblings_with_token,
         "branch_token_unique": branch_token_unique,
         "branch_check_ms": branch_check_ms,
@@ -1294,7 +1589,14 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         "guest_ready_ms": guest_ready_ms,
     });
 
-    let entry = seal.append("fork.created", &payload)?;
+    if let Some(auth_payload) = &cold_auth_payload {
+        seal.append("point.proof", auth_payload).inspect_err(|_| {
+            teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        })?;
+    }
+    let entry = seal.append("fork.created", &payload).inspect_err(|_| {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+    })?;
     state.forks.insert(
         twin_id.clone(),
         ForkRecord {
@@ -1302,7 +1604,7 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
             point_id: opts.point.clone(),
             of_machine,
             name: opts.name.clone(),
-            network_id,
+            network_id: network_id.clone(),
             network_name,
             egress: opts.egress.clone(),
             boot_disk_id: boot_disk,
@@ -1322,9 +1624,13 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
             cold_fallback_authorized,
             branch_token_sha256: branch_sha,
             branch_token_unique,
+            sibling_discovery_ok: true,
         },
     );
-    state.save(&state_path).map_err(io_fail)?;
+    if let Err(e) = state.save(&state_path) {
+        teardown_fork_resources(&vx, &twin_id, &disk_copy_ids, &network_id, network_created);
+        return Err(io_fail(e));
+    }
 
     Ok(StageResult {
         payload: attach_ledger(payload, &entry),
@@ -1481,6 +1787,15 @@ pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageF
         return Err(fail(
             EXIT_GUARD,
             "guard: no provenance marker recorded for this point; refusing to acquire/seal without a marker",
+        ));
+    }
+    if point_rec.pre_marker_token.is_empty() || point_rec.post_marker_token.is_empty() {
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "guard: point {} has no pre/post witness markers (captured by an older version); re-capture the point with `twin capture` before acquiring",
+                fork_rec.point_id
+            ),
         ));
     }
     // LAB-C1: fail early (before uploading tools or acquiring) when the case
@@ -1998,18 +2313,19 @@ pub fn marker_check(opts: &MarkerCheckOptions) -> Result<StageResult, StageFailu
         }
     }
     let ok = provenance_ok(target_count, &other_counts);
-    let witness_scan = if opts.pre_token.is_some() || opts.post_token.is_some() {
-        let pre = opts.pre_token.clone().unwrap_or_default();
-        let post = opts.post_token.clone().unwrap_or_default();
-        if !pre.is_empty() {
-            validate_witness_token(&pre, PRE_MARKER_PREFIX).map_err(|e| fail(EXIT_USAGE, e))?;
+    let witness_scan = match (&opts.pre_token, &opts.post_token) {
+        (Some(pre), Some(post)) => {
+            validate_witness_token(pre, PRE_MARKER_PREFIX).map_err(|e| fail(EXIT_USAGE, e))?;
+            validate_witness_token(post, POST_MARKER_PREFIX).map_err(|e| fail(EXIT_USAGE, e))?;
+            Some(scan_witness_dump(&opts.dump, pre, post).map_err(io_fail)?)
         }
-        if !post.is_empty() {
-            validate_witness_token(&post, POST_MARKER_PREFIX).map_err(|e| fail(EXIT_USAGE, e))?;
+        (None, None) => None,
+        _ => {
+            return Err(fail(
+                EXIT_USAGE,
+                "--pre-token and --post-token must be passed together (both witness tokens are required for the point-in-time check)",
+            ));
         }
-        Some(scan_witness_dump(&opts.dump, &pre, &post).map_err(io_fail)?)
-    } else {
-        None
     };
     let mut payload = json!({
         "dump_path": opts.dump.to_string_lossy(),
@@ -2193,13 +2509,43 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
         .find(|(n, _)| n == "boot")
         .map(|(n, _)| n.clone())
         .unwrap_or_else(|| point_disks[0].0.clone());
-    let point_rec = state.points.get(&opts.point).cloned();
-    let marker_token = point_rec
-        .as_ref()
-        .map(|p| p.marker_token.clone())
-        .filter(|t| !t.is_empty())
-        .or_else(|| state.markers.get(&of_machine).map(|m| m.token.clone()))
-        .unwrap_or_default();
+    if of_machine.is_empty() {
+        return Err(fail(
+            EXIT_USAGE,
+            format!("point-proof: point {} has no of_machine", opts.point),
+        ));
+    }
+    let point_rec = state.points.get(&opts.point).cloned().ok_or_else(|| {
+        fail(
+            EXIT_USAGE,
+            format!(
+                "point-proof: point {} is not in state {}; run `twin capture` first",
+                opts.point,
+                state_path.display()
+            ),
+        )
+    })?;
+    if point_rec.boot_id.is_empty()
+        || point_rec.pre_marker_token.is_empty()
+        || point_rec.post_marker_token.is_empty()
+    {
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: point {} has no capture-time boot_id or pre/post witness markers (captured by an older version); re-capture the point with `twin capture`",
+                opts.point
+            ),
+        ));
+    }
+    let marker_token = if !point_rec.marker_token.is_empty() {
+        point_rec.marker_token.clone()
+    } else {
+        state
+            .markers
+            .get(&of_machine)
+            .map(|m| m.token.clone())
+            .unwrap_or_default()
+    };
     if marker_token.is_empty() {
         return Err(fail(
             EXIT_USAGE,
@@ -2211,12 +2557,71 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
         ));
     }
     validate_token(&marker_token).map_err(|e| fail(EXIT_USAGE, format!("point-proof: {e}")))?;
-    let point_boot_id = point_rec
-        .as_ref()
-        .map(|p| p.boot_id.clone())
-        .unwrap_or_default();
-    let point_uptime_s = point_rec.as_ref().map(|p| p.uptime_s).unwrap_or(0);
+    let point_boot_id = point_rec.boot_id.clone();
+    let point_uptime_s = point_rec.uptime_s;
     let marker_sha256 = token_sha256(&marker_token);
+
+    // Bind the proof to the signed point.captured entry for this point in this
+    // ledger: state.json is mutable, the verified ledger is the anchor.
+    let ledger_entries = seal.verified_entries()?;
+    let captured = captured_entry_for(&ledger_entries, &opts.point).ok_or_else(|| {
+        fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: point {} has no point.captured entry in the case ledger; capture the point in this case before proving it",
+                opts.point
+            ),
+        )
+    })?;
+    let cap = &captured.payload;
+    let cap_machine = cap.get("of_machine").and_then(|v| v.as_str()).unwrap_or("");
+    if cap_machine.is_empty() || cap_machine != of_machine || cap_machine != point_rec.of_machine {
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: of_machine mismatch for point {} (ledger point.captured {cap_machine:?}, point {of_machine:?}, state {:?}); refusing proof",
+                opts.point, point_rec.of_machine
+            ),
+        ));
+    }
+    let cap_sha = captured_marker_sha256(cap).ok_or_else(|| {
+        fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: point.captured for {} has no marker token/hash; refusing proof",
+                opts.point
+            ),
+        )
+    })?;
+    if cap_sha != marker_sha256 {
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: capture-time marker in state for point {} does not match the ledger point.captured marker hash; refusing proof",
+                opts.point
+            ),
+        ));
+    }
+    let cap_boot = cap.get("boot_id").and_then(|v| v.as_str()).unwrap_or("");
+    if cap_boot.is_empty() || cap_boot != point_boot_id {
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: capture-time boot_id in state for point {} does not match the ledger point.captured boot_id; refusing proof",
+                opts.point
+            ),
+        ));
+    }
+    let cap_uptime = cap.get("uptime_s").and_then(|v| v.as_u64());
+    if cap_uptime != Some(point_uptime_s) {
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: capture-time uptime in state for point {} does not match the ledger point.captured uptime_s; refusing proof",
+                opts.point
+            ),
+        ));
+    }
 
     // Proof fork always gets a freshly created network and egress none.
     let (network_id, network_name, network_created) = ensure_network(&vx, &opts.network, false)
@@ -2321,6 +2726,21 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
             "point-proof: proof fork create JSON has no id",
         ));
     }
+    if proof_fork_id == of_machine {
+        teardown_fork_resources_status(
+            &vx,
+            &proof_fork_id,
+            &disk_copy_ids,
+            &network_id,
+            network_created,
+        );
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: proof fork id {proof_fork_id} equals the original machine id; refusing proof"
+            ),
+        ));
+    }
 
     // Isolation assertions on the proof fork.
     let (mg, _) = match vx.json(&["machine", "get", &proof_fork_id, "--json"]) {
@@ -2418,20 +2838,22 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
             ),
         ));
     }
-    let mut egress_all = false;
-    if let Some(devs) = mg
-        .get("shape")
-        .and_then(|s| s.get("devices"))
-        .and_then(|d| d.as_array())
-    {
-        for d in devs {
-            if d.get("kind").and_then(|k| k.as_str()) == Some("net")
-                && d.get("name").and_then(|n| n.as_str()) == Some("eth0")
-            {
-                egress_all = d.get("egress").and_then(|e| e.as_bool()).unwrap_or(false);
-            }
+    let (_proof_address, egress_all, _net_devices) = match parse_eth0_egress(&mg, "point-proof") {
+        Ok(v) => v,
+        Err(e) => {
+            teardown_fork_resources_status(
+                &vx,
+                &proof_fork_id,
+                &disk_copy_ids,
+                &network_id,
+                network_created,
+            );
+            return Err(fail(
+                EXIT_GUARD,
+                format!("point-proof: isolation readback failed closed: {e}"),
+            ));
         }
-    }
+    };
     if egress_all {
         teardown_fork_resources_status(
             &vx,
@@ -2481,6 +2903,57 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
             ));
         }
     };
+    let iso_script = match build_isolation_script(None, None, &[]) {
+        Ok(s) => s,
+        Err(e) => {
+            teardown_fork_resources_status(
+                &vx,
+                &proof_fork_id,
+                &disk_copy_ids,
+                &network_id,
+                network_created,
+            );
+            return Err(e);
+        }
+    };
+    let iso_out = match guest.exec_ok(&iso_script) {
+        Ok(v) => v,
+        Err(e) => {
+            teardown_fork_resources_status(
+                &vx,
+                &proof_fork_id,
+                &disk_copy_ids,
+                &network_id,
+                network_created,
+            );
+            return Err(fail(
+                EXIT_GUARD,
+                format!("point-proof: guest egress probe failed: {e}"),
+            ));
+        }
+    };
+    let mut isolation = Map::new();
+    for (k, v) in parse_kv_lines(&iso_out) {
+        isolation.insert(k, Value::from(v));
+    }
+    let egress_probe_ok = internet_egress_probe_ok(&isolation);
+    let isolation_checks = Value::Object(isolation);
+    if !egress_probe_ok {
+        teardown_fork_resources_status(
+            &vx,
+            &proof_fork_id,
+            &disk_copy_ids,
+            &network_id,
+            network_created,
+        );
+        return Err(fail(
+            EXIT_GUARD,
+            format!(
+                "point-proof: proof fork {proof_fork_id} reports internet egress ({}) while --egress eth0=none was requested",
+                isolation_checks
+            ),
+        ));
+    }
     let probe = match probe_fork_memory(&guest, &marker_token) {
         Ok(p) => p,
         Err(e) => {
@@ -2522,11 +2995,20 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
     );
     let proof_ms = t_all.elapsed().as_millis() as u64;
     let proven_at = now_rfc3339();
+    let teardown_ok = proof_fork_removed && disk_copies_removed && network_removed;
+    let memory_resumed = decision.memory_resumed && teardown_ok;
+    let cold_fallback_authorized = decision.cold_fallback_authorized && teardown_ok;
+    let proof_ok = memory_resumed || cold_fallback_authorized;
+    let failure_reason = if !teardown_ok {
+        "teardown_failed".to_string()
+    } else {
+        decision.failure_reason.clone()
+    };
     let payload = json!({
         "point_id": opts.point,
         "of_machine": of_machine,
         "proof_fork_id": proof_fork_id,
-        "memory_resumed": decision.memory_resumed,
+        "memory_resumed": memory_resumed,
         "marker_present": signals.marker_present,
         "marker_sha256": marker_sha256,
         "marker_file": signals.marker_file,
@@ -2538,9 +3020,12 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
         "point_uptime_s": point_uptime_s,
         "uptime_ok": decision.uptime_ok,
         "cold_fallback": decision.cold_fallback,
-        "cold_fallback_authorized": decision.cold_fallback_authorized,
+        "cold_fallback_authorized": cold_fallback_authorized,
         "allow_cold_fallback": opts.allow_cold_fallback,
-        "failure_reason": decision.failure_reason,
+        "failure_reason": failure_reason,
+        "proof_skipped": false,
+        "proof_ok": proof_ok,
+        "teardown_ok": teardown_ok,
         "fork_ms": fork_ms,
         "disk_copy_ms": disk_copy_ms,
         "guest_ready_ms": guest_ready_ms,
@@ -2552,6 +3037,8 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
         "network_members": 1,
         "public_port_count": 0,
         "egress": "eth0=none",
+        "egress_probe_ok": true,
+        "isolation_checks": isolation_checks,
         "disk_copy_ids": disk_copy_ids,
         "proof_fork_removed": proof_fork_removed,
         "disk_copies_removed": disk_copies_removed,
@@ -2581,25 +3068,32 @@ pub fn point_proof(opts: &PointProofOptions, seal: &Seal) -> Result<StageResult,
         ProofRecord {
             point_id: opts.point.clone(),
             proof_fork_id: payload["proof_fork_id"].as_str().unwrap_or("").to_string(),
-            memory_resumed: decision.memory_resumed,
+            memory_resumed,
             cold_fallback: decision.cold_fallback,
-            cold_fallback_authorized: decision.cold_fallback_authorized,
+            cold_fallback_authorized,
             marker_sha256: payload["marker_sha256"].as_str().unwrap_or("").to_string(),
             boot_id: payload["boot_id"].as_str().unwrap_or("").to_string(),
             fork_ms,
             proven_at: payload["proven_at"].as_str().unwrap_or("").to_string(),
+            proof_fork_removed,
+            disk_copies_removed,
+            network_removed,
+            teardown_ok,
+            proof_ok,
         },
     );
     state.save(&state_path).map_err(io_fail)?;
 
-    // A proof fork that could not be fully torn down must never let the
-    // incident loop proceed to acquire.
-    let exit_code = if decision.exit_code != 0 {
-        decision.exit_code
-    } else if !(proof_fork_removed && disk_copies_removed && network_removed) {
-        EXIT_GUARD
+    // A proof fork that could not be fully torn down must never authorise
+    // fork/acquire (the ledger entry is also non-authorizing) and must exit 6.
+    let exit_code = if !teardown_ok {
+        if decision.exit_code != 0 {
+            decision.exit_code
+        } else {
+            EXIT_GUARD
+        }
     } else {
-        0
+        decision.exit_code
     };
     Ok(StageResult { payload, exit_code })
 }
@@ -2630,6 +3124,7 @@ pub struct AnalyzeOptions {
     pub min_pslist_rows: Option<u64>,
     pub analyst_machine_id: Option<String>,
     pub state: Option<PathBuf>,
+    pub point: Option<String>,
 }
 
 fn hash_isf(isf: &Path) -> Result<(String, String), String> {
@@ -2794,29 +3289,60 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
     if !opts.isf.exists() {
         return Err(io_fail(format!("ISF not found: {}", opts.isf.display())));
     }
-    // LAB-C1: no analysis entry may be sealed without a prior restore proof.
+    // LAB-C1: no analysis entry may be sealed without a prior restore proof
+    // bound to the acquisition point of this exact dump.
+    let dump_canonical = fs::canonicalize(&opts.dump).map_err(|e| {
+        io_fail(format!(
+            "cannot resolve dump path {}: {e}",
+            opts.dump.display()
+        ))
+    })?;
     let state_loaded = match &opts.state {
         Some(p) => Some(State::load(p).map_err(io_fail)?),
         None => None,
     };
     let mut analysis_point_id = String::new();
-    if let Some(st) = &state_loaded {
-        let dump_str = opts.dump.to_string_lossy();
+    if let Some(point) = &opts.point {
+        if point.is_empty() {
+            return Err(fail(EXIT_USAGE, "--point must be non-empty"));
+        }
+        analysis_point_id = point.clone();
+    }
+    if analysis_point_id.is_empty()
+        && let Some(st) = &state_loaded
+    {
         for acq in st.acquisitions.values() {
-            if acq.dump_path == dump_str {
+            let acq_canonical = fs::canonicalize(&acq.dump_path).ok();
+            let matches = acq_canonical.as_deref() == Some(dump_canonical.as_path())
+                || Path::new(&acq.dump_path) == opts.dump;
+            if matches {
                 analysis_point_id = acq.point_id.clone();
                 break;
             }
         }
     }
-    seal.require_point_proof(
+    if seal.ledger.is_some() {
         if analysis_point_id.is_empty() {
-            None
-        } else {
-            Some(&analysis_point_id)
-        },
-        "analysis",
-    )?;
+            if opts.state.is_none() && opts.point.is_none() {
+                return Err(fail(
+                    EXIT_USAGE,
+                    "analyze: --ledger requires --state <state.json> (to bind the dump to its acquisition point) or --point <pnt>",
+                ));
+            }
+            return Err(fail(
+                EXIT_GUARD,
+                format!(
+                    "guard: refusing to seal analysis for dump {}: cannot resolve its acquisition point from state{}; pass --point <pnt> if the dump belongs to a proven point",
+                    opts.dump.display(),
+                    opts.state
+                        .as_ref()
+                        .map(|p| format!(" {}", p.display()))
+                        .unwrap_or_default()
+                ),
+            ));
+        }
+        seal.require_point_proof(Some(&analysis_point_id), "analysis")?;
+    }
     let home = std::env::var("HOME").unwrap_or_default();
     let vol_python = opts
         .vol_python
@@ -3407,67 +3933,136 @@ mod tests {
         .unwrap()
     }
 
+    fn captured_payload(point_id: &str) -> Value {
+        let token = "TWINPROV_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        json!({
+            "point_id": point_id,
+            "of_machine": "mch_victim",
+            "marker_token": token,
+            "marker_sha256": token_sha256(token),
+            "boot_id": "boot-1",
+            "uptime_s": 100
+        })
+    }
+
+    fn proof_payload(
+        point_id: &str,
+        memory_resumed: bool,
+        cold_fallback_authorized: bool,
+    ) -> Value {
+        let token = "TWINPROV_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        json!({
+            "point_id": point_id,
+            "of_machine": "mch_victim",
+            "marker_sha256": token_sha256(token),
+            "point_boot_id": "boot-1",
+            "memory_resumed": memory_resumed,
+            "cold_fallback": cold_fallback_authorized,
+            "cold_fallback_authorized": cold_fallback_authorized,
+            "proof_fork_removed": true,
+            "disk_copies_removed": true,
+            "network_removed": true
+        })
+    }
+
     #[test]
     fn proof_gate_accepts_only_resumed_or_authorized() {
         let key = KeyPair::generate();
-        let failed = entry(
-            &key,
-            1,
-            "point.proof",
-            json!({"point_id":"pnt_1","memory_resumed":false,"cold_fallback":true,"cold_fallback_authorized":false}),
-        );
+        let captured = entry(&key, 1, "point.captured", captured_payload("pnt_1"));
+        let failed = entry(&key, 2, "point.proof", proof_payload("pnt_1", false, false));
         assert!(!ledger_proof_allows(
-            std::slice::from_ref(&failed),
+            &[captured.clone(), failed.clone()],
             Some("pnt_1")
         ));
         assert_eq!(
-            point_proof_status(std::slice::from_ref(&failed), "pnt_1"),
+            point_proof_status(&[captured.clone(), failed], "pnt_1"),
             None
         );
-        let resumed = entry(
-            &key,
-            2,
-            "point.proof",
-            json!({"point_id":"pnt_1","memory_resumed":true,"cold_fallback_authorized":false}),
-        );
+        let resumed = entry(&key, 3, "point.proof", proof_payload("pnt_1", true, false));
         assert!(ledger_proof_allows(
-            &[failed.clone(), resumed.clone()],
+            &[captured.clone(), resumed.clone()],
             Some("pnt_1")
+        ));
+        assert!(!ledger_proof_allows(
+            &[captured.clone(), resumed.clone()],
+            Some("pnt_2")
+        ));
+        assert!(!ledger_proof_allows(
+            &[captured.clone(), resumed.clone()],
+            None
         ));
         assert!(!ledger_proof_allows(
             std::slice::from_ref(&resumed),
-            Some("pnt_2")
-        ));
-        assert!(ledger_proof_allows(std::slice::from_ref(&resumed), None));
-        assert_eq!(point_proof_status(&[resumed], "pnt_1"), Some((true, false)));
-        let authorized = entry(
-            &key,
-            3,
-            "point.proof",
-            json!({"point_id":"pnt_1","memory_resumed":false,"cold_fallback":true,"cold_fallback_authorized":true}),
-        );
-        assert!(ledger_proof_allows(
-            std::slice::from_ref(&authorized),
             Some("pnt_1")
         ));
         assert_eq!(
-            point_proof_status(&[authorized], "pnt_1"),
+            point_proof_status(&[captured.clone(), resumed], "pnt_1"),
+            Some((true, false))
+        );
+        let authorized = entry(&key, 4, "point.proof", proof_payload("pnt_1", false, true));
+        assert!(ledger_proof_allows(
+            &[captured.clone(), authorized.clone()],
+            Some("pnt_1")
+        ));
+        assert_eq!(
+            point_proof_status(&[captured.clone(), authorized], "pnt_1"),
             Some((false, true))
         );
         let fork_auth = entry(
             &key,
-            4,
+            5,
             "fork.created",
             json!({"point_id":"pnt_1","cold_fallback_authorized":true}),
         );
-        assert!(ledger_proof_allows(
-            std::slice::from_ref(&fork_auth),
+        assert!(!ledger_proof_allows(
+            &[captured.clone(), fork_auth.clone()],
             Some("pnt_1")
         ));
         assert_eq!(
-            point_proof_status(&[fork_auth], "pnt_1"),
-            Some((false, true))
+            point_proof_status(&[captured.clone(), fork_auth], "pnt_1"),
+            None
         );
+    }
+
+    #[test]
+    fn proof_gate_requires_teardown_and_captured_binding() {
+        let key = KeyPair::generate();
+        let captured = entry(&key, 1, "point.captured", captured_payload("pnt_1"));
+        for flag in [
+            "proof_fork_removed",
+            "disk_copies_removed",
+            "network_removed",
+        ] {
+            let mut payload = proof_payload("pnt_1", true, false);
+            payload[flag] = Value::Bool(false);
+            let bad = entry(&key, 2, "point.proof", payload);
+            assert!(
+                !ledger_proof_allows(&[captured.clone(), bad.clone()], Some("pnt_1")),
+                "{flag}=false must not authorize"
+            );
+            assert_eq!(point_proof_status(&[captured.clone(), bad], "pnt_1"), None);
+        }
+        let mut bad_marker = proof_payload("pnt_1", true, false);
+        bad_marker["marker_sha256"] = Value::from("00".repeat(32));
+        let bad_marker = entry(&key, 2, "point.proof", bad_marker);
+        assert!(!ledger_proof_allows(
+            &[captured.clone(), bad_marker],
+            Some("pnt_1")
+        ));
+        let mut bad_boot = proof_payload("pnt_1", true, false);
+        bad_boot["point_boot_id"] = Value::from("boot-other");
+        let bad_boot = entry(&key, 3, "point.proof", bad_boot);
+        assert!(!ledger_proof_allows(
+            &[captured.clone(), bad_boot],
+            Some("pnt_1")
+        ));
+        let mut bad_machine = proof_payload("pnt_1", true, false);
+        bad_machine["of_machine"] = Value::from("mch_other");
+        let bad_machine = entry(&key, 4, "point.proof", bad_machine);
+        assert!(!ledger_proof_allows(
+            &[captured, bad_machine],
+            Some("pnt_1")
+        ));
     }
 
     #[test]
@@ -3495,20 +4090,29 @@ mod tests {
         assert!(err.message.contains("point.proof"));
         let an = json!({"dump_sha256":"aa","point_id":"pnt_1"});
         assert_eq!(seal.append("analysis", &an).unwrap_err().code, EXIT_GUARD);
-        seal.append(
-            "point.proof",
-            &json!({"point_id":"pnt_1","memory_resumed":false,"cold_fallback":true,"cold_fallback_authorized":false}),
-        )
-        .unwrap();
+        assert_eq!(
+            seal.append("analysis", &json!({"dump_sha256":"aa"}))
+                .unwrap_err()
+                .code,
+            EXIT_GUARD
+        );
+        seal.append("point.captured", &captured_payload("pnt_1"))
+            .unwrap();
+        seal.append("point.proof", &proof_payload("pnt_1", false, false))
+            .unwrap();
         assert_eq!(
             seal.append("acquisition", &acq).unwrap_err().code,
             EXIT_GUARD
         );
-        seal.append(
-            "point.proof",
-            &json!({"point_id":"pnt_1","memory_resumed":false,"cold_fallback":true,"cold_fallback_authorized":true}),
-        )
-        .unwrap();
+        let mut teardown_bad = proof_payload("pnt_1", true, false);
+        teardown_bad["proof_fork_removed"] = Value::Bool(false);
+        seal.append("point.proof", &teardown_bad).unwrap();
+        assert_eq!(
+            seal.append("acquisition", &acq).unwrap_err().code,
+            EXIT_GUARD
+        );
+        seal.append("point.proof", &proof_payload("pnt_1", false, true))
+            .unwrap();
         seal.append("acquisition", &acq).unwrap();
         seal.append("analysis", &an).unwrap();
         let text = fs::read_to_string(&ledger).unwrap();

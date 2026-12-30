@@ -94,7 +94,7 @@ if [ "$DRY_RUN" = "1" ]; then
   echo "  vx:            $VX"
   echo "  victim:        $VICTIM_MACHINE ; point: ${POINT:-<capture once with twin capture>}"
   echo "  transport:     $TRANSPORT (ssh key $SSH_KEY, user $SSH_USER)"
-  echo "  matched plan:  for i in 1..$N_MATCHED:"
+  echo "  matched plan:  ensure_case + ensure_point + ensure_proof (twin point-proof once if no valid point.proof in ledger), then for i in 1..$N_MATCHED:"
   echo "    fork arm: twin fork --point <point> --name rel-fork-$TS-\$i --network rel-iso-fork-$TS-\$i --egress eth0=none --probe-port $PROBE_PORT --probe-path $PROBE_PATH --ledger $LEDGER --key $KEY --state $STATE --vx $VX --json"
   echo "    cold arm: vx network create + vx disk copy <boot> + vx disk wait + vx machine create <copy> --name rel-cold-$TS-\$i [--kind efi] --cpus N --memory MM --block seed=<copy> --net eth0=<net> --egress eth0=none --wait --json (no --point)"
   echo "    probe:    in-guest HTTP GET 127.0.0.1:$PROBE_PORT$PROBE_PATH (HTTP 200 = ok); cleanup machine/disks/network each trial"
@@ -241,6 +241,38 @@ ensure_point() {
   log "point=$POINT"
 }
 
+ledger_has_valid_proof() {
+  "$TWIN" ledger show --ledger "$LEDGER" --json 2>/dev/null | jq -e --arg p "$POINT" '
+    [ .[] | select(.kind == "point.proof"
+        and .payload.point_id == $p
+        and ((.payload.memory_resumed == true) or (.payload.cold_fallback_authorized == true))
+        and .payload.proof_fork_removed == true
+        and .payload.disk_copies_removed == true
+        and .payload.network_removed == true) ] | length > 0
+  ' >/dev/null 2>&1
+}
+
+ensure_proof() {
+  if ledger_has_valid_proof; then
+    log "point=$POINT already has a valid point.proof in $LEDGER"
+    return 0
+  fi
+  local net="rel-proof-base-${TS}" out="$RUN_DIR/point-proof.json" err="$RUN_DIR/point-proof.err" rc=0
+  log "point-proof $POINT on fresh network $net (no valid point.proof in ledger yet)"
+  if "$TWIN" point-proof --point "$POINT" --network "$net" --case "$CASE" \
+       --ledger "$LEDGER" --key "$KEY" --state "$STATE" --vx "$VX" --actor twin-lab --json \
+       > "$out" 2> "$err"; then
+    rc=0
+  else
+    rc=$?
+  fi
+  if [ "$rc" != "0" ]; then
+    die "point-proof failed rc=$rc for point $POINT (see $out / $err)"
+  fi
+  ledger_has_valid_proof || die "point-proof exited 0 but no valid point.proof for $POINT found in $LEDGER"
+  log "point-proof ok: memory_resumed=$(jq -r '.memory_resumed // false' "$out") cold_fallback_authorized=$(jq -r '.cold_fallback_authorized // false' "$out")"
+}
+
 run_c1() {
   ensure_case
   ensure_point
@@ -281,6 +313,7 @@ run_c1() {
 run_matched() {
   ensure_case
   ensure_point
+  ensure_proof
   "$VX" point get "$POINT" --json > "$RUN_DIR/point.json"
   local boot_src seed_src kind cpus mem_mb
   boot_src=$(jq -r '.disks[]|select(.name=="boot").disk // empty' "$RUN_DIR/point.json" | head -1 || true)
