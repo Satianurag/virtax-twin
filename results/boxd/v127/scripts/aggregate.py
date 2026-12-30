@@ -79,7 +79,17 @@ def sha256_file(p):
 
 
 def stats(vals):
-    v = [float(x) for x in vals if isinstance(x, (int, float)) and not isinstance(x, bool)]
+    v = []
+    for x in vals:
+        if isinstance(x, bool) or x is None:
+            continue
+        if isinstance(x, (int, float)):
+            v.append(float(x))
+        elif isinstance(x, str):
+            try:
+                v.append(float(x.strip()))
+            except Exception:
+                pass
     if not v:
         return None
     s = sorted(v)
@@ -579,7 +589,8 @@ def item_c(root):
             except Exception:
                 fails.append("network_members missing")
         for k in ("dns_example_com", "tcp_1_1_1_1_80", "tcp_1_1_1_1_443"):
-            if row[k] != want["internet"]:
+            got_ok = str(row[k]).startswith("OK")
+            if got_ok != (want["internet"] == "OK"):
                 fails.append(f"{k}={row[k]!r} want {want['internet']}")
         for k in ("peer_c2", "peer_victim"):
             if row[k] != want["peers"]:
@@ -1067,8 +1078,10 @@ def item_d(root):
                 and g(va, "anchor", "manifest_checked") is True
                 and HEX64.match(str(g(va, "anchor", "tsa_root_sha256", default="")) or "") is not None
                 and primary["openssl_verify_ok"] and manifest_ok)
-    checkpoint_only_ok = (vco_rc == "0" and g(vco, "ok") is True and g(vco, "anchored") is False
-                          and g(vco, "externally_anchored") is False)
+    vco_warn = " ".join(g(vco, "warnings", default=[]) or [])
+    checkpoint_only_ok = (vco_rc == "0" and g(vco, "ok") is True
+                          and g(vco, "externally_anchored") is False
+                          and "external_anchor_absent" in vco_warn)
     tamper_ok = all(t["match"] for t in tamper_cases)
     fallback_ok = all(tsa[k]["anchored"] and tsa[k]["openssl_verify_ok"] for k in ("digicert", "freetsa"))
     offline_ok = (offline_rc == "0" and g(offline, "externally_anchored") is True) if "unshare_available=true" in offline_note else None
@@ -1081,7 +1094,8 @@ def item_d(root):
         "verify_offline_unshare": {"note": offline_note, "rc": offline_rc, "ok": g(offline, "ok"),
                                    "externally_anchored": g(offline, "externally_anchored")},
         "verify_checkpoint_only": {"rc": vco_rc, "ok": g(vco, "ok"), "anchored": g(vco, "anchored"),
-                                   "externally_anchored": g(vco, "externally_anchored")},
+                                   "externally_anchored": g(vco, "externally_anchored"),
+                                   "warnings": g(vco, "warnings", default=[])},
         "manifest_check_ok": manifest_ok,
         "manifest_check_rc": man_rc,
         "tamper_cases": tamper_cases,
@@ -1176,13 +1190,31 @@ def item_g(root):
             fails.append("analyze yara/yara-x version")
         if g(ana, "yara_x", "agreement") is not True:
             fails.append("analyze yara_x agreement false")
+        if rep.get("differential_ok") is not True:
+            fails.append("replay differential_ok false")
+        if rep.get("runs_ok", 1) is not True and rep.get("runs_ok", 1) != 1:
+            fails.append(f"replay runs_ok={rep.get('runs_ok')!r}")
+        r1a = rep.get("r1_answered", [])
+        if isinstance(r1a, list) and any(int(x) != 0 for x in r1a if isinstance(x, (int, float))):
+            fails.append(f"replay r1 answered nonzero: {r1a}")
+        if not (str(con.get("curl_result", "")).startswith("blocked") or str(con.get("curl_result", "")).startswith("nxdomain")):
+            fails.append(f"contain curl_result={con.get('curl_result')!r}")
+        if con.get("dns_result") != "nxdomain":
+            fails.append(f"contain dns_result={con.get('dns_result')!r}")
+        if str(con.get("original_http_health")) != "200":
+            fails.append(f"contain original_http_health={con.get('original_http_health')!r}")
+        if con.get("same_network_peer_reachable") is not True:
+            fails.append("contain same_network_peer_reachable false")
+        if str(con.get("egress_restored")) not in ("all", "True", "true"):
+            fails.append(f"contain egress_restored={con.get('egress_restored')!r}")
         if rem.get("pass") is not True:
             fails.append("remediate pass false")
         if g(rem, "probe_differential_ok") is not True or g(rem, "original_untouched") is not True or g(rem, "rollback_ok") is not True:
             fails.append("remediate probe/original/rollback")
         if g(rem, "yara_proof", "boot_kind") != "cold":
             fails.append(f"remediate boot_kind={g(rem, 'yara_proof', 'boot_kind')!r}")
-        if g(rem, "yara_proof", "point_id", default="MISSING") is not None:
+        rp = rem.get("yara_proof", {}) or {}
+        if rp.get("point_id", "MISSING") is not None:
             fails.append("remediate point_id not null")
         if g(rem, "yara_proof", "memory_backing") != "fresh_anonymous":
             fails.append(f"remediate memory_backing={g(rem, 'yara_proof', 'memory_backing')!r}")
@@ -1244,7 +1276,7 @@ def item_g(root):
                                  "yara_x": g(ana, "yara_x", "version"), "yara_x_sha": g(ana, "yara_x", "binary_sha256"),
                                  "agreement": g(ana, "yara_x", "agreement")},
             "remediate": {"pass": rem.get("pass"), "boot_kind": g(rem, "yara_proof", "boot_kind"),
-                          "point_id": g(rem, "yara_proof", "point_id", default="MISSING"),
+                          "point_id": (rem.get("yara_proof", {}) or {}).get("point_id", "MISSING"),
                           "memory_backing": g(rem, "yara_proof", "memory_backing"),
                           "cold_probe": g(rem, "yara_proof", "cold_boot", "probe"),
                           "cold_avml_sha256": g(rem, "yara_proof", "cold_boot", "avml_sha256"),

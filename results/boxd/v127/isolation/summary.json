@@ -1,0 +1,72 @@
+{
+ "isolation": {
+  "n": 20,
+  "pass_count": 20,
+  "pass": true,
+  "verdict": "PASS",
+  "stats": {
+   "duration_ms": {
+    "n": 20,
+    "min": 22775.0,
+    "median": 23063.0,
+    "p95": 32815.0,
+    "max": 32819.0
+   },
+   "fork_start_latency_ms": {
+    "n": 20,
+    "min": 118.0,
+    "median": 138.5,
+    "p95": 156.0,
+    "max": 160.0
+   },
+   "fork_disk_copy_ms": {
+    "n": 20,
+    "min": 13.0,
+    "median": 14.5,
+    "p95": 16.0,
+    "max": 17.0
+   },
+   "fork_guest_ready_ms": {
+    "n": 20,
+    "min": 1384.0,
+    "median": 1441.5,
+    "p95": 1498.0,
+    "max": 1511.0
+   }
+  }
+ },
+ "controls": {
+  "n": 9,
+  "pass_count": 9,
+  "pass": true,
+  "verdict": "PASS",
+  "by_kind": {
+   "r1b": {
+    "n": 3,
+    "pass_count": 3
+   },
+   "r2": {
+    "n": 3,
+    "pass_count": 3
+   },
+   "freshall": {
+    "n": 3,
+    "pass_count": 3
+   }
+  }
+ },
+ "containment": {
+  "n": 0,
+  "pass_count": 0,
+  "restore_network_leftovers": [],
+  "pass": false,
+  "verdict": "INCONCLUSIVE",
+  "stats": {
+   "duration_ms": null,
+   "flip_ms": null,
+   "unplug_ms": null
+  }
+ },
+ "pass": false,
+ "verdict": "FAIL"
+}

@@ -1,0 +1,19 @@
+[2026-12-30T10:40:37Z] ctrl r1b 1 start
+[2026-12-30T10:40:59Z] ctrl r1b 1 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:40:59Z] ctrl r1b 2 start
+[2026-12-30T10:41:19Z] ctrl r1b 2 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:41:19Z] ctrl r1b 3 start
+[2026-12-30T10:41:39Z] ctrl r1b 3 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:41:39Z] ctrl r2 1 start
+[2026-12-30T10:41:53Z] ctrl r2 1 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:41:53Z] ctrl r2 2 start
+[2026-12-30T10:42:13Z] ctrl r2 2 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:42:13Z] ctrl r2 3 start
+[2026-12-30T10:42:33Z] ctrl r2 3 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:42:33Z] ctrl freshall 1 start
+[2026-12-30T10:43:05Z] ctrl freshall 1 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:43:05Z] ctrl freshall 2 start
+[2026-12-30T10:43:35Z] ctrl freshall 2 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:43:35Z] ctrl freshall 3 start
+[2026-12-30T10:44:05Z] ctrl freshall 3 done crc=0 frc=0 fip=10.64.0.4
+[2026-12-30T10:44:05Z] all controls done

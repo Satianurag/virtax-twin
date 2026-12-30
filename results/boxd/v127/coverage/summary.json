@@ -1,0 +1,71 @@
+{
+ "n": 1,
+ "expected_n": 20,
+ "pass_count": 1,
+ "fail_count": 0,
+ "distinct_dump_sha256": 1,
+ "distinct_dump_sha_ok": false,
+ "pass": false,
+ "verdict": "INCONCLUSIVE",
+ "stats": {
+  "duration_ms": {
+   "n": 1,
+   "min": 82932.0,
+   "median": 82932.0,
+   "p95": 82932.0,
+   "max": 82932.0
+  },
+  "size_bytes": {
+   "n": 1,
+   "min": 2143334496.0,
+   "median": 2143334496.0,
+   "p95": 2143334496.0,
+   "max": 2143334496.0
+  },
+  "system_ram_bytes": {
+   "n": 1,
+   "min": 2143334400.0,
+   "median": 2143334400.0,
+   "p95": 2143334400.0,
+   "max": 2143334400.0
+  },
+  "record_count": {
+   "n": 1,
+   "min": 3.0,
+   "median": 3.0,
+   "p95": 3.0,
+   "max": 3.0
+  },
+  "wall_ms": {
+   "n": 1,
+   "min": 40856.0,
+   "median": 40856.0,
+   "p95": 40856.0,
+   "max": 40856.0
+  },
+  "copyout_ms": {
+   "n": 1,
+   "min": 9272.0,
+   "median": 9272.0,
+   "p95": 9272.0,
+   "max": 9272.0
+  },
+  "upload_ms": {
+   "n": 1,
+   "min": 494.0,
+   "median": 494.0,
+   "p95": 494.0,
+   "max": 494.0
+  },
+  "guest_ready_ms": {
+   "n": 1,
+   "min": 208.0,
+   "median": 208.0,
+   "p95": 208.0,
+   "max": 208.0
+  }
+ },
+ "notes": [
+  "EFI lab: full-zero twin-memcap 1.0.0 acquisition; AVML cold-boot coverage absence is recorded under Item E as a limitation (AVML elides zero blocks; remediate cold_boot JSON has no coverage manifest)."
+ ]
+}
