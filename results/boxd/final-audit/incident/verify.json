@@ -1,0 +1,30 @@
+{
+  "anchor": {
+    "checkpoint_hash": "dbed7c9d4e6f49f94c7c23e1a44214e0e91b96dc29825e3897658c6011e66703",
+    "gen_time": "2026-12-30T16:11:07Z",
+    "gen_time_unix": 1798647067,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "manifest_checked": true,
+    "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+    "token_bytes": 6636,
+    "token_sha256": "91fcbddcce59067a7f1909bcc3e188e0be77def449afd16c255ea7070edd72af",
+    "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    "tsa_subject": "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37"
+  },
+  "anchor_manifest_path": "/home/boxd/cases/v127-inc-1/checkpoint.anchor.json",
+  "anchor_tsr_path": "/home/boxd/cases/v127-inc-1/checkpoint.tsr",
+  "anchored": true,
+  "case": "dvwa-beacon-1798646729",
+  "checkpoint_tree_size": 9,
+  "entries": 9,
+  "exit_code": 0,
+  "externally_anchored": true,
+  "failure": null,
+  "head_hash": "9c192e607ccb95fdc0c1b1941357026c7690f9f8bed117c5a64051f82d57fa2b",
+  "key_fp": "f3ee59f0d7b55aae",
+  "merkle_root": "a87e3342cfd07e83a61a370d2b9748cf6732bc57d4615d4a6b18936818c23172",
+  "ok": true,
+  "pubkey": "32ddb5575b7077cff8557b5007f5b724ee652126d1c0cfd5cc238204bc32e252",
+  "warnings": []
+}

@@ -1,0 +1,353 @@
+{
+ "date_utc": "2026-12-30",
+ "host": {
+  "name": "twin-b.boxd",
+  "ip": "10.44.85.84",
+  "boxd_vm_id": "863009f0-f8d4-4f45-ba05-19f266905900",
+  "kernel_after_reboot": "6.18.0-boxd7",
+  "kernel_before_reboot": "6.18.0-boxd6",
+  "reboot_at": "2026-12-30T15:48:34Z",
+  "reboot_log": "logs/reboot.json"
+ },
+ "repo": {
+  "commit": "6f259c1134b9cfea9258c20395558668cc3d3916",
+  "branch": "swarm/final-audit",
+  "worktree": "~/.capy/work/wt-finalaudit"
+ },
+ "lab_attempts": [
+  {
+   "attempt": "dry-run",
+   "result": "rc=0",
+   "log": "logs/v127-lab-dryrun.log"
+  },
+  {
+   "attempt": 1,
+   "result": "failed phase 6: running viewer/tests/test.sh had dirtied 24 tracked files under viewer/tests/out/",
+   "log": "logs/v127-lab-attempt1-dirty-repo.log",
+   "remediation": "git restore viewer/tests/out"
+  },
+  {
+   "attempt": 2,
+   "result": "failed phase 8a: build-efi-seed missing public key /home/boxd/.ssh/twin_efi.pub (host had only private key)",
+   "log": "logs/v127-lab-attempt2-missing-pubkey.log",
+   "remediation": "on host: ssh-keygen -y -f ~/.ssh/twin_efi > ~/.ssh/twin_efi.pub && chmod 644 ~/.ssh/twin_efi.pub"
+  },
+  {
+   "attempt": 3,
+   "result": "success",
+   "log": "logs/v127-lab.log",
+   "start": "2026-12-30T15:56:18Z",
+   "done": "2026-12-30T16:11:12Z",
+   "total_s": 894,
+   "exit": 0
+  }
+ ],
+ "lab_phases_s": {
+  "1_wipe": 13,
+  "2_prereqs": 4,
+  "2b_host_addr": 2,
+  "3_installer": 3,
+  "4_cluster_up": 60,
+  "5_key_vx_verify": 8,
+  "6_repo_build": 47,
+  "7_tools": 97,
+  "7b_vol5": 4,
+  "8a_efi_image_seed_http": 18,
+  "8b_proxy": 1,
+  "8c_scenario": 288,
+  "8d_cleanup": 3,
+  "9_incident": 344,
+  "10_final_verify": 2
+ },
+ "wipe_start_to_verified_anchored_incident_s": 890,
+ "fresh_lab_incident": {
+  "case": "dvwa-beacon-1798646729",
+  "case_dir": "~/cases/v127-inc-1",
+  "copy": "incident/",
+  "pass": true,
+  "entries": 9,
+  "ledger_kinds": [
+   "case.open",
+   "point.captured",
+   "point.proof",
+   "fork.created",
+   "acquisition",
+   "analysis",
+   "replay",
+   "containment",
+   "remediation"
+  ],
+  "head_hash": "9c192e607ccb95fdc0c1b1941357026c7690f9f8bed117c5a64051f82d57fa2b",
+  "merkle_root": "a87e3342cfd07e83a61a370d2b9748cf6732bc57d4615d4a6b18936818c23172",
+  "key_fp": "f3ee59f0d7b55aae",
+  "anchor": {
+   "tsa": "Sectigo Public Time Stamping Signer R37",
+   "gen_time": "2026-12-30T16:11:07Z",
+   "token_sha256": "91fcbddcce59067a7f1909bcc3e188e0be77def449afd16c255ea7070edd72af",
+   "token_bytes": 6636,
+   "root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+   "manifest_checked": true
+  },
+  "verify_anchored_rc": 0,
+  "verify_reference_ok": true,
+  "openssl_ts_verify": "OK with sectigo-usertrust-rsa.pem",
+  "tamper": "payload_hash_mismatch at line 2 (rc 1)",
+  "truncation": "tail_truncation (rc 1)",
+  "incident_wall_s": 338,
+  "capture_pause_ms": 5,
+  "point_ready_ms": 1644,
+  "fork_start_ms": 104,
+  "guest_ready_ms": 1516,
+  "dump_bytes": 2143334496,
+  "dump_sha256": "a996a63b3bd9133d5c116e44408c3900c6eb592cdb0c13b81d6f444eb85aa7f3",
+  "acquire_wall_ms": 41204,
+  "copyout_ms": 9158,
+  "coverage_sha256": "d506c5c4de732c8a60a56ce7103b24448a88807913faa933f115dbf720ce9dc3",
+  "coverage": "every_byte_of_system_ram_including_zero_pages",
+  "analysis_wall_ms": 74540,
+  "pslist_rows": 109,
+  "bash_rows": 8,
+  "sockstat_rows": 233,
+  "malfind_rows": 0,
+  "yara_rule_hits": 1,
+  "yara_string_hits": 70,
+  "yara_x_rule_hits": 1,
+  "yara_x_string_hits": 70,
+  "agreement": true,
+  "replay": {
+   "runs": 1,
+   "r1_attempts": 2,
+   "r1_answered": 0,
+   "r2_attempts": 6,
+   "r2_answered": 8,
+   "r1b_attempts": 5,
+   "r1b_answered": 7
+  },
+  "contain_flip_ms": 4,
+  "cold_boot": {
+   "boot_kind": "cold",
+   "point_id": null,
+   "memory_backing": "fresh_anonymous",
+   "created_with_point": false,
+   "create_request_recorded": true,
+   "create_request": [
+    "machine",
+    "create",
+    "dsk_0f3928a3401dd73d5114",
+    "--name",
+    "twin-cold-1798646957",
+    "--kind",
+    "efi",
+    "--cpus",
+    "2",
+    "--memory",
+    "2048M",
+    "--block",
+    "seed=dsk_9cc7c80fe6e92cc95ffd",
+    "--net",
+    "eth0=net_a44d0c97ff1ad7ec4c3d",
+    "--egress",
+    "eth0=none",
+    "--wait",
+    "--json"
+   ],
+   "avml_version": "avml 0.22.0",
+   "avml_sha256": "13637086a1f93aa105be21f4ebf77936744bf4808d78469e075b644389d169f0",
+   "avml_wall_ms": 31606,
+   "dump_bytes": 1086371904,
+   "dump_sha256": "eadc524fbf06f00dbba067396624927af71d8d4797fbeaf1be549c698f3d7347",
+   "hash_match": true,
+   "boot_id_changed": true,
+   "yara_clean": true,
+   "yara_x_clean": true,
+   "pslist_rows": 107,
+   "pslist_beacon_rows": 0,
+   "marker_occurrences": 0,
+   "probe": "pid=none bin=no cron=no app=200"
+  },
+  "cleanup": {
+   "acquisition_fork_removed": true,
+   "dump_removed_after_analysis": true,
+   "incident_point_removed": true,
+   "machines_left": 2,
+   "networks_left": 1,
+   "points_left": 0
+  }
+ },
+ "quickstart_doc_literal_incident": {
+  "doc": "docs/fresh-host-quickstart.md:221-233",
+  "case": "dvwa-beacon-1798647672",
+  "case_dir": "~/cases/inc-1",
+  "copy": "incident-doc-literal/",
+  "pass": true,
+  "entries": 9,
+  "start": "2026-12-30T16:21:11Z",
+  "end": "2026-12-30T16:26:45Z",
+  "wall_s": 334,
+  "head_hash": "755333affc0bce6b1f68b4dbde48ce522650039af58a8776a659a7c8f2d850fa",
+  "merkle_root": "55c07068e772ceddbdefea66f7d6a5b1cddaccbd903c28d7a6046d97527bf5c9",
+  "key_fp": "b2ed9208bac36d6b",
+  "anchor": {
+   "gen_time": "2026-12-30T16:26:45Z",
+   "token_sha256": "6cbd7f72e4f573ecb8483ccaae6ddb4a4f1f5ad07b30a8eda816cbea69a6666e",
+   "token_bytes": 6636,
+   "root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+   "manifest_checked": true
+  },
+  "doc_literal_verify": {
+   "cmd": "twin verify --ledger ledger.jsonl --pubkey \"$(cat case.pub)\" --checkpoint checkpoint.json",
+   "rc": 0,
+   "externally_anchored": false,
+   "warning": "external_anchor_absent: no --anchor supplied; the checkpoint is signed but not externally timestamped (pass --anchor <checkpoint.tsr> or --require-anchor)",
+   "log": "logs/quickstart-incident.log"
+  },
+  "verify_anchored": {
+   "rc": 0,
+   "externally_anchored": true,
+   "manifest_checked": true,
+   "log": "logs/quickstart-incident-verify.log"
+  },
+  "verify_reference_ok": true,
+  "openssl_ts_verify": "OK with sectigo-usertrust-rsa.pem",
+  "tamper": {
+   "rc": 1,
+   "code": "payload_hash_mismatch",
+   "line": 2
+  },
+  "truncation": {
+   "rc": 1,
+   "code": "tail_truncation",
+   "entries": 8,
+   "checkpoint_tree_size": 9
+  },
+  "capture_pause_ms": 5,
+  "point_ready_ms": 117,
+  "fork_start_ms": 122,
+  "guest_ready_ms": 1422,
+  "dump_bytes": 2143334496,
+  "dump_sha256": "1ae94183da74b3fcaf2f57e1526dc269a084418e77b009e8346a77fd00ceabad",
+  "acquire_wall_ms": 40932,
+  "copyout_ms": 9798,
+  "coverage_sha256": "9321df78579bb5715ee6fb763fade102c455495463dd6a695c33f37dc72fbc5c",
+  "analysis_wall_ms": 75312,
+  "pslist_rows": 105,
+  "bash_rows": 8,
+  "sockstat_rows": 233,
+  "malfind_rows": 0,
+  "yara_rule_hits": 1,
+  "yara_string_hits": 1808,
+  "yara_x_rule_hits": 1,
+  "yara_x_string_hits": 1808,
+  "agreement": true,
+  "replay": {
+   "runs": 1,
+   "r1_attempts": 2,
+   "r1_answered": 0,
+   "r2_attempts": 6,
+   "r2_answered": 8,
+   "r1b_attempts": 6,
+   "r1b_answered": 7
+  },
+  "contain_flip_ms": 4,
+  "cold_boot": {
+   "boot_kind": "cold",
+   "point_id": null,
+   "memory_backing": "fresh_anonymous",
+   "created_with_point": false,
+   "create_request_recorded": true,
+   "avml_version": "avml 0.22.0",
+   "avml_sha256": "13637086a1f93aa105be21f4ebf77936744bf4808d78469e075b644389d169f0",
+   "dump_bytes": 952153920
+  },
+  "cleanup": {
+   "acquisition_fork_removed": true,
+   "dump_removed_after_analysis": true,
+   "incident_point_removed": true,
+   "machines_left": 2,
+   "networks_left": 1,
+   "points_left": 0
+  }
+ },
+ "cargo_tests": {
+  "device_macos_arm64_openssl_4_1_1": {
+   "cmd": "cargo test --offline --all-targets",
+   "rc": 0,
+   "passed": 121,
+   "breakdown": {
+    "unit": 62,
+    "ledger_roundtrip": 5,
+    "merkle_vectors": 2,
+    "rel": 19,
+    "tamper": 33
+   },
+   "log": "logs/cargo-test-device.log"
+  },
+  "twin_b_debian13_openssl_3_0_13_prepared_host": {
+   "offline_all_targets": {
+    "cmd": "cargo test --offline --all-targets",
+    "rc": 101,
+    "error": "failed to download bitflags v2.13.3 (dev-dependencies not in offline cache)",
+    "log": "logs/cargo-test-twinb.log"
+   },
+   "online_all_targets": {
+    "cmd": "cargo test --all-targets",
+    "rc": 101,
+    "passed": 87,
+    "failed": 1,
+    "detail": "unit 62/62, ledger_roundtrip 5/5, merkle_vectors 2/2, rel 18/19 (acquire_witness_markers_pass_and_refuse_post_marker fails: in-fork twin-memcap hash 5df4b26c... != host hash 1507377d... because $HOME/bin/twin-memcap exists on the prepared host and fake vx returns FAKE_VX_AVML_SHA for /tmp/twin-memcap); cargo stops before tamper suite",
+    "log": "logs/cargo-test-twinb.log"
+   },
+   "tamper": {
+    "cmd": "cargo test --offline --test tamper",
+    "rc": 0,
+    "passed": 33,
+    "failed": 0,
+    "anchor_fixture_verifies_offline_externally_anchored": "ok on OpenSSL 3.0.13",
+    "log": "logs/cargo-test-tamper-twinb.log"
+   },
+   "rel_home_override": {
+    "cmd": "HOME=/tmp/relhome cargo test --offline --test rel acquire_witness_markers_pass_and_refuse_post_marker",
+    "rc": 0,
+    "passed": 1,
+    "failed": 0,
+    "note": "HOME without bin/twin-memcap -> passes; confirms environment dependence",
+    "log": "logs/cargo-test-rel-homeoverride-twinb.log"
+   }
+  }
+ },
+ "doc_checks": {
+  "check_claims": {
+   "cmd": "python3 scripts/check_claims.py",
+   "rc": 0,
+   "result": "CLAIM CHECK OK: 11 public docs + 313 video strings scanned; no un-negated forbidden phrases; required wording present; video timeline 178.0s <= 180s",
+   "log": "logs/check_claims.log"
+  },
+  "viewer_tests": {
+   "cmd": "./viewer/tests/test.sh",
+   "rc": 0,
+   "checks": "736/736 checks passed; node --check OK; browser smoke OK (8 pages)",
+   "log": "logs/viewer-tests.log",
+   "side_effect": "rewrote 24 tracked files under viewer/tests/out/ (generated_at, absolute source path, commit); restored with git restore viewer/tests/out"
+  },
+  "recompute": {
+   "script": "scripts/audit/recompute.py",
+   "out": "recompute.json",
+   "checks": 205,
+   "ok": 204,
+   "mismatch": 1,
+   "mismatch_detail": "README.md:86 claims 86 tests vs actual 121"
+  }
+ },
+ "cleanup": {
+  "doc_cleanup_log": "logs/cleanup-doc.log",
+  "doc_cleanup_start": "2026-12-30T16:37:32Z",
+  "doc_cleanup_end": "2026-12-30T16:37:39Z",
+  "doc_cleanup_s": 7,
+  "machines_after": 0,
+  "points_after": 0,
+  "networks_after": 0,
+  "disks_after": 0,
+  "proxies_after": "only default twin-b.boxd.sh proxy remains (18080 removed in phase 8d)",
+  "log": "logs/cleanup-doc.log"
+ }
+}

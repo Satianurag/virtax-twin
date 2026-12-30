@@ -1,0 +1,109 @@
+Volatility 3 Framework 2.28.2
+
+PID	PPID	COMM	ARGS
+
+1	0	systemd	/sbin/init no5lvl
+2	0	kthreadd	[kthreadd]
+3	2	pool_workqueue_	[pool_workqueue_]
+4	2	kworker/R-kvfre	[kworker/R-kvfre]
+5	2	kworker/R-rcu_g	[kworker/R-rcu_g]
+6	2	kworker/R-sync_	[kworker/R-sync_]
+7	2	kworker/R-slub_	[kworker/R-slub_]
+8	2	kworker/R-netns	[kworker/R-netns]
+9	2	kworker/R-quota	[kworker/R-quota]
+11	2	kworker/0:1	[kworker/0:1]
+12	2	kworker/0:0H	[kworker/0:0H]
+13	2	kworker/u8:0	[kworker/u8:0]
+14	2	kworker/R-mm_pe	[kworker/R-mm_pe]
+15	2	rcu_tasks_kthre	[rcu_tasks_kthre]
+16	2	rcu_tasks_rude_	[rcu_tasks_rude_]
+17	2	rcu_tasks_trace	[rcu_tasks_trace]
+18	2	ksoftirqd/0	[ksoftirqd/0]
+19	2	rcu_preempt	[rcu_preempt]
+20	2	rcu_exp_par_gp_	[rcu_exp_par_gp_]
+21	2	rcu_exp_gp_kthr	[rcu_exp_gp_kthr]
+22	2	migration/0	[migration/0]
+23	2	idle_inject/0	[idle_inject/0]
+24	2	cpuhp/0	[cpuhp/0]
+25	2	cpuhp/1	[cpuhp/1]
+26	2	idle_inject/1	[idle_inject/1]
+27	2	migration/1	[migration/1]
+28	2	ksoftirqd/1	[ksoftirqd/1]
+29	2	kworker/1:0	[kworker/1:0]
+30	2	kworker/1:0H	[kworker/1:0H]
+32	2	kworker/u8:1	[kworker/u8:1]
+33	2	kdevtmpfs	[kdevtmpfs]
+34	2	kworker/R-inet_	[kworker/R-inet_]
+35	2	kauditd	[kauditd]
+36	2	khungtaskd	[khungtaskd]
+37	2	oom_reaper	[oom_reaper]
+38	2	kworker/u8:2	[kworker/u8:2]
+39	2	kworker/R-write	[kworker/R-write]
+41	2	kcompactd0	[kcompactd0]
+42	2	ksmd	[ksmd]
+43	2	khugepaged	[khugepaged]
+44	2	kworker/R-kinte	[kworker/R-kinte]
+45	2	kworker/R-kbloc	[kworker/R-kbloc]
+46	2	kworker/R-blkcg	[kworker/R-blkcg]
+47	2	kworker/R-tpm_d	[kworker/R-tpm_d]
+48	2	kworker/0:1H	[kworker/0:1H]
+49	2	kswapd0	[kswapd0]
+54	2	kworker/1:1H	[kworker/1:1H]
+58	2	kworker/R-kthro	[kworker/R-kthro]
+62	2	irq/24-ACPI:Ged	[irq/24-ACPI:Ged]
+63	2	kworker/R-acpi_	[kworker/R-acpi_]
+64	2	kworker/R-nvme-	[kworker/R-nvme-]
+65	2	kworker/R-nvme-	[kworker/R-nvme-]
+66	2	kworker/R-nvme-	[kworker/R-nvme-]
+67	2	kworker/R-nvme-	[kworker/R-nvme-]
+68	2	kworker/R-mld	[kworker/R-mld]
+69	2	kworker/R-ipv6_	[kworker/R-ipv6_]
+74	2	kworker/R-kstrp	[kworker/R-kstrp]
+76	2	kworker/u9:0	[kworker/u9:0]
+183	2	kworker/0:2	[kworker/0:2]
+247	2	jbd2/vda1-8	[jbd2/vda1-8]
+248	2	kworker/R-ext4-	[kworker/R-ext4-]
+301	2	kworker/1:2	[kworker/1:2]
+304	1	systemd-journal	/usr/lib/systemd/systemd-journald
+355	1	systemd-resolve	/usr/lib/systemd/systemd-resolved
+356	1	systemd-timesyn	/usr/lib/systemd/systemd-timesyncd
+364	1	systemd-udevd	/usr/lib/systemd/systemd-udevd
+366	2	psimon	[psimon]
+383	2	kworker/R-crypt	[kworker/R-crypt]
+678	1	systemd-network	/usr/lib/systemd/systemd-networkd
+737	1	dbus-daemon	/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+745	1	systemd-logind	/usr/lib/systemd/systemd-logind
+767	1	agetty	/sbin/agetty -o -- \u --noreset --noclear - linux
+768	1	agetty	/sbin/agetty -o -- \u --noreset --noclear --keep-baud 115200,57600,38400,9600 - vt220
+778	1	unattended-upgr	/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+783	1	sshd	sshd: /usr/sbin/ss
+829	1	systemd	/usr/lib/systemd/systemd --user
+832	829	(sd-pam)	(sd-pam)
+10913	2	kworker/R-dio/v	[kworker/R-dio/v]
+11008	1	mariadbd	/usr/sbin/mariadbd
+12635	1	htcacheclean	/usr/bin/htcacheclean -d 120 -p /var/cache/apache2/mod_cache_disk -l 300M -n
+13296	2	psimon	[psimon]
+13309	1	apache2	/usr/sbin/apache2 -k start
+13312	13309	apache2	/usr/sbin/apache2 -k start
+13313	13309	apache2	/usr/sbin/apache2 -k start
+13314	13309	apache2	/usr/sbin/apache2 -k start
+13315	13309	apache2	/usr/sbin/apache2 -k start
+13316	13309	apache2	/usr/sbin/apache2 -k start
+13320	13309	apache2	/usr/sbin/apache2 -k start
+13397	1	tmux: server	tmux new-session -d -s p1hist bash --norc -i
+13398	13397	bash	bash --norc -i
+13433	1	beacon	/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log
+13516	1	sleep	TWINPROV_6a8ef20d5770754f3377522ab8f41257 100000000
+13559	1	sleep	TWINPRE_29fa2ab823575b15804ba95b05e43c9c42befde6a288c9be23f48149a16ac15f 100000000
+13584	1	sleep	TWINPOST_f01adb8f72caa7290e277cec8f1cf922212ce66af95eeee29fabf37dba3baede 100000000
+14011	2	kworker/0:0	[kworker/0:0]
+14027	2	kworker/u8:3	[kworker/u8:3]
+14030	2	kworker/1:1	[kworker/1:1]
+14089	1	sleep	TWINPROV_60bfdb3bde4b29debe7814775d758f0c 100000000
+14132	1	sleep	TWINPRE_ceb4cecc24c9b26faa8a158916e55d08fe0744007188d2171f3b57dd0b77aa4b 100000000
+14175	1	sleep	TWINBRANCH_16936c9901ce7ff6fe9e473c5d633a424248fb7ac0eb0012da9b9b056d5061a9 100000000
+14421	783	sshd-session	sshd-session: twin [priv]          
+14429	14421	sshd-session	sshd-session: twin@notty           
+14430	14429	sudo	sudo bash -s
+14432	14430	bash	bash -s
+14433	14432	twin-memcap	/tmp/twin-memcap acquire /var/tmp/mem-twin.lime

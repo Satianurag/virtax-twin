@@ -1,0 +1,17 @@
+gh repo view (authenticated):
+{"isPrivate":true,"nameWithOwner":"Satianurag/virtax-twin","url":"https://github.com/Satianurag/virtax-twin","visibility":"PRIVATE"}
+
+unauthenticated HTTP:
+404
+
+latest runs:
+[{"conclusion":"success","createdAt":"2026-12-30T13:17:51Z","databaseId":52758097593,"displayTitle":"fix(clippy): simplify tail bool guard in proof binding (clippy 1.101 …","headSha":"6f259c1134b9cfea9258c20395558668cc3d3916","status":"completed","workflowName":"ci"},{"conclusion":"failure","createdAt":"2026-12-30T13:16:13Z","databaseId":52757826410,"displayTitle":"docs+scripts: point-proof pipeline, historical 8-entry ledgers, v0.1.…","headSha":"76bf9ad04d158ab5ee6d6d6193bb87c816fb1ed5","status":"completed","workflowName":"ci"},{"conclusion":"success","createdAt":"2026-12-30T11:02:07Z","databaseId":52736299793,"displayTitle":"docs: correct fork-fidelity and cold-restore wording; add competitor-…","headSha":"dd27eef47861b56291f62c0a98b52144a9c66bb7","status":"completed","workflowName":"ci"},{"conclusion":"success","createdAt":"2026-12-30T10:33:43Z","databaseId":52731799064,"displayTitle":"Docs: add judge-facing offline incident command center entry points +…","headSha":"c3b510799ae221ce06d50cf774eac3181cc23c2f","status":"completed","workflowName":"ci"},{"conclusion":"success","createdAt":"2026-12-30T09:58:47Z","databaseId":52726142407,"displayTitle":"docs: F-07/F-08/F-09 truthfulness, hardening SECURITY.md, video refresh","headSha":"2ea605df27a20d51341d60b5b42be9ef7959739e","status":"completed","workflowName":"ci"},{"conclusion":"success","createdAt":"2026-12-30T09:17:00Z","databaseId":52719481431,"displayTitle":"Docs, video and prior-art: HOME-141 audit fixes + virtax repo field scan","headSha":"1ac7b2a8780ca9a854ca9ffb6fe27f085ba3fc80","status":"completed","workflowName":"ci"}]
+== run 52712915956:
+{'databaseId': 52712915956, 'headSha': '8120134d2b2ec618b5962ee1400182ceb552edd6', 'conclusion': 'success', 'createdAt': '2026-12-30T08:34:38Z', 'updatedAt': '2026-12-30T08:35:37Z', 'workflowName': 'ci'}
+[('fmt + clippy + tests + ledger tamper suite', 'success')]
+== run 52758097593:
+{'databaseId': 52758097593, 'headSha': '6f259c1134b9cfea9258c20395558668cc3d3916', 'conclusion': 'success', 'createdAt': '2026-12-30T13:17:51Z', 'updatedAt': '2026-12-30T13:19:25Z', 'workflowName': 'ci'}
+[('fmt + clippy + tests + ledger tamper suite', 'success')]
+== run 52757826410 jobs:
+52757826410 76bf9ad04d158ab5ee6d6d6193bb87c816fb1ed5 failure
+[('fmt + clippy + tests + ledger tamper suite', 'failure')]

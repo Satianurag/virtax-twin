@@ -1,0 +1,3747 @@
+{
+ "all_ok": false,
+ "checks": [
+  {
+   "expected": 100,
+   "got": 100,
+   "name": "captures",
+   "note": "",
+   "ok": true,
+   "section": "C1"
+  },
+  {
+   "expected": 100,
+   "got": 100,
+   "name": "forks",
+   "note": "",
+   "ok": true,
+   "section": "C1"
+  },
+  {
+   "expected": [
+    5,
+    8,
+    9
+   ],
+   "got": [
+    5.0,
+    8.0,
+    9.0
+   ],
+   "name": "capture_pause median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C1"
+  },
+  {
+   "expected": [
+    41,
+    70,
+    596
+   ],
+   "got": [
+    41.0,
+    70.0,
+    596.0
+   ],
+   "name": "point_ready median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C1"
+  },
+  {
+   "expected": [
+    98,
+    121,
+    141
+   ],
+   "got": [
+    98.0,
+    121.0,
+    141.0
+   ],
+   "name": "fork_start median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C3"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "rows",
+   "note": "",
+   "ok": true,
+   "section": "C2-legacy"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "hash_match",
+   "note": "",
+   "ok": true,
+   "section": "C2-legacy"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "marker_ok",
+   "note": "",
+   "ok": true,
+   "section": "C2-legacy"
+  },
+  {
+   "expected": [
+    "2147086368"
+   ],
+   "got": [
+    "2147086368"
+   ],
+   "name": "size",
+   "note": "",
+   "ok": true,
+   "section": "C2-legacy"
+  },
+  {
+   "expected": [
+    30666,
+    33571,
+    33995
+   ],
+   "got": [
+    30666,
+    33571.0,
+    33995.0
+   ],
+   "name": "wall median/p95/max",
+   "note": "median 30665.5 rounded to 30,666",
+   "ok": true,
+   "section": "C2-legacy"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "rows",
+   "note": "",
+   "ok": true,
+   "section": "C4-legacy"
+  },
+  {
+   "expected": 15,
+   "got": 15,
+   "name": "ground_truth_match",
+   "note": "",
+   "ok": true,
+   "section": "C4-legacy"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "banner/pslist/bash/malfind/yara",
+   "note": "",
+   "ok": true,
+   "section": "C4-legacy"
+  },
+  {
+   "expected": [
+    "ep-aa-004",
+    "ep-aa-005",
+    "ep-aa-016",
+    "ep-aa-017",
+    "ep-aa-019"
+   ],
+   "got": [
+    "ep-aa-004",
+    "ep-aa-005",
+    "ep-aa-016",
+    "ep-aa-017",
+    "ep-aa-019"
+   ],
+   "name": "failed sockstat rows",
+   "note": "",
+   "ok": true,
+   "section": "C4-legacy"
+  },
+  {
+   "expected": 70.6,
+   "got": 70.6,
+   "name": "wall median s",
+   "note": "",
+   "ok": true,
+   "section": "C4-legacy"
+  },
+  {
+   "expected": 2061.9,
+   "got": 2061.9,
+   "name": "peak RSS MiB max",
+   "note": "",
+   "ok": true,
+   "section": "C4-legacy"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "runs",
+   "note": "",
+   "ok": true,
+   "section": "C5"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "differential_ok",
+   "note": "",
+   "ok": true,
+   "section": "C5"
+  },
+  {
+   "expected": [
+    60,
+    0
+   ],
+   "got": [
+    60,
+    0
+   ],
+   "name": "R1 attempts/answered",
+   "note": "",
+   "ok": true,
+   "section": "C5"
+  },
+  {
+   "expected": [
+    123,
+    129
+   ],
+   "got": [
+    123,
+    129
+   ],
+   "name": "R2 attempts/answered",
+   "note": "",
+   "ok": true,
+   "section": "C5"
+  },
+  {
+   "expected": [
+    122,
+    126
+   ],
+   "got": [
+    122,
+    126
+   ],
+   "name": "R1b attempts/answered",
+   "note": "",
+   "ok": true,
+   "section": "C5"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "runs",
+   "note": "",
+   "ok": true,
+   "section": "C6-legacy"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "curl/dns/health/peer/running",
+   "note": "",
+   "ok": true,
+   "section": "C6-legacy"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20
+   ],
+   "name": "differential/untouched/rollback",
+   "note": "",
+   "ok": true,
+   "section": "C7-legacy"
+  },
+  {
+   "expected": [
+    "beacon_absent_app_200/beacon_present_app_200"
+   ],
+   "got": [
+    "beacon_absent_app_200/beacon_present_app_200"
+   ],
+   "name": "probe pairs",
+   "note": "",
+   "ok": true,
+   "section": "C7-legacy"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20
+   ],
+   "name": "n/full_zero/distinct",
+   "note": "",
+   "ok": true,
+   "section": "C2"
+  },
+  {
+   "expected": [
+    [
+     "2147085408"
+    ],
+    [
+     "2147085312"
+    ]
+   ],
+   "got": [
+    [
+     "2147085408"
+    ],
+    [
+     "2147085312"
+    ]
+   ],
+   "name": "size = sysram + 96",
+   "note": "",
+   "ok": true,
+   "section": "C2"
+  },
+  {
+   "expected": [
+    "3"
+   ],
+   "got": [
+    "3"
+   ],
+   "name": "records",
+   "note": "",
+   "ok": true,
+   "section": "C2"
+  },
+  {
+   "expected": [
+    40093,
+    41635,
+    59652,
+    59820
+   ],
+   "got": [
+    40093.0,
+    41635.0,
+    59652.0,
+    59820.0
+   ],
+   "name": "wall min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C2"
+  },
+  {
+   "expected": [
+    5880,
+    7257,
+    18971,
+    19073
+   ],
+   "got": [
+    5880.0,
+    7257.0,
+    18971.0,
+    19073.0
+   ],
+   "name": "copyout min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C2"
+  },
+  {
+   "expected": [
+    29,
+    170,
+    0
+   ],
+   "got": [
+    29.0,
+    170.0,
+    0.0
+   ],
+   "name": "marker range",
+   "note": "",
+   "ok": true,
+   "section": "C2"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "cold n/pass/yara0/yarax0/pslist0/marker0/hash/bootid",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": [
+    105,
+    112,
+    117
+   ],
+   "got": [
+    105.0,
+    112.0,
+    117.0
+   ],
+   "name": "cold duration min/median/max",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": [
+    885044928,
+    1002485664,
+    1103149152
+   ],
+   "got": [
+    885044928.0,
+    1002485664.0,
+    1103149152.0
+   ],
+   "name": "cold dump size min/median/max",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": 1176.5,
+   "got": 1176.5,
+   "name": "yara median",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": 145.0,
+   "got": 145.0,
+   "name": "yara_x median",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": [
+    100,
+    109
+   ],
+   "got": [
+    100.0,
+    109.0
+   ],
+   "name": "pslist rows min/max",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": [
+    [
+     "False"
+    ],
+    [
+     "cold"
+    ],
+    [
+     "fresh_anonymous"
+    ],
+    [
+     ""
+    ]
+   ],
+   "got": [
+    [
+     "False"
+    ],
+    [
+     "cold"
+    ],
+    [
+     "fresh_anonymous"
+    ],
+    [
+     ""
+    ]
+   ],
+   "name": "provenance values",
+   "note": "",
+   "ok": true,
+   "section": "C7"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "contain n/pass/restore/hash/pid",
+   "note": "",
+   "ok": true,
+   "section": "C6"
+  },
+  {
+   "expected": [
+    4,
+    7
+   ],
+   "got": [
+    4.0,
+    7.0
+   ],
+   "name": "flip min/max",
+   "note": "",
+   "ok": true,
+   "section": "C6"
+  },
+  {
+   "expected": [
+    4,
+    8
+   ],
+   "got": [
+    4.0,
+    8.0
+   ],
+   "name": "unplug min/max",
+   "note": "",
+   "ok": true,
+   "section": "C6"
+  },
+  {
+   "expected": [
+    "0"
+   ],
+   "got": [
+    "0"
+   ],
+   "name": "net devices after unplug",
+   "note": "",
+   "ok": true,
+   "section": "C6"
+  },
+  {
+   "expected": 20,
+   "got": 20,
+   "name": "restore distinct networks",
+   "note": "",
+   "ok": true,
+   "section": "C6"
+  },
+  {
+   "expected": [
+    7,
+    11
+   ],
+   "got": [
+    7.0,
+    11.0
+   ],
+   "name": "c2 hits during min/max",
+   "note": "",
+   "ok": true,
+   "section": "C6"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "n/fresh/members/ports/egress/dns/local",
+   "note": "",
+   "ok": true,
+   "section": "C13"
+  },
+  {
+   "expected": [
+    9,
+    [
+     "freshall",
+     "r1b",
+     "r2"
+    ]
+   ],
+   "got": [
+    9,
+    [
+     "freshall",
+     "r1b",
+     "r2"
+    ]
+   ],
+   "name": "controls n/kinds",
+   "note": "",
+   "ok": true,
+   "section": "C13"
+  },
+  {
+   "expected": [
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20
+   ],
+   "name": "n/pass",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": [
+    5,
+    8
+   ],
+   "got": [
+    5.0,
+    8.0
+   ],
+   "name": "pause median/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": 56.5,
+   "got": 56.5,
+   "name": "point_ready median",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": 827.5,
+   "got": 827.5,
+   "name": "pinned_wait median",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": 138.5,
+   "got": 138.5,
+   "name": "fork_start median",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": 14.5,
+   "got": 14.5,
+   "name": "disk_copy median",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": 1441.5,
+   "got": 1441.5,
+   "name": "guest_ready median",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    20,
+    20
+   ],
+   "got": [
+    0,
+    0,
+    20,
+    20
+   ],
+   "name": "guard",
+   "note": "",
+   "ok": true,
+   "section": "C22-A"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "n/pass/distinct/indep",
+   "note": "",
+   "ok": true,
+   "section": "C22-B"
+  },
+  {
+   "expected": [
+    [
+     "2143334496"
+    ],
+    [
+     "2143334400"
+    ],
+    [
+     "3"
+    ]
+   ],
+   "got": [
+    [
+     "2143334496"
+    ],
+    [
+     "2143334400"
+    ],
+    [
+     "3"
+    ]
+   ],
+   "name": "size/sysram/records",
+   "note": "",
+   "ok": true,
+   "section": "C22-B"
+  },
+  {
+   "expected": [
+    [
+     "every_byte_of_system_ram_including_zero_pages"
+    ],
+    [
+     "0"
+    ],
+    [
+     "0"
+    ]
+   ],
+   "got": [
+    [
+     "every_byte_of_system_ram_including_zero_pages"
+    ],
+    [
+     "0"
+    ],
+    [
+     "0"
+    ]
+   ],
+   "name": "coverage/omitted/elided",
+   "note": "",
+   "ok": true,
+   "section": "C22-B"
+  },
+  {
+   "expected": [
+    38146,
+    39843,
+    40600,
+    40856
+   ],
+   "got": [
+    38146.0,
+    39843.0,
+    40600.0,
+    40856.0
+   ],
+   "name": "wall min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-B"
+  },
+  {
+   "expected": [
+    8556,
+    9392.5,
+    10373,
+    10450
+   ],
+   "got": [
+    8556.0,
+    9392.5,
+    10373.0,
+    10450.0
+   ],
+   "name": "copyout min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-B"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    9,
+    9,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    9,
+    9,
+    20,
+    20
+   ],
+   "name": "iso/ctl/con",
+   "note": "",
+   "ok": true,
+   "section": "C22-C"
+  },
+  {
+   "expected": [
+    6,
+    8
+   ],
+   "got": [
+    6.0,
+    8.0
+   ],
+   "name": "flip median/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-C"
+  },
+  {
+   "expected": [
+    5,
+    6
+   ],
+   "got": [
+    5.0,
+    6.0
+   ],
+   "name": "unplug median/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-C"
+  },
+  {
+   "expected": [
+    24090,
+    24258.5,
+    24484,
+    24648
+   ],
+   "got": [
+    24090.0,
+    24258.5,
+    24484.0,
+    24648.0
+   ],
+   "name": "contain duration min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-C"
+  },
+  {
+   "expected": [
+    [
+     "0"
+    ],
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    [
+     "0"
+    ],
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "containment invariants",
+   "note": "",
+   "ok": true,
+   "section": "C22-C"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20
+   ],
+   "name": "n/pass/distinct",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    93,
+    108,
+    113,
+    113
+   ],
+   "got": [
+    93.0,
+    108.0,
+    113.0,
+    113.0
+   ],
+   "name": "duration min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    3867,
+    4274.5,
+    4900,
+    4982
+   ],
+   "got": [
+    3867.0,
+    4274.5,
+    4900.0,
+    4982.0
+   ],
+   "name": "marker_stop min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    11515,
+    12540,
+    12935,
+    13136
+   ],
+   "got": [
+    11515.0,
+    12540.0,
+    12935.0,
+    13136.0
+   ],
+   "name": "guest_ready min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    29352,
+    42258,
+    43549,
+    44177
+   ],
+   "got": [
+    29352.0,
+    42258.0,
+    43549.0,
+    44177.0
+   ],
+   "name": "avml min/median/p95/max",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": 1203.5,
+   "got": 1203.5,
+   "name": "yara median",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": 139.5,
+   "got": 139.5,
+   "name": "yara_x median",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "name": "yara/yara_x/pslist/marker/hash/bootid",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    [
+     "cold"
+    ],
+    [
+     ""
+    ],
+    [
+     "fresh_anonymous"
+    ],
+    [
+     "False"
+    ],
+    20,
+    20,
+    [
+     "0"
+    ]
+   ],
+   "got": [
+    [
+     "cold"
+    ],
+    [
+     ""
+    ],
+    [
+     "fresh_anonymous"
+    ],
+    [
+     "False"
+    ],
+    20,
+    20,
+    [
+     "0"
+    ]
+   ],
+   "name": "provenance",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    "beacon_absent_app_200/beacon_present_app_200"
+   ],
+   "got": [
+    "beacon_absent_app_200/beacon_present_app_200"
+   ],
+   "name": "probe pairs",
+   "note": "",
+   "ok": true,
+   "section": "C22-E"
+  },
+  {
+   "expected": [
+    "2026-12-30T10:28:48Z",
+    "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+    "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    6637
+   ],
+   "got": [
+    "2026-12-30T10:28:48Z",
+    "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+    "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    6637
+   ],
+   "name": "primary genTime/token/root/bytes",
+   "note": "",
+   "ok": true,
+   "section": "C22-D"
+  },
+  {
+   "expected": [
+    3,
+    true
+   ],
+   "got": [
+    3,
+    true
+   ],
+   "name": "3 TSAs anchored+openssl",
+   "note": "",
+   "ok": true,
+   "section": "C22-D"
+  },
+  {
+   "expected": [
+    6,
+    true
+   ],
+   "got": [
+    6,
+    true
+   ],
+   "name": "tamper 6/6",
+   "note": "",
+   "ok": true,
+   "section": "C22-D"
+  },
+  {
+   "expected": [
+    "0",
+    true
+   ],
+   "got": [
+    "0",
+    true
+   ],
+   "name": "offline unshare rc0 ext",
+   "note": "",
+   "ok": true,
+   "section": "C22-D"
+  },
+  {
+   "expected": [
+    "0",
+    false
+   ],
+   "got": [
+    "0",
+    false
+   ],
+   "name": "checkpoint-only",
+   "note": "",
+   "ok": true,
+   "section": "C22-D"
+  },
+  {
+   "expected": 25,
+   "got": 25,
+   "name": "checks ok",
+   "note": "",
+   "ok": true,
+   "section": "C22-F"
+  },
+  {
+   "expected": 25,
+   "got": 25,
+   "name": "checks total",
+   "note": "",
+   "ok": true,
+   "section": "C22-F"
+  },
+  {
+   "expected": "6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5",
+   "got": "6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5",
+   "name": "avml measured",
+   "note": "",
+   "ok": true,
+   "section": "C22-F"
+  },
+  {
+   "expected": [
+    "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+    "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+    "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f"
+   ],
+   "got": [
+    "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+    "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+    "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f"
+   ],
+   "name": "yara/yara_x/memcap",
+   "note": "",
+   "ok": true,
+   "section": "C22-F"
+  },
+  {
+   "expected": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+   "got": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+   "name": "efi_isf",
+   "note": "",
+   "ok": true,
+   "section": "C22-F"
+  },
+  {
+   "expected": "5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a",
+   "got": "5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a",
+   "name": "twin binary",
+   "note": "",
+   "ok": true,
+   "section": "C22-F"
+  },
+  {
+   "expected": [
+    75,
+    1
+   ],
+   "got": [
+    75,
+    1
+   ],
+   "name": "cargo test 75/76",
+   "note": "",
+   "ok": true,
+   "section": "C22-G"
+  },
+  {
+   "expected": [
+    26,
+    1
+   ],
+   "got": [
+    26,
+    1
+   ],
+   "name": "tamper 26/27",
+   "note": "",
+   "ok": true,
+   "section": "C22-G"
+  },
+  {
+   "expected": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "got": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "name": "fmt/clippy/claims/demo rc0",
+   "note": "",
+   "ok": true,
+   "section": "C22-G"
+  },
+  {
+   "expected": [
+    2,
+    true
+   ],
+   "got": [
+    2,
+    true
+   ],
+   "name": "incidents",
+   "note": "",
+   "ok": true,
+   "section": "C22-G"
+  },
+  {
+   "expected": [
+    10,
+    10
+   ],
+   "got": [
+    10,
+    10
+   ],
+   "name": "n/pass",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-1"
+  },
+  {
+   "expected": [
+    [
+     5
+    ],
+    true
+   ],
+   "got": [
+    [
+     5
+    ],
+    true
+   ],
+   "name": "blind idx/label prefix",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-1"
+  },
+  {
+   "expected": [
+    [
+     12
+    ],
+    [
+     12
+    ]
+   ],
+   "got": [
+    [
+     12
+    ],
+    [
+     12
+    ]
+   ],
+   "name": "witness/patched steps",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-1"
+  },
+  {
+   "expected": [
+    [
+     6
+    ],
+    [
+     6
+    ],
+    [
+     5
+    ],
+    [
+     5
+    ]
+   ],
+   "got": [
+    [
+     6
+    ],
+    [
+     6
+    ],
+    [
+     5
+    ],
+    [
+     5
+    ]
+   ],
+   "name": "records orig/witness/benign/patched",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-1"
+  },
+  {
+   "expected": 50,
+   "got": 50,
+   "name": "neg controls 50/50",
+   "note": "5 controls x 10 seeds; 6 nc_* sub-checks true per seed",
+   "ok": true,
+   "section": "E-FIX-1"
+  },
+  {
+   "expected": [
+    10,
+    10,
+    3
+   ],
+   "got": [
+    10,
+    10,
+    3
+   ],
+   "name": "n/pass/controls",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": [
+    180,
+    180
+   ],
+   "got": [
+    180,
+    180
+   ],
+   "name": "checks all true",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": [
+    10,
+    10
+   ],
+   "got": [
+    10,
+    10
+   ],
+   "name": "boot ids",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": [
+    86,
+    204
+   ],
+   "got": [
+    86.0,
+    204.0
+   ],
+   "name": "capture range",
+   "note": "claims: 86-204 ms",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": [
+    1601,
+    1764
+   ],
+   "got": [
+    1601.0,
+    1764.0
+   ],
+   "name": "warm ready range",
+   "note": "claims: 1.60-1.76 s",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": [
+    11744,
+    12841
+   ],
+   "got": [
+    11744.0,
+    12841.0
+   ],
+   "name": "cold ready range",
+   "note": "claims: 11.7-12.8 s",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": 12237.5,
+   "got": 12237.5,
+   "name": "cold ready median",
+   "note": "claims: median 12.2 s",
+   "ok": true,
+   "section": "E-FIX-2"
+  },
+  {
+   "expected": [
+    10,
+    10,
+    9
+   ],
+   "got": [
+    10,
+    10,
+    9
+   ],
+   "name": "n/pass/cross",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-3"
+  },
+  {
+   "expected": [
+    [
+     0
+    ],
+    [
+     5
+    ],
+    [
+     1
+    ],
+    [
+     "request"
+    ]
+   ],
+   "got": [
+    [
+     0
+    ],
+    [
+     5
+    ],
+    [
+     1
+    ],
+    [
+     "request"
+    ]
+   ],
+   "name": "steps",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-3"
+  },
+  {
+   "expected": 10,
+   "got": 10,
+   "name": "a/b identical",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-3"
+  },
+  {
+   "expected": [
+    20,
+    20,
+    7
+   ],
+   "got": [
+    20,
+    20,
+    7
+   ],
+   "name": "rows/pass/controls",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-4"
+  },
+  {
+   "expected": [
+    "1-minimal"
+   ],
+   "got": [
+    "1-minimal"
+   ],
+   "name": "all 1-minimal",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-4"
+  },
+  {
+   "expected": [
+    28,
+    54,
+    200
+   ],
+   "got": [
+    28,
+    54,
+    200
+   ],
+   "name": "replays 28-54 of 200",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-4"
+  },
+  {
+   "expected": [
+    20,
+    20
+   ],
+   "got": [
+    20,
+    20
+   ],
+   "name": "subsets/candidate",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-4"
+  },
+  {
+   "expected": [
+    10,
+    10,
+    3
+   ],
+   "got": [
+    10,
+    10,
+    3
+   ],
+   "name": "n/pass/controls",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-6"
+  },
+  {
+   "expected": [
+    10,
+    10,
+    0,
+    0
+   ],
+   "got": [
+    10,
+    10,
+    0,
+    0
+   ],
+   "name": "identity",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-6"
+  },
+  {
+   "expected": [
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     200
+    ]
+   ],
+   "got": [
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     200
+    ]
+   ],
+   "name": "probes b->a/c->a/a->b 0, b->self 200",
+   "note": "",
+   "ok": true,
+   "section": "E-FIX-6"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-2 entries",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": false,
+   "got": false,
+   "name": "inc-2 kinds has no point.proof",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-3 entries",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": false,
+   "got": false,
+   "name": "inc-3 kinds has no point.proof",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-4 entries",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": false,
+   "got": false,
+   "name": "inc-4 kinds has no point.proof",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-5 entries",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": false,
+   "got": false,
+   "name": "inc-5 kinds has no point.proof",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "quickstart entries",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": false,
+   "got": false,
+   "name": "quickstart kinds no point.proof",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": 155,
+   "got": 155,
+   "name": "prior-art total_count 155",
+   "note": "",
+   "ok": true,
+   "section": "C-headline"
+  },
+  {
+   "expected": [
+    "2026-12-30T07:42:56Z",
+    6637,
+    "b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc"
+   ],
+   "got": [
+    "2026-12-30T07:42:56Z",
+    6637,
+    "b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc"
+   ],
+   "name": "p0 gen_time/bytes/token",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "got": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "name": "p0 checkpoint c7cd6af1",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": [
+    "2026-12-30T07:43:01Z",
+    6007,
+    "a73ae5e596e0289b335ae2db384e61e34874756892e2b3fd677dbd1f3c1c0506"
+   ],
+   "got": [
+    "2026-12-30T07:43:01Z",
+    6007,
+    "a73ae5e596e0289b335ae2db384e61e34874756892e2b3fd677dbd1f3c1c0506"
+   ],
+   "name": "digicert gen_time/bytes/token",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "got": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "name": "digicert checkpoint c7cd6af1",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": [
+    "2026-12-30T07:43:02Z",
+    4662,
+    "338fc5bb16cde17414d121520132f025d93b5d9c9a3e4b55700b77bf0ece2fe7"
+   ],
+   "got": [
+    "2026-12-30T07:43:02Z",
+    4662,
+    "338fc5bb16cde17414d121520132f025d93b5d9c9a3e4b55700b77bf0ece2fe7"
+   ],
+   "name": "freetsa gen_time/bytes/token",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "got": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "name": "freetsa checkpoint c7cd6af1",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": true,
+   "got": true,
+   "name": "openssl ts verify 3/3",
+   "note": "",
+   "ok": true,
+   "section": "C8"
+  },
+  {
+   "expected": 4,
+   "got": 4,
+   "name": "inc-4 pause",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 251,
+   "got": 251,
+   "name": "inc-4 fork",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 1463,
+   "got": 1463,
+   "name": "inc-4 guest",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 2143334496,
+   "got": 2143334496,
+   "name": "inc-4 dump_size",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "51517f21",
+   "got": "51517f21",
+   "name": "inc-4 dump_sha_prefix",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "7fff01",
+   "got": "7fff01",
+   "name": "inc-4 dump_sha_suffix",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 45827,
+   "got": 45827,
+   "name": "inc-4 wall",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 10263,
+   "got": 10263,
+   "name": "inc-4 copyout",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "5170461f",
+   "got": "5170461f",
+   "name": "inc-4 cov_prefix",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 71025,
+   "got": 71025,
+   "name": "inc-4 ana_wall",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 111,
+   "got": 111,
+   "name": "inc-4 pslist",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-4 bash",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 231,
+   "got": 231,
+   "name": "inc-4 sockstat",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 0,
+   "got": 0,
+   "name": "inc-4 malfind",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 1,
+   "got": 1,
+   "name": "inc-4 yara_rules",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 10816,
+   "got": 10816,
+   "name": "inc-4 yara_strings",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 1,
+   "got": 1,
+   "name": "inc-4 replay_runs",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-4 flip",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 985708416,
+   "got": 985708416,
+   "name": "inc-4 cold_dump",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 30366,
+   "got": 30366,
+   "name": "inc-4 cold_avml",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 5390,
+   "got": 5390,
+   "name": "inc-4 cold_copyout",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 106,
+   "got": 106,
+   "name": "inc-4 cold_pslist",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "2026-12-30T08:25:08Z",
+   "got": "2026-12-30T08:25:08Z",
+   "name": "inc-4 gen_time",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 6635,
+   "got": 6635,
+   "name": "inc-4 token_bytes",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "e4e6fdba",
+   "got": "e4e6fdba",
+   "name": "inc-4 head",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "a1fdc872",
+   "got": "a1fdc872",
+   "name": "inc-4 root",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "9c9b786f1f584d45",
+   "got": "9c9b786f1f584d45",
+   "name": "inc-4 key_fp",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    true,
+    true,
+    true,
+    8
+   ],
+   "got": [
+    true,
+    true,
+    true,
+    8
+   ],
+   "name": "inc-4 verify ok/anchored/external/entries",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    false,
+    true,
+    0,
+    0,
+    1,
+    0
+   ],
+   "got": [
+    false,
+    true,
+    0,
+    0,
+    1,
+    0
+   ],
+   "name": "inc-4 cold provenance",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "inc-4 yara/x cold zero",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    2,
+    1,
+    1
+   ],
+   "got": [
+    2,
+    1,
+    1
+   ],
+   "name": "inc-4 cleanup 2m/1n/1p",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    true,
+    true
+   ],
+   "got": [
+    true,
+    true
+   ],
+   "name": "inc-4 tamper/trunc",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 6,
+   "got": 6,
+   "name": "inc-5 pause",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 219,
+   "got": 219,
+   "name": "inc-5 fork",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 1429,
+   "got": 1429,
+   "name": "inc-5 guest",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 2143334496,
+   "got": 2143334496,
+   "name": "inc-5 dump_size",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "a3abaeea",
+   "got": "a3abaeea",
+   "name": "inc-5 dump_sha_prefix",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "2e2a8f",
+   "got": "2e2a8f",
+   "name": "inc-5 dump_sha_suffix",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 46463,
+   "got": 46463,
+   "name": "inc-5 wall",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 12937,
+   "got": 12937,
+   "name": "inc-5 copyout",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "ac48c2f3",
+   "got": "ac48c2f3",
+   "name": "inc-5 cov_prefix",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 72185,
+   "got": 72185,
+   "name": "inc-5 ana_wall",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 112,
+   "got": 112,
+   "name": "inc-5 pslist",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 8,
+   "got": 8,
+   "name": "inc-5 bash",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 231,
+   "got": 231,
+   "name": "inc-5 sockstat",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 0,
+   "got": 0,
+   "name": "inc-5 malfind",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 1,
+   "got": 1,
+   "name": "inc-5 yara_rules",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 10623,
+   "got": 10623,
+   "name": "inc-5 yara_strings",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 2,
+   "got": 2,
+   "name": "inc-5 replay_runs",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 5,
+   "got": 5,
+   "name": "inc-5 flip",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 1019262912,
+   "got": 1019262912,
+   "name": "inc-5 cold_dump",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 30993,
+   "got": 30993,
+   "name": "inc-5 cold_avml",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 6781,
+   "got": 6781,
+   "name": "inc-5 cold_copyout",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 104,
+   "got": 104,
+   "name": "inc-5 cold_pslist",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "2026-12-30T08:30:58Z",
+   "got": "2026-12-30T08:30:58Z",
+   "name": "inc-5 gen_time",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": 6636,
+   "got": 6636,
+   "name": "inc-5 token_bytes",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "f929c25f",
+   "got": "f929c25f",
+   "name": "inc-5 head",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "c8583f22",
+   "got": "c8583f22",
+   "name": "inc-5 root",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": "723f6586daef3e4f",
+   "got": "723f6586daef3e4f",
+   "name": "inc-5 key_fp",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    true,
+    true,
+    true,
+    8
+   ],
+   "got": [
+    true,
+    true,
+    true,
+    8
+   ],
+   "name": "inc-5 verify ok/anchored/external/entries",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    false,
+    true,
+    0,
+    0,
+    1,
+    0
+   ],
+   "got": [
+    false,
+    true,
+    0,
+    0,
+    1,
+    0
+   ],
+   "name": "inc-5 cold provenance",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "inc-5 yara/x cold zero",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    2,
+    1,
+    1
+   ],
+   "got": [
+    2,
+    1,
+    1
+   ],
+   "name": "inc-5 cleanup 2m/1n/1p",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    true,
+    true
+   ],
+   "got": [
+    true,
+    true
+   ],
+   "name": "inc-5 tamper/trunc",
+   "note": "",
+   "ok": true,
+   "section": "C21"
+  },
+  {
+   "expected": [
+    8,
+    193,
+    1442
+   ],
+   "got": [
+    8,
+    193,
+    1442
+   ],
+   "name": "quickstart capture/fork/guest",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": [
+    51616,
+    9053,
+    8
+   ],
+   "got": [
+    51616,
+    9053,
+    8
+   ],
+   "name": "quickstart avml/copyout/marker",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": [
+    2109784032,
+    "1e3cda0014113cadfa50229b756cd483efe2a326d5737a9c0a5652f873360f45"
+   ],
+   "got": [
+    2109784032,
+    "1e3cda0014113cadfa50229b756cd483efe2a326d5737a9c0a5652f873360f45"
+   ],
+   "name": "quickstart dump",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": [
+    77001,
+    110,
+    8,
+    231,
+    0,
+    1,
+    160
+   ],
+   "got": [
+    77001,
+    110,
+    8,
+    231,
+    0,
+    1,
+    160
+   ],
+   "name": "quickstart analysis",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": 6,
+   "got": 6,
+   "name": "quickstart contain flip 6",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": [
+    "d5edef1b",
+    "301372e6",
+    "4b207ba0aa267c3b"
+   ],
+   "got": [
+    "d5edef1b",
+    "301372e6",
+    "4b207ba0aa267c3b"
+   ],
+   "name": "quickstart ledger head/root",
+   "note": "",
+   "ok": true,
+   "section": "E14"
+  },
+  {
+   "expected": "733cb1da21aca3c000cf86aa4b5922e820f37f76f5103cd9182e3841396adf01",
+   "got": "733cb1da21aca3c000cf86aa4b5922e820f37f76f5103cd9182e3841396adf01",
+   "name": "video sha256",
+   "note": "",
+   "ok": true,
+   "section": "E15"
+  },
+  {
+   "expected": "9faded69fd89b9eef4e805c51cae924720f064fdd5444f7fbaabf233cc5248f3",
+   "got": "9faded69fd89b9eef4e805c51cae924720f064fdd5444f7fbaabf233cc5248f3",
+   "name": "poster sha256",
+   "note": "",
+   "ok": true,
+   "section": "E15"
+  },
+  {
+   "expected": 2327713,
+   "got": 2327713,
+   "name": "video bytes",
+   "note": "",
+   "ok": true,
+   "section": "E15"
+  },
+  {
+   "expected": "a5039b6a2f8fe9d1e3bf18e73e894d70878aeae45a1e14c36ec3e45ca389dce0",
+   "got": "a5039b6a2f8fe9d1e3bf18e73e894d70878aeae45a1e14c36ec3e45ca389dce0",
+   "name": "scan sha256",
+   "note": "",
+   "ok": true,
+   "section": "prior-art"
+  },
+  {
+   "expected": {
+    "dvwa-beacon-1798592155.bundle.json": 8,
+    "dvwa-beacon-1798592588.bundle.json": 8,
+    "dvwa-beacon-1798618788.bundle.json": 8,
+    "dvwa-beacon-1798619110.bundle.json": 8,
+    "p0-1229215503-279870.bundle.json": 7
+   },
+   "got": {
+    "dvwa-beacon-1798592155.bundle.json": 8,
+    "dvwa-beacon-1798592588.bundle.json": 8,
+    "dvwa-beacon-1798618788.bundle.json": 8,
+    "dvwa-beacon-1798619110.bundle.json": 8,
+    "p0-1229215503-279870.bundle.json": 7
+   },
+   "name": "bundle entry counts",
+   "note": "",
+   "ok": true,
+   "section": "viewer"
+  },
+  {
+   "expected": 86,
+   "got": 121,
+   "name": "make test total 86",
+   "note": "README.md:86 claims 86 tests (46 unit + 5 CLI + 2 Merkle + 33 tamper)",
+   "ok": false,
+   "section": "README"
+  }
+ ],
+ "computed": {
+  "acquisition_legacy": {
+   "hash_match_true": 20,
+   "marker_ok_true": 20,
+   "rows": 20,
+   "sizes": [
+    "2147086368"
+   ],
+   "tools": [
+    "avml 0.21.0"
+   ],
+   "wall_ms": {
+    "max": 33995.0,
+    "median": 30665.5,
+    "min": 29951.0,
+    "n": 20,
+    "p95": 33571.0
+   }
+  },
+  "analysis_legacy": {
+   "banner": 20,
+   "bash": 20,
+   "failed_sockstat": [
+    "ep-aa-004",
+    "ep-aa-005",
+    "ep-aa-016",
+    "ep-aa-017",
+    "ep-aa-019"
+   ],
+   "gt_true": 15,
+   "malfind": 20,
+   "peak_rss_kb": {
+    "max": 2111404.0,
+    "median": 2111400.0,
+    "min": 2111344.0,
+    "n": 20,
+    "p95": 2111404.0
+   },
+   "pslist": 20,
+   "rows": 20,
+   "sockstat": 15,
+   "wall_ms": {
+    "max": 85352.0,
+    "median": 70561.5,
+    "min": 68290.0,
+    "n": 20,
+    "p95": 84648.0
+   },
+   "yara": 20
+  },
+  "capture_fork": {
+   "capture_pause_ms": {
+    "max": 9.0,
+    "median": 5.0,
+    "min": 4.0,
+    "n": 100,
+    "p95": 8.0
+   },
+   "captures": 100,
+   "ep_rows": 200,
+   "fork_start_ms": {
+    "max": 141.0,
+    "median": 98.0,
+    "min": 74.0,
+    "n": 100,
+    "p95": 121.0
+   },
+   "forks": 100,
+   "point_ready_ms": {
+    "max": 596.0,
+    "median": 41.0,
+    "min": 33.0,
+    "n": 100,
+    "p95": 70.0
+   },
+   "steal": [
+    "0.02"
+   ]
+  },
+  "containment_legacy": {
+   "curl_blocked": 20,
+   "dns_nxdomain": 20,
+   "health_200": 20,
+   "peer_reachable": 20,
+   "running": 20,
+   "runs": 20
+  },
+  "docs_counts": {
+   "actual_tests": 121,
+   "readme_make_test_claimed": 86,
+   "readme_viewer_checks_claimed": 712,
+   "results_local_viewer_tests_committed": "== all viewer tests passed",
+   "submission_viewer_checks_claimed": 712,
+   "viewer_readme_checks_claimed": 736
+  },
+  "efix1": {
+   "benign_records": [
+    5
+   ],
+   "blind_idx": [
+    5
+   ],
+   "blind_label": [
+    "blind-retry-op-0",
+    "blind-retry-op-1",
+    "blind-retry-op-2"
+   ],
+   "capture_ms": {
+    "max": 458.0,
+    "median": 256.5,
+    "min": 98.0,
+    "n": 10,
+    "p95": 458.0
+   },
+   "checks_total": 200,
+   "checks_true": 200,
+   "fail": 0,
+   "n": 10,
+   "neg_control_names": [
+    "journal_tampered",
+    "request_tamper",
+    "step_omitted",
+    "unpatched_vs_benign",
+    "witness_vs_benign_check_requests"
+   ],
+   "neg_controls": 100,
+   "neg_controls_5": 50,
+   "orig_records": [
+    6
+   ],
+   "pass": 10,
+   "patched_records": [
+    5
+   ],
+   "patched_steps": [
+    12
+   ],
+   "witness_records": [
+    6
+   ],
+   "witness_steps": [
+    12
+   ]
+  },
+  "efix2": {
+   "capture_ms": {
+    "max": 204.0,
+    "median": 101.5,
+    "min": 86.0,
+    "n": 10,
+    "p95": 204.0
+   },
+   "checks_total": 180,
+   "checks_true": 180,
+   "cold_boot_id_diff": 10,
+   "cold_ready_ms": {
+    "max": 12841.0,
+    "median": 12237.5,
+    "min": 11744.0,
+    "n": 10,
+    "p95": 12841.0
+   },
+   "controls": {
+    "n": 3,
+    "n_fail": 0,
+    "n_pass": 3
+   },
+   "n": 10,
+   "pass": 10,
+   "warm_boot_id_same": 10,
+   "warm_ready_ms": {
+    "max": 1764.0,
+    "median": 1636.0,
+    "min": 1601.0,
+    "n": 10,
+    "p95": 1764.0
+   }
+  },
+  "efix3": {
+   "ab_identical": 10,
+   "cross_seed": 9,
+   "cross_seed_field": [
+    "request"
+   ],
+   "cross_seed_n": 9,
+   "cross_seed_step": [
+    1
+   ],
+   "n": 10,
+   "pass": 10,
+   "patched_field": [
+    "response"
+   ],
+   "patched_step": [
+    5
+   ],
+   "preseed_step": [
+    0
+   ]
+  },
+  "efix4": {
+   "budget": 200,
+   "cand_eq_intended": 20,
+   "control_verdicts": {
+    "blind_retry_alone_subset": "dependency_closed=False",
+    "budget_1_before_full_trace": "inconclusive",
+    "budget_3_greedy_shrink": "inconclusive",
+    "budget_4_dup42": "inconclusive",
+    "budget_4_lost_held_seed7": "inconclusive",
+    "full_trace_subset": "dependency_closed=True",
+    "predicate_mismatch": "not_reproduced"
+   },
+   "controls_expectation_ok": 7,
+   "controls_n": 7,
+   "controls_pass": 7,
+   "fail": 0,
+   "kinds": [
+    "duplicate_id",
+    "lost_held"
+   ],
+   "n_rows": 20,
+   "pass": 20,
+   "replays_max": 54,
+   "replays_min": 28,
+   "subsets_equal": 20,
+   "verdicts": [
+    "1-minimal"
+   ]
+  },
+  "efix6": {
+   "controls": {
+    "n": 3,
+    "n_pass": 3
+   },
+   "identity": {
+    "addresses_distinct": 10,
+    "hostnames_distinct": 0,
+    "machine_ids_distinct": 0,
+    "macs_distinct": 10,
+    "n": 10
+   },
+   "n": 10,
+   "pass": 10,
+   "probes": {
+    "a_to_b_http": [
+     0
+    ],
+    "b_self_http": [
+     200
+    ],
+    "b_to_a_http": [
+     0
+    ],
+    "c_to_a_http": [
+     0
+    ]
+   }
+  },
+  "hardening_cold_boot": {
+   "boot_id_changed": 20,
+   "boot_kind_values": [
+    "cold"
+   ],
+   "cold_yara_x_zero": 20,
+   "cold_yara_zero": 20,
+   "created_with_point_values": [
+    "False"
+   ],
+   "dump_size": {
+    "max": 1103149152.0,
+    "median": 1002485664.0,
+    "min": 885044928.0,
+    "n": 20,
+    "p95": 1069594656.0
+   },
+   "duration_s": {
+    "max": 117.0,
+    "median": 112.0,
+    "min": 105.0,
+    "n": 20,
+    "p95": 115.0
+   },
+   "hash_match": 20,
+   "marker_zero": 20,
+   "memory_backing_values": [
+    "fresh_anonymous"
+   ],
+   "n": 20,
+   "pass": 20,
+   "point_id_values": [
+    ""
+   ],
+   "pslist_beacon_zero": 20,
+   "pslist_rows": {
+    "max": 109.0,
+    "median": 103.0,
+    "min": 100.0,
+    "n": 20,
+    "p95": 107.0
+   },
+   "yara_wall": {
+    "max": 1282.0,
+    "median": 1176.5,
+    "min": 1072.0,
+    "n": 20,
+    "p95": 1280.0
+   },
+   "yara_x_wall": {
+    "max": 187.0,
+    "median": 145.0,
+    "min": 119.0,
+    "n": 20,
+    "p95": 178.0
+   }
+  },
+  "hardening_containment": {
+   "c2_hits_during": {
+    "max": 11.0,
+    "median": 10.0,
+    "min": 7.0,
+    "n": 20,
+    "p95": 11.0
+   },
+   "file_hash_unchanged": 20,
+   "flip_ms": {
+    "max": 7.0,
+    "median": 5.0,
+    "min": 4.0,
+    "n": 20,
+    "p95": 7.0
+   },
+   "n": 20,
+   "net_devices_after_unplug": [
+    "0"
+   ],
+   "pass": 20,
+   "pid_unchanged": 20,
+   "restore_distinct": 20,
+   "restore_ok": 20,
+   "unplug_ms": {
+    "max": 8.0,
+    "median": 5.0,
+    "min": 4.0,
+    "n": 20,
+    "p95": 7.0
+   }
+  },
+  "hardening_coverage": {
+   "copyout_ms": {
+    "max": 19073.0,
+    "median": 7257.0,
+    "min": 5880.0,
+    "n": 20,
+    "p95": 18971.0
+   },
+   "distinct_sha": 20,
+   "elided_zero": 20,
+   "full_zero": 20,
+   "marker_occ": {
+    "max": 170.0,
+    "median": 73.5,
+    "min": 29.0,
+    "n": 20,
+    "p95": 137.0
+   },
+   "n": 20,
+   "omitted_zero": 20,
+   "other_marker": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "n": 20,
+    "p95": 0.0
+   },
+   "records": [
+    "3"
+   ],
+   "sizes": [
+    "2147085408"
+   ],
+   "sysram": [
+    "2147085312"
+   ],
+   "wall_ms": {
+    "max": 59820.0,
+    "median": 41635.0,
+    "min": 40093.0,
+    "n": 20,
+    "p95": 59652.0
+   }
+  },
+  "hardening_isolation": {
+   "controls_kinds": [
+    "freshall",
+    "r1b",
+    "r2"
+   ],
+   "controls_n": 9,
+   "dns_fail": 20,
+   "egress_none": 20,
+   "local_200": 20,
+   "members_one": 20,
+   "n": 20,
+   "network_fresh": 20,
+   "ports_zero": 20
+  },
+  "incident_inc-2": {
+   "anchor": null,
+   "case": "dvwa-beacon-1798592155",
+   "entries": 8,
+   "kinds": [
+    "case.open",
+    "point.captured",
+    "fork.created",
+    "acquisition",
+    "analysis",
+    "replay",
+    "containment",
+    "remediation"
+   ],
+   "pass": true,
+   "verify": null
+  },
+  "incident_inc-3": {
+   "anchor": null,
+   "case": "dvwa-beacon-1798592588",
+   "entries": 8,
+   "kinds": [
+    "case.open",
+    "point.captured",
+    "fork.created",
+    "acquisition",
+    "analysis",
+    "replay",
+    "containment",
+    "remediation"
+   ],
+   "pass": true,
+   "verify": null
+  },
+  "incident_inc-4": {
+   "anchor": null,
+   "case": "dvwa-beacon-1798618788",
+   "entries": 8,
+   "kinds": [
+    "case.open",
+    "point.captured",
+    "fork.created",
+    "acquisition",
+    "analysis",
+    "replay",
+    "containment",
+    "remediation"
+   ],
+   "pass": true,
+   "verify": true
+  },
+  "incident_inc-4_detail": {
+   "ana_wall": 71025,
+   "bash": 8,
+   "cold_avml": 30366,
+   "cold_copyout": 5390,
+   "cold_dump": 985708416,
+   "cold_pslist": 106,
+   "copyout": 10263,
+   "cov_prefix": "5170461f",
+   "dump_sha_prefix": "51517f21",
+   "dump_sha_suffix": "7fff01",
+   "dump_size": 2143334496,
+   "flip": 8,
+   "fork": 251,
+   "gen_time": "2026-12-30T08:25:08Z",
+   "guest": 1463,
+   "head": "e4e6fdba",
+   "key_fp": "9c9b786f1f584d45",
+   "malfind": 0,
+   "pause": 4,
+   "pslist": 111,
+   "replay_runs": 1,
+   "root": "a1fdc872",
+   "sockstat": 231,
+   "token_bytes": 6635,
+   "wall": 45827,
+   "yara_rules": 1,
+   "yara_strings": 10816
+  },
+  "incident_inc-5": {
+   "anchor": null,
+   "case": "dvwa-beacon-1798619110",
+   "entries": 8,
+   "kinds": [
+    "case.open",
+    "point.captured",
+    "fork.created",
+    "acquisition",
+    "analysis",
+    "replay",
+    "containment",
+    "remediation"
+   ],
+   "pass": true,
+   "verify": true
+  },
+  "incident_inc-5_detail": {
+   "ana_wall": 72185,
+   "bash": 8,
+   "cold_avml": 30993,
+   "cold_copyout": 6781,
+   "cold_dump": 1019262912,
+   "cold_pslist": 104,
+   "copyout": 12937,
+   "cov_prefix": "ac48c2f3",
+   "dump_sha_prefix": "a3abaeea",
+   "dump_sha_suffix": "2e2a8f",
+   "dump_size": 2143334496,
+   "flip": 5,
+   "fork": 219,
+   "gen_time": "2026-12-30T08:30:58Z",
+   "guest": 1429,
+   "head": "f929c25f",
+   "key_fp": "723f6586daef3e4f",
+   "malfind": 0,
+   "pause": 6,
+   "pslist": 112,
+   "replay_runs": 2,
+   "root": "c8583f22",
+   "sockstat": 231,
+   "token_bytes": 6636,
+   "wall": 46463,
+   "yara_rules": 1,
+   "yara_strings": 10623
+  },
+  "p0_anchor_digicert": {
+   "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "gen_time": "2026-12-30T07:43:01Z",
+   "gen_time_unix": 1798616581,
+   "hash_alg": "sha256",
+   "kind": "rfc3161",
+   "policy_oid": "2.16.840.1.114412.7.1",
+   "query_sha256": "7035c26228019e67ba41a645d58cdd4ebba62f4c6c3763425abc1570056fb194",
+   "token_bytes": 6007,
+   "token_sha256": "a73ae5e596e0289b335ae2db384e61e34874756892e2b3fd677dbd1f3c1c0506",
+   "tsa_root_sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+   "tsa_subject": "C=US, O=DigiCert, Inc., CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1",
+   "tsa_url": "http://timestamp.digicert.com",
+   "v": 1
+  },
+  "p0_anchor_freetsa": {
+   "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "gen_time": "2026-12-30T07:43:02Z",
+   "gen_time_unix": 1798616582,
+   "hash_alg": "sha256",
+   "kind": "rfc3161",
+   "policy_oid": "tsa_policy1",
+   "query_sha256": "fd0cd031d47f5c1f13f0a22db767da27c3e249e0bc1fb6d0eb1a14071d1fe031",
+   "token_bytes": 4662,
+   "token_sha256": "338fc5bb16cde17414d121520132f025d93b5d9c9a3e4b55700b77bf0ece2fe7",
+   "tsa_root_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+   "tsa_subject": "O=Free TSA, OU=TSA, DESCRIPTION=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN=www.freetsa.org, EMAILADDRESS=busilezas@mailbox.org, L=Wuerzburg, C=DE, ST=Bayern",
+   "tsa_url": "https://freetsa.org/tsr",
+   "v": 1
+  },
+  "p0_anchor_p0": {
+   "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+   "gen_time": "2026-12-30T07:42:56Z",
+   "gen_time_unix": 1798616576,
+   "hash_alg": "sha256",
+   "kind": "rfc3161",
+   "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+   "query_sha256": "051587ed821efc6004e947fca20a3efba825ce8fed5fe68b9f3b6e316239cef7",
+   "token_bytes": 6637,
+   "token_sha256": "b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc",
+   "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+   "tsa_subject": "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37",
+   "tsa_url": "https://timestamp.sectigo.com",
+   "v": 1
+  },
+  "prior_art": {
+   "fetched": 155,
+   "keys": [
+    "scan",
+    "query",
+    "api_endpoint",
+    "request_params",
+    "started_utc",
+    "finished_utc",
+    "total_count",
+    "incomplete_results",
+    "pages",
+    "items_returned",
+    "note",
+    "repositories"
+   ],
+   "total_count": 155
+  },
+  "quickstart": {
+   "anchor": null,
+   "case": "dvwa-beacon-1798594586",
+   "entries": 8,
+   "kinds": [
+    "case.open",
+    "point.captured",
+    "fork.created",
+    "acquisition",
+    "analysis",
+    "replay",
+    "containment",
+    "remediation"
+   ],
+   "pass": true,
+   "verify": {
+    "anchored": true,
+    "case": "dvwa-beacon-1798594586",
+    "checkpoint_tree_size": 8,
+    "entries": 8,
+    "exit_code": 0,
+    "failure": null,
+    "head_hash": "d5edef1bf9a0afbfe3008cc816f652b6dcc7ecde580238e8b11613b1aadd4dd1",
+    "key_fp": "4b207ba0aa267c3b",
+    "merkle_root": "301372e65c3a5e1a23db09ca6450dc41b4ab8d087d18540019d2eb2caae786dd",
+    "ok": true,
+    "pubkey": "fa19f584eead1c381cfe3fbff277536c32140bd0588cecd46635db7834f4b259",
+    "warnings": []
+   }
+  },
+  "quickstart_detail": {
+   "analyze_wall_ms": 77001,
+   "avml_wall_ms": 51616,
+   "bash_rows": 8,
+   "capture_pause_ms": 8,
+   "contain_flip_ms": 6,
+   "copyout_ms": 9053,
+   "dump_sha256": "1e3cda0014113cadfa50229b756cd483efe2a326d5737a9c0a5652f873360f45",
+   "dump_size": 2109784032,
+   "fork_start_ms": 193,
+   "guest_ready_ms": 1442,
+   "malfind_rows": 0,
+   "marker_occurrences": 8,
+   "patch_sha": "996fb589f2bdf63aa75b66c022db16ff2f69114a38a01dafbf3924347b63c8f4",
+   "pslist_rows": 110,
+   "sockstat_rows": 231,
+   "yara_rule_hits": 1,
+   "yara_string_hits": 160
+  },
+  "remediation_legacy": {
+   "differential": 20,
+   "original_untouched": 20,
+   "probe_pairs": [
+    "beacon_absent_app_200/beacon_present_app_200"
+   ],
+   "rollback": 20,
+   "runs": 20
+  },
+  "replay": {
+   "conntrack": [
+    "flush"
+   ],
+   "differential_ok": 20,
+   "r1_answered": 0,
+   "r1_attempts": 60,
+   "r1b_answered": 126,
+   "r1b_attempts": 122,
+   "r1b_attempts_range": [
+    6,
+    7
+   ],
+   "r2_answered": 129,
+   "r2_attempts": 123,
+   "r2_attempts_range": [
+    6,
+    7
+   ],
+   "runs": 20
+  },
+  "tests": {
+   "integration": {
+    "ledger_roundtrip.rs": 5,
+    "merkle_vectors.rs": 2,
+    "rel.rs": 19,
+    "tamper.rs": 33
+   },
+   "total": 121,
+   "unit": 62
+  },
+  "v127_anchors": {
+   "fallback": {
+    "digicert": {
+     "anchored": true,
+     "gen_time": "2026-12-30T10:28:48Z",
+     "openssl_verify_ok": true,
+     "token_bytes": 6006
+    },
+    "freetsa": {
+     "anchored": true,
+     "gen_time": "2026-12-30T10:28:49Z",
+     "openssl_verify_ok": true,
+     "token_bytes": 4663
+    }
+   },
+   "primary": {
+    "gen_time": "2026-12-30T10:28:48Z",
+    "openssl_verify_ok": true,
+    "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+    "token_bytes": 6637,
+    "token_sha256": "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+    "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+   },
+   "tamper": [
+    {
+     "case": "mutated_token",
+     "code": "anchor_signature_invalid",
+     "expected_code": "anchor_signature_invalid",
+     "match": "True",
+     "rc": "1"
+    },
+    {
+     "case": "unpinned_root_pem",
+     "code": "anchor_chain_untrusted",
+     "expected_code": "anchor_chain_untrusted",
+     "match": "True",
+     "rc": "1"
+    },
+    {
+     "case": "unpinned_tsa_fixture",
+     "code": "anchor_chain_untrusted",
+     "expected_code": "anchor_chain_untrusted",
+     "match": "True",
+     "rc": "1"
+    },
+    {
+     "case": "resigned_checkpoint_old_anchor",
+     "code": "anchor_message_imprint_mismatch",
+     "expected_code": "anchor_message_imprint_mismatch",
+     "match": "True",
+     "rc": "1"
+    },
+    {
+     "case": "missing_anchor_require_anchor",
+     "code": "anchor_missing",
+     "expected_code": "anchor_missing",
+     "match": "True",
+     "rc": "3"
+    },
+    {
+     "case": "manifest_mismatch",
+     "code": "anchor_manifest_mismatch",
+     "expected_code": "anchor_manifest_mismatch",
+     "match": "True",
+     "rc": "1"
+    }
+   ],
+   "tamper_all_match": true,
+   "verify_anchored": {
+    "anchor": {
+     "checkpoint_hash": "d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940",
+     "gen_time": "2026-12-30T10:28:48Z",
+     "gen_time_unix": 1798626528,
+     "hash_alg": "sha256",
+     "kind": "rfc3161",
+     "manifest_checked": true,
+     "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+     "token_bytes": 6637,
+     "token_sha256": "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+     "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+     "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+    },
+    "anchored": true,
+    "externally_anchored": true,
+    "ok": true,
+    "rc": "0"
+   },
+   "verify_checkpoint_only": {
+    "anchored": true,
+    "externally_anchored": false,
+    "ok": true,
+    "rc": "0",
+    "warnings": [
+     "external_anchor_absent: no --anchor supplied; the checkpoint is signed but not externally timestamped (pass --anchor <checkpoint.tsr> or --require-anchor)"
+    ]
+   },
+   "verify_offline_unshare": {
+    "externally_anchored": true,
+    "note": "unshare_available=true",
+    "ok": true,
+    "rc": "0"
+   }
+  },
+  "v127_capture_fork": {
+   "collisions": 0,
+   "disk_copy": {
+    "max": 17.0,
+    "median": 14.5,
+    "min": 13.0,
+    "n": 20,
+    "p95": 16.0
+   },
+   "egress_none": 20,
+   "events": {
+    "max": 8.0,
+    "median": 7.0,
+    "min": 7.0,
+    "n": 20,
+    "p95": 8.0
+   },
+   "fork_start": {
+    "max": 160.0,
+    "median": 138.5,
+    "min": 118.0,
+    "n": 20,
+    "p95": 156.0
+   },
+   "guard_checked": 20,
+   "guest_ready": {
+    "max": 1511.0,
+    "median": 1441.5,
+    "min": 1384.0,
+    "n": 20,
+    "p95": 1498.0
+   },
+   "local_200": 20,
+   "members_one": 20,
+   "n": 20,
+   "network_fresh": 20,
+   "pass": 20,
+   "pause": {
+    "max": 8.0,
+    "median": 5.0,
+    "min": 4.0,
+    "n": 20,
+    "p95": 8.0
+   },
+   "pinned_wait": {
+    "max": 10625.0,
+    "median": 827.5,
+    "min": 619.0,
+    "n": 20,
+    "p95": 10622.0
+   },
+   "point_ready": {
+    "max": 114.0,
+    "median": 56.5,
+    "min": 49.0,
+    "n": 20,
+    "p95": 91.0
+   },
+   "ports_zero": 20,
+   "readback_ok": 20,
+   "target_unsure": 0
+  },
+  "v127_cold_boot": {
+   "avml_ms": {
+    "max": 44177.0,
+    "median": 42258.0,
+    "min": 29352.0,
+    "n": 20,
+    "p95": 43549.0
+   },
+   "boot_id_changed": 20,
+   "boot_kind": [
+    "cold"
+   ],
+   "created_with_point": [
+    "False"
+   ],
+   "distinct_sha": 20,
+   "duration_s": {
+    "max": 113.0,
+    "median": 108.0,
+    "min": 93.0,
+    "n": 20,
+    "p95": 113.0
+   },
+   "guest_ready_ms": {
+    "max": 13136.0,
+    "median": 12540.0,
+    "min": 11515.0,
+    "n": 20,
+    "p95": 12935.0
+   },
+   "hash_match": 20,
+   "marker_stop_ms": {
+    "max": 4982.0,
+    "median": 4274.5,
+    "min": 3867.0,
+    "n": 20,
+    "p95": 4900.0
+   },
+   "marker_zero": 20,
+   "members_one": 20,
+   "memory_backing": [
+    "fresh_anonymous"
+   ],
+   "n": 20,
+   "network_fresh": 20,
+   "pass": 20,
+   "point_id": [
+    ""
+   ],
+   "probe_pairs": [
+    "beacon_absent_app_200/beacon_present_app_200"
+   ],
+   "pslist_beacon_zero": 20,
+   "pslist_rows": {
+    "max": 107.0,
+    "median": 104.0,
+    "min": 99.0,
+    "n": 20,
+    "p95": 107.0
+   },
+   "public_ports": [
+    "0"
+   ],
+   "yara_ms": {
+    "max": 1309.0,
+    "median": 1203.5,
+    "min": 1056.0,
+    "n": 20,
+    "p95": 1274.0
+   },
+   "yara_x_ms": {
+    "max": 156.0,
+    "median": 139.5,
+    "min": 123.0,
+    "n": 20,
+    "p95": 155.0
+   },
+   "yara_x_zero": 20,
+   "yara_zero": 20
+  },
+  "v127_coverage": {
+   "copyout_ms": {
+    "max": 10450.0,
+    "median": 9392.5,
+    "min": 8556.0,
+    "n": 20,
+    "p95": 10373.0
+   },
+   "coverage": [
+    "every_byte_of_system_ram_including_zero_pages"
+   ],
+   "distinct": 20,
+   "duration_ms": {
+    "max": 82932.0,
+    "median": 77909.0,
+    "min": 74839.0,
+    "n": 20,
+    "p95": 80796.0
+   },
+   "elided": [
+    "0"
+   ],
+   "independent_check": 20,
+   "n": 20,
+   "omitted": [
+    "0"
+   ],
+   "pass": 20,
+   "records": [
+    "3"
+   ],
+   "sizes": [
+    "2143334496"
+   ],
+   "sysram": [
+    "2143334400"
+   ],
+   "tool": [
+    "twin-memcap 1.0.0"
+   ],
+   "wall_ms": {
+    "max": 40856.0,
+    "median": 39843.0,
+    "min": 38146.0,
+    "n": 20,
+    "p95": 40600.0
+   }
+  },
+  "v127_isolation": {
+   "con_duration_ms": {
+    "max": 24648.0,
+    "median": 24258.5,
+    "min": 24090.0,
+    "n": 20,
+    "p95": 24484.0
+   },
+   "con_n": 20,
+   "con_pass": 20,
+   "ctl_n": 9,
+   "ctl_pass": 9,
+   "file_hash_unchanged": 20,
+   "flip_ms": {
+    "max": 8.0,
+    "median": 6.0,
+    "min": 5.0,
+    "n": 20,
+    "p95": 6.0
+   },
+   "iso_n": 20,
+   "iso_pass": 20,
+   "isolate_ok": 20,
+   "net_devices": [
+    "0"
+   ],
+   "pid_unchanged": 20,
+   "restore_distinct": 20,
+   "unplug_ms": {
+    "max": 6.0,
+    "median": 5.0,
+    "min": 5.0,
+    "n": 20,
+    "p95": 6.0
+   }
+  },
+  "v127_local_incident": {
+   "incidents": {
+    "v127-inc-1": {
+     "entries": 8,
+     "externally_anchored": true,
+     "gen_time": "2026-12-30T10:27:01Z",
+     "pass": true,
+     "replay_runs": 1,
+     "tamper": true,
+     "token_bytes": 6636,
+     "token_sha256": "e230552b8e7764848fcaa330515f8afc0b63fa5ea64d2bd191be546f06a435f2",
+     "truncation": true,
+     "verify_ok": true
+    },
+    "v127-inc-2": {
+     "entries": 8,
+     "externally_anchored": true,
+     "gen_time": "2026-12-30T12:35:57Z",
+     "pass": true,
+     "replay_runs": 2,
+     "tamper": true,
+     "token_bytes": 6635,
+     "token_sha256": "cb1a65cf9b306868eaed3c96b20c90eadb9f6aac658fa714fae84ce061d96845",
+     "truncation": true,
+     "verify_ok": true
+    }
+   },
+   "local": {
+    "cargo-test": {
+     "failed": 1,
+     "passed": 75,
+     "rc": "101"
+    },
+    "check_claims": {
+     "rc": "0"
+    },
+    "clippy": {
+     "rc": "0"
+    },
+    "demo-fail-lines": 0,
+    "demo-pass-lines": 19,
+    "demo-run": {
+     "rc": "0"
+    },
+    "fmt": {
+     "rc": "0"
+    },
+    "tamper-suite": {
+     "failed": 1,
+     "passed": 26,
+     "rc": "101",
+     "tamper_tests": 27
+    }
+   }
+  },
+  "v127_toolchain": {
+   "avml_sha256": "6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5",
+   "avml_version": "avml 0.22.0",
+   "cluster_build": "c4473dc9b62ba4b2",
+   "cluster_rules": 15,
+   "dwarf2json": "dwarf2json 0.9.0",
+   "efi_isf_sha256": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+   "host_module_source": "3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7",
+   "incident_anchor_fields": "{'checkpoint_hash': '085bb0d163062aab1ab85fbc020c5809f800ef103e63f3bcbb8f3f125116f62f', 'gen_time': '2026-12-30T10:27:01Z', 'gen_time_unix': 1798626421, 'hash_alg': 'sha256', 'kind': 'rfc3161', 'policy_oid': '1.3.6.1.4.1.6449.2.1.1', 'query_sha256': 'e402fb7813dcefa27222513c4869d0bd3332421c10992b28e5c324bf8573b61a', 'token_bytes': 6636, 'token_sha256': 'e230552b8e7764848fcaa330515f8afc0b63fa5ea64d2bd191be546f06a435f2', 'tsa_root_sha256': 'e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2', 'tsa_subject': 'C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37', 'tsa_url': 'https://timestamp.sectigo.com', 'v': 1}",
+   "ledger_acquisition_fields": "tool,tool_version,tool_sha256,memcap_sha256,coverage_sha256",
+   "ledger_analysis_fields": "volatility_version,isf_sha256,rules_sha256,yara=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704,yara_x=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+   "memcap_sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+   "memcap_version": "twin-memcap 1.0.0",
+   "node_version_control": "0.1.27",
+   "node_version_ingress": "0.1.27",
+   "node_version_worker": "0.1.27",
+   "rules_sha256": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+   "twin_sha256": "5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a",
+   "virtax_version": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+   "vol5_sha256": "09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6",
+   "volatility3": "2.28.2",
+   "vx_version": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+   "yara_sha256": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+   "yara_version": "4.6.0",
+   "yara_x_sha256": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+   "yara_x_version": "yara-x-cli 1.25.0"
+  },
+  "viewer_dist": {
+   "dvwa-beacon-1798592155.bundle.json": {
+    "case_id": "dvwa-beacon-1798592155",
+    "entries": 0,
+    "verification": "unanchored"
+   },
+   "dvwa-beacon-1798592588.bundle.json": {
+    "case_id": "dvwa-beacon-1798592588",
+    "entries": 0,
+    "verification": "unanchored"
+   },
+   "dvwa-beacon-1798618788.bundle.json": {
+    "case_id": "dvwa-beacon-1798618788",
+    "entries": 0,
+    "verification": "valid"
+   },
+   "dvwa-beacon-1798619110.bundle.json": {
+    "case_id": "dvwa-beacon-1798619110",
+    "entries": 0,
+    "verification": "valid"
+   },
+   "p0-1229215503-279870.bundle.json": {
+    "case_id": "p0-1229215503-279870",
+    "entries": 0,
+    "verification": "valid"
+   }
+  }
+ }
+}

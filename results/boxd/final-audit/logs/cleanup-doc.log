@@ -1,0 +1,51 @@
+START 2026-12-30T16:37:32Z
+== counts before
+2
+0
+1
+6
+== doc cleanup commands
+-- stop mch_c84436e81fc27930777d
+│ Stopping machine mch_c84436e81fc27930777d
+The machine mch_c84436e81fc27930777d is stopped.
+rc=0
+-- remove mch_c84436e81fc27930777d
+Removed the machine mch_c84436e81fc27930777d.
+Its disks stay: dsk_bf5398cb6a3de02413d9, dsk_f5a7b2cd7c5656e8a7b2.
+rc=0
+-- stop mch_e3a0cc122a204b0d4f2f
+│ Stopping machine mch_e3a0cc122a204b0d4f2f
+The machine mch_e3a0cc122a204b0d4f2f is stopped.
+rc=0
+-- remove mch_e3a0cc122a204b0d4f2f
+Removed the machine mch_e3a0cc122a204b0d4f2f.
+Its disks stay: dsk_8e5ef5e09685a842cd8c, dsk_36287f3383aa72d8d42c.
+rc=0
+-- network remove net_3cfa2659657edaad93fb
+Removed the network net_3cfa2659657edaad93fb.
+rc=0
+-- disk remove dsk_6cbc591768a7137a4998
+Removed the disk dsk_6cbc591768a7137a4998.
+rc=0
+-- disk remove dsk_684964bcfff8d84b8271
+Removed the disk dsk_684964bcfff8d84b8271.
+rc=0
+-- disk remove dsk_8e5ef5e09685a842cd8c
+Removed the disk dsk_8e5ef5e09685a842cd8c.
+rc=0
+-- disk remove dsk_bf5398cb6a3de02413d9
+Removed the disk dsk_bf5398cb6a3de02413d9.
+rc=0
+-- disk remove dsk_36287f3383aa72d8d42c
+Removed the disk dsk_36287f3383aa72d8d42c.
+rc=0
+-- disk remove dsk_f5a7b2cd7c5656e8a7b2
+Removed the disk dsk_f5a7b2cd7c5656e8a7b2.
+rc=0
+rm rc=0
+== counts after
+0
+0
+0
+0
+END 2026-12-30T16:37:39Z

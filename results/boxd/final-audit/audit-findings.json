@@ -1,0 +1,346 @@
+{
+ "generated_at": "2026-12-30T16:45:00Z",
+ "repo_commit": "6f259c1134b9cfea9258c20395558668cc3d3916",
+ "counts": {
+  "P0": 1,
+  "P1": 9,
+  "P2": 5,
+  "total": 15
+ },
+ "findings": [
+  {
+   "id": "F-01",
+   "severity": "P0",
+   "status": "open",
+   "title": "GitHub repository is private while README/submission/docs call it public and link it as the public CI/badge target",
+   "summary": "gh repo view Satianurag/virtax-twin returns visibility PRIVATE, isPrivate true; unauthenticated https://github.com/Satianurag/virtax-twin returns HTTP 404. Every judge-facing 'public repo' / 'Public CI is green on GitHub' statement is therefore false as of 2026-12-30T16:38Z.",
+   "evidence": [
+    "logs/repo-visibility.txt: gh repo view -> {\"isPrivate\":true,\"visibility\":\"PRIVATE\"}",
+    "logs/repo-visibility.txt: unauthenticated curl -> 404",
+    "logs/repo-visibility.txt: run 52758097593 exists on head 6f259c1 success but repo is private"
+   ],
+   "files": [
+    "README.md:3",
+    "README.md:16",
+    "README.md:178",
+    "README.md:185",
+    "docs/submission.md:102",
+    "docs/submission.md:105",
+    "docs/architecture.md:72",
+    "docs/architecture.md:346",
+    "docs/evidence-program.md:4",
+    "docs/evidence-program.md:30",
+    "docs/evidence-program.md:78",
+    "docs/quickstart-validation.md:175-176"
+   ],
+   "fix": "Flip Satianurag/virtax-twin to public before submission (and confirm Actions run 52758097593 + badge render), or reword every public-repo/public-CI statement to say private with reviewer access on request.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-02",
+   "severity": "P1",
+   "status": "open",
+   "title": "Stale CI run references: docs point to run 52712915956 (head 8120134) instead of the current green main run 52758097593 (head 6f259c1)",
+   "summary": "Run 52712915956 is for commit 8120134 (2026-12-30T08:34:38Z). Main 6f259c1 is green in run 52758097593 (created 13:17:51Z, success, job 'fmt + clippy + tests + ledger tamper suite'); the previous run 52757826410 on 76bf9ad failed (clippy) and was fixed by 6f259c1.",
+   "evidence": [
+    "logs/repo-visibility.txt: run 52712915956 head 8120134d2b2ec618b5962ee1400182ceb552edd6 success 08:34:38Z",
+    "logs/repo-visibility.txt: run 52757826410 head 76bf9ad04d158ab5ee6d6d6193bb87c816fb1ed5 failure 13:16:13Z",
+    "logs/repo-visibility.txt: run 52758097593 head 6f259c1134b9cfea9258c20395558668cc3d3916 success 13:17:51Z job 'fmt + clippy + tests + ledger tamper suite'"
+   ],
+   "files": [
+    "README.md:3",
+    "README.md:16",
+    "README.md:178",
+    "README.md:185",
+    "docs/submission.md:105",
+    "docs/architecture.md:16",
+    "docs/architecture.md:72",
+    "docs/architecture.md:346",
+    "docs/evidence-program.md:30",
+    "docs/evidence-program.md:78",
+    "docs/quickstart-validation.md:175-176"
+   ],
+   "fix": "Replace 52712915956 links with 52758097593 (head 6f259c1) and note the clippy failure on 76bf9ad fixed by 6f259c1.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-03",
+   "severity": "P1",
+   "status": "open",
+   "title": "README test count stale: says 86 tests (46 unit + 5 + 2 + 33) but the suite has 121 tests",
+   "summary": "Actual cargo test --all-targets on the device: 121 passed (62 unit + 5 ledger_roundtrip + 2 merkle_vectors + 19 rel + 33 tamper). On the prepared Debian 13 host: 120/121 pass (one rel test environment-dependent, see F-12).",
+   "evidence": [
+    "logs/cargo-test-device.log: 62+5+2+19+33=121 passed, rc 0",
+    "logs/cargo-test-twinb.log: 62+5+2+18=87 passed, rel 18/19, rc 101",
+    "logs/cargo-test-tamper-twinb.log: 33/33 passed",
+    "recompute.json: check 'make test total 86' expected 86 got 121"
+   ],
+   "files": [
+    "README.md:86"
+   ],
+   "fix": "Update README.md:86 to 'make test # 121 tests: 62 unit + 5 CLI/ledger roundtrip + 2 Merkle vectors + 19 rel + 33 tamper' (and note the host env caveat if kept).",
+   "verification": "measured"
+  },
+  {
+   "id": "F-04",
+   "severity": "P1",
+   "status": "open",
+   "title": "Viewer check count inconsistent: 712/712 in README/submission/results vs 736/736 in viewer docs and actual run",
+   "summary": "./viewer/tests/test.sh passes 736/736 checks + node --check OK + headless browser smoke OK on 8 pages; README.md:76, README.md:223, docs/submission.md:95 and results/local/viewer-tests.txt:56 still say 712.",
+   "evidence": [
+    "logs/viewer-tests.log:56: 736/736 checks passed",
+    "logs/viewer-tests.log: 'browser smoke OK (8 pages)' and rc=0"
+   ],
+   "files": [
+    "README.md:76",
+    "README.md:223",
+    "docs/submission.md:95",
+    "results/local/viewer-tests.txt:56",
+    "viewer/README.md:11",
+    "viewer/README.md:299",
+    "docs/spec/case-bundle-v1.md:451"
+   ],
+   "fix": "Update README.md:76, README.md:223, docs/submission.md:95 to 736/736 and refresh results/local/viewer-tests.txt from the current test run.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-05",
+   "severity": "P1",
+   "status": "open",
+   "title": "Running the viewer test suite rewrites 24 tracked files under viewer/tests/out/ with current timestamps, builder absolute paths and stale commit",
+   "summary": "./viewer/tests/test.sh -> viewer/tests/test_viewer.py build_fixture() removes and rebuilds viewer/tests/out/<fixture> via viewer/build.py; the committed bundles contain generator.source.path '/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/clean' and commit 'c67898c' and generated_at. Any test run dirties the worktree (this audit restored the 24 files with git restore viewer/tests/out).",
+   "evidence": [
+    "logs/viewer-tests.log: test run rewrote tracked files; git status showed 24 modified files under viewer/tests/out/ (restored)",
+    "viewer/tests/out/clean/p0-1229215503-279870.bundle.json: generator.source.path '/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/clean', commit 'c67898c'",
+    "logs/v127-lab-attempt1-dirty-repo.log: lab attempt 1 failed phase 6 because of this dirty worktree"
+   ],
+   "files": [
+    "viewer/tests/test_viewer.py:151-155",
+    "viewer/build.py:1069-1073",
+    "viewer/tests/out/clean/p0-1229215503-279870.bundle.json"
+   ],
+   "fix": "Write test fixtures to an untracked temp dir (or gitignore viewer/tests/out/ and keep fixtures out of the tracked tree), and/or pass a fixed --commit/--generated-at or strip absolute source paths from committed bundles; regenerate committed outputs after.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-06",
+   "severity": "P1",
+   "status": "open",
+   "title": "fresh-host quickstart \u00a76 heredoc breaks: efi-scenario-up.sh / p1-setup-scenario.sh call ssh without -n and consume the rest of bash -s stdin",
+   "summary": "The doc's `ssh twin-a.boxd 'bash -s' <<EOF ... efi-scenario-up.sh; p1-setup-scenario.sh ... EOF` runs efi-scenario-up.sh whose ssh loop reads stdin, so p1-setup-scenario.sh never executes. scripts/v127-lab.sh works around it with `< /dev/null` on both calls; the doc and helper scripts are unchanged. Reproduced in HOME-144 attempt 5; in this audit the lab used the workaround and the doc-literal \u00a76 heredoc was not re-run (code inspection + historical log).",
+   "evidence": [
+    "scripts/v127-lab.sh:905-907 comment 'both scripts call ssh without -n, which would otherwise consume the rest of this bash -s script' + `< /dev/null`",
+    "scripts/efi-scenario-up.sh:82 SSH array lacks -n; line 86 runs ssh",
+    "scripts/p1-setup-scenario.sh:16 SSH array lacks -n; used at 29,44,57,114,116,146",
+    "results/boxd/v127/logs/v127-lab-attempt5-scenario-stdin.log: historical failure"
+   ],
+   "files": [
+    "docs/fresh-host-quickstart.md:194-202",
+    "docs/fresh-host-quickstart.md:200-201",
+    "scripts/efi-scenario-up.sh:82-91",
+    "scripts/p1-setup-scenario.sh:16",
+    "scripts/v127-lab.sh:905-907"
+   ],
+   "fix": "Add `< /dev/null` to both helper invocations in docs/fresh-host-quickstart.md \u00a76 (lines 200-201), and add `-n` to the SSH options in scripts/efi-scenario-up.sh:82 and scripts/p1-setup-scenario.sh:16.",
+   "verification": "code-inspection + historical log"
+  },
+  {
+   "id": "F-07",
+   "severity": "P1",
+   "status": "open",
+   "title": "fresh-host quickstart \u00a73 names hardening tools as required but gives no install commands; setup-efi-tools.sh still installs AVML 0.21.0/apt yara; AVML binary sha pin does not match fresh builds; NOTICE references missing scripts/vol5.py",
+   "summary": "docs/fresh-host-quickstart.md:126-135 lists twin-memcap 1.0.0, AVML 0.22.0 sha 8da12698..., YARA 4.6.0, YARA-X 1.25.0 as required for the current pipeline, but scripts/setup-efi-tools.sh installs AVML 0.21.0 (sha e75597dc...) and apt yara (4.5.0), no YARA-X/memcap/vol5. This fresh lab built AVML 0.22.0 from the pinned tarball and measured sha256 13637086a1f93aa105be21f4ebf77936744bf4808d78469e075b644389d169f0 (preflight/02-tools.txt, incident cold_boot.avml_sha256), different from the doc/NOTICE pin 8da12698... and from the v127 lab's 6a8d375b... (rustc toolchain). NOTICE:81 names scripts/vol5.py, which is absent; docs/v0.1.27-lab.md:501-510 says evidence/gate-f/vol5.py is untracked (also absent in this worktree).",
+   "evidence": [
+    "preflight/02-tools.txt: avml 0.22.0 sha256=13637086..., yara 4.6.0 ddb0887c..., yr 1.25.0 5f50312c..., twin-memcap 1.0.0 1507377d...",
+    "incident/summary.json: stages.remediate.yara_proof.cold_boot.avml_sha256=13637086...",
+    "logs/v127-lab.log phase 7: AVML built from tarball sha 8566ffc3..., notes measured hash differs from 8da12698...",
+    "scripts/setup-efi-tools.sh:3,11,27-29: AVML 0.21.0 + apt yara",
+    "NOTICE:81: references scripts/vol5.py (absent)"
+   ],
+   "files": [
+    "docs/fresh-host-quickstart.md:126-135",
+    "docs/fresh-host-quickstart.md:129",
+    "NOTICE:72",
+    "NOTICE:81",
+    "scripts/setup-efi-tools.sh:3",
+    "scripts/setup-efi-tools.sh:11",
+    "scripts/setup-efi-tools.sh:27-29",
+    "docs/v0.1.27-lab.md:501-510"
+   ],
+   "fix": "Add hardening tool install commands to docs/fresh-host-quickstart.md \u00a73 (or point to scripts/v127-lab.sh phase 7); pin the AVML source tarball sha 8566ffc3... and record the measured binary sha per host instead of a fixed binary sha; commit vol5.py or change NOTICE to describe where it lives/that it is optional for EFI.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-08",
+   "severity": "P1",
+   "status": "open",
+   "title": "fresh-host quickstart \u00a77 verify omits --anchor/--anchor-manifest/--require-anchor (passes unanchored); doc still pins virtax 0.1.26 and boxd6 kernel",
+   "summary": "The doc-literal verify (`twin verify --ledger ledger.jsonl --pubkey \"$(cat case.pub)\" --checkpoint checkpoint.json`) exits 0 but reports externally_anchored=false with warning external_anchor_absent; the same case passes anchored verify (rc 0, externally_anchored=true, manifest_checked=true) only when adding --anchor checkpoint.tsr --anchor-manifest checkpoint.anchor.json --require-anchor. The doc also still pins 0.1.26 everywhere and says boxd6; boxd6 lacks CONFIG_NF_CT_NETLINK and blocks v0.1.27 up, so twin-b was rebooted to 6.18.0-boxd7.",
+   "evidence": [
+    "logs/quickstart-incident.log: doc-literal verify rc 0, externally_anchored=false, warning external_anchor_absent",
+    "logs/quickstart-incident-verify.log: anchored verify rc 0, externally_anchored=true, manifest_checked=true",
+    "logs/reboot.json + logs/reboot-wait.log: twin-b rebooted 15:48:34Z boxd6 -> boxd7",
+    "logs/v127-lab.log phase 10: all final verification OK on 0.1.27/boxd7"
+   ],
+   "files": [
+    "docs/fresh-host-quickstart.md:221-233",
+    "docs/fresh-host-quickstart.md:231-232",
+    "docs/fresh-host-quickstart.md:3-4",
+    "docs/fresh-host-quickstart.md:5",
+    "docs/fresh-host-quickstart.md:40-44",
+    "docs/fresh-host-quickstart.md:48",
+    "docs/fresh-host-quickstart.md:57",
+    "docs/fresh-host-quickstart.md:69",
+    "docs/fresh-host-quickstart.md:104",
+    "docs/fresh-host-quickstart.md:116"
+   ],
+   "fix": "Change \u00a77 verify to include --anchor checkpoint.tsr --anchor-manifest checkpoint.anchor.json --require-anchor (and expect externally_anchored=true); update \u00a71/\u00a73 to virtax 0.1.27 (or label 0.1.26 historical); state boxd7 kernel is required for nf_conntrack_netlink.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-09",
+   "severity": "P1",
+   "status": "open",
+   "title": "scripts/v127-lab.sh phase 8a fails when ~/.ssh/twin_efi exists without ~/.ssh/twin_efi.pub; same pattern in quickstart \u00a74",
+   "summary": "Lab attempt 2 failed at phase 8a with 'build-efi-seed: missing public key /home/boxd/.ssh/twin_efi.pub' because the host had the private key only. Worked around on the host with ssh-keygen -y -f ~/.ssh/twin_efi > ~/.ssh/twin_efi.pub.",
+   "evidence": [
+    "logs/v127-lab-attempt2-missing-pubkey.log: phase 8a error missing public key",
+    "scripts/v127-lab.sh:833 guards only the private key; line 835 passes ~/.ssh/twin_efi.pub"
+   ],
+   "files": [
+    "scripts/v127-lab.sh:833-835",
+    "docs/fresh-host-quickstart.md:161-162"
+   ],
+   "fix": "Guard on both files (`[ -f ~/.ssh/twin_efi ] && [ -f ~/.ssh/twin_efi.pub ]`) or derive the public key when missing: `ssh-keygen -y -f ~/.ssh/twin_efi > ~/.ssh/twin_efi.pub`.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-10",
+   "severity": "P1",
+   "status": "open",
+   "title": "docs/v0.1.27-lab.md is stale: claims the lab has not been run / hardening uncommitted / boxd6 + conntrack -F strong evidence / old needs-table",
+   "summary": "Lines 3-5 say the fresh lab has not been run (contradicted by results/boxd/v127 from HOME-144 and by this audit's twin-b run); lines 12-18 say hardening changes are still uncommitted; lines 617-626 needs-table says fresh-host quickstart still pins 0.1.26, setup-efi-tools not upgraded (still true), and check_claims still requires the HOME-117 sentence (stale: check_claims.py now requires the HOME-134 \u00a74 sentence, point-proof pipeline wording and historical 8-entry qualifier); lines 659 and 672-677 say kernel 6.18.0-boxd6 and that working conntrack -F is strong evidence nf_conntrack_netlink is present \u2014 boxd6 actually lacks CONFIG_NF_CT_NETLINK and blocks v0.1.27 up (twin-a and twin-b both had to run boxd7).",
+   "evidence": [
+    "results/boxd/v127/README.md: fresh lab ran on twin-a (attempt 6, 875 s)",
+    "results/boxd/final-audit/logs/v127-lab.log: fresh lab ran on twin-b (attempt 3, 894 s) with final main 6f259c1",
+    "results/boxd/final-audit/preflight/repo-head.txt: 6f259c1",
+    "scripts/check_claims.py:88-140: required wording is HOME-134 \u00a74 + point-proof + historical 8-entry",
+    "logs/reboot.json + logs/reboot-wait.log: boxd6 -> boxd7 reboot on twin-b"
+   ],
+   "files": [
+    "docs/v0.1.27-lab.md:3-5",
+    "docs/v0.1.27-lab.md:12-18",
+    "docs/v0.1.27-lab.md:617-626",
+    "docs/v0.1.27-lab.md:659",
+    "docs/v0.1.27-lab.md:672-677"
+   ],
+   "fix": "Update status to record both fresh-lab runs (twin-a HOME-144 and twin-b HOME-369/final-audit) and current commit; delete the uncommitted-hardening caveat; update the needs table to what remains (fresh-host quickstart 0.1.27 pin + setup-efi-tools hardening tools; check_claims already updated); replace boxd6/conntrack-F wording with the measured boxd6 lacks nf_conntrack_netlink and boxd7 has it builtin.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-11",
+   "severity": "P2",
+   "status": "open",
+   "title": "Competitor registry baseline commit is stale (681652b) after rows were edited to mention 9-entry/point.proof",
+   "summary": "registry-cd.md header and registry-cd.json baseline_commit still say main 681652b, while row text (e.g. registry-cd.md:69) mentions 'current pipeline seals 9 entries with point.proof' (edited in 76bf9ad).",
+   "evidence": [
+    "docs/competitors/registry-cd.md:3: baseline main 681652b",
+    "docs/competitors/registry-cd.json:6: baseline_commit 681652b3fa41a57d6332db7c68f1935e8ed02f44",
+    "docs/competitors/registry-cd.md:69: current pipeline seals 9 entries with point.proof"
+   ],
+   "files": [
+    "docs/competitors/registry-cd.md:3",
+    "docs/competitors/registry-cd.md:69",
+    "docs/competitors/registry-cd.json:6"
+   ],
+   "fix": "Update baseline_commit to 6f259c1 (or the commit where rows were last edited) and regenerate the header timestamp.",
+   "verification": "code-inspection"
+  },
+  {
+   "id": "F-12",
+   "severity": "P2",
+   "status": "open",
+   "title": "Item G FAIL claims are stale on final main: tamper 33/33 passes on Debian 13 OpenSSL 3.0.13; instead a rel test fails on a prepared host due to ~/bin/twin-memcap environment dependence",
+   "summary": "On final main 6f259c1 (includes 227bdc4 canonical DN fix) on twin-b Debian 13 OpenSSL 3.0.13: cargo test --test tamper passes 33/33 including anchor_fixture_verifies_offline_externally_anchored. cargo test --all-targets (online; offline misses dev-dep bitflags v2.13.3) gives 62 unit + 5 ledger + 2 merkle + 18/19 rel = 87 passed / 1 failed; the failing test is acquire_witness_markers_pass_and_refuse_post_marker (tests/rel.rs:1082-1130) because the test's fake vx returns FAKE_VX_AVML_SHA for /tmp/twin-memcap while resolve_memcap finds the real host ~/bin/twin-memcap (sha 1507377d...) on a prepared fresh host (src/stages.rs:1707-1730,1874-1884); with HOME set to a dir without bin/twin-memcap the test passes. On the macOS device: 121/121 pass. C22/N31/README:14/submission:66 still say 75/76 + 26/27 Item G FAIL on 7dd6228-based code.",
+   "evidence": [
+    "logs/cargo-test-tamper-twinb.log: 33 passed; 0 failed; anchor_fixture_verifies_offline_externally_anchored ok; TAMPER_RC=0",
+    "logs/cargo-test-twinb.log: unit 62/62, ledger 5/5, merkle 2/2, rel 18/19 FAILED acquire_witness_markers_pass_and_refuse_post_marker (in-fork twin-memcap hash 5df4b26c... != host 1507377d...)",
+    "logs/cargo-test-rel-homeoverride-twinb.log: HOME=/tmp/relhome -> 1 passed",
+    "logs/cargo-test-device.log: 121 passed rc 0"
+   ],
+   "files": [
+    "docs/claims.md:74",
+    "docs/claims.md:144",
+    "README.md:14",
+    "docs/submission.md:66",
+    "tests/rel.rs:1082-1130",
+    "src/stages.rs:1707-1730",
+    "src/stages.rs:1874-1884"
+   ],
+   "fix": "Update C22/N31/README/submission: on final main 6f259c1 Debian 13 OpenSSL 3.0.13, tamper 33/33 passes (fixture fixed by 227bdc4); cargo test 120/121 on a prepared host with 1 rel test failing due to ~/bin/twin-memcap (passes without it; 121/121 on macOS). Fix the rel test by adding a FAKE_VX_MEMCAP_SHA env (or passing --memcap to a fake file / only resolving memcap for auto|memcap), and note dev-deps need network for cargo test (offline cache lacks bitflags).",
+   "verification": "measured"
+  },
+  {
+   "id": "F-13",
+   "severity": "P2",
+   "status": "open",
+   "title": "C21/N32 'no measured 9-entry twin incident run exists yet' is superseded by this fresh-lab run on final main",
+   "summary": "Fresh lab (repo_head 6f259c1) incident dvwa-beacon-1798646729 sealed 9 entries including point.proof (seq 2, memory_resumed=true, boot_id_matches=true), verify --require-anchor --anchor-manifest rc 0 externally_anchored=true, verify_reference OK, openssl ts -verify OK; doc-literal quickstart incident dvwa-beacon-1798647672 also sealed 9 entries and verified anchored. Cold-boot proof now includes create_request (no --point; --memory 2048M; --egress eth0=none) and memory_backing fresh_anonymous.",
+   "evidence": [
+    "incident/ledger.jsonl: 9 entries case.open, point.captured, point.proof, fork.created, acquisition, analysis, replay, containment, remediation",
+    "incident/summary.json: ledger.verify externally_anchored true; anchor gen_time 2026-12-30T16:11:07Z token 91fcbddc... 6636 B; cold_boot.create_request present",
+    "logs/quickstart-incident.log + logs/quickstart-incident-verify.log: second 9-entry incident anchored verify rc 0",
+    "results/boxd/final-audit/timing.json"
+   ],
+   "files": [
+    "docs/claims.md:73",
+    "docs/claims.md:145",
+    "README.md:14",
+    "docs/submission.md:66"
+   ],
+   "fix": "Update N32 (and C21/README/submission v127 rows) to cite the measured 9-entry incidents on final main 6f259c1 from results/boxd/final-audit/ (incident/ and incident-doc-literal/), with genTime, token sha, head/root, key fp and cleanup.",
+   "verification": "measured"
+  },
+  {
+   "id": "F-14",
+   "severity": "P2",
+   "status": "open",
+   "title": "C2's AVML 0.22.0 coverage-mode fail-closed measurement and '3,072 B gap all-zero via /dev/mem' have no committed raw artifact",
+   "summary": "docs/claims.md C2 states as measured fact that AVML 0.22.0 coverage mode on an active OCI guest fails closed (elides 3x16 MiB zero chunks that turn nonzero before check-zero) and that the 3,072 B low-memory kcore gap (0x9f000-0x9fbff) is all-zero via /dev/mem; the cited results/boxd/hardening/coverage/ contains only twin-memcap full-zero N=20 (coverage_matrix.csv all tool=twin-memcap, full_zero=True, omitted_ranges_count 0, zero_chunks_elided_count 0; trial-19 coverage.json emits 3,072 B as a LiME record 651264-654335). docs/hardening-verification.md:270-278 is a runbook expectation ('expect it to fail closed ... record that as the documented AVML limitation'), not a measured artifact. No check-zero output or AVML coverage manifest was found under results/ or evidence/.",
+   "evidence": [
+    "results/boxd/hardening/coverage/coverage_matrix.csv: 20 rows twin-memcap 1.0.0 full_zero=True omitted_ranges_count=0 zero_chunks_elided_count=0",
+    "results/boxd/hardening/coverage/trial-19/coverage.json: lime_records include 651264-654335 bytes 3072; omitted_ranges []",
+    "docs/hardening-verification.md:270-278: runbook wording 'expect it to fail closed'",
+    "grep for check-zero/0x9f000 in results/ and evidence/: no artifact (only docs/src/tools)"
+   ],
+   "files": [
+    "docs/claims.md:54",
+    "docs/claims.md:68",
+    "docs/architecture.md:136",
+    "README.md:21",
+    "docs/submission.md:29",
+    "docs/hardening-verification.md:270-278"
+   ],
+   "fix": "Either commit the raw AVML 0.22.0 coverage-mode fail-closed run + check-zero output (and a check-zero artifact for the 3,072 B gap), or reword C2/README/submission/architecture to describe the code path/limitation without claiming a measured fail-closed run or an all-zero /dev/mem measurement.",
+   "verification": "code-inspection + artifact search"
+  },
+  {
+   "id": "F-15",
+   "severity": "P2",
+   "status": "open",
+   "title": "EFI image sha256 comment in quickstart is build-dependent and does not match the fresh 2026-12-30 build",
+   "summary": "docs/fresh-host-quickstart.md:158 says '# 7da0709b... for the 2026-12-29 image'; scripts/efi-scenario-up.sh:8-10 says 7da0709b (2026-12-29) / a15d9740 (2026-12-30). The fresh lab build on 2026-12-30 measured b874a1a2ea20bd1729be309d307afab903ef5684a5971b9f5bc0874d1776600d (preflight/03-scenario.txt); the baked AVML binary differs by rustc toolchain (avml sha 13637086...). The v127 lab measured 460013ee....",
+   "evidence": [
+    "preflight/03-scenario.txt: b874a1a2ea20bd1729be309d307afab903ef5684a5971b9f5bc0874d1776600d /home/boxd/p1/www/debian-13-efi.raw",
+    "preflight/02-tools.txt: avml sha 13637086...",
+    "docs/fresh-host-quickstart.md:158 and scripts/efi-scenario-up.sh:8-10 comments"
+   ],
+   "files": [
+    "docs/fresh-host-quickstart.md:158",
+    "scripts/efi-scenario-up.sh:8-10"
+   ],
+   "fix": "State that the image sha256 depends on the baked AVML binary/toolchain and record the measured hash per build instead of citing a fixed hash; update comments to say 'measure it'.",
+   "verification": "measured"
+  }
+ ]
+}

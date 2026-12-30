@@ -1,0 +1,9 @@
+[
+  {
+    "name": "",
+    "kind": "default",
+    "address": "twin-b.boxd.sh",
+    "port": "auto (8000)",
+    "sign_in": "off (org default)"
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "address": "10.64.0.4",
+  "allow_cold_fallback": false,
+  "allow_non_none": false,
+  "boot_disk_id": "dsk_9a634e54d67a9eae3843",
+  "branch_check_ms": 1522,
+  "branch_token_found_in_fork": true,
+  "branch_token_found_in_original": false,
+  "branch_token_planted": true,
+  "branch_token_sha256": "d1b3f0058e0d7a804173b2a5d8e79982f7cde199da2e15391609e62d2ce0f059",
+  "branch_token_unique": true,
+  "cold_fallback_authorized": false,
+  "control_plane_eth0_egress": false,
+  "disk_copy_id": "dsk_0af7481547b2d9e40ccb",
+  "disk_copy_ids": {
+    "boot": "dsk_0af7481547b2d9e40ccb",
+    "seed": "dsk_e4772c4099ca3b0453be"
+  },
+  "disk_copy_ms": 14,
+  "egress": "eth0=none",
+  "event_anchor": {
+    "events_seen": 4,
+    "first_at": 451,
+    "last_at": 454,
+    "last_what": "machine-phase",
+    "source": "vx cluster events --json"
+  },
+  "guest_ready_ms": 1422,
+  "guest_transport": "ssh",
+  "isolation_checks": {
+    "dns_example_com": "FAIL",
+    "gateway": "10.64.0.1",
+    "gateway_ping": "FAIL",
+    "gateway_tcp_22": "FAIL",
+    "gateway_tcp_443": "FAIL",
+    "gateway_tcp_80": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "FAIL",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "ledger": {
+    "entry_hash": "66b0b5866c182bf88839b042d489055a719926cec77dc7c368ed96997fc48617",
+    "kind": "fork.created",
+    "payload_hash": "88174e68cd280f54debaf3897c8445da56407340bd598c1b69e623ca51a483d8",
+    "seq": 3
+  },
+  "network_created": true,
+  "network_fresh": true,
+  "network_id": "net_c18a0c3906208da59401",
+  "network_member_ids": [
+    "mch_60d31d65631d7c64e3e9"
+  ],
+  "network_members": 1,
+  "network_name": "twin-acq-iso-1798647672",
+  "original_checked": true,
+  "point_id": "pnt_33974f4e3d2cb48b1342",
+  "point_proof_checked": true,
+  "point_proof_memory_resumed": true,
+  "point_proof_ok": true,
+  "public_port_count": 0,
+  "public_ports": [],
+  "sibling_discovery_ok": true,
+  "siblings_checked": 0,
+  "siblings_with_token": [],
+  "start_latency_ms": 122,
+  "twin_id": "mch_60d31d65631d7c64e3e9",
+  "worker": "worker-0"
+}
