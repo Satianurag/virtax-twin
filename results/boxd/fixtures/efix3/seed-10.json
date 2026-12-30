@@ -1,0 +1,115 @@
+{
+  "seed": 10,
+  "started_utc": "2026-12-30T09:55:04Z",
+  "point": {
+    "id": "pnt_d74053c8aed9d7f2920a",
+    "capture_ms": 11,
+    "ready_ms": 200
+  },
+  "blind_step_index": 5,
+  "forks": {
+    "a": {
+      "machine": "mch_5e0be5c5b487b5b12f8a",
+      "ip": "10.64.0.5",
+      "net": "net_94b4f7082a6855e8d1c0"
+    },
+    "b": {
+      "machine": "mch_26ca8c4c5815f88030fa",
+      "ip": "10.64.0.6",
+      "net": "net_06ce7fd6f6c93a5d2b00"
+    },
+    "c": {
+      "machine": "mch_cd317b66ca9b7ecd3b59",
+      "ip": "10.64.0.7",
+      "net": "net_0c2aeb824576e85f5692"
+    },
+    "d": {
+      "machine": "mch_185f6aaf6ad0bd5b2e5e",
+      "ip": "10.64.0.8",
+      "net": "net_d7cb3f22a109369bb53b"
+    }
+  },
+  "trace_digests": {
+    "a": "1940d1fd6abcf35aad9a83b2553e3bd84899a492bef9d6e710dee9e71c45dade",
+    "b": "1940d1fd6abcf35aad9a83b2553e3bd84899a492bef9d6e710dee9e71c45dade",
+    "c": "7aae14aebe8b05261e987ba177b0039746b094bdb22be443c8aff3b729cc8326",
+    "d": "d669cba02bf257a021217f6b327dd89f5e0509735f82cc1d6efa073c37b0e389"
+  },
+  "diffs": {
+    "a_vs_b": {
+      "rc": 0,
+      "verdict": "identical",
+      "first_divergence": null,
+      "journal_identical": true,
+      "held_identical": true
+    },
+    "a_vs_c_preseed": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 0,
+        "step": 1,
+        "label": "health",
+        "field": "journal_count_before",
+        "left": 0,
+        "right": 1
+      }
+    },
+    "a_vs_d_patched": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-2",
+        "field": "response",
+        "left": {
+          "id": "op-2",
+          "result": {
+            "kind": "reserve",
+            "qty": 3,
+            "receipt": "c8ce391ba36f17e1"
+          },
+          "duplicate": false
+        },
+        "right": {
+          "id": "op-2",
+          "result": {
+            "kind": "reserve",
+            "qty": 3,
+            "receipt": "c8ce391ba36f17e1"
+          },
+          "duplicate": true
+        }
+      }
+    }
+  },
+  "original": {
+    "journal_sha_before": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "journal_sha_after": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "http_status": 200
+  },
+  "teardown_errors": [],
+  "checks": {
+    "a_b_identical": true,
+    "preseed_ok": true,
+    "preseed_diverges_at_step0": true,
+    "patched_diverges_at_blind_retry": true,
+    "original_untouched": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 221,
+    "point_ready_ms": 200,
+    "forks_ready_ms": 3691
+  },
+  "finished_utc": "2026-12-30T09:55:25Z"
+}

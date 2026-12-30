@@ -1,0 +1,129 @@
+{
+  "schema": "twin-uchron-benign-requests-v1",
+  "derived_from": "run-orig.json",
+  "blind_step_index": 5,
+  "blind_target_id": "op-2",
+  "added_key": "k-5-2",
+  "steps": [
+    {
+      "label": "health",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "body": null
+      }
+    },
+    {
+      "label": "op-0",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "key": "k-5-0",
+          "op": "refund:5"
+        }
+      }
+    },
+    {
+      "label": "op-1",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-1",
+          "key": "k-5-1",
+          "op": "reserve:1"
+        }
+      }
+    },
+    {
+      "label": "op-2",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-2",
+          "key": "k-5-2",
+          "op": "note:hello"
+        }
+      }
+    },
+    {
+      "label": "keyed-retry-op-1",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-1",
+          "key": "k-5-1",
+          "op": "reserve:1"
+        }
+      }
+    },
+    {
+      "label": "blind-retry-op-2",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-2",
+          "op": "note:hello",
+          "key": "k-5-2"
+        }
+      }
+    },
+    {
+      "label": "hold-a",
+      "request": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-5-a"
+        }
+      }
+    },
+    {
+      "label": "hold-b",
+      "request": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-5-b"
+        }
+      }
+    },
+    {
+      "label": "held-list",
+      "request": {
+        "method": "GET",
+        "path": "/held",
+        "body": null
+      }
+    },
+    {
+      "label": "flush",
+      "request": {
+        "method": "POST",
+        "path": "/flush",
+        "body": {}
+      }
+    },
+    {
+      "label": "held-after-flush",
+      "request": {
+        "method": "GET",
+        "path": "/held",
+        "body": null
+      }
+    },
+    {
+      "label": "journal-final",
+      "request": {
+        "method": "GET",
+        "path": "/journal",
+        "body": null
+      }
+    }
+  ]
+}

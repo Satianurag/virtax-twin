@@ -1,0 +1,42 @@
+{
+  "schema": "twin-uchron-oracle-v1",
+  "verdict": "fail",
+  "steps_reference": 12,
+  "steps_candidate": 12,
+  "steps_compared": 12,
+  "check_requests": false,
+  "first_divergence": null,
+  "journal_match": false,
+  "held_match": true,
+  "journal_divergence": {
+    "record_index": 0,
+    "reference": {
+      "seq": 1,
+      "id": "op-0",
+      "key": "k-2-0",
+      "op": "note:audit",
+      "result": {
+        "kind": "note",
+        "text": "audit",
+        "receipt": "00bfc33f62ecdd8a"
+      },
+      "status": "ok"
+    },
+    "candidate": {
+      "seq": 1,
+      "id": "op-0",
+      "key": "k-2-0",
+      "op": "note:audit",
+      "result": {
+        "kind": "note",
+        "text": "audit",
+        "receipt": "0000000000000000"
+      },
+      "status": "ok"
+    }
+  },
+  "reference_final_records": 6,
+  "candidate_final_records": 6,
+  "reference_final_held": [],
+  "candidate_final_held": []
+}

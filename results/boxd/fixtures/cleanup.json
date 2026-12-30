@@ -1,0 +1,42 @@
+{
+  "prefix": "efix",
+  "dry_run": false,
+  "generated_utc": "2026-12-30T10:28:54Z",
+  "machines": [
+    {
+      "id": "mch_d3b8039a3a04fe7378c8",
+      "name": "efix-victim"
+    }
+  ],
+  "points": [],
+  "disks": [
+    {
+      "id": "dsk_066bf77be769ad7d07d6",
+      "name": "efix-victim-boot"
+    },
+    {
+      "id": "dsk_7bab082674acf64719df",
+      "name": "efix-victim-seed"
+    }
+  ],
+  "networks": [
+    {
+      "id": "net_22c396cd37dabf3f447d",
+      "name": "efix-net"
+    }
+  ],
+  "errors": [],
+  "counts": {
+    "machines_removed": 1,
+    "points_removed": 0,
+    "disks_removed": 2,
+    "networks_removed": 1
+  },
+  "remaining_efix": {
+    "machines": [],
+    "points": [],
+    "disks": [],
+    "networks": []
+  },
+  "finished_utc": "2026-12-30T10:28:59Z"
+}

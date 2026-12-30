@@ -1,0 +1,166 @@
+{
+  "schema": "twin-causal-trace-v1",
+  "seed": 3,
+  "kind": "duplicate_id",
+  "n_events": 15,
+  "failure_predicate": {
+    "kind": "duplicate_id",
+    "id": "op-target-3"
+  },
+  "events": [
+    {
+      "event_id": "e01",
+      "kind": "op",
+      "request": {
+        "id": "op-0",
+        "key": "k-0",
+        "op": "reserve:1"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e02",
+      "kind": "op",
+      "request": {
+        "id": "op-1",
+        "key": "k-1",
+        "op": "reserve:3"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e03",
+      "kind": "op",
+      "request": {
+        "id": "op-2",
+        "key": "k-2",
+        "op": "charge:10"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e04",
+      "kind": "op",
+      "request": {
+        "id": "op-3",
+        "key": "k-3",
+        "op": "note:beta"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e05",
+      "kind": "op",
+      "request": {
+        "id": "op-4",
+        "key": "k-4",
+        "op": "refund:5"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e06",
+      "kind": "hold",
+      "request": {
+        "id": "hold-f5-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e07",
+      "kind": "op",
+      "request": {
+        "id": "op-target-3",
+        "key": "k-target-3",
+        "op": "refund:5"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e08",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e06"
+      ]
+    },
+    {
+      "event_id": "e09",
+      "kind": "op",
+      "request": {
+        "id": "op-target-3",
+        "key": "k-target-3",
+        "op": "refund:5"
+      },
+      "deps": [
+        "e07"
+      ]
+    },
+    {
+      "event_id": "e10",
+      "kind": "op",
+      "request": {
+        "id": "op-5",
+        "key": "k-5",
+        "op": "reserve:3"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e11",
+      "kind": "op",
+      "request": {
+        "id": "op-6",
+        "key": "k-6",
+        "op": "refund:5"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e12",
+      "kind": "op",
+      "request": {
+        "id": "op-7",
+        "key": "k-7",
+        "op": "note:alpha"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e13",
+      "kind": "op",
+      "request": {
+        "id": "op-8",
+        "key": "k-8",
+        "op": "charge:25"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e14",
+      "kind": "op",
+      "request": {
+        "id": "op-9",
+        "key": "k-9",
+        "op": "note:beta"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e15",
+      "kind": "op",
+      "request": {
+        "id": "op-target-3",
+        "op": "refund:5"
+      },
+      "deps": [
+        "e07"
+      ]
+    }
+  ],
+  "intended_minimal_event_ids": [
+    "e07",
+    "e15"
+  ],
+  "notes": "synthetic benign trace for journal_app; intended_minimal_event_ids is test metadata only"
+}

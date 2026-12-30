@@ -1,0 +1,115 @@
+{
+  "seed": 8,
+  "started_utc": "2026-12-30T09:54:22Z",
+  "point": {
+    "id": "pnt_6db0e346b2f8afeaa85e",
+    "capture_ms": 9,
+    "ready_ms": 100
+  },
+  "blind_step_index": 5,
+  "forks": {
+    "a": {
+      "machine": "mch_f7b6189c3d48bbee6dd4",
+      "ip": "10.64.0.5",
+      "net": "net_f358cbda76a690a09bc3"
+    },
+    "b": {
+      "machine": "mch_8269068a98ea6b733fc4",
+      "ip": "10.64.0.6",
+      "net": "net_1c98f4b8ee2d4013ec19"
+    },
+    "c": {
+      "machine": "mch_d9cb3fda4b77cdb4b05e",
+      "ip": "10.64.0.7",
+      "net": "net_2001922e6865d0deac2a"
+    },
+    "d": {
+      "machine": "mch_5b7201dabe8f2e0dedfc",
+      "ip": "10.64.0.8",
+      "net": "net_3d316aed9f50a41c267f"
+    }
+  },
+  "trace_digests": {
+    "a": "faec67d5b410c84aacdcdda176cbe548a36381a75f8368858acdbbd6d44d9f83",
+    "b": "faec67d5b410c84aacdcdda176cbe548a36381a75f8368858acdbbd6d44d9f83",
+    "c": "14db61c41aba220626cc8082aa899505d4b2177492ebe284e5cbd3c47a6daa13",
+    "d": "cb115592a237e16f1a7f614e160f7fa19ec8a47b4cede9a47d96686c14acb22f"
+  },
+  "diffs": {
+    "a_vs_b": {
+      "rc": 0,
+      "verdict": "identical",
+      "first_divergence": null,
+      "journal_identical": true,
+      "held_identical": true
+    },
+    "a_vs_c_preseed": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 0,
+        "step": 1,
+        "label": "health",
+        "field": "journal_count_before",
+        "left": 0,
+        "right": 1
+      }
+    },
+    "a_vs_d_patched": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-0",
+        "field": "response",
+        "left": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": false
+        },
+        "right": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": true
+        }
+      }
+    }
+  },
+  "original": {
+    "journal_sha_before": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "journal_sha_after": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "http_status": 200
+  },
+  "teardown_errors": [],
+  "checks": {
+    "a_b_identical": true,
+    "preseed_ok": true,
+    "preseed_diverges_at_step0": true,
+    "patched_diverges_at_blind_retry": true,
+    "original_untouched": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 118,
+    "point_ready_ms": 100,
+    "forks_ready_ms": 3821
+  },
+  "finished_utc": "2026-12-30T09:54:43Z"
+}

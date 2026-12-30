@@ -1,0 +1,332 @@
+{
+  "schema": "twin-causal-subset-v1",
+  "seed": 42,
+  "kind": "duplicate_id",
+  "failure_predicate": {
+    "kind": "duplicate_id",
+    "id": "op-target-42"
+  },
+  "subset": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e06",
+    "e07",
+    "e08",
+    "e09",
+    "e10",
+    "e11",
+    "e12",
+    "e13"
+  ],
+  "subset_size": 13,
+  "dependency_closed": true,
+  "repeats": 2,
+  "agreement": true,
+  "outcome_signature": "sha256:97dd8e408bc2271d3c00dc94de9d2e378ff8467dbc957a61e3c5259b8054ffb6",
+  "signatures": [
+    "sha256:97dd8e408bc2271d3c00dc94de9d2e378ff8467dbc957a61e3c5259b8054ffb6"
+  ],
+  "failure": {
+    "kind": "duplicate_id",
+    "id": "op-target-42",
+    "count": 2
+  },
+  "failure_candidates": [
+    {
+      "kind": "duplicate_id",
+      "id": "op-target-42",
+      "count": 2
+    },
+    {
+      "kind": "duplicate_id",
+      "id": "op-target-42",
+      "count": 2
+    }
+  ],
+  "event_results": [
+    {
+      "event_id": "e01",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-0",
+        "result": {
+          "kind": "charge",
+          "amount": 25,
+          "receipt": "26bb103e736175a9"
+        },
+        "duplicate": false
+      }
+    },
+    {
+      "event_id": "e02",
+      "kind": "hold",
+      "http_status": 200,
+      "body": {
+        "id": "hold-f1-0",
+        "result": {
+          "kind": "hold",
+          "token": "95197cd2260e2f35"
+        },
+        "queued": true
+      }
+    },
+    {
+      "event_id": "e03",
+      "kind": "flush",
+      "http_status": 200,
+      "body": {
+        "flushed": 1,
+        "ids": [
+          "hold-f1-0"
+        ]
+      }
+    },
+    {
+      "event_id": "e04",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-target-42",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "126dda4fddfae4c9"
+        },
+        "duplicate": false
+      }
+    },
+    {
+      "event_id": "e05",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-1",
+        "result": {
+          "kind": "note",
+          "text": "alpha",
+          "receipt": "81cfc616083e040e"
+        },
+        "duplicate": false
+      }
+    },
+    {
+      "event_id": "e06",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-2",
+        "result": {
+          "kind": "refund",
+          "amount": 5,
+          "receipt": "8bc78c202345f49b"
+        },
+        "duplicate": false
+      }
+    },
+    {
+      "event_id": "e07",
+      "kind": "hold",
+      "http_status": 200,
+      "body": {
+        "id": "hold-f5-0",
+        "result": {
+          "kind": "hold",
+          "token": "9e3f5ac14b63f6bf"
+        },
+        "queued": true
+      }
+    },
+    {
+      "event_id": "e08",
+      "kind": "flush",
+      "http_status": 200,
+      "body": {
+        "flushed": 1,
+        "ids": [
+          "hold-f5-0"
+        ]
+      }
+    },
+    {
+      "event_id": "e09",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-target-42",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "126dda4fddfae4c9"
+        },
+        "duplicate": true
+      }
+    },
+    {
+      "event_id": "e10",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-target-42",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "126dda4fddfae4c9"
+        },
+        "duplicate": false
+      }
+    },
+    {
+      "event_id": "e11",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-3",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "2e4a91f19027bc40"
+        },
+        "duplicate": false
+      }
+    },
+    {
+      "event_id": "e12",
+      "kind": "hold",
+      "http_status": 200,
+      "body": {
+        "id": "hold-f8-0",
+        "result": {
+          "kind": "hold",
+          "token": "b9488c71dca207b4"
+        },
+        "queued": true
+      }
+    },
+    {
+      "event_id": "e13",
+      "kind": "flush",
+      "http_status": 200,
+      "body": {
+        "flushed": 1,
+        "ids": [
+          "hold-f8-0"
+        ]
+      }
+    }
+  ],
+  "journal_records": [
+    {
+      "seq": 1,
+      "id": "op-0",
+      "key": "k-0",
+      "op": "charge:25",
+      "result": {
+        "kind": "charge",
+        "amount": 25,
+        "receipt": "26bb103e736175a9"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 2,
+      "id": "hold-f1-0",
+      "key": null,
+      "op": "hold",
+      "result": {
+        "kind": "hold",
+        "token": "95197cd2260e2f35"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 3,
+      "id": "op-target-42",
+      "key": "k-target-42",
+      "op": "charge:10",
+      "result": {
+        "kind": "charge",
+        "amount": 10,
+        "receipt": "126dda4fddfae4c9"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 4,
+      "id": "op-1",
+      "key": "k-1",
+      "op": "note:alpha",
+      "result": {
+        "kind": "note",
+        "text": "alpha",
+        "receipt": "81cfc616083e040e"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 5,
+      "id": "op-2",
+      "key": "k-2",
+      "op": "refund:5",
+      "result": {
+        "kind": "refund",
+        "amount": 5,
+        "receipt": "8bc78c202345f49b"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 6,
+      "id": "hold-f5-0",
+      "key": null,
+      "op": "hold",
+      "result": {
+        "kind": "hold",
+        "token": "9e3f5ac14b63f6bf"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 7,
+      "id": "op-target-42",
+      "key": null,
+      "op": "charge:10",
+      "result": {
+        "kind": "charge",
+        "amount": 10,
+        "receipt": "126dda4fddfae4c9"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 8,
+      "id": "op-3",
+      "key": "k-3",
+      "op": "charge:10",
+      "result": {
+        "kind": "charge",
+        "amount": 10,
+        "receipt": "2e4a91f19027bc40"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 9,
+      "id": "hold-f8-0",
+      "key": null,
+      "op": "hold",
+      "result": {
+        "kind": "hold",
+        "token": "b9488c71dca207b4"
+      },
+      "status": "ok"
+    }
+  ],
+  "held": [],
+  "replays_used": 2,
+  "started_utc": "2026-12-30T09:39:01Z",
+  "elapsed_ms": 287
+}

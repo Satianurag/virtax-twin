@@ -1,0 +1,55 @@
+[2026-12-30T09:36:03Z] E-FIX-4 start seeds=10 start=1 repeats=2 budget=200 kinds=['duplicate_id', 'lost_held']
+[2026-12-30T09:36:10Z] duplicate_id seed 1 n=14 verdict=1-minimal candidate=['e01', 'e13'] subsets=2/2 replays=42 failed=none
+duplicate_id seed 1: 1-minimal candidate=['e01', 'e13'] subsets=2/2
+[2026-12-30T09:36:14Z] duplicate_id seed 2 n=12 verdict=1-minimal candidate=['e03', 'e11'] subsets=2/2 replays=30 failed=none
+duplicate_id seed 2: 1-minimal candidate=['e03', 'e11'] subsets=2/2
+[2026-12-30T09:36:20Z] duplicate_id seed 3 n=15 verdict=1-minimal candidate=['e07', 'e15'] subsets=2/2 replays=40 failed=none
+duplicate_id seed 3: 1-minimal candidate=['e07', 'e15'] subsets=2/2
+[2026-12-30T09:36:27Z] duplicate_id seed 4 n=15 verdict=1-minimal candidate=['e03', 'e13'] subsets=2/2 replays=40 failed=none
+duplicate_id seed 4: 1-minimal candidate=['e03', 'e13'] subsets=2/2
+[2026-12-30T09:36:35Z] duplicate_id seed 5 n=16 verdict=1-minimal candidate=['e03', 'e14'] subsets=2/2 replays=52 failed=none
+duplicate_id seed 5: 1-minimal candidate=['e03', 'e14'] subsets=2/2
+[2026-12-30T09:36:39Z] duplicate_id seed 6 n=13 verdict=1-minimal candidate=['e09', 'e13'] subsets=2/2 replays=28 failed=none
+duplicate_id seed 6: 1-minimal candidate=['e09', 'e13'] subsets=2/2
+[2026-12-30T09:36:48Z] duplicate_id seed 7 n=17 verdict=1-minimal candidate=['e01', 'e13'] subsets=2/2 replays=54 failed=none
+duplicate_id seed 7: 1-minimal candidate=['e01', 'e13'] subsets=2/2
+[2026-12-30T09:36:54Z] duplicate_id seed 8 n=15 verdict=1-minimal candidate=['e07', 'e10'] subsets=2/2 replays=40 failed=none
+duplicate_id seed 8: 1-minimal candidate=['e07', 'e10'] subsets=2/2
+[2026-12-30T09:37:03Z] duplicate_id seed 9 n=19 verdict=1-minimal candidate=['e03', 'e17'] subsets=2/2 replays=54 failed=none
+duplicate_id seed 9: 1-minimal candidate=['e03', 'e17'] subsets=2/2
+[2026-12-30T09:37:08Z] duplicate_id seed 10 n=12 verdict=1-minimal candidate=['e01', 'e12'] subsets=2/2 replays=36 failed=none
+duplicate_id seed 10: 1-minimal candidate=['e01', 'e12'] subsets=2/2
+[2026-12-30T09:37:18Z] lost_held seed 1 n=14 verdict=1-minimal candidate=['e08', 'e09'] subsets=3/3 replays=38 failed=none
+lost_held seed 1: 1-minimal candidate=['e08', 'e09'] subsets=3/3
+[2026-12-30T09:37:27Z] lost_held seed 2 n=12 verdict=1-minimal candidate=['e05', 'e06'] subsets=3/3 replays=32 failed=none
+lost_held seed 2: 1-minimal candidate=['e05', 'e06'] subsets=3/3
+[2026-12-30T09:37:38Z] lost_held seed 3 n=15 verdict=1-minimal candidate=['e08', 'e09'] subsets=3/3 replays=38 failed=none
+lost_held seed 3: 1-minimal candidate=['e08', 'e09'] subsets=3/3
+[2026-12-30T09:37:49Z] lost_held seed 4 n=15 verdict=1-minimal candidate=['e07', 'e08'] subsets=3/3 replays=42 failed=none
+lost_held seed 4: 1-minimal candidate=['e07', 'e08'] subsets=3/3
+[2026-12-30T09:37:59Z] lost_held seed 5 n=16 verdict=1-minimal candidate=['e07', 'e08'] subsets=3/3 replays=42 failed=none
+lost_held seed 5: 1-minimal candidate=['e07', 'e08'] subsets=3/3
+[2026-12-30T09:38:08Z] lost_held seed 6 n=13 verdict=1-minimal candidate=['e06', 'e07'] subsets=3/3 replays=34 failed=none
+lost_held seed 6: 1-minimal candidate=['e06', 'e07'] subsets=3/3
+[2026-12-30T09:38:23Z] lost_held seed 7 n=17 verdict=1-minimal candidate=['e05', 'e06'] subsets=3/3 replays=50 failed=none
+lost_held seed 7: 1-minimal candidate=['e05', 'e06'] subsets=3/3
+[2026-12-30T09:38:34Z] lost_held seed 8 n=15 verdict=1-minimal candidate=['e06', 'e07'] subsets=3/3 replays=40 failed=none
+lost_held seed 8: 1-minimal candidate=['e06', 'e07'] subsets=3/3
+[2026-12-30T09:38:48Z] lost_held seed 9 n=19 verdict=1-minimal candidate=['e07', 'e08'] subsets=3/3 replays=54 failed=none
+lost_held seed 9: 1-minimal candidate=['e07', 'e08'] subsets=3/3
+[2026-12-30T09:38:57Z] lost_held seed 10 n=12 verdict=1-minimal candidate=['e06', 'e07'] subsets=3/3 replays=34 failed=none
+lost_held seed 10: 1-minimal candidate=['e06', 'e07'] subsets=3/3
+[2026-12-30T09:38:58Z] control budget_4_dup42 verdict=inconclusive uncertainty=budget_exhausted_during_greedy_shrink ok=True
+control budget_4_dup42: verdict=inconclusive uncertainty=budget_exhausted_during_greedy_shrink ok=True
+[2026-12-30T09:38:58Z] control budget_1_before_full_trace verdict=inconclusive uncertainty=budget_exhausted_before_full_trace ok=True
+control budget_1_before_full_trace: verdict=inconclusive uncertainty=budget_exhausted_before_full_trace ok=True
+[2026-12-30T09:38:58Z] control budget_3_greedy_shrink verdict=inconclusive uncertainty=budget_exhausted_during_greedy_shrink ok=True
+control budget_3_greedy_shrink: verdict=inconclusive uncertainty=budget_exhausted_during_greedy_shrink ok=True
+[2026-12-30T09:38:59Z] control predicate_mismatch verdict=not_reproduced uncertainty=full_trace_did_not_reproduce_target_failure ok=True
+control predicate_mismatch: verdict=not_reproduced uncertainty=full_trace_did_not_reproduce_target_failure ok=True
+[2026-12-30T09:39:00Z] control budget_4_lost_held_seed7 verdict=inconclusive uncertainty=budget_exhausted_during_greedy_shrink ok=True
+control budget_4_lost_held_seed7: verdict=inconclusive uncertainty=budget_exhausted_during_greedy_shrink ok=True
+[2026-12-30T09:39:01Z] control blind_retry_alone_subset event=e10 dependency_closed=False failure=None ok=True
+[2026-12-30T09:39:01Z] control full_trace_subset dependency_closed=True failure={'kind': 'duplicate_id', 'id': 'op-target-42', 'count': 2} ok=True
+[2026-12-30T09:39:01Z] E-FIX-4 done verdict=pass pass=20/20 controls=7/7
+EXIT=0

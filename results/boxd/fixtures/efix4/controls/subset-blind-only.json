@@ -1,0 +1,59 @@
+{
+  "schema": "twin-causal-subset-v1",
+  "seed": 42,
+  "kind": "duplicate_id",
+  "failure_predicate": {
+    "kind": "duplicate_id",
+    "id": "op-target-42"
+  },
+  "subset": [
+    "e10"
+  ],
+  "subset_size": 1,
+  "dependency_closed": false,
+  "repeats": 2,
+  "agreement": true,
+  "outcome_signature": "sha256:bc9383fdc74168f95d0341cbe60afab35ebba390f2a32d462e040154af9d3892",
+  "signatures": [
+    "sha256:bc9383fdc74168f95d0341cbe60afab35ebba390f2a32d462e040154af9d3892"
+  ],
+  "failure": null,
+  "failure_candidates": [
+    null,
+    null
+  ],
+  "event_results": [
+    {
+      "event_id": "e10",
+      "kind": "op",
+      "http_status": 200,
+      "body": {
+        "id": "op-target-42",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "126dda4fddfae4c9"
+        },
+        "duplicate": false
+      }
+    }
+  ],
+  "journal_records": [
+    {
+      "seq": 1,
+      "id": "op-target-42",
+      "key": null,
+      "op": "charge:10",
+      "result": {
+        "kind": "charge",
+        "amount": 10,
+        "receipt": "126dda4fddfae4c9"
+      },
+      "status": "ok"
+    }
+  ],
+  "held": [],
+  "replays_used": 2,
+  "started_utc": "2026-12-30T09:39:00Z",
+  "elapsed_ms": 371
+}

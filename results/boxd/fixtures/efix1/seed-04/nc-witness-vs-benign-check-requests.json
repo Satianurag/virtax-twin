@@ -1,0 +1,64 @@
+{
+  "schema": "twin-uchron-oracle-v1",
+  "verdict": "fail",
+  "steps_reference": 12,
+  "steps_candidate": 12,
+  "steps_compared": 6,
+  "check_requests": true,
+  "first_divergence": {
+    "step_index": 5,
+    "step": 6,
+    "label": "blind-retry-op-1",
+    "field": "response",
+    "reference": {
+      "id": "op-1",
+      "result": {
+        "kind": "reserve",
+        "qty": 1,
+        "receipt": "dca96b53fba9d899"
+      },
+      "duplicate": true
+    },
+    "candidate": {
+      "id": "op-1",
+      "result": {
+        "kind": "reserve",
+        "qty": 1,
+        "receipt": "dca96b53fba9d899"
+      },
+      "duplicate": false
+    }
+  },
+  "journal_match": false,
+  "held_match": true,
+  "journal_divergence": {
+    "record_index": 3,
+    "reference": {
+      "seq": 4,
+      "id": "hold-4-a",
+      "key": null,
+      "op": "hold",
+      "result": {
+        "kind": "hold",
+        "token": "8408bedb16806d3c"
+      },
+      "status": "ok"
+    },
+    "candidate": {
+      "seq": 4,
+      "id": "op-1",
+      "key": null,
+      "op": "reserve:1",
+      "result": {
+        "kind": "reserve",
+        "qty": 1,
+        "receipt": "dca96b53fba9d899"
+      },
+      "status": "ok"
+    }
+  },
+  "reference_final_records": 5,
+  "candidate_final_records": 6,
+  "reference_final_held": [],
+  "candidate_final_held": []
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "twin-forkdiff-trace-diff-v1",
+  "verdict": "identical",
+  "steps_left": 12,
+  "steps_right": 12,
+  "steps_compared": 12,
+  "first_divergence": null,
+  "journal_identical": true,
+  "held_identical": true,
+  "differences": []
+}

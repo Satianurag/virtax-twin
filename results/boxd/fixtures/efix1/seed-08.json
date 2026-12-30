@@ -1,0 +1,235 @@
+{
+  "seed": 8,
+  "started_utc": "2026-12-30T09:38:14Z",
+  "point": {
+    "id": "pnt_50ae0e63791139ea13e6",
+    "capture_ms": 6,
+    "ready_ms": 289
+  },
+  "blind_step_index": 5,
+  "keyed_step_index": 4,
+  "blind_label": "blind-retry-op-0",
+  "added_key": "k-8-0",
+  "forks": {
+    "witness": {
+      "machine": "mch_3c2440372571e6dca234",
+      "ip": "10.64.0.5",
+      "net": "net_7098fd969ac1b31a160d"
+    },
+    "never_attacked": {
+      "machine": "mch_86913bd9330d2f48c916",
+      "ip": "10.64.0.6",
+      "net": "net_09e908c8a98aef245c93"
+    },
+    "patched": {
+      "machine": "mch_d70b6ac920e8d13e8e71",
+      "ip": "10.64.0.7",
+      "net": "net_4649267b3d3325fcde65",
+      "cmdline": "/usr/bin/python3 /opt/fixtures/journal_app/journal_app.py --host 0.0.0.0 --port 8787 --journal /var/lib/journal/journal.log --dedupe-by-id"
+    }
+  },
+  "original": {
+    "journal_sha": {
+      "sha256": "8649063df9e051cb53d9bfa3a31f3dfd540c1d5e70d7b1825884f55e8e105395",
+      "bytes": 761
+    },
+    "journal_sha_after": {
+      "sha256": "8649063df9e051cb53d9bfa3a31f3dfd540c1d5e70d7b1825884f55e8e105395",
+      "bytes": 761
+    },
+    "records": 6,
+    "held": [],
+    "pid_before": "5073",
+    "pid_after": "5073"
+  },
+  "runs": {
+    "orig": {
+      "steps": 12,
+      "records": 6
+    },
+    "witness": {
+      "steps": 12,
+      "records": 6
+    },
+    "benign": {
+      "steps": 12,
+      "records": 5
+    },
+    "patched": {
+      "steps": 12,
+      "records": 5
+    }
+  },
+  "comparisons": {
+    "witness_vs_orig": {
+      "verdict": "pass",
+      "steps_compared": 12,
+      "journal_match": true,
+      "held_match": true,
+      "check_requests": true
+    },
+    "patched_vs_benign": {
+      "verdict": "pass",
+      "steps_compared": 12,
+      "journal_match": true,
+      "held_match": true,
+      "check_requests": false
+    }
+  },
+  "negative_controls": {
+    "unpatched_vs_benign": {
+      "rc": 1,
+      "verdict": "fail",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-0",
+        "field": "response",
+        "reference": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": true
+        },
+        "candidate": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": false
+        }
+      },
+      "journal_match": false
+    },
+    "witness_vs_benign_check_requests": {
+      "rc": 1,
+      "verdict": "fail",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-0",
+        "field": "response",
+        "reference": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": true
+        },
+        "candidate": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": false
+        }
+      }
+    },
+    "request_tamper": {
+      "with_check_requests": {
+        "rc": 1,
+        "first_divergence": {
+          "step_index": 1,
+          "step": 2,
+          "label": "op-0",
+          "field": "request",
+          "reference": {
+            "method": "POST",
+            "path": "/op",
+            "body": {
+              "id": "op-0",
+              "key": "k-8-0",
+              "op": "charge:25"
+            }
+          },
+          "candidate": {
+            "method": "POST",
+            "path": "/op",
+            "body": {
+              "id": "op-0",
+              "key": "k-tampered-8",
+              "op": "charge:25"
+            }
+          }
+        }
+      },
+      "without_check_requests": {
+        "rc": 0,
+        "verdict": "pass"
+      }
+    },
+    "step_omitted": {
+      "rc": 1,
+      "first_divergence": {
+        "step_index": 1,
+        "step": 2,
+        "label": "op-0",
+        "field": "response",
+        "reference": {
+          "id": "op-0",
+          "result": {
+            "kind": "charge",
+            "amount": 25,
+            "receipt": "26bb103e736175a9"
+          },
+          "duplicate": false
+        },
+        "candidate": {
+          "id": "op-1",
+          "result": {
+            "kind": "reserve",
+            "qty": 1,
+            "receipt": "dca96b53fba9d899"
+          },
+          "duplicate": false
+        }
+      }
+    },
+    "journal_tampered": {
+      "rc": 1,
+      "verdict": "fail",
+      "journal_match": false
+    }
+  },
+  "teardown_errors": [],
+  "checks": {
+    "baseline_empty": true,
+    "orig_blind_retry_duplicates": true,
+    "witness_replay_ok": true,
+    "witness_vs_orig_pass": true,
+    "benign_replay_ok": true,
+    "benign_no_duplicate_ids": true,
+    "benign_keyed_retry_idempotent": true,
+    "benign_final_held_empty": true,
+    "patched_uses_dedupe_by_id": true,
+    "patched_replay_ok": true,
+    "patched_vs_benign_pass": true,
+    "patched_no_duplicate_ids": true,
+    "nc_unpatched_vs_benign_fails_at_blind_retry": true,
+    "nc_witness_vs_benign_check_requests_fails": true,
+    "nc_request_tamper_detected_with_check_requests": true,
+    "nc_request_tamper_invisible_without_check_requests": true,
+    "nc_step_omitted_detected": true,
+    "nc_journal_tampered_detected": true,
+    "original_untouched": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 304,
+    "point_ready_ms": 289,
+    "run_orig_ms": 359,
+    "forks_ready_ms": 3850
+  },
+  "finished_utc": "2026-12-30T09:38:33Z"
+}

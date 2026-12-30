@@ -1,0 +1,48 @@
+{
+  "kind": "duplicate_id",
+  "seed": 3,
+  "n_events": 15,
+  "intended_minimal_event_ids": [
+    "e07",
+    "e15"
+  ],
+  "candidate": [
+    "e07",
+    "e15"
+  ],
+  "candidate_size": 2,
+  "candidate_failure": {
+    "kind": "duplicate_id",
+    "id": "op-target-3",
+    "count": 2
+  },
+  "candidate_signature": "sha256:d56fa0ab22c885b09c0d483271edfe9914e8eedcd2eb3835faf37a0ef90dc8af",
+  "verdict": "1-minimal",
+  "uncertainty": null,
+  "proper_valid_subsets_total": 2,
+  "proper_valid_subsets_tested": 2,
+  "greedy_removals_tested": 20,
+  "replays_used": 40,
+  "budget_remaining": 160,
+  "candidates_evaluated": 20,
+  "repeats": 2,
+  "budget_replays": 200,
+  "reducer_elapsed_ms": 5742,
+  "wall_ms": 5817,
+  "rc": 0,
+  "trace_sha256": "ea6b90650ef57a5e9c78230f7a6134690f2157cf48671367bd03ce4e729d880e",
+  "checks": {
+    "deterministic_trace": true,
+    "rc_0": true,
+    "verdict_1_minimal": true,
+    "candidate_equals_intended": true,
+    "all_smaller_subsets_tested": true,
+    "typed_failure_matches": true,
+    "within_budget": true,
+    "repeat_agreement": true,
+    "uncertainty_none": true
+  },
+  "failed_checks": [],
+  "row_verdict": "pass",
+  "finished_utc": "2026-12-30T09:36:20Z"
+}

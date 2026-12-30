@@ -1,0 +1,195 @@
+{
+  "result": {
+    "schema": "twin-causal-reduction-v1",
+    "seed": 42,
+    "kind": "duplicate_id",
+    "n_events": 13,
+    "target_failure": {
+      "kind": "duplicate_id",
+      "id": "op-target-42"
+    },
+    "repeats": 2,
+    "budget_replays": 3,
+    "started_utc": "2026-12-30T09:38:58Z",
+    "candidate": [
+      "e01",
+      "e02",
+      "e03",
+      "e04",
+      "e05",
+      "e06",
+      "e07",
+      "e08",
+      "e09",
+      "e10",
+      "e11",
+      "e12",
+      "e13"
+    ],
+    "candidate_events": [
+      {
+        "event_id": "e01",
+        "kind": "op",
+        "request": {
+          "id": "op-0",
+          "key": "k-0",
+          "op": "charge:25"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e02",
+        "kind": "hold",
+        "request": {
+          "id": "hold-f1-0"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e03",
+        "kind": "flush",
+        "request": {},
+        "deps": [
+          "e02"
+        ]
+      },
+      {
+        "event_id": "e04",
+        "kind": "op",
+        "request": {
+          "id": "op-target-42",
+          "key": "k-target-42",
+          "op": "charge:10"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e05",
+        "kind": "op",
+        "request": {
+          "id": "op-1",
+          "key": "k-1",
+          "op": "note:alpha"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e06",
+        "kind": "op",
+        "request": {
+          "id": "op-2",
+          "key": "k-2",
+          "op": "refund:5"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e07",
+        "kind": "hold",
+        "request": {
+          "id": "hold-f5-0"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e08",
+        "kind": "flush",
+        "request": {},
+        "deps": [
+          "e07"
+        ]
+      },
+      {
+        "event_id": "e09",
+        "kind": "op",
+        "request": {
+          "id": "op-target-42",
+          "key": "k-target-42",
+          "op": "charge:10"
+        },
+        "deps": [
+          "e04"
+        ]
+      },
+      {
+        "event_id": "e10",
+        "kind": "op",
+        "request": {
+          "id": "op-target-42",
+          "op": "charge:10"
+        },
+        "deps": [
+          "e04"
+        ]
+      },
+      {
+        "event_id": "e11",
+        "kind": "op",
+        "request": {
+          "id": "op-3",
+          "key": "k-3",
+          "op": "charge:10"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e12",
+        "kind": "hold",
+        "request": {
+          "id": "hold-f8-0"
+        },
+        "deps": []
+      },
+      {
+        "event_id": "e13",
+        "kind": "flush",
+        "request": {},
+        "deps": [
+          "e12"
+        ]
+      }
+    ],
+    "candidate_size": 13,
+    "candidate_failure": null,
+    "candidate_signature": null,
+    "proper_valid_subsets_total": 2159,
+    "proper_valid_subsets_tested": 0,
+    "smaller_failing_candidates": [],
+    "greedy_removals_tested": 1,
+    "verdict": "inconclusive",
+    "uncertainty": "budget_exhausted_during_greedy_shrink",
+    "replays_used": 2,
+    "budget_remaining": 1,
+    "candidates_evaluated": 1,
+    "finished_utc": "2026-12-30T09:38:58Z",
+    "elapsed_ms": 412
+  },
+  "control_row": {
+    "control": "budget_3_greedy_shrink",
+    "rc": 1,
+    "verdict": "inconclusive",
+    "uncertainty": "budget_exhausted_during_greedy_shrink",
+    "candidate": [
+      "e01",
+      "e02",
+      "e03",
+      "e04",
+      "e05",
+      "e06",
+      "e07",
+      "e08",
+      "e09",
+      "e10",
+      "e11",
+      "e12",
+      "e13"
+    ],
+    "candidate_failure": null,
+    "replays_used": 2,
+    "budget_replays": 3,
+    "proper_valid_subsets_total": 2159,
+    "proper_valid_subsets_tested": 0,
+    "expectation_ok": true,
+    "finished_utc": "2026-12-30T09:38:58Z"
+  }
+}

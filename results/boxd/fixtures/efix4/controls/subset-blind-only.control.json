@@ -1,0 +1,11 @@
+{
+  "control": "blind_retry_alone_subset",
+  "subset": [
+    "e10"
+  ],
+  "dependency_closed": false,
+  "failure": null,
+  "journal_records": 1,
+  "expectation_ok": true,
+  "finished_utc": "2026-12-30T09:39:01Z"
+}

@@ -1,0 +1,358 @@
+{
+  "seed": 4,
+  "started_utc": "2026-12-30T10:11:51Z",
+  "point": {
+    "id": "pnt_2959e5a10ccda0095ee0",
+    "capture_ms": 8,
+    "ready_ms": 651
+  },
+  "forks": {
+    "a": {
+      "machine": "mch_6256b80ce688d4c4d685",
+      "ip": "10.64.0.5",
+      "net": "net_04eb8f5ccadb3a68e757"
+    },
+    "b": {
+      "machine": "mch_303a4e99fedf92dade6e",
+      "ip": "10.64.0.6",
+      "net": "net_5637331939c7d0a9b948"
+    },
+    "c": {
+      "machine": "mch_9165e607efba816ae5f8",
+      "ip": "10.64.0.7",
+      "net": "net_ab3f1527f244fba41183"
+    }
+  },
+  "baseline": {
+    "records": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      }
+    ],
+    "sha": {
+      "sha256": "75337a14e5a166efc1d989cf44946458b7b4988ed059051405a3c3e1adcd2f47",
+      "bytes": 264
+    }
+  },
+  "a": {
+    "op_response": {
+      "id": "sib-a-op",
+      "result": {
+        "kind": "charge",
+        "amount": 7,
+        "receipt": "b0282bb1226575c4"
+      },
+      "duplicate": false
+    },
+    "hold_response": {
+      "id": "sib-a-hold-4",
+      "result": {
+        "kind": "hold",
+        "token": "b2d2785753248eec"
+      },
+      "queued": true
+    },
+    "flush_response": {
+      "flushed": 1,
+      "ids": [
+        "sib-a-hold-4"
+      ]
+    },
+    "journal": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 3,
+        "id": "sib-a-op",
+        "key": "k-a-4",
+        "op": "charge:7",
+        "result": {
+          "kind": "charge",
+          "amount": 7,
+          "receipt": "b0282bb1226575c4"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 4,
+        "id": "sib-a-hold-4",
+        "key": null,
+        "op": "hold",
+        "result": {
+          "kind": "hold",
+          "token": "b2d2785753248eec"
+        },
+        "status": "ok"
+      }
+    ],
+    "held": [],
+    "marker": true,
+    "held_before_restart": [
+      "sib-a-lost-hold-4"
+    ],
+    "held_after_restart": [],
+    "journal_after_restart": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 3,
+        "id": "sib-a-op",
+        "key": "k-a-4",
+        "op": "charge:7",
+        "result": {
+          "kind": "charge",
+          "amount": 7,
+          "receipt": "b0282bb1226575c4"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 4,
+        "id": "sib-a-hold-4",
+        "key": null,
+        "op": "hold",
+        "result": {
+          "kind": "hold",
+          "token": "b2d2785753248eec"
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "b": {
+    "journal": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      }
+    ],
+    "held": [],
+    "marker": false,
+    "health": 200
+  },
+  "c": {
+    "journal": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      }
+    ],
+    "held": [],
+    "marker": false,
+    "health": 200
+  },
+  "network_probes": {
+    "b_to_a_http": 0,
+    "c_to_a_http": 0,
+    "a_to_b_http": 0,
+    "b_self_http": 200
+  },
+  "identity": {
+    "ips": [
+      "10.64.0.4",
+      "10.64.0.5",
+      "10.64.0.6",
+      "10.64.0.7"
+    ],
+    "macs": [
+      "02:00:0a:40:00:04",
+      "02:00:0a:40:00:05",
+      "02:00:0a:40:00:06",
+      "02:00:0a:40:00:07"
+    ],
+    "hostnames": [
+      "twin-efi",
+      "twin-efi",
+      "twin-efi",
+      "twin-efi"
+    ],
+    "machine_ids": [
+      "f5f07e6ff62985058167d3a42b7511f2",
+      "f5f07e6ff62985058167d3a42b7511f2",
+      "f5f07e6ff62985058167d3a42b7511f2",
+      "f5f07e6ff62985058167d3a42b7511f2"
+    ],
+    "addresses_distinct": true,
+    "macs_distinct": true,
+    "hostnames_distinct": false,
+    "machine_ids_distinct": false
+  },
+  "identity_details": {
+    "victim": {
+      "hostname": "twin-efi",
+      "machine_id": "f5f07e6ff62985058167d3a42b7511f2",
+      "iface": "ens3",
+      "mac": "02:00:0a:40:00:04",
+      "addr": "10.64.0.4/10",
+      "pid": "7334",
+      "boot_id": "93788065-aa30-4986-a1ed-bbbe76d0d09f"
+    },
+    "a": {
+      "hostname": "twin-efi",
+      "machine_id": "f5f07e6ff62985058167d3a42b7511f2",
+      "iface": "ens6",
+      "mac": "02:00:0a:40:00:05",
+      "addr": "10.64.0.5/10",
+      "pid": "7334",
+      "boot_id": "93788065-aa30-4986-a1ed-bbbe76d0d09f"
+    },
+    "b": {
+      "hostname": "twin-efi",
+      "machine_id": "f5f07e6ff62985058167d3a42b7511f2",
+      "iface": "ens6",
+      "mac": "02:00:0a:40:00:06",
+      "addr": "10.64.0.6/10",
+      "pid": "7334",
+      "boot_id": "93788065-aa30-4986-a1ed-bbbe76d0d09f"
+    },
+    "c": {
+      "hostname": "twin-efi",
+      "machine_id": "f5f07e6ff62985058167d3a42b7511f2",
+      "iface": "ens6",
+      "mac": "02:00:0a:40:00:07",
+      "addr": "10.64.0.7/10",
+      "pid": "7334",
+      "boot_id": "93788065-aa30-4986-a1ed-bbbe76d0d09f"
+    }
+  },
+  "original": {
+    "journal_sha_before": {
+      "sha256": "75337a14e5a166efc1d989cf44946458b7b4988ed059051405a3c3e1adcd2f47",
+      "bytes": 264
+    },
+    "journal_sha_after": {
+      "sha256": "75337a14e5a166efc1d989cf44946458b7b4988ed059051405a3c3e1adcd2f47",
+      "bytes": 264
+    },
+    "held": [],
+    "http_status": 200,
+    "pid_before": "7334",
+    "pid_after": "7334"
+  },
+  "teardown_errors": [],
+  "checks": {
+    "baseline_2_ops_ok": true,
+    "a_mutations_ok": true,
+    "a_restart_loses_only_held": true,
+    "b_isolated_from_a": true,
+    "c_source_point_immutable": true,
+    "cross_network_unreachable": true,
+    "original_untouched": true,
+    "identity_addresses_macs_distinct": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 670,
+    "point_ready_ms": 651,
+    "ab_ready_ms": 2305,
+    "c_ready_ms": 1688
+  },
+  "finished_utc": "2026-12-30T10:12:21Z"
+}

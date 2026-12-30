@@ -1,0 +1,64 @@
+{
+  "schema": "twin-uchron-oracle-v1",
+  "verdict": "fail",
+  "steps_reference": 12,
+  "steps_candidate": 12,
+  "steps_compared": 6,
+  "check_requests": true,
+  "first_divergence": {
+    "step_index": 5,
+    "step": 6,
+    "label": "blind-retry-op-0",
+    "field": "response",
+    "reference": {
+      "id": "op-0",
+      "result": {
+        "kind": "charge",
+        "amount": 25,
+        "receipt": "26bb103e736175a9"
+      },
+      "duplicate": true
+    },
+    "candidate": {
+      "id": "op-0",
+      "result": {
+        "kind": "charge",
+        "amount": 25,
+        "receipt": "26bb103e736175a9"
+      },
+      "duplicate": false
+    }
+  },
+  "journal_match": false,
+  "held_match": true,
+  "journal_divergence": {
+    "record_index": 3,
+    "reference": {
+      "seq": 4,
+      "id": "hold-8-a",
+      "key": null,
+      "op": "hold",
+      "result": {
+        "kind": "hold",
+        "token": "58b4bed7d59ee8c0"
+      },
+      "status": "ok"
+    },
+    "candidate": {
+      "seq": 4,
+      "id": "op-0",
+      "key": null,
+      "op": "charge:25",
+      "result": {
+        "kind": "charge",
+        "amount": 25,
+        "receipt": "26bb103e736175a9"
+      },
+      "status": "ok"
+    }
+  },
+  "reference_final_records": 5,
+  "candidate_final_records": 6,
+  "reference_final_held": [],
+  "candidate_final_held": []
+}
