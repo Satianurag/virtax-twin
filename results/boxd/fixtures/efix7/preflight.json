@@ -1,0 +1,36 @@
+{
+  "schema": "twin-efix7-preflight-v1",
+  "generated_utc": "2026-12-30T14:13:09Z",
+  "victim": {
+    "machine": "mch_f2803f3e902f7cb7a5de",
+    "name": "p1-victim",
+    "ip": "10.64.0.3"
+  },
+  "c2_running": true,
+  "open_network": {
+    "name": "p1-open",
+    "id": "net_ac8aa2ccad3936ac84b9"
+  },
+  "victim_http_before": 200,
+  "beacon_pid_before": "13461",
+  "victim_python": "Python 3.13.5",
+  "victim_opt_efix7_preexisting": false,
+  "pool_before": {
+    "size_gib": 97.87,
+    "used_gib": 32.2,
+    "free_est_gib": 60.66
+  },
+  "host_before": {
+    "free_gib": 60.66,
+    "size_gib": 97.87
+  },
+  "vx_version": "vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.",
+  "host_probe": {
+    "host_gateway": "10.64.0.1",
+    "host_eth0": "10.44.85.84",
+    "port": 18999,
+    "gateway_http_code": "000",
+    "host_eth0_http_code": "000",
+    "host_witness_reachable_from_guest": false
+  }
+}

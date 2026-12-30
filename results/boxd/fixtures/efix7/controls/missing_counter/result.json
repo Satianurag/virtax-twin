@@ -1,0 +1,12 @@
+{
+  "control": "missing_counter",
+  "expected_violation_prefix": "missing_counter",
+  "expected": "inconsistent/fail_closed",
+  "exit_code": 1,
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "missing_counter:b_recv_from_a"
+  ],
+  "caught": true
+}

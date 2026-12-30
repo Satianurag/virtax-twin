@@ -22,5 +22,7 @@ allowed and reported as channel state. The witness relay log must be contiguous 
 direction (`seq 1..max`) and cover every receive claimed by the receiving VM. Any
 violation, missing counter or witness gap fails closed (`consistent:false`).
 
-This module is the offline model/checker; the real 2-VM run on virtax is specified in
-`docs/design/fixtures.md` and is a lab-wave item.
+This module is the offline model/checker; the live 2-VM run on the twin-b EFI lab is
+implemented in `scripts/fixtures-lab/efix7_cut.sh` (+ `efix7_cut.py`, `efix7_app.py`,
+`efix7_witness.py`) with measured results under `results/boxd/fixtures/efix7/` and
+`docs/design/fixtures-lab-results.md`.

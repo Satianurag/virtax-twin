@@ -1,15 +1,18 @@
 # Fixtures lab — measured results (twin-b EFI lab, 2026-12-30)
 
 Host: boxd `twin-b` (16 vCPU / 32 GiB, kernel 6.18.0-boxd6, virtax 0.1.26 single-node,
-worker-0), EFI Debian 13 guest (`6.12.122+deb13-cloud-amd64`), fixtures at `/opt/fixtures`.
-Everything synthetic and benign (`scenario/fixtures/journal_app` + `causal` + `sentinels`).
-Runner scripts: `scripts/fixtures-lab/` (E-FIX-1..4/6 committed on `swarm/lab-fix`; E-FIX-5
-on `swarm/lab-t1`). Raw per-run JSON/CSV/logs: `results/boxd/fixtures/{efix1,efix2,efix3,efix4,efix5,efix6}/`;
-cleanup records: `cleanup.json` (E-FIX-1..4/6) and `efix5/cleanup.json` + `efix5/cleanup_session.json`.
-Run windows: E-FIX-1..4/6 2026-12-30 08:58–10:29 UTC; E-FIX-5 11:03–12:40 UTC (final dataset
-11:17–12:40 UTC). All rows below are measured on this lab; failures are kept (there were none in
-the main rows; every negative control behaved as specified except one extra scorer probe noted
-under E-FIX-5).
+worker-0), EFI Debian 13 guests (`6.12.122+deb13-cloud-amd64`), fixtures at `/opt/fixtures`.
+Everything synthetic and benign (`scenario/fixtures/journal_app` + `causal` + `sentinels` +
+`consistent_cut`). Runner scripts: `scripts/fixtures-lab/` (E-FIX-1..4/6 committed on
+`swarm/lab-fix`; E-FIX-5 on `swarm/lab-t1`; E-FIX-7 + `score.py` local-port fix on
+`swarm/lab-t2`). Raw per-run JSON/CSV/logs:
+`results/boxd/fixtures/{efix1,efix2,efix3,efix4,efix5,efix6,efix7}/`; cleanup records:
+`cleanup.json` (E-FIX-1..4/6), `efix5/cleanup.json` + `efix5/cleanup_session.json`, and
+`efix7/cleanup.json`. Run windows: E-FIX-1..4/6 2026-12-30 08:58–10:29 UTC; E-FIX-5
+11:03–12:40 UTC (final dataset 11:17–12:40 UTC); E-FIX-7 13:48–14:22 UTC (smoke 13:48–13:50,
+final dataset 14:13–14:22 UTC). All rows below are measured on this lab; failures are kept
+(there were none in the main rows; every negative control behaved as specified, and the one
+honest scorer gap found under E-FIX-5 was fixed and re-checked under E-FIX-7).
 
 ## Headline
 
@@ -30,6 +33,10 @@ under E-FIX-5).
 | E-FIX-5 wrong-answer controls | wrong sentinel pid/name/nonce or wrong port fed to score.py | 5 | 5 | 0 | 0 | **pass (5/5 FAIL)** |
 | E-FIX-5 killed-sentinel controls | sentinel killed before dump (seeds 3001–3003) | 3 | 3 | 0 | 0 | **pass (truth incomplete, Vol3 absent, score != pass, expected-present FAIL)** |
 | E-FIX-5 no-sentinel control | no sentinel planted (seed 4001), excluded from sentinel gate | 1 | 1 | 0 | 0 | **control_ok (sentinel_process=null)** |
+| **E-FIX-7** consistent-cut 2-VM (coordinated barrier) | A=`p1-victim`, B=`efix7-b`, witness=`efix7-witness` (third EFI VM); 12 rounds/direction, pause/drain + `vx machine pause` + back-to-back capture, fork both points | 10 | 10 | 0 | 0 | **pass (consistent 10/10, zero in flight 10/10)** |
+| E-FIX-7 uncoordinated negative control | capture A, wait 1.5 s, capture B while traffic flows | 10 | 10 | 0 | 0 | **pass (inconsistent 10/10, fail-closed 10/10, `orphan_receive_a_to_b` 10/10)** |
+| E-FIX-7 checker fail-closed controls | missing counter, orphan receive, witness gap, coverage shortfall, missing direction on real coordinated cut | 5 | 5 | 0 | 0 | **pass (5/5 caught, exit 1)** |
+| **score.py LISTEN local-port fix** | fixed scorer re-checked on E-FIX-5 artifacts + wrong-local-port negative control | 20 + 1 | 20 + 1 | 0 | 0 | **pass (20/20 main PASS; wrong local port FAIL)** |
 
 ## E-FIX-2 — ForkProof cold-restored vs memory-warm
 
@@ -235,13 +242,16 @@ Per main run (N=20, seeds 1001–1020, each a fresh sentinel fixture):
 - **Wrong-answer controls 5/5 caught (FAIL)**: truth-side wrong answers scored against the real
   findings (`run-01..05`): wrong cmdline pid, wrong cmdline nonce, wrong env nonce, wrong socket
   remote port, wrong socket pid → `score.py` verdict `fail` (exit 1) 5/5.
-- **Extra scorer probe (honest gap, not one of the five)**: changing the LISTEN expectation's
-  `local` port to a wrong port (`0.0.0.0:20022` → `0.0.0.0:21047`) still scores `PASS` (exit 0):
-  `score.py`'s socket evaluator compares pid + remote + state only, and for a LISTEN socket
-  remote is `0.0.0.0:0`, so the local port is not checked by `score.py`. The run-level
-  `strict_match` checker does compare the local port (`sockstat_listen_port`) and would fail a
-  wrong local port; proposed fix (not applied here): compare normalized local address/port when
-  both expectation and row carry it.
+- **Extra scorer probe (honest gap found in LAB-T1, fixed in E-FIX-7)**: changing the LISTEN
+  expectation's `local` port to a wrong port (`0.0.0.0:20022` → `0.0.0.0:21047`) scored `PASS`
+  (exit 0) with the LAB-T1 scorer because `score.py`'s socket evaluator compared pid + remote +
+  state only, and a LISTEN socket's remote is `0.0.0.0:0`; the run-level `strict_match` checker
+  did compare the local port (`sockstat_listen_port`). **Fixed in E-FIX-7** (`score.py` now
+  compares the normalized local port when the expectation carries one; unit test added; 18
+  sentinel tests pass): re-checked on the E-FIX-5 artifacts — 20/20 main runs still PASS, and
+  the wrong-local-port probe now FAILS (exit 1) as a negative control
+  (`efix7/score_fix_recheck.json`). The historical probe file under `efix5/` is kept as the
+  LAB-T1 measurement with the old scorer.
 - **Killed-sentinel controls 3/3 pass** (seeds 3001–3003): sentinels + listener killed after the
   before snapshot and before the dump. Before observed all true 3/3; after observed all false
   3/3; `collect.py compare` exit 2, truth `complete=false` with errors
@@ -282,6 +292,101 @@ no port); `freeze_mid_connect.sh` was not used (the sentinel suite uses its own 
 LISTEN socket; legacy `SYN_SENT` timing rows remain separate); `score.py` LISTEN local-port gap
 above; killed controls leave tmpfs/file nonce strings findable by YARA (Vol3 absent, as gated).
 
+## E-FIX-7 — consistent-cut 2-VM experiment (Fission/Multiverse-style)
+
+Spec: `docs/design/fixtures.md` §4. Components: A=`p1-victim` (10.64.0.3, running, python3
+3.13.5), B=`efix7-b` (created from the same EFI base image/disk `p1-efi-base` +
+`p1-efi-seed-base` on `p1-open` with `--egress eth0=none`, 10.64.0.4), witness=`efix7-witness`
+(third EFI VM from the same base image on `p1-open` with `--egress eth0=none`, 10.64.0.5).
+**Host-process witness was measured unreachable from the guests on virtax 0.1.26** (preflight
+HTTP probe from `p1-victim` to gateway `10.64.0.1:18999` and host eth0 `10.44.85.84:18999`
+returned `000`/timeout; matches `docs/isolation.md` gateway probes), so the witness runs as a
+third VM on the same network (allowed by §4.2 "on the host or a third VM"; guest→witness HTTP
+200 from A and B 2/2).
+
+Apps (benign stdlib Python, `/opt/efix7/efix7_app.py`): A sends one `A->B:<seq>:<nonce>` every
+200 ms; B replies `B->A:<seq>:<nonce>` after each receive; each app keeps in-memory
+`sent_to_peer`/`recv_from_peer`/last sequence numbers, appends fsynced JSONL events to
+`/var/lib/efix7/journal-{A,B}.jsonl`, exposes HTTP `/status` `/pause` `/resume` `/journal`,
+and advances `sent_to_peer` only when the witness acknowledges a sent message (the witness logs
+and forwards it). Witness (`/opt/efix7/efix7_witness.py`) logs every message as JSONL with
+`from,to,seq,nonce,witness_recv_step,forwarded:true`, forwards FIFO per direction, and exposes
+`/health` `/status` `/log` `/reset`. Each run warms up 12 round trips (A sent ≥12, B replied ≥12)
+before the cut; `cut_check.py check --counters <from forks> --witness <snapshot>` decides the cut.
+
+**Coordinated barrier (N=10, seeds 7001–7010) — all consistent:**
+- App pause/drain barrier: pause A (112–159 ms, median 126; `in_flight=0`, `paused_ack=true`),
+  then pause B (19–21 ms, median 20; `in_flight=0`, `paused_ack=true`); witness
+  `pending_forward=0`, both connections present; live counters `12/12/12/12` (A sent 12, A recv
+  12, B sent 12, B recv 12) 10/10; witness log snapshot at barrier 24 lines (12 A→B + 12 B→A),
+  contiguous `1..12` per direction, 10/10.
+- VM quiesce + back-to-back captures: `vx machine pause --wait` on A and B worked 10/10
+  (mode `vx_machine_pause`; pause ~9–12 ms each); capture A 4–7 ms (median 5.5), capture B
+  5–12 ms (median 7), gap between captures 0–1 ms (median 0; 9×0 ms, 1×1 ms); `vx machine
+  resume --wait` 25–30 ms each 10/10. No fallback to app-pause-only was needed.
+- Fork A and B points on fresh `--egress eth0=none` networks: forks ready 3290–8177 ms (median
+  3381); counters read from fork HTTP `/status` endpoints **12/12/12/12 10/10** and equal the
+  live barrier counters 10/10 (A and B); fork journals match status counters 10/10 (A and B)
+  and HTTP journal bytes equal the on-disk journal sha256 10/10; fork status stable across
+  350 ms 10/10; fork→witness TCP probe `BLOCKED` 10/10; after resetting the witness before
+  forking, witness stayed quiet after forks (`step=0`, `pending_forward=0`, no connections)
+  10/10.
+- `cut_check.py check`: exit 0, `consistent:true`, `fail_closed:false`, `violations:[]`,
+  `in_flight {a_to_b:0,b_to_a:0}`, witness messages 12/12 **10/10**.
+
+**Uncoordinated capture (negative control, N=10, seeds 7101–7110) — all inconsistent:**
+- Capture A while traffic flows, wait 1500 ms (≥5 intervals at 200 ms), capture B without
+  pausing (gap 1500 ms 10/10; capture A/B 4–8 ms).
+- Fork A and B points and read counters: A `12/12`, B `19/19` (A captured at 12, B later
+  received A→B seq 13–19) 10/10.
+- `cut_check.py check`: exit 1, `consistent:false`, `fail_closed:true`, violation
+  `orphan_receive_a_to_b:b_recv=19>a_sent=12` **10/10**; `in_flight {a_to_b:-7,b_to_a:7}`;
+  witness snapshot 38 lines (19 A→B + 19 B→A) contiguous and covering the claimed receives.
+  The checker flagged every cut; no consistent outcome occurred, so no repeat was needed.
+- Journal matches status 10/10 (A and B); journal HTTP==disk 10/10; fork status stable 10/10;
+  fork→witness `BLOCKED` 10/10; witness quiet after forks 10/10.
+
+**Checker fail-closed controls (5/5 caught, on real coordinated run-01 counters/witness):**
+`missing_counter` → exit 1 `missing_counter:b_recv_from_a`; `orphan_receive` (b_recv 12→13) →
+exit 1 `orphan_receive_a_to_b:b_recv=13>a_sent=12` + coverage shortfall; `witness_gap` (drop
+A→B seq 3) → exit 1 `witness_gap:A->B:[1, 2, 4, …]`; `witness_coverage_shortfall` (keep only
+seq ≤1) → exit 1 `witness_does_not_cover_receives:A->B:claimed=12>witness=1` and B→A;
+`witness_missing_direction` (drop A→B lines) → exit 1 `witness_missing_direction:A->B`.
+Every control `consistent:false`, `fail_closed:true`, exit 1.
+
+**score.py LISTEN local-port fix (LAB-T1 gap closed):** `eval_socket` now compares the
+normalized local port when the expectation carries one (e.g. `0.0.0.0:20022` vs
+`0.0.0.0:020022` match; wrong port fails; a row with no local port cannot satisfy a local-port
+expectation). Unit test `test_socket_evaluator_compares_normalized_local_port` added; all 18
+sentinel tests pass. Re-checked on the E-FIX-5 artifacts with the fixed scorer
+(`efix7/score_fix_recheck.json`): **20/20 main runs still PASS** (fail 0, inconclusive 0), and
+the wrong-local-port probe (`0.0.0.0:20022` → `0.0.0.0:21047` on run-01) now scores **FAIL**
+(exit 1, detail shows observed `22288 0.0.0.0:20022->0.0.0.0:0:LISTEN`), so it is a negative
+control that must fail. `efix5_sentinels.py`'s probe now records `expected: fail` / `caught`.
+The historical LAB-T1 probe result (`efix5/control-wrong-extra-local-port/result.json`, PASS
+under the old scorer) is left unchanged as the measurement that found the gap.
+
+**E-FIX-7 timings / cleanup / spend:** wall per run 20,995–28,667 ms (median 24,008); final
+dataset 14:13:09–14:21:57 UTC (~8m48s for 20 runs + controls; smoke 13:48–13:50 UTC). Created
+42 machines (2 persistent lab VMs + 40 per-run forks), 84 disks (4 + 80 fork disk copies), 40
+networks, 40 points; removed all per-run forks/disks/networks/points plus final cleanup 2
+machines / 4 disks → **0 efix7-* resources remain**; `p1-victim` `/opt/efix7` and
+`/var/lib/efix7` removed. Preserved: `p1-victim` running (HTTP 8080 → 200, beacon pid 13461),
+`p1-c2` running, network `p1-open`, point `cold-point`, all `p1-*` disks. Pool free 60.66 →
+60.45 GiB; host disk 60.66 → 60.45 GiB free. `boxd machine usage twin-b` at 14:42:49Z:
+**$3.62** estimated (window 2026-12-29T20:00Z → 14:42:49Z) vs $3.42 at 13:38:51Z → **+$0.20**
+estimated for this thread (~1h30m window; active lab 13:48–14:22 UTC); no subagents. twin-b
+left running.
+
+**E-FIX-7 limits (no overclaim):** no arbitrary TCP continuity claim — messages are
+application-level sequenced records; the witness is external to both cuts; an in-flight TCP
+socket is not preserved across a fork (fork apps inherit memory but their old witness socket is
+invalid/unreachable: TCP probe `BLOCKED` 10/10, counters ack-gated and frozen); no 65-VM scale
+(2 VMs + witness only); no clock/timestamp-based ordering (sequence numbers only); one EFI
+guest type; witness ran as a third VM because a host-process witness was unreachable from
+guests on this lab; counters read from forks via HTTP status (not live VMs); controller on the
+twin-b host; no OCI/twin-a runs; no ledger integration.
+
 ## Cleanup and lab state — E-FIX-1..4/6 (twin-b left running)
 
 - Per-seed teardown removed every fork, disk copy, point and fresh network in `finally`
@@ -298,8 +403,9 @@ above; killed controls leave tmpfs/file nonce strings findable by YARA (Vol3 abs
 
 ## Not run / limits (no overclaim)
 
-- E-FIX-5 ran separately in the LAB-T1 lane (see the E-FIX-5 section above; 11:03–12:40 UTC).
-  The 2-VM consistent-cut live experiment was not run.
+- E-FIX-5 ran separately in the LAB-T1 lane (see the E-FIX-5 section above; 11:03–12:40 UTC);
+  E-FIX-7 (consistent-cut 2-VM + score.py fix) ran in the LAB-T2 lane (see the E-FIX-7 section
+  above; 13:48–14:22 UTC).
 - E-FIX-4 ran host-side (fresh loopback `journal_app` per candidate), not fork-per-candidate.
 - N=10 per E-FIX-1..4/6 experiment and N=20 main (+ controls) for E-FIX-5 on one EFI guest type
   (Debian 13, kernel 6.12.122) and one boxd host; no OCI twin-a runs; no multi-host / scale

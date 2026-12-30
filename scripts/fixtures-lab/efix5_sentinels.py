@@ -1302,11 +1302,11 @@ class Efix5:
             controls.append(result)
             self.log("wrong control %s: verdict=%s caught=%s" % (name, verdict, result["caught"]))
         # extra probe (not one of the five): wrong local port in the expectation's
-        # `local` field. score.py's socket evaluator checks pid+remote+state only,
-        # so a LISTEN expectation's local port is not compared; record honestly.
+        # `local` field. score.py now compares the normalized local port when the
+        # expectation carries one, so this negative control must FAIL.
         probe_dir = os.path.join(RESULTS, "control-wrong-extra-local-port")
         os.makedirs(probe_dir, exist_ok=True)
-        probe = {"probe": "wrong_local_port_expectation", "expected_by_strict_checker": "fail"}
+        probe = {"probe": "wrong_local_port_expectation", "expected": "fail"}
         if ok_rows:
             src = ok_rows[0]
             src_label = src["label"]
@@ -1328,6 +1328,7 @@ class Efix5:
                     "score_py_verdict": (sc or {}).get("verdict"),
                     "score_py_exit_code": sc_rc,
                     "score_py_catches_local_port": (sc or {}).get("verdict") == "fail",
+                    "caught": (sc or {}).get("verdict") == "fail",
                 })
         jdump(os.path.join(probe_dir, "result.json"), probe)
         return {"controls": controls, "caught": sum(1 for c in controls if c.get("caught")), "n": len(controls), "extra_local_port_probe": probe}
@@ -1599,7 +1600,7 @@ class Efix5:
                 c.get("control"), c.get("description"), c.get("expected"), c.get("verdict"), c.get("caught")))
         probe = wa.get("extra_local_port_probe") or {}
         if probe:
-            lines.append("  - extra probe (not one of the five): wrong local port in expectation -> score.py verdict `%s` (catches=%s); run-level strict checker compares the local port." % (
+            lines.append("  - extra probe (not one of the five): wrong local port in expectation -> score.py verdict `%s` (catches=%s; expected FAIL, score.py compares the normalized local port)." % (
                 probe.get("score_py_verdict"), probe.get("score_py_catches_local_port")))
         ks = summary["controls"]["killed_sentinels"]
         lines.append("- Killed-sentinel controls: **%d/%d pass** (truth incomplete/absent, Vol3 absent, standard score != pass, expected-present score FAIL)" % (ks["pass"], ks["n"]))

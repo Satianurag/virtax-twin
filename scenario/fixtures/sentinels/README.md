@@ -114,11 +114,13 @@ Per fixture: **FAIL** > **INCONCLUSIVE** > **PASS** (for required expectations o
 
 - **PASS**: observer truth `complete:true`, findings fixture matches, and every required
   expectation is positively matched (pid + nonce for cmdline/env; pid in pslist; nonce in a
-  YARA match for tmpfs; socket row pid+remote+state; decoy nonce absent everywhere; malfind
-  empty; disk file hash matches when in scope).
+  YARA match for tmpfs; socket row pid + normalized local port (when the expectation carries
+  one) + remote + state; decoy nonce absent everywhere; malfind empty; disk file hash matches
+  when in scope).
 - **FAIL**: a required expectation is contradicted or absent in a channel that was
   present (`ok`): nonce missing, pid absent, channel present but empty, wrong socket
-  state/remote, wrong file hash, decoy nonce found anywhere, malfind non-empty.
+  local port/state/remote (or a socket row without a local port when one is expected), wrong
+  file hash, decoy nonce found anywhere, malfind non-empty.
 - **INCONCLUSIVE**: evidence is missing or unusable: channel `missing`/`error`,
   `incomplete_channels`, observer truth `complete:false`, fixture id mismatch, unknown
   expectation kind, findings malformed. Missing evidence is never a pass.

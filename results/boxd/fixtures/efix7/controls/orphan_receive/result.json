@@ -1,0 +1,13 @@
+{
+  "control": "orphan_receive",
+  "expected_violation_prefix": "orphan_receive_a_to_b",
+  "expected": "inconsistent/fail_closed",
+  "exit_code": 1,
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "orphan_receive_a_to_b:b_recv=13>a_sent=12",
+    "witness_does_not_cover_receives:A->B:claimed=13>witness=12"
+  ],
+  "caught": true
+}

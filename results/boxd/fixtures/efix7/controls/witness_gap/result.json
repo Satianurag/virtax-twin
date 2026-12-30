@@ -1,0 +1,12 @@
+{
+  "control": "witness_gap",
+  "expected_violation_prefix": "witness_gap",
+  "expected": "inconsistent/fail_closed",
+  "exit_code": 1,
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "witness_gap:A->B:[1, 2, 4, 5, 6, 7, 8, 9, 10, 11]"
+  ],
+  "caught": true
+}

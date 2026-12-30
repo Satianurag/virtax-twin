@@ -90,6 +90,31 @@ def norm_addr(value) -> str:
     return str(value or "").strip().lower()
 
 
+def norm_port(value) -> int | None:
+    """Normalized TCP/UDP port from 'host:port', '[v6]:port', or a bare port."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if text.isdigit():
+        port_text = text
+    elif text.startswith("["):
+        end = text.find("]")
+        if end == -1 or not text[end + 1:].startswith(":"):
+            return None
+        port_text = text[end + 2:]
+    else:
+        if ":" not in text:
+            return None
+        _host, _sep, port_text = text.rpartition(":")
+    try:
+        port = int(port_text)
+    except (TypeError, ValueError):
+        return None
+    if 0 <= port <= 65535:
+        return port
+    return None
+
+
 def entry_text(entry: dict, keys: list[str]) -> str:
     if not isinstance(entry, dict):
         return ""
@@ -254,6 +279,8 @@ def eval_file_hash(exp: dict, findings: dict) -> tuple[str, str, list[dict]]:
 
 def eval_socket(exp: dict, findings: dict) -> tuple[str, str, list[dict]]:
     pid = as_int(exp.get("pid"))
+    local = norm_addr(exp.get("local"))
+    local_port = norm_port(local)
     remote = norm_addr(exp.get("remote"))
     state_exp = norm_state(exp.get("state"))
     state, rows = channel_state(findings, "sockstat")
@@ -262,24 +289,29 @@ def eval_socket(exp: dict, findings: dict) -> tuple[str, str, list[dict]]:
             {"name": "sockstat", "channel": "sockstat", "status": "inconclusive", "detail": "sockstat channel %s" % state}
         ]
     candidates = []
+    observed = []
     for row in rows:
         if not isinstance(row, dict):
             continue
         row_pid = as_int(row.get("pid"))
+        row_local = norm_addr(row.get("local") or row.get("source") or row.get("source_addr"))
         row_remote = norm_addr(row.get("remote") or row.get("destination") or row.get("foreign"))
         row_state = norm_state(row.get("state"))
         if pid is not None and row_pid != pid:
             continue
         if remote and row_remote != remote:
             continue
-        candidates.append((row_pid, row_remote, row_state))
-    hit = any(c[2] == state_exp for c in candidates)
+        observed.append((row_pid, row_local, row_remote, row_state))
+        if local_port is not None and norm_port(row_local) != local_port:
+            continue
+        candidates.append((row_pid, row_local, row_remote, row_state))
+    hit = any(c[3] == state_exp for c in candidates)
     if hit:
-        return "pass", "socket pid=%s remote=%s state=%s" % (pid, remote, state_exp), [
+        return "pass", "socket pid=%s local=%s remote=%s state=%s" % (pid, local, remote, state_exp), [
             {"name": "sockstat", "channel": "sockstat", "status": "pass", "detail": "socket row matched"}
         ]
-    observed = ", ".join("%s->%s:%s" % c for c in candidates[:4]) or "no rows for pid/remote"
-    detail = "expected pid=%s remote=%s state=%s; observed: %s" % (pid, remote, state_exp, observed)
+    observed_text = ", ".join("%s %s->%s:%s" % c for c in observed[:4]) or "no rows for pid/remote"
+    detail = "expected pid=%s local=%s remote=%s state=%s; observed: %s" % (pid, local, remote, state_exp, observed_text)
     return "fail", detail, [{"name": "sockstat", "channel": "sockstat", "status": "fail", "detail": detail}]
 
 

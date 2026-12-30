@@ -1,0 +1,13 @@
+{
+  "control": "witness_coverage_shortfall",
+  "expected_violation_prefix": "witness_does_not_cover_receives",
+  "expected": "inconsistent/fail_closed",
+  "exit_code": 1,
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "witness_does_not_cover_receives:A->B:claimed=12>witness=1",
+    "witness_does_not_cover_receives:B->A:claimed=12>witness=1"
+  ],
+  "caught": true
+}

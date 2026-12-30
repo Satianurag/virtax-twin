@@ -383,6 +383,48 @@ class SentinelFixtureTests(unittest.TestCase):
 
 
 class SocketTruthTests(unittest.TestCase):
+    def test_socket_evaluator_compares_normalized_local_port(self):
+        truth = {
+            "schema": "twin-observer-truth-v1",
+            "fixture_id": "socket-local-port",
+            "complete": True,
+            "expectations": [{
+                "id": "socket-4321-0.0.0.0:0-LISTEN",
+                "kind": "socket",
+                "channel": "sockstat",
+                "pid": 4321,
+                "local": "0.0.0.0:20022",
+                "remote": "0.0.0.0:0",
+                "state": "LISTEN",
+                "required": True,
+            }],
+        }
+        findings = {
+            "schema": "twin-analysis-findings-v1",
+            "fixture_id": "socket-local-port",
+            "channels": {"sockstat": "ok"},
+            "sockstat": [{
+                "pid": 4321,
+                "comm": "listener",
+                "local": "0.0.0.0:20022",
+                "remote": "0.0.0.0:0",
+                "state": "LISTEN",
+            }],
+        }
+        self.assertEqual(score_mod.score_fixture(truth, findings)["verdict"], "pass")
+        findings["sockstat"][0]["local"] = "0.0.0.0:020022"
+        self.assertEqual(score_mod.score_fixture(truth, findings)["verdict"], "pass")
+        findings["sockstat"][0]["local"] = "0.0.0.0:21047"
+        wrong_row = score_mod.score_fixture(truth, findings)
+        self.assertEqual(wrong_row["verdict"], "fail")
+        self.assertEqual(wrong_row["counts"]["fail"], 1)
+        findings["sockstat"][0]["local"] = "0.0.0.0:20022"
+        wrong_truth = copy.deepcopy(truth)
+        wrong_truth["expectations"][0]["local"] = "0.0.0.0:21047"
+        self.assertEqual(score_mod.score_fixture(wrong_truth, findings)["verdict"], "fail")
+        findings["sockstat"][0].pop("local")
+        self.assertEqual(score_mod.score_fixture(truth, findings)["verdict"], "fail")
+
     def test_hold_open_socket_expectation(self):
         work = tempfile.mkdtemp(prefix="twin-socket-truth-")
         man = os.path.join(work, "sentinels.json")

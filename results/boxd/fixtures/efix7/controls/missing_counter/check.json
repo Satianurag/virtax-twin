@@ -1,0 +1,14 @@
+{
+  "schema": "twin-consistent-cut-check-v1",
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "missing_counter:b_recv_from_a"
+  ],
+  "counters": {
+    "a_sent_to_b": 12,
+    "a_recv_from_b": 12,
+    "b_sent_to_a": 12
+  },
+  "in_flight": null
+}
