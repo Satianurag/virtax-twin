@@ -715,8 +715,8 @@ def item_c(root):
             fails.append("c2_hits_during missing")
         if row["outbound_only"] is not True:
             fails.append(f"outbound_only={row['outbound_only']!r}")
-        if row["lateral_isolation"] is not False:
-            fails.append(f"lateral_isolation={row['lateral_isolation']!r} (want false: egress-only)")
+        if row["lateral_isolation"] is not True:
+            fails.append(f"lateral_isolation={row['lateral_isolation']!r} (want true: --isolate)")
         if row["isolate_requested"] is not True:
             fails.append(f"isolate_requested={row['isolate_requested']!r}")
         if row["isolate_ok"] is not True:

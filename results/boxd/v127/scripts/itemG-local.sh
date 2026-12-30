@@ -41,6 +41,8 @@ for c in 1 2; do
   fi
   rm -rf "$OUT"
   mkdir -p "$OUT"
+  tar -C "$CASE" --exclude='case.key' --exclude='*.lime' --exclude='*.lime.gz' --exclude='dumps' -cf - . | tar -C "$OUT" -xf -
+  [ -f "$OUT/case.key" ] && rm -f "$OUT/case.key"
   cd "$CASE" || continue
   "$TWIN" verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json \
     --anchor checkpoint.tsr --anchor-manifest checkpoint.anchor.json --require-anchor --json \
@@ -174,9 +176,6 @@ for c in 1 2; do
     echo "cleanup_points_left=$(jq -r '.cleanup.points_left' summary.json)"
     echo "cleanup_networks_left=$(jq -r '.cleanup.networks_left' summary.json)"
   } > "$OUT/summary-fields.txt"
-  # Copy committable case evidence (no case.key, no dumps).
-  tar -C "$CASE" --exclude='case.key' --exclude='*.lime' --exclude='*.lime.gz' --exclude='dumps' -cf - . | tar -C "$OUT" -xf -
-  [ -f "$OUT/case.key" ] && rm -f "$OUT/case.key"
   log "incident $c verified rc_verify=$(cat "$OUT/verify-anchored.rc") rc_ref=$(cat "$OUT/verify-reference.rc") summary_check=$(cat "$OUT/summary-check.rc")"
 done
 
