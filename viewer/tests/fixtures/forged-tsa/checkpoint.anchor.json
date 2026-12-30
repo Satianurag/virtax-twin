@@ -1,0 +1,15 @@
+{
+  "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+  "gen_time": "2026-12-30T09:52:24Z",
+  "gen_time_unix": 1798624344,
+  "hash_alg": "sha256",
+  "kind": "rfc3161",
+  "policy_oid": "1.3.6.1.4.1.57264.1.1",
+  "query_sha256": "f8a310f722404119b83f6bc5d36409ad84c567bf823ccdde3b2c75bb9eda680f",
+  "token_bytes": 3425,
+  "token_sha256": "b4da0b567549f1e008a0af739ad46f8fbdd61cfd7b40662b66a5c2f102c8300f",
+  "tsa_root_sha256": "d36c50f9a1549936fbbb29ebc77f6644b63e7e119ccce2b9fc6b6812b22536cc",
+  "tsa_subject": "C=XX, O=Attacker Fixture, CN=Attacker Test TSA Signer",
+  "tsa_url": "fixture://forged-attacker-tsa",
+  "v": 1
+}

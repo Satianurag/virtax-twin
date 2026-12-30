@@ -1,0 +1,106 @@
+[2026-12-29T21:55:03Z] case dir: /home/boxd/twin-cases/p0-1229215503-279870 (case=p0-1229215503-279870)
+[2026-12-29T21:55:03Z] repo=/home/boxd/virtax-twin vx=/home/boxd/bin/vx avml=/home/boxd/bin/avml api=10.45.223.14
+[2026-12-29T21:55:03Z] building twin (release)
+[2026-12-29T21:55:03Z] beacon: aefdf83c77c34a1ea43f5f24cd23802e1f39059119268278716d8979a4252f03 (985232 bytes)
+[2026-12-29T21:55:03Z] 60 s CPU steal probe
+[2026-12-29T21:56:03Z] steal=0.02%
+key=/home/boxd/twin-cases/p0-1229215503-279870/case.key
+pub=/home/boxd/twin-cases/p0-1229215503-279870/case.pub
+pubkey=2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20
+fingerprint=fa5f329524d6e455
+reminder: pin the public key out-of-band (not from the ledger folder) and never commit /home/boxd/twin-cases/p0-1229215503-279870/case.key
+APPENDED seq=0 kind=case.open entry_hash=e6e833b4137c94598819bfe976ff02eb24bb4f84b1c331d28c92c5d6bada12cf payload_hash=71f89a5f76112d89359a75ec178ab7582ea2e4837aad18e6b0a8e79c6fb8821b key_fp=fa5f329524d6e455
+[2026-12-29T21:56:03Z] networks: victim=net_cfbf07243ba73031d6ce open=net_886f0b64e70d48c594b4 iso=p0-iso-1229215503-279870 (to be created by twin fork)
+│ Waiting for the disk dsk_5abe22ec9a3c84419336…
+│ Creating machine mch_27781eb01ac85d6f7420
+b'ACK TWIN-BENIGN-C2\n'
+[2026-12-29T21:56:15Z] mock C2: mch_27781eb01ac85d6f7420 ip=10.64.0.2:4444 (net net_886f0b64e70d48c594b4), log lines after PING=1
+│ Waiting for the disk dsk_519766dee45ff8853682…
+│ Creating machine mch_360a72b985ef881a6878
+[2026-12-29T21:56:43Z] victim: mch_360a72b985ef881a6878 ip=10.64.0.3 image=vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+Starting Apache httpd web server: apache2AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 127.0.0.1. Set the 'ServerName' directive globally to suppress this message
+.
+APP_OK HTTP/1.1 200 OK
+[p0] installing benign beacon + cron fixture
+installed benign beacon at /opt/beacon/beacon and cron fixture at /etc/cron.d/twin-beacon
+[p0] writing ground-truth shell history (disk)
+[p0] starting benign beacon loop toward 10.64.0.2:4444
+[p0] starting interactive bash on a pty with the ground-truth history in memory
+P0_VICTIM_SETUP_OK c2=10.64.0.2:4444
+[2026-12-29T21:56:50Z] twin capture (plants provenance marker, waits, pins, seals point.captured)
+[2026-12-29T21:56:59Z] point: pnt_372464d4a2409b82fbdc capture_pause_ms=5 point_ready_ms=1374 marker=TWINPROV_4412e0d5ac93ddfa090c7a43536571c1
+[2026-12-29T21:56:59Z] twin fork acq-1 on fresh network p0-iso-1229215503-279870 --egress eth0=none
+[2026-12-29T21:57:12Z] fork: mch_d23ead9aea4e9997a9a8 start_latency_ms=127 iso={"dns_example_com":"FAIL","local_service":"OK HTTP/1.1 200 OK","peer_10.64.0.2:4444":"FAIL","peer_10.64.0.3:80":"FAIL","tcp_1.1.1.1:443":"FAIL","tcp_1.1.1.1:80":"FAIL"}
+[2026-12-29T21:57:12Z] twin acquire (AVML inside the fork, copy-out, hash, marker check)
+[2026-12-29T21:57:58Z] dump: 2147086368 bytes sha256=68b4c6c2f24dfe0683502b7765d03838e34fa57200555fbef2ec5666af1021a8 avml=0.21.0 wall_ms=31759 marker_occ=43 la57_lines=2
+[2026-12-29T21:57:58Z] twin analyze (vol5.py LA57 + YARA, ground-truth expectations)
+[2026-12-29T21:59:10Z] analysis: vol=2.28.2 wall_ms=71122 peak_rss_kb=2111404 yara_hits=137 gt=true
+VERIFIED case=p0-1229215503-279870 entries=5 head=32323d3bb3c077c96970759fe318277c2430237fba0dbbc593a2c796cfd8c0f3 merkle_root=a2d7ad8dc876a5a81b7eb6d2a20ebaa19a071d6b5f150334aca6e7586f62d7c3 checkpoint_tree_size=5 key_fp=fa5f329524d6e455
+[2026-12-29T21:59:10Z] tamper: rc=1 line=4 seq=3 code=payload_hash_mismatch (expected line=4 seq=3)
+[2026-12-29T21:59:10Z] truncation: rc=1 code=tail_truncation
+[2026-12-29T21:59:10Z] tamper test PASS at exact line/seq; truncation PASS
+[2026-12-29T21:59:10Z] control fork open-1 (same point, mock-C2 network, --egress eth0=all)
+[2026-12-29T21:59:14Z] open-1: mch_84c8ac70cf3794986875 iso={"dns_example_com":"OK 2606:4700:10::ac42:93f3 example.com","local_service":"OK HTTP/1.1 200 OK","peer_10.64.0.2:4444":"OK","peer_10.64.0.3:80":"FAIL","tcp_1.1.1.1:443":"OK","tcp_1.1.1.1:80":"OK"}
+[2026-12-29T21:59:14Z] same-network probe r1b (mock-C2 network, --egress eth0=none)
+[2026-12-29T21:59:24Z] r1b: mch_7c3ab76951ce3e6628c0 iso={"dns_example_com":"FAIL","local_service":"OK HTTP/1.1 200 OK","peer_10.64.0.2:4444":"OK","peer_10.64.0.3:80":"FAIL","tcp_1.1.1.1:443":"FAIL","tcp_1.1.1.1:80":"FAIL"}
+[2026-12-29T21:59:29Z] mock C2 logged 35427 connection(s) total (35424 beacon protocol lines; before forks=1)
+[2026-12-29T21:59:29Z] provenance guard negative test: marker-check on a dump of the mock C2 machine
+[2026-12-29T21:59:48Z] marker-check on C2 dump: rc=5 ok=false target_occ=0 sha256=f9a631134b4300121ec83bf5bd0c569d92a39eafae29b350a7059fec98ef5a3f
+[2026-12-29T21:59:48Z] cleanup: removing vx machines, point, networks
+{
+  "acq_iso": {
+    "dns_example_com": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "FAIL",
+    "peer_10.64.0.3:80": "FAIL",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "analysis_peak_rss_kb": 2111404,
+  "analysis_wall_ms": 71122,
+  "avml_wall_ms": 31759,
+  "c2_lines": "35427",
+  "capture_pause_ms": 5,
+  "case_dir": "/home/boxd/twin-cases/p0-1229215503-279870",
+  "case_id": "p0-1229215503-279870",
+  "copyout_ms": 5442,
+  "dump_sha256": "68b4c6c2f24dfe0683502b7765d03838e34fa57200555fbef2ec5666af1021a8",
+  "dump_size_bytes": 2147086368,
+  "fork_id": "mch_d23ead9aea4e9997a9a8",
+  "fork_start_ms": 127,
+  "ground_truth_match": true,
+  "marker_check_c2_rc_ok": true,
+  "marker_occurrences": 43,
+  "open1_iso": {
+    "dns_example_com": "OK 2606:4700:10::ac42:93f3 example.com",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "OK",
+    "peer_10.64.0.3:80": "FAIL",
+    "tcp_1.1.1.1:443": "OK",
+    "tcp_1.1.1.1:80": "OK"
+  },
+  "point_id": "pnt_372464d4a2409b82fbdc",
+  "point_ready_ms": 1374,
+  "r1b_iso": {
+    "dns_example_com": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "OK",
+    "peer_10.64.0.3:80": "FAIL",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "steal_pct": "0.02",
+  "tamper_code": "payload_hash_mismatch",
+  "tamper_line": 4,
+  "tamper_seq": 3,
+  "trunc_code": "tail_truncation",
+  "verify_ok": true,
+  "yara_string_hits": 137
+}
+[2026-12-29T21:59:49Z] P0 quickstart complete
+[2026-12-29T21:59:49Z] CASE_DIR=/home/boxd/twin-cases/p0-1229215503-279870
+[2026-12-29T21:59:49Z] LEDGER=/home/boxd/twin-cases/p0-1229215503-279870/ledger.jsonl
+[2026-12-29T21:59:49Z] PUBKEY=/home/boxd/twin-cases/p0-1229215503-279870/case.pub
+[2026-12-29T21:59:49Z] CHECKPOINT=/home/boxd/twin-cases/p0-1229215503-279870/checkpoint.json
+[2026-12-29T21:59:49Z] DUMP=/home/boxd/twin-cases/p0-1229215503-279870/out/mem.lime
+EXIT=0

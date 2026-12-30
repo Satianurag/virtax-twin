@@ -1,0 +1,663 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://virtax.local/schemas/virtax-twin.case-bundle/v1",
+  "title": "Virtax Twin Case Bundle v1",
+  "description": "Typed offline case bundle emitted by viewer/build.py and consumed by viewer/verify.py, viewer/verify.js and the self-contained HTML viewer. Contains sealed cryptographic artifacts (ledger, checkpoint, case public key claim, optional RFC 3161 token and embedded public TSA root provenance) plus derived views. Trust anchors are out-of-band: verifiers require the public key (--pubkey / page pins) and TSA root PEMs (--tsa-root / page pins), reject bundle-embedded key/root claims that differ from the pins, and never trust verification results from the bundle; both verifiers recompute them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "bundle_id",
+    "generated_at",
+    "generator",
+    "case",
+    "views",
+    "dag",
+    "stages",
+    "timeline",
+    "evidence",
+    "records",
+    "outcomes",
+    "verification",
+    "claims",
+    "missing_evidence",
+    "redaction",
+    "source"
+  ],
+  "properties": {
+    "schema": { "const": "virtax-twin.case-bundle/v1" },
+    "schema_version": { "const": 1 },
+    "bundle_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "source"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "integer", "minimum": 1 },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "path", "commit"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["case_dir", "bundle_json"] },
+            "path": { "type": "string" },
+            "commit": { "$ref": "#/$defs/nullableString" },
+            "anchor_dir": { "$ref": "#/$defs/nullableString" }
+          }
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "scenario", "created_at", "completed_at", "virtax_version", "twin_version", "host", "victim", "mock_c2", "tools", "verdict", "caveats", "labels"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "scenario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "label", "controlled", "description"],
+          "properties": {
+            "id": { "type": "string" },
+            "label": { "type": "string" },
+            "controlled": { "type": "boolean" },
+            "description": { "type": "string" }
+          }
+        },
+        "created_at": { "$ref": "#/$defs/nullableString" },
+        "completed_at": { "$ref": "#/$defs/nullableString" },
+        "virtax_version": { "$ref": "#/$defs/nullableString" },
+        "twin_version": { "$ref": "#/$defs/nullableString" },
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "size", "region"],
+          "properties": {
+            "name": { "$ref": "#/$defs/nullableString" },
+            "size": { "$ref": "#/$defs/nullableString" },
+            "region": { "$ref": "#/$defs/nullableString" }
+          }
+        },
+        "victim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "machine_id", "ip"],
+          "properties": {
+            "name": { "$ref": "#/$defs/nullableString" },
+            "machine_id": { "$ref": "#/$defs/nullableString" },
+            "ip": { "$ref": "#/$defs/nullableString" }
+          }
+        },
+        "mock_c2": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "machine_id", "ip", "port"],
+          "properties": {
+            "name": { "$ref": "#/$defs/nullableString" },
+            "machine_id": { "$ref": "#/$defs/nullableString" },
+            "ip": { "$ref": "#/$defs/nullableString" },
+            "port": { "$ref": "#/$defs/nullableScalar" }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version", "sha256", "source"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "$ref": "#/$defs/nullableString" },
+              "sha256": { "$ref": "#/$defs/nullableString" },
+              "source": { "$ref": "#/$defs/nullableString" }
+            }
+          }
+        },
+        "verdict": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["overall", "basis"],
+          "properties": {
+            "overall": { "type": "string" },
+            "basis": { "type": "string" }
+          }
+        },
+        "caveats": { "type": "array", "items": { "type": "string" } },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scenario", "evidence", "verification_in_page", "not_run_stages"],
+          "properties": {
+            "scenario": { "type": "string" },
+            "evidence": { "type": "string" },
+            "verification_in_page": { "type": "string" },
+            "not_run_stages": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["view", "label", "state", "reason"],
+        "properties": {
+          "view": { "type": "string", "enum": ["overview", "dag", "timeline", "evidence", "records", "outcomes", "verify"] },
+          "label": { "type": "string" },
+          "state": { "type": "string", "enum": ["LIVE", "RECORDED"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "dag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "role", "label", "subtitle", "state", "status", "detail", "stage_ids", "evidence_ids", "attrs"],
+            "properties": {
+              "id": { "type": "string" },
+              "kind": { "type": "string" },
+              "role": { "$ref": "#/$defs/nullableString" },
+              "label": { "type": "string" },
+              "subtitle": { "type": "string" },
+              "state": { "$ref": "#/$defs/stateLabel" },
+              "status": { "$ref": "#/$defs/status" },
+              "detail": { "type": "string" },
+              "stage_ids": { "type": "array", "items": { "type": "string" } },
+              "evidence_ids": { "type": "array", "items": { "type": "string" } },
+              "attrs": { "type": "object" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "from", "to", "kind", "label", "status", "state", "evidence_ids"],
+            "properties": {
+              "id": { "type": "string" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "kind": { "type": "string" },
+              "label": { "type": "string" },
+              "status": { "$ref": "#/$defs/status" },
+              "state": { "$ref": "#/$defs/stateLabel" },
+              "evidence_ids": { "type": "array", "items": { "type": "string" } },
+              "style": { "$ref": "#/$defs/nullableString" }
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "title", "state", "status", "status_detail", "seq", "ledger_entry_hash", "ledger_payload_hash", "timestamp", "evidence_ids", "timings", "metrics", "checks", "missing", "artifact", "receipt"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "title": { "type": "string" },
+          "state": { "$ref": "#/$defs/stateLabel" },
+          "status": { "$ref": "#/$defs/status" },
+          "status_detail": { "type": "string" },
+          "seq": { "$ref": "#/$defs/nullableInteger" },
+          "ledger_entry_hash": { "$ref": "#/$defs/nullableString" },
+          "ledger_payload_hash": { "$ref": "#/$defs/nullableString" },
+          "timestamp": { "$ref": "#/$defs/nullableString" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "timings": {
+            "type": "object",
+            "additionalProperties": { "type": ["integer", "number", "string", "boolean", "null"] }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "value", "unit"],
+              "properties": {
+                "label": { "type": "string" },
+                "value": { "$ref": "#/$defs/nullableScalar" },
+                "unit": { "type": "string" },
+                "note": { "$ref": "#/$defs/nullableString" }
+              }
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "label", "status"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "status": { "$ref": "#/$defs/checkStatus" },
+                "detail": { "$ref": "#/$defs/nullableString" }
+              }
+            }
+          },
+          "missing": { "type": "array", "items": { "type": "string" } },
+          "artifact": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "sha256", "bytes"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "sha256": { "$ref": "#/$defs/nullableString" },
+                  "bytes": { "$ref": "#/$defs/nullableInteger" }
+                }
+              }
+            ]
+          },
+          "receipt": {
+            "description": "Recorded stage receipt payload (arbitrary JSON object, array, or null); all values are untrusted text in the viewer and rendered with textContent only."
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "time", "source", "kind", "title", "detail", "evidence_ids", "stage_id", "state", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "time": { "$ref": "#/$defs/nullableString" },
+          "source": { "type": "string", "enum": ["guest", "host", "mock-c2", "observer"] },
+          "kind": { "type": "string" },
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "stage_id": { "$ref": "#/$defs/nullableString" },
+          "state": { "$ref": "#/$defs/stateLabel" },
+          "status": { "$ref": "#/$defs/status" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "label", "path", "sha256", "bytes", "present"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ledger_entry", "checkpoint", "pubkey", "stage_receipt", "analysis_output", "case_artifact",
+              "artifact", "log", "evidence_file", "tamper_fixture", "anchor_token", "anchor_manifest",
+              "memory_dump_metadata", "excluded_private_key"
+            ]
+          },
+          "label": { "type": "string" },
+          "path": { "type": "string" },
+          "sha256": { "$ref": "#/$defs/nullableString" },
+          "hash_kind": { "$ref": "#/$defs/nullableString" },
+          "bytes": { "$ref": "#/$defs/nullableInteger" },
+          "present": { "type": "boolean" },
+          "stage_id": { "$ref": "#/$defs/nullableString" },
+          "time": { "$ref": "#/$defs/nullableString" },
+          "note": { "$ref": "#/$defs/nullableString" },
+          "excerpt": { "$ref": "#/$defs/nullableString" },
+          "match": { "type": ["boolean", "null"] },
+          "file_sha256": { "$ref": "#/$defs/nullableString" }
+        }
+      }
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "request_response", "request_response_total_recorded", "branches", "first_divergence", "missing_records", "duplicate_records", "replay_not_run"],
+      "properties": {
+        "note": { "type": "string" },
+        "request_response": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "time", "source", "request", "response", "peer", "host", "matched", "evidence_ids"],
+            "properties": {
+              "id": { "type": "string" },
+              "time": { "$ref": "#/$defs/nullableString" },
+              "source": { "type": "string" },
+              "request": { "type": "string" },
+              "response": { "type": "string" },
+              "peer": { "$ref": "#/$defs/nullableString" },
+              "host": { "$ref": "#/$defs/nullableString" },
+              "matched": { "type": "boolean" },
+              "evidence_ids": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "request_response_total_recorded": { "$ref": "#/$defs/nullableScalar" },
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "branch", "outcome", "result", "expected", "attempts", "answered", "status", "egress", "network", "twin_ids", "matched_records", "missing_records", "duplicate_records", "note", "evidence_ids"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "branch": { "type": "string" },
+              "outcome": { "type": "string" },
+              "result": { "$ref": "#/$defs/nullableScalar" },
+              "expected": { "$ref": "#/$defs/nullableScalar" },
+              "attempts": { "$ref": "#/$defs/nullableInteger" },
+              "answered": { "$ref": "#/$defs/nullableInteger" },
+              "status": { "$ref": "#/$defs/status" },
+              "egress": { "$ref": "#/$defs/nullableString" },
+              "network": { "$ref": "#/$defs/nullableString" },
+              "twin_ids": { "type": "array", "items": { "type": "string" } },
+              "matched_records": { "type": "array", "items": { "type": "string" } },
+              "missing_records": { "type": "array", "items": { "type": "string" } },
+              "duplicate_records": { "type": "array", "items": { "type": "string" } },
+              "note": { "$ref": "#/$defs/nullableString" },
+              "evidence_ids": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "first_divergence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "branch", "label", "detail", "fields", "evidence_ids"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "branch": { "$ref": "#/$defs/nullableString" },
+            "label": { "type": "string" },
+            "detail": { "type": "string" },
+            "fields": {
+              "type": "object",
+              "additionalProperties": { "type": ["string", "number", "integer", "boolean", "null"] }
+            },
+            "evidence_ids": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "missing_records": { "type": "array", "items": { "type": "string" } },
+        "duplicate_records": { "type": "array", "items": { "type": "string" } },
+        "replay_not_run": { "type": "boolean" }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "stage_id", "label", "status", "state", "summary", "evidence_ids"],
+        "properties": {
+          "id": { "type": "string" },
+          "stage_id": { "type": "string" },
+          "label": { "type": "string" },
+          "status": { "$ref": "#/$defs/status" },
+          "state": { "$ref": "#/$defs/stateLabel" },
+          "summary": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason_code", "reason", "result", "ledger", "checkpoint", "pubkey", "anchor", "artifacts", "missing", "tamper_self_checks"],
+      "properties": {
+        "state": { "$ref": "#/$defs/verifyState" },
+        "reason_code": { "type": "string" },
+        "reason": { "type": "string" },
+        "result": { "$ref": "#/$defs/verifierResult" },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "path", "sha256", "bytes", "content"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "path": { "type": "string" },
+            "sha256": { "$ref": "#/$defs/nullableString" },
+            "bytes": { "$ref": "#/$defs/nullableInteger" },
+            "content": { "$ref": "#/$defs/nullableString" }
+          }
+        },
+        "checkpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "path", "sha256", "content_sha256", "bytes", "content"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "path": { "type": "string" },
+            "sha256": { "$ref": "#/$defs/nullableString" },
+            "content_sha256": { "$ref": "#/$defs/nullableString" },
+            "bytes": { "$ref": "#/$defs/nullableInteger" },
+            "content": { "type": ["object", "null"] }
+          }
+        },
+        "pubkey": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "path", "sha256", "pinned", "fingerprint", "note"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "path": { "type": "string" },
+            "sha256": { "$ref": "#/$defs/nullableString" },
+            "pinned": { "$ref": "#/$defs/nullableString", "description": "Sealed case public key claim. Verifiers require the same key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs (invalid/pubkey_pin_mismatch)." },
+            "fingerprint": { "$ref": "#/$defs/nullableString" },
+            "note": { "type": "string" }
+          }
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["present", "state", "kind", "tsr_path", "tsr_base64", "tsr_sha256", "manifest_path", "manifest", "pinned_roots"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "state": { "type": "string" },
+            "kind": { "$ref": "#/$defs/nullableString" },
+            "tsr_path": { "$ref": "#/$defs/nullableString" },
+            "tsr_base64": { "$ref": "#/$defs/nullableString" },
+            "tsr_sha256": { "$ref": "#/$defs/nullableString" },
+            "manifest_path": { "$ref": "#/$defs/nullableString" },
+            "manifest": { "type": ["object", "null"] },
+            "pinned_roots": {
+              "type": "array",
+              "description": "Embedded public TSA root provenance (sealed). Never used as a trust store: verifiers trust only out-of-band pinned roots (--tsa-root / page pins) and reject embedded root claims that do not intersect the pin set (invalid/anchor_chain_untrusted).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "pem", "sha256"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "pem": { "type": "string" },
+                  "sha256": { "type": "string" }
+                }
+              }
+            },
+            "openssl_command": { "$ref": "#/$defs/nullableString" },
+            "signature_verified": { "type": "boolean" },
+            "manifest_checked": { "type": "boolean" },
+            "gen_time": { "$ref": "#/$defs/nullableString" },
+            "gen_time_unix": { "$ref": "#/$defs/nullableInteger" },
+            "policy_oid": { "$ref": "#/$defs/nullableString" },
+            "imprint_alg": { "$ref": "#/$defs/nullableString" },
+            "imprint_hex": { "$ref": "#/$defs/nullableString" },
+            "tsa_signer_cn": { "$ref": "#/$defs/nullableString" },
+            "tsa_signer_sha256": { "$ref": "#/$defs/nullableString" },
+            "tsa_root_sha256": { "$ref": "#/$defs/nullableString" }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "path", "sha256", "bytes", "present"],
+            "properties": {
+              "role": { "type": "string" },
+              "path": { "type": "string" },
+              "sha256": { "$ref": "#/$defs/nullableString" },
+              "bytes": { "$ref": "#/$defs/nullableInteger" },
+              "present": { "type": "boolean" }
+            }
+          }
+        },
+        "missing": { "type": "array", "items": { "type": "string" } },
+        "tamper_self_checks": { "type": "object" }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "text", "status", "evidence_ids", "artifacts", "stage_ids"],
+        "properties": {
+          "claim_id": { "type": "string" },
+          "text": { "type": "string" },
+          "status": { "$ref": "#/$defs/status" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "sha256", "bytes"],
+              "properties": {
+                "path": { "type": "string" },
+                "sha256": { "$ref": "#/$defs/nullableString" },
+                "bytes": { "$ref": "#/$defs/nullableInteger" }
+              }
+            }
+          },
+          "stage_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "missing_evidence": { "type": "array", "items": { "type": "string" } },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applied", "rules", "redactions", "skipped_files", "sealed_fields_preserved", "warnings", "counts"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "rules": { "type": "array", "items": { "type": "string" } },
+        "redactions": { "type": "integer", "minimum": 0 },
+        "skipped_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "reason"],
+            "properties": {
+              "path": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "sealed_fields_preserved": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "files", "skipped"],
+      "properties": {
+        "kind": { "type": "string" },
+        "path": { "type": "string" },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "bytes"],
+            "properties": {
+              "path": { "type": "string" },
+              "sha256": { "$ref": "#/$defs/nullableString" },
+              "bytes": { "$ref": "#/$defs/nullableInteger" }
+            }
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "reason"],
+            "properties": {
+              "path": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nullableString": { "type": ["string", "null"] },
+    "nullableInteger": { "type": ["integer", "null"] },
+    "nullableScalar": { "type": ["string", "number", "integer", "boolean", "null"] },
+    "status": { "type": "string", "enum": ["pass", "fail", "inconclusive", "not-run"] },
+    "checkStatus": { "type": "string", "enum": ["pass", "fail", "inconclusive", "not-run", "missing", "absent", "unverified"] },
+    "stateLabel": { "type": "string", "enum": ["RECORDED", "SIMULATED", "NOT RUN"] },
+    "verifyState": { "type": "string", "enum": ["valid", "invalid", "incomplete", "unanchored", "unknown"] },
+    "verifierResult": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["verifier", "verifier_version", "schema", "state", "reason_code", "reason", "checks"],
+      "properties": {
+        "verifier": { "type": "string" },
+        "verifier_version": { "type": "integer" },
+        "schema": { "type": "string" },
+        "state": { "$ref": "#/$defs/verifyState" },
+        "reason_code": { "type": "string" },
+        "reason": { "type": "string" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "status"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "status": { "type": "string", "enum": ["pass", "fail", "inconclusive", "not-run", "missing", "absent", "unverified"] },
+              "detail": { "type": "string" },
+              "code": { "type": "string" }
+            }
+          }
+        },
+        "ledger": { "type": "object" },
+        "checkpoint": { "type": "object" },
+        "pubkey": { "type": "object" },
+        "anchor": { "type": ["object", "null"] },
+        "pins": { "type": "object", "description": "Out-of-band trust pins used for this verification run: {pubkey, pubkey_fingerprint, tsa_roots:[sha256...]}." },
+        "openssl_command": { "$ref": "#/$defs/nullableString" },
+        "entries": { "type": "integer", "minimum": 0 },
+        "case": { "$ref": "#/$defs/nullableString" },
+        "head_hash": { "$ref": "#/$defs/nullableString" },
+        "head_seq": { "$ref": "#/$defs/nullableInteger" },
+        "merkle_root": { "$ref": "#/$defs/nullableString" },
+        "tsa_signature_verified": { "type": "boolean" },
+        "missing": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

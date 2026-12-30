@@ -1,0 +1,18 @@
+{
+  "anchored": true,
+  "case": "p0-1229215503-279870",
+  "checkpoint_tree_size": 7,
+  "entries": 6,
+  "exit_code": 1,
+  "failure": {
+    "code": "tail_truncation",
+    "line": null,
+    "message": "tail truncation: ledger has 6 entries (last seq 5), checkpoint commits to 7 entries (missing seq 6..6)",
+    "seq": 6
+  },
+  "head_hash": "74f483e38a816a561badd92af099809a5825617ab8fd824d5c9ac2e65e83d354",
+  "merkle_root": "ca4109f9ca684595339b29032c1b2515bd543ffcca329b4785a2c916aa968a16",
+  "ok": false,
+  "pinned_key_fingerprint": "fa5f329524d6e455",
+  "warnings": []
+}

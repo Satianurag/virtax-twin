@@ -1,0 +1,169 @@
+{
+  "markers": {
+    "mch_360a72b985ef881a6878": {
+      "machine": "mch_360a72b985ef881a6878",
+      "token": "TWINPROV_4412e0d5ac93ddfa090c7a43536571c1",
+      "planted_at": "2026-12-29T21:56:50Z",
+      "pid": 398,
+      "file": "/dev/shm/twin-provenance-TWINPROV_4412e0d5ac93ddfa090c7a43536571c1",
+      "readback_ok": true
+    }
+  },
+  "points": {
+    "pnt_372464d4a2409b82fbdc": {
+      "point_id": "pnt_372464d4a2409b82fbdc",
+      "of_machine": "mch_360a72b985ef881a6878",
+      "name": "incident-1",
+      "marker_token": "TWINPROV_4412e0d5ac93ddfa090c7a43536571c1",
+      "made": "2026-12-29T21:56:50.366863868Z",
+      "ready": true,
+      "disks": [
+        "dsk_d74f962dfda1f633b26a"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_519766dee45ff8853682",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_cfbf07243ba73031d6ce"
+          }
+        ],
+        "kind": "oci",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-29T21:56:59Z",
+      "capture_pause_ms": 5,
+      "point_ready_ms": 1374,
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 1265,
+        "last_at": 1281,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      }
+    }
+  },
+  "forks": {
+    "mch_7c3ab76951ce3e6628c0": {
+      "fork_id": "mch_7c3ab76951ce3e6628c0",
+      "point_id": "pnt_372464d4a2409b82fbdc",
+      "of_machine": "mch_360a72b985ef881a6878",
+      "name": "r1b",
+      "network_id": "net_886f0b64e70d48c594b4",
+      "network_name": "p0-open-1229215503-279870",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_d74f962dfda1f633b26a",
+      "start_latency_ms": 90,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "local_service": "OK HTTP/1.1 200 OK",
+        "peer_10.64.0.2:4444": "OK",
+        "peer_10.64.0.3:80": "FAIL",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 3,
+        "first_at": 1339,
+        "last_at": 1341,
+        "last_what": "machine-phase",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-29T21:59:24Z",
+      "address": "10.64.0.6",
+      "worker": "worker-0",
+      "allow_non_none": false
+    },
+    "mch_84c8ac70cf3794986875": {
+      "fork_id": "mch_84c8ac70cf3794986875",
+      "point_id": "pnt_372464d4a2409b82fbdc",
+      "of_machine": "mch_360a72b985ef881a6878",
+      "name": "open-1",
+      "network_id": "net_886f0b64e70d48c594b4",
+      "network_name": "p0-open-1229215503-279870",
+      "egress": "eth0=all",
+      "boot_disk_id": "dsk_d74f962dfda1f633b26a",
+      "start_latency_ms": 126,
+      "isolation_checks": {
+        "dns_example_com": "OK 2606:4700:10::ac42:93f3 example.com",
+        "local_service": "OK HTTP/1.1 200 OK",
+        "peer_10.64.0.2:4444": "OK",
+        "peer_10.64.0.3:80": "FAIL",
+        "tcp_1.1.1.1:443": "OK",
+        "tcp_1.1.1.1:80": "OK"
+      },
+      "event_anchor": {
+        "events_seen": 3,
+        "first_at": 1335,
+        "last_at": 1337,
+        "last_what": "machine-phase",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-29T21:59:14Z",
+      "address": "10.64.0.5",
+      "worker": "worker-0",
+      "allow_non_none": true
+    },
+    "mch_d23ead9aea4e9997a9a8": {
+      "fork_id": "mch_d23ead9aea4e9997a9a8",
+      "point_id": "pnt_372464d4a2409b82fbdc",
+      "of_machine": "mch_360a72b985ef881a6878",
+      "name": "acq-1",
+      "network_id": "net_1e92cfbb473bdb2b73c8",
+      "network_name": "p0-iso-1229215503-279870",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_d74f962dfda1f633b26a",
+      "start_latency_ms": 127,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "local_service": "OK HTTP/1.1 200 OK",
+        "peer_10.64.0.2:4444": "FAIL",
+        "peer_10.64.0.3:80": "FAIL",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 4,
+        "first_at": 1284,
+        "last_at": 1288,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-29T21:57:12Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false
+    }
+  },
+  "acquisitions": {
+    "mch_d23ead9aea4e9997a9a8": {
+      "fork_id": "mch_d23ead9aea4e9997a9a8",
+      "point_id": "pnt_372464d4a2409b82fbdc",
+      "dump_path": "/home/boxd/twin-cases/p0-1229215503-279870/out/mem.lime",
+      "sha256": "68b4c6c2f24dfe0683502b7765d03838e34fa57200555fbef2ec5666af1021a8",
+      "size_bytes": 2147086368,
+      "marker_occurrences": 43,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-29T21:57:58Z"
+    }
+  }
+}

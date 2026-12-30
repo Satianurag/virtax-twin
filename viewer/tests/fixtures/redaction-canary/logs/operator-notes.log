@@ -1,0 +1,9 @@
+# fixture operator notes (redaction canaries — fake values only)
+password=CANARY_REDACT_PASSWORD_7f3a
+github token ghp_CANARYREDACT5b81ABCDEFGHIJKLMNOP
+aws key AKIACANARYREDACT4D2A
+Authorization: Bearer CANARY_REDACT_BEARER_1e7c
+config line {"token": "CANARY_REDACT_TOKEN_9c2e"}
+openai-style sk-proj-CANARYREDACT7a2b3c4d5e6f
+jwt eyJhbGciOiJIUzI1NiJ9.eyJjYW5hcnkiOiJ4In0.CANARYREDACTsig123456
+benign marker TWIN_BENIGN_BEACON_MARKER_7f3a9c and TWIN-BENIGN-BEACON v1

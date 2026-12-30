@@ -1,0 +1,11 @@
+{"action": "ack", "line": "PING", "peer": "127.0.0.1:47646", "time_utc": "2026-12-29T21:56:15Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:44914", "time_utc": "2026-12-29T21:59:11Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:44922", "time_utc": "2026-12-29T21:59:11Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:44930", "time_utc": "2026-12-29T21:59:11Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:44940", "time_utc": "2026-12-29T21:59:11Z"}
+...
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=r1b pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.6:54622", "time_utc": "2026-12-29T21:59:29Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:42322", "time_utc": "2026-12-29T21:59:29Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=r1b pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.6:54626", "time_utc": "2026-12-29T21:59:29Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=open-1 pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.5:42332", "time_utc": "2026-12-29T21:59:29Z"}
+{"action": "ack", "line": "TWIN-BENIGN-BEACON v1 host=r1b pid=344 marker=TWIN_BENIGN_BEACON_MARKER_7f3a9c", "peer": "10.64.0.6:54640", "time_utc": "2026-12-29T21:59:29Z"}

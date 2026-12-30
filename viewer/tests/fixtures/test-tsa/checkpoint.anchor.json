@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "kind": "rfc3161",
+  "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+  "tsa_url": "fixture://test-tsa",
+  "gen_time": "2026-12-30T08:44:11Z",
+  "gen_time_unix": 1798620251,
+  "policy_oid": "1.3.6.1.4.1.55555.1",
+  "hash_alg": "sha256",
+  "token_sha256": "15b3c639c8e0fe47a7431635ef7e61cc4e6dd8dbc677c302f784b56e096c0008",
+  "token_bytes": 2396,
+  "tsa_root_sha256": "4eed6a6e4d33e5fdd269d0f07c371614c671c4692ae879dd7aae4d572fe58720",
+  "tsa_subject": "CN=Virtax Twin TEST TSA Signer (fixture)",
+  "query_sha256": "3499efb011c832681793e4cc394814008e3bcd7e50cb6087acb13f302683d02f",
+  "note": "TEST FIXTURE ONLY \u2014 self-signed test TSA, not a trusted public timestamp authority. No private key is committed."
+}

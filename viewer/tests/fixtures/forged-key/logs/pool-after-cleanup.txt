@@ -1,0 +1,3 @@
+VOLUME  SIZE    USED  HANDED  FREE    WORKERS
+local   48 GiB  0 B   48 GiB  48 GiB  worker-0 0 B of 48 GiB
+Kept for new disks, points and memory: 12 GiB.
