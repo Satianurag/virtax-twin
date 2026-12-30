@@ -5,7 +5,11 @@ egress rules actually cover, and what a fork does **not** copy from the original
 controls ran on `twin-a` on 2026-12-29 (N=1, 22/22 PASS in `results/boxd/controls.log`); repeated
 trials ran on `twin-b` (EFI Debian 13 victim, 2026-12-29/30): **N=20 replay differential 20/20**
 (`results/boxd/replay.csv`), **N=20 containment 20/20** (`results/boxd/containment.csv`) and
-**N=20 remediation proof 20/20** (`results/boxd/remediation.csv`).
+**N=20 remediation proof 20/20** (`results/boxd/remediation.csv`). Hardening runs on 2026-12-30:
+**N=20 dedicated-network isolation 20/20** plus **3×3 controls** on `twin-a` OCI
+(`results/boxd/hardening/isolation/`), **N=20 `twin contain --isolate` unplug + restore 20/20** on
+`twin-a` OCI (`results/boxd/hardening/containment/`) and **N=20 cold-boot clean-memory proofs 20/20**
+on `twin-b` EFI (`results/boxd/hardening/cold_boot/`).
 
 Sources: virtax 0.1.26 docs `build/fork`, `build/isolate`, `concepts/networks`, `concepts/points`,
 `internals/machine-network`, `internals/node-guard` and the CLI read in HOME-120; corrections in
@@ -85,6 +89,31 @@ conntrack does not see guest→guest traffic (`conntrack -L`/`-D` filters fail o
 1.4.8; `-F` works); the forks visibly inherit the original's `TIME_WAIT` sockets in `ss`. Details:
 `results/boxd/replay.csv`, `results/boxd/p1-scenario.json`.
 
+### 3.1 Hardening: per-fork dedicated network assertions (N=20 + 3×3 controls, twin-a OCI, 2026-12-30)
+
+`twin fork` now asserts and records on every fresh fork network: `network_fresh=true`,
+`network_members=1` (only the fork), `public_port_count=0` (no public port routed to the fork),
+`egress=eth0=none`, `control_plane_eth0_egress` none, and probe results for DNS, TCP
+`1.1.1.1:80/443`, the gateway `10.64.0.1` (ping and TCP 22/80/443 parsed from `/proc/net/route`),
+the carried-over local service, and each `--check-peer`. On a reused control network the fork must be
+a member (`network_fresh=false`, `network_members=3`) and the check records that instead of failing.
+
+**Measured N=20 on twin-a OCI (`results/boxd/hardening/isolation/isolation_matrix.csv`):** 20/20
+forks rc=0, duration 18,612 / 18,638 / 19,073 / 21,511 ms (min/median/p95/max); every trial:
+`network_fresh=true`, `network_members=1`, `public_port_count=0`, address `10.64.0.4`,
+`control_plane_eth0_egress=false`; DNS `FAIL`; TCP `1.1.1.1:80` and `:443` `FAIL`; gateway
+`10.64.0.1` ping `FAIL`, TCP 22/80/443 `FAIL`; local carried-over service `OK HTTP/1.0 200 OK`;
+peer C2 `10.64.0.2:4444` `FAIL`; peer victim `10.64.0.3:8080` `FAIL`; reverse probes from victim and
+C2 to the fork IP `fail` in both directions.
+
+**Controls (3 runs each, `results/boxd/hardening/isolation/controls.csv`):**
+
+| Control | Network | Members | Egress | DNS / TCP | Same-network peers (C2, victim) | Reverse probes | Result |
+|---|---|---:|---|---|---|---|---|
+| R1b | reused `twin-open` | 3 | `eth0=none` | FAIL / FAIL | OK / OK | ok / ok | egress none alone does **not** block same-network peers |
+| R2 | reused `twin-open` | 3 | `eth0=all` | OK / OK | OK / OK | ok / ok | control: uplink and peers work with egress all |
+| fresh-all | fresh network | 1 | `eth0=all` | OK / OK | FAIL / FAIL | fail / fail | a fresh network blocks peers even with egress all |
+
 ## 4. Replay design: three twins, one variable at a time
 
 | Twin | Network | Egress | Purpose |
@@ -132,6 +161,30 @@ cuts outbound internet only and is **not** lateral isolation. `twin contain --re
 `twin incident`) restores the original's egress after the checks (`restored` 20/20 in P1;
 `egress_restored=true` in incident runs); `twin contain` without `--restore` leaves it contained.
 
+### 5.1 `twin contain --isolate` (alias `--unplug`) — full network isolation while running (N=20, twin-a OCI, 2026-12-30)
+
+`twin contain --isolate` runs the egress flip and checks above, then additionally runs
+`vx machine unplug <machine> eth0` and verifies the machine keeps running, its local service still
+answers 200, no net device remains, external HTTP/DNS fail, and same-network peers fail in both
+directions. With `--restore` it plugs a **fresh network** (new network id, new address; egress all)
+and verifies external HTTP, DNS and local health recover. Guest HTTP probes use `curl` when present
+and fall back to `python3` `urllib` (the OCI guest has no `curl`; `twin` records the raw probe
+output).
+
+**Measured N=20 on twin-a OCI (`results/boxd/hardening/containment/containment_matrix.csv`):**
+**20/20 pass**, duration 9,338 / 10,426 / 10,517 / 10,608 ms (min/median/p95/max), egress flip
+4–7 ms (median 5 ms), unplug 4–8 ms (median 5 ms). Pre-checks 20/20: egress all, external HTTP
+`allowed` (HTTP 403 from 1.1.1.1 counts as allowed), DNS `resolved`, local health `allowed_http_200`,
+victim→C2 `ok`, C2→victim HTTP `200`. Egress-none phase 20/20: `blocked_timeout`, DNS `nxdomain`,
+local HTTP 200, running, same-network peer reachable both directions (C2 hits during the phase 7–11,
+median 10) — the explicit outbound-only demonstration. Unplug phase 20/20: phase `running`,
+`net_devices_after_unplug=0`, local health `200` (via `vx exec`), external `blocked`, DNS
+`nxdomain`, victim→C2 `fail`, C2→victim HTTP `000` (both directions fail). Restore phase 20/20:
+fresh network id (20 distinct), egress `all`, external `allowed`, DNS `resolved`, local health `200`,
+`restore_ok=true`; the harness moved the victim back to the original network after each trial
+(`move_back_ok=true` 20/20). Invariants 20/20: beacon file hash unchanged, beacon PIDs unchanged
+(`pid_unchanged=true`), `outbound_only=true`, `lateral_isolation=true`.
+
 **EFI control channel and topology (twin-b P1 / incident runs):** EFI machines have no virtax guest
 channel (`vx machine exec/fs` refuse), so the `twin` Guest transport uses host→guest SSH
 (`ssh -i ~/.ssh/twin_efi twin@<guest-ip>`, `sudo bash -s`) for in-guest checks, AVML runs and patch
@@ -159,6 +212,15 @@ A fork is a disposable replica started from the point; the point stays as primar
 Consequences for claims and ledger entries:
 
 - The dump is a **fork-acquired replica**, not a bit-exact image of the original at capture time.
+- **Cold-boot clean-memory proof (remediation):** a patched disk can also be booted as a *cold twin*
+  with **no point** (`vx machine create` without `--point`), so guest RAM is fresh anonymous
+  zero-filled memory rather than a fork of the original's memory. `twin remediate --yara-proof`
+  plants a random `TWIN_COLD_MARKER_<32hex>` in the fix fork's memory only, stops the fix fork, copies
+  its patched disks, creates the cold twin on a fresh network, dumps it with AVML 0.22.0, and
+  requires 0 YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, Vol3 pslist beacon 0, marker occurrences 0,
+  hash in==out and a changed boot_id. **Measured N=20 on twin-b EFI: 20/20 pass** — see
+  `results/boxd/hardening/cold_boot/cold_boot.csv` and `summary.json` (warm reboot is an opt-in
+  diagnostic only, never a pass gate).
 - Record fork identity (twin id, network, egress, start time) alongside the dump hash; note the
   point id as the primary evidence.
 - Record conntrack handling for replay; record the RNG caveat in `docs/claims.md` C16.

@@ -9,6 +9,11 @@ pre-run wipe of the previous cluster). No hidden state from the earlier Gate F
 install was used; the previous cluster, packages, Rust toolchain, repo copy,
 tools and Docker images were removed first.
 
+**Historical note (2026-12-30 hardening):** this validation was recorded with AVML 0.21.0 and YARA
+4.5.0. The current loop defaults to `twin-memcap` 1.0.0 full-zero, AVML 0.22.0 (cold-boot proof),
+YARA 4.6.0 + YARA-X 1.25.0 dual scan and RFC 3161 anchoring; tool hashes are in
+[NOTICE](../NOTICE) and the hardening evidence is under [results/boxd/hardening/](../results/boxd/hardening/).
+
 Raw command log: [results/boxd/quickstart.log](../results/boxd/quickstart.log).
 Committed case evidence: [results/boxd/quickstart/](../results/boxd/quickstart/)
 (summary, ledger, checkpoint, verify, stage JSONs, tamper copies, case.pub; no
