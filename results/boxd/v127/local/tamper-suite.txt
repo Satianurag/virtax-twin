@@ -1,0 +1,78 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/tamper.rs (target/debug/build/virtax-twin/d1ae03793be7e7b8/out/tamper-d1ae03793be7e7b8)
+
+running 27 tests
+test append_refuses_tampered_ledger ... ok
+test case_option_mismatch_fails ... ok
+test float_payload_is_rejected_on_append ... ok
+test corrupt_json_line_fails_at_exact_line ... ok
+test edit_kind_byte_fails_at_exact_entry ... ok
+test edit_signature_byte_fails_at_exact_entry ... ok
+test delete_middle_entry_fails_at_gap ... ok
+test edit_payload_byte_fails_at_exact_entry ... ok
+test reorder_entries_fails_at_first_out_of_order_line ... ok
+test json_report_on_failure_is_machine_readable ... ok
+test duplicate_last_entry_fails_at_exact_line ... ok
+test wrong_pinned_pubkey_fails_at_entry_zero ... ok
+test forged_append_signed_with_wrong_key_fails_at_exact_line ... ok
+test anchor_missing_with_require_anchor_fails_closed ... ok
+test checkpoint_from_longer_ledger_detects_truncation_naming_missing_seq ... ok
+test anchor_mutated_token_fails_anchor_signature_invalid ... ok
+test anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch ... ok
+
+thread 'anchor_fixture_verifies_offline_externally_anchored' (105046) panicked at tests/tamper.rs:649:5:
+test anchor_manifest_mismatch_fails ... assertion `left == right` failed: stdout={
+  "anchor": {
+    "checkpoint_hash": "2f18efd6f151b05bd3692ed7ac436c2ffaf1bd9ff0401f69875f0cd498037f2a",
+    "gen_time": "2026-12-30T06:56:42Z",
+    "gen_time_unix": 1798613802,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "manifest_checked": false,
+    "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+    "token_bytes": 6636,
+    "token_sha256": "07ba5d8df4ca374c2a33a5b172f09dde02acfa61825c856c365a58a74ee4992a",
+    "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+  },
+  "anchored": true,
+  "case": "anchor-fixture",
+  "checkpoint_tree_size": 6,
+  "entries": 6,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_manifest_mismatch",
+    "line": null,
+    "message": "anchor manifest does not match the token: tsa_subject=\"C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37\"",
+    "seq": null
+  },
+  "head_hash": "a04e523e9828658f2ba4278f62cec188d955299cf3dd62bc409fbdb7dc86989c",
+  "merkle_root": "766b8f9019653b193c21e201069976df2f3f3baedebc5fbf70115322a81e195c",
+  "ok": false,
+  "pinned_key_fingerprint": "18259c19f5051103",
+  "warnings": []
+}
+ stderr=
+  left: 1
+ right: 0ok
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test anchor_fixture_verifies_offline_externally_anchored ... FAILED
+test resign_with_wrong_key_fails_at_entry_zero_and_pinning_is_why ... ok
+test truncate_tail_fails_with_checkpoint ... ok
+test clean_ledger_verifies_anchored ... ok
+test tamper_and_resign_with_real_key_is_caught_by_checkpoint ... ok
+test truncate_tail_without_checkpoint_is_unanchored ... ok
+test anchor_unpinned_root_and_unpinned_tsa_fail_chain_untrusted ... ok
+test ledger_longer_than_checkpoint_is_rejected ... ok
+test tampered_checkpoint_body_and_signature_fail ... ok
+
+failures:
+
+failures:
+    anchor_fixture_verifies_offline_externally_anchored
+
+test result: FAILED. 26 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `--test tamper`

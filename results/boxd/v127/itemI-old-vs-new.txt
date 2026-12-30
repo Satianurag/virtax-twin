@@ -1,0 +1,13 @@
+== old vs new results check 2026-12-30T12:29:44Z
+\$ git diff --stat 7dd6228 HEAD -- results/boxd ":!results/boxd/v127"
+(empty above = old v0.1.26 results byte-identical between main 7dd6228 and HEAD)
+\$ git status --short results/boxd ":!results/boxd/v127" results/local evidence/p0
+\$ git diff --stat 7dd6228 -- results/local evidence/p0
+
+note: 681652b (named in the checklist) predates the commits that added the old results:
+\$ git diff --name-status 681652b HEAD -- results/boxd ":!results/boxd/v127" | cut -f1 | sort | uniq -c
+ 541 A
+\$ git log --oneline -1 -- results/boxd/capture_fork.csv
+93c2392 Evidence program on twin-a: N=100 capture/fork trials, N=20 acquisition/analysis runs, failure injection, bench script
+
+new results are only under results/boxd/v127/ (no old file edited, deleted, re-sorted or git mv-ed)

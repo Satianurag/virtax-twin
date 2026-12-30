@@ -1130,14 +1130,14 @@ def item_g(root):
         res["local"][name] = {"rc": rjson(os.path.join(base, name + ".rc"))}
     # parse test counts
     ct = rjson(os.path.join(base, "cargo-test.txt"))
-    m = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", ct)
+    m = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", ct)
     res["local"]["cargo-test"]["passed"] = sum(int(x[0]) for x in m)
     res["local"]["cargo-test"]["failed"] = sum(int(x[1]) for x in m)
     ts = rjson(os.path.join(base, "tamper-suite.txt"))
-    m2 = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", ts)
+    m2 = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", ts)
     res["local"]["tamper-suite"]["passed"] = sum(int(x[0]) for x in m2)
     res["local"]["tamper-suite"]["failed"] = sum(int(x[1]) for x in m2)
-    res["local"]["tamper-suite"]["tamper_tests"] = len(re.findall(r"^test .* \.\.\. ok$", ts, re.M))
+    res["local"]["tamper-suite"]["tamper_tests"] = res["local"]["tamper-suite"]["passed"] + res["local"]["tamper-suite"]["failed"]
     res["local"]["demo-pass-lines"] = len(re.findall(r"^PASS ", rjson(os.path.join(base, "demo-run.txt")), re.M))
     res["local"]["demo-fail-lines"] = len(re.findall(r"^FAIL ", rjson(os.path.join(base, "demo-run.txt")), re.M))
     inc_base = os.path.join(root, "incident")
@@ -1194,7 +1194,7 @@ def item_g(root):
             fails.append("analyze yara_x agreement false")
         if rep.get("differential_ok") is not True:
             fails.append("replay differential_ok false")
-        if rep.get("runs_ok", 1) is not True and rep.get("runs_ok", 1) != 1:
+        if rep.get("runs_ok") in (None, False, 0):
             fails.append(f"replay runs_ok={rep.get('runs_ok')!r}")
         r1a = rep.get("r1_answered", [])
         if isinstance(r1a, list) and any(int(x) != 0 for x in r1a if isinstance(x, (int, float))):

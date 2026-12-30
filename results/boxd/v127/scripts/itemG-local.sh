@@ -10,6 +10,10 @@ mkdir -p "$BASE" "$INC"
 log() { echo "[$(date -u +%FT%TZ)] $*" >> "$BASE/run.log"; }
 cd "$HOME/virtax-twin" || exit 1
 
+export PATH="$HOME/.cargo/bin:$PATH"
+# shellcheck disable=SC1091
+[ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"
+command -v cargo >/dev/null 2>&1 || { echo "cargo not found on PATH" >&2; exit 1; }
 # rustfmt/clippy are not in the minimal rustup profile.
 rustup component add rustfmt clippy > "$BASE/rustup-components.txt" 2>&1 || true
 cargo fmt --all -- --check > "$BASE/fmt.txt" 2>&1; echo $? > "$BASE/fmt.rc"

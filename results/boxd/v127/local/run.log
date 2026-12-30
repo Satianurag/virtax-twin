@@ -1,0 +1,5 @@
+[2026-12-30T12:30:00Z] local gates done fmt=0 clippy=0 test=101 tamper=101 claims=0 demo=0
+[2026-12-30T12:35:57Z] inc-2 done rc=0 dur=357s
+[2026-12-30T12:35:59Z] incident 1 verified rc_verify=0 rc_ref=0 summary_check=0
+[2026-12-30T12:36:01Z] incident 2 verified rc_verify=0 rc_ref=0 summary_check=0
+[2026-12-30T12:36:01Z] item G done

@@ -56,17 +56,35 @@
   }
  },
  "containment": {
-  "n": 0,
-  "pass_count": 0,
+  "n": 20,
+  "pass_count": 20,
   "restore_network_leftovers": [],
-  "pass": false,
-  "verdict": "INCONCLUSIVE",
+  "pass": true,
+  "verdict": "PASS",
   "stats": {
-   "duration_ms": null,
-   "flip_ms": null,
-   "unplug_ms": null
+   "duration_ms": {
+    "n": 20,
+    "min": 24090.0,
+    "median": 24258.5,
+    "p95": 24484.0,
+    "max": 24648.0
+   },
+   "flip_ms": {
+    "n": 20,
+    "min": 5.0,
+    "median": 6.0,
+    "p95": 6.0,
+    "max": 8.0
+   },
+   "unplug_ms": {
+    "n": 20,
+    "min": 5.0,
+    "median": 5.0,
+    "p95": 6.0,
+    "max": 6.0
+   }
   }
  },
- "pass": false,
- "verdict": "FAIL"
+ "pass": true,
+ "verdict": "PASS"
 }

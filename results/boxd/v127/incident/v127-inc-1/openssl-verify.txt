@@ -1,0 +1,4 @@
+Using configuration from /usr/lib/ssl/openssl.cnf
+Verification: OK
+matching_root=sectigo-usertrust-rsa.pem
+rc=0

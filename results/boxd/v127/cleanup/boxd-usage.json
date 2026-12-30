@@ -1,0 +1,28 @@
+{
+  "complete": false,
+  "cost_micro": 2618398,
+  "currency": "usd",
+  "disk_bytes": 107374182400,
+  "disk_gib_hours": 593.6111791356404,
+  "hibernated_seconds": 23998,
+  "memory_bytes": 34359738368,
+  "name": "twin-a",
+  "owner": "usr_af84bcc3315b509b97d97be36f021304",
+  "owner_name": "Anurag Sati",
+  "period_end": 1798634247,
+  "period_start": 1798571700,
+  "ram_gib_hours": 159.17530828052097,
+  "rates": {
+    "disk_gib_hour_micro": 96,
+    "ram_gib_hour_micro": 14000,
+    "vcpu_hour_micro": 47000
+  },
+  "running_seconds": 37256,
+  "sharing": "shared",
+  "standby_seconds": 104,
+  "status": "running",
+  "stopped_seconds": 0,
+  "vcpu": 16,
+  "vcpu_hours": 7.0841666666666665,
+  "vm_id": "efe554e2-7b42-4d75-ac63-e8ef1b76a6a9"
+}
