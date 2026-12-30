@@ -198,12 +198,14 @@ pub fn witness_plant_script(kind: &str, token: &str) -> String {
     let file_prefix = format!("twin-witness-{kind}-");
     format!(
         r#"set -e
+umask 077
 TOKEN='{token}'
 DIR=/dev/shm
 [ -d "$DIR" ] || DIR=/run
 FILE="$DIR/{file_prefix}$TOKEN"
 FSTYPE=$(stat -f -c %T "$DIR" 2>/dev/null || echo unknown)
 printf '%s\n' "$TOKEN" > "$FILE"
+chmod 600 "$FILE"
 nohup bash -c 'TWINWITNESS_TOKEN="$1" exec -a "$1" sleep 100000000' _ "$TOKEN" >/dev/null 2>&1 &
 PID=$!
 sleep 0.3

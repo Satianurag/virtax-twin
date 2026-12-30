@@ -40,6 +40,16 @@ pub struct ProofRecord {
     pub boot_id: String,
     pub fork_ms: u64,
     pub proven_at: String,
+    #[serde(default)]
+    pub proof_fork_removed: bool,
+    #[serde(default)]
+    pub disk_copies_removed: bool,
+    #[serde(default)]
+    pub network_removed: bool,
+    #[serde(default)]
+    pub teardown_ok: bool,
+    #[serde(default)]
+    pub proof_ok: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -112,6 +122,8 @@ pub struct ForkRecord {
     pub branch_token_sha256: String,
     #[serde(default)]
     pub branch_token_unique: bool,
+    #[serde(default)]
+    pub sibling_discovery_ok: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -507,6 +507,10 @@ struct AnalyzeArgs {
     /// Stage state file (records the analysis summary for replay's static evidence)
     #[arg(long)]
     state: Option<PathBuf>,
+    /// Explicit point id to bind the analysis to when sealing to a ledger
+    /// (overrides state.acquisitions dump-path resolution)
+    #[arg(long)]
+    point: Option<String>,
     #[arg(long)]
     json: bool,
 }
@@ -525,10 +529,10 @@ struct MarkerCheckArgs {
     /// Explicit target marker token (alternative to --machine)
     #[arg(long)]
     token: Option<String>,
-    /// Optional LAB-D2 pre-capture witness token to scan for
+    /// LAB-D2 pre-capture witness token to scan for (must be passed together with --post-token)
     #[arg(long)]
     pre_token: Option<String>,
-    /// Optional LAB-D2 post-capture witness token that must be absent
+    /// LAB-D2 post-capture witness token that must be absent (must be passed together with --pre-token)
     #[arg(long)]
     post_token: Option<String>,
     #[arg(long)]
@@ -928,6 +932,7 @@ fn main() {
                         min_pslist_rows: a.min_pslist_rows,
                         analyst_machine_id: a.analyst_machine_id.clone(),
                         state: a.state.clone(),
+                        point: a.point.clone(),
                     },
                     &seal,
                 )
