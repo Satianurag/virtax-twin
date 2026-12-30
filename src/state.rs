@@ -21,6 +21,10 @@ pub struct State {
     pub forks: BTreeMap<String, ForkRecord>,
     #[serde(default)]
     pub acquisitions: BTreeMap<String, AcquisitionRecord>,
+    #[serde(default)]
+    pub analyses: BTreeMap<String, AnalysisRecord>,
+    #[serde(default)]
+    pub last_analysis: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -79,6 +83,31 @@ pub struct AcquisitionRecord {
     pub marker_occurrences: u64,
     pub provenance_marker_ok: bool,
     pub acquired_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AnalysisRecord {
+    pub dump_sha256: String,
+    pub dump_size_bytes: u64,
+    pub path: String,
+    pub volatility_version: String,
+    pub isf_sha256: String,
+    pub rules_sha256: String,
+    pub pslist_rows: u64,
+    pub bash_rows: u64,
+    pub sockstat_rows: u64,
+    pub malfind_rows: u64,
+    pub yara_rule_hits: u64,
+    pub yara_string_hits: u64,
+    pub yara_rules_matched: Vec<String>,
+    pub ground_truth_match: bool,
+    pub ground_truth_evaluated: bool,
+    pub banner_match: bool,
+    pub wall_ms: u64,
+    pub peak_rss_kb: u64,
+    pub analyst_machine_id: String,
+    pub summary_path: String,
+    pub analyzed_at: String,
 }
 
 impl State {

@@ -1,0 +1,42 @@
+{
+  "copyout_ms": 10729,
+  "dump_path": "/home/boxd/cases/inc-2/evidence/mem.lime",
+  "ended_at": "2026-12-30T00:57:15Z",
+  "fork_id": "mch_fa0043969cce0d947ccd",
+  "guest_ready_ms": 295,
+  "guest_transport": "ssh",
+  "hash_match": true,
+  "in_fork_path": "/var/tmp/mem-twin.lime",
+  "la57_flag": false,
+  "la57_lines": 0,
+  "ledger": {
+    "entry_hash": "22a8ecea52dcdb765d981e92d4a79ce551781843875c0172eadaa4e075290a3d",
+    "kind": "acquisition",
+    "payload_hash": "e11b003b7b5730ae04929c25678344c2596492523ff712746001543f67de22ed",
+    "seq": 3
+  },
+  "marker_counts": {
+    "TWINPROV_1e8ae0c908e2af474b1949c4f0e3b02e": 5
+  },
+  "marker_occurrences": 5,
+  "marker_token": "TWINPROV_1e8ae0c908e2af474b1949c4f0e3b02e",
+  "other_marker_occurrences": 0,
+  "other_markers_checked": 0,
+  "other_markers_found": [],
+  "point_id": "pnt_e2db69a6cb7fbf71d1cb",
+  "proc_version": "Linux version 6.12.122+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15)",
+  "provenance_marker_ok": true,
+  "sha256_in_fork": "4f311005b6e0b4fa736217e72f923fdfa03a601987f7b857820c8ef27b6144d7",
+  "sha256_out_of_fork": "4f311005b6e0b4fa736217e72f923fdfa03a601987f7b857820c8ef27b6144d7",
+  "size_bytes": 2143338528,
+  "size_in_fork_bytes": 2143338528,
+  "source": "/proc/kcore",
+  "started_at": "2026-12-30T00:56:26Z",
+  "tool": "avml",
+  "tool_sha256": "e75597dcdcaaa8475fdc61643effb050f72aaa9cff677c7271386a9781bf4460",
+  "tool_size_bytes": 7581584,
+  "tool_version": "0.21.0",
+  "upload_ms": 692,
+  "wall_ms": 48441,
+  "worker": "worker-0"
+}

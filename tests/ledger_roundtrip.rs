@@ -282,7 +282,7 @@ fn reference_verifier_accepts_clean_ledger_and_rejects_tamper() {
 }
 
 #[test]
-fn stages_are_real_fork_guard_refuses_open_egress_and_p1_stays_plan() {
+fn stages_are_real_fork_guard_refuses_open_egress_and_p1_is_real() {
     let dir = tempfile::tempdir().unwrap();
     let state = dir.path().join("state.json");
 
@@ -355,16 +355,74 @@ fn stages_are_real_fork_guard_refuses_open_egress_and_p1_stays_plan() {
         "replay".into(),
         "--point".into(),
         "p-1".into(),
+        "--control-network".into(),
+        "replay-open".into(),
+        "--allow-non-none".into(),
+        "--c2-machine".into(),
+        "p1-c2".into(),
+        "--state".into(),
+        state.display().to_string(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
         "--json".into(),
     ]);
-    assert_eq!(code(&replay), 4, "P1 replay remains a plan");
-    let plan: Value = serde_json::from_str(&stdout(&replay)).unwrap();
-    assert_eq!(plan["stage"], "replay");
+    assert_ne!(code(&replay), 4, "P1 replay is no longer a stub plan");
     assert!(
-        plan["status"]
-            .as_str()
-            .unwrap()
-            .starts_with("unimplemented")
+        stderr(&replay).contains("cannot run"),
+        "{}",
+        stderr(&replay)
+    );
+
+    let contain = run(&[
+        "contain".into(),
+        "--machine".into(),
+        "victim".into(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
+        "--json".into(),
+    ]);
+    assert_ne!(code(&contain), 4, "P1 contain is no longer a stub plan");
+    assert!(
+        stderr(&contain).contains("cannot run"),
+        "{}",
+        stderr(&contain)
+    );
+
+    let remediate = run(&[
+        "remediate".into(),
+        "--point".into(),
+        "p-1".into(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
+        "--json".into(),
+    ]);
+    assert_ne!(code(&remediate), 4, "P1 remediate is no longer a stub plan");
+    assert!(
+        stderr(&remediate).contains("cannot run"),
+        "{}",
+        stderr(&remediate)
+    );
+
+    let replay_no_opt_in = run(&[
+        "replay".into(),
+        "--point".into(),
+        "p-1".into(),
+        "--control-network".into(),
+        "replay-open".into(),
+        "--c2-machine".into(),
+        "p1-c2".into(),
+        "--vx".into(),
+        "/nonexistent/vx".into(),
+    ]);
+    assert_eq!(
+        code(&replay_no_opt_in),
+        2,
+        "R2 negative control requires --allow-non-none"
+    );
+    assert!(
+        stderr(&replay_no_opt_in).contains("allow-non-none"),
+        "{}",
+        stderr(&replay_no_opt_in)
     );
 }
 

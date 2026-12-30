@@ -18,7 +18,7 @@ after retention. The scenario runs only inside the isolated lab network on the b
 | Persistence fixture (cron file + installer) | `scenario/persistence/twin-beacon.cron`, `persistence.sh` | **real** benign fixture |
 | Controlled compromise harness | `scenario/harness/compromise.sh` | **real** benign script run inside the victim |
 | YARA rule | `scenario/rules/twin_beacon.yar` | **real**; matches marker + protocol strings; rules sha256 `76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0` |
-| Ground truth | `scenario/ground_truth.json` | **real** expectations; runtime hashes/values recorded from the 2026-12-29 twin-a run |
+| Ground truth | `scenario/ground_truth.json` | **real** expectations; P0 OCI runtime values (2026-12-29 twin-a) at top level, plus the **EFI `dvwa-beacon` profile** under `profiles.dvwa-beacon` (folded from `results/boxd/p1-scenario.json`): victim `p1-victim` `10.64.0.3`, mock C2 `p1-c2` `10.64.0.2:4444`, network `p1-open`, beacon `sha256 ee17247a…` pid 13859, cron `c5cc2d3c…`, 4 bash-history lines, YARA rules `6dabc219…` (+ repo `76aa63d9…`), expected banner `Linux version 6.12.122+deb13-cloud-amd64`, expected pslist `[beacon, apache2, mariadbd]`, malfind empty, replay/containment/remediation specs and `p1_measured` |
 
 ## 2. Topology
 
@@ -70,8 +70,28 @@ after retention. The scenario runs only inside the isolated lab network on the b
 Runtime values recorded from the 2026-12-29 twin-a P0 run (`scenario/ground_truth.json`, `evidence/p0/`):
 DVWA digest `dae203fe…37daa7`, beacon sha256 `aefdf83c…52f03` / 985,232 B, persistence content sha256
 `b0372fd6…2f235` and installer sha256 `36873b5a…8e4d7`, OCI ISF sha256 `2cb4b7d0…30d52`, YARA rules
-sha256 `76aa63d9…e8d0`, mock C2 `10.64.0.2:4444`, ground-truth match **1/1** (N=1; N≥20 runs remain
-`TODO(evidence)`).
+sha256 `76aa63d9…e8d0`, mock C2 `10.64.0.2:4444`, ground-truth match **1/1** (N=1). Repeated analysis
+on twin-a OCI: N=20, ground-truth match **15/20** (banner/pslist/bash/malfind/YARA 20/20; `linux.sockstat`
+15/20 — timing-sensitive, see `docs/evidence-program.md`).
+
+**EFI `dvwa-beacon` profile (twin-b, 2026-12-29/30):** the EFI Debian 13 guest (kernel
+`6.12.122+deb13-cloud-amd64`, `no5lvl`, `la57` absent) has no container runtime, so the scenario runs
+on the VM directly: DVWA 2.5 source tarball (`sha256 83a79f2e…`, 857,252 B) on Apache 2.4.72 + PHP
+8.4.29 + MariaDB 11.8.10, port 8080, `login.php` → 200; benign beacon `/opt/beacon/beacon`
+`sha256 ee17247a…` (1,057,256 B, static) running pid 13859 `--loop --delay 2 --log /var/log/twin-beacon.log`;
+persistence `/etc/cron.d/twin-beacon` `sha256 c5cc2d3c…`; 4 attacker-style bash-history lines; mock C2
+`p1-c2` `10.64.0.2:4444` (`scenario/mock_c2/mock_c2.py` `sha256 1c2260bb…`, JSONL log
+`/var/log/mock_c2.jsonl`); YARA `scenario/rules/twin_beacon.yar` `sha256 6dabc219…`; provenance markers
+`p1-victim-9c3f1a` / `p1-c2-4b7e2d` (victim dump: 15 victim-marker occurrences, 0 C2-marker). Expected
+analysis values: banner `Linux version 6.12.122+deb13-cloud-amd64`, pslist beacon/apache2/mariadbd,
+bash 4/4 ground-truth lines, malfind empty, YARA ≥ 1 hit; ISF `6.12.122+deb13-cloud-amd64.json`
+`sha256 a4c9265a…`, Vol3 2.28.2, analyst on the twin-b host. Measured on `acq1` (dump 2,109,784,032 B,
+`sha256 6566be68…`, AVML 47.017 s, copy-out 8.878 s at 226.6 MiB/s): banner, pslist, psaux, bash 4/4,
+malfind 0, envars marker, YARA 1 rule hit, provenance marker ok — ground truth true; `linux.sockstat`
+had 0 TCP rows in `acq1`/`acq2` (the beacon's connect socket is transient) and the expected
+`SYN_SENT` row to `10.64.0.2:4444` in `acq3` after `SIGSTOP`-freezing the beacon mid-connect
+(`results/boxd/p1-analysis-summary.txt`, `results/boxd/p1-acq3-summary.txt`). `twin incident` records
+the same profile from `scenario/ground_truth.json` (`profiles.dvwa-beacon`).
 
 ## 5. Replay branches
 
@@ -81,15 +101,21 @@ sha256 `76aa63d9…e8d0`, mock C2 `10.64.0.2:4444`, ground-truth match **1/1** (
 | R2 (`twin-r2`) | `replay-open` (mock C2 here) | `eth0=all` | beacon attempts answered: ≥ 1 ACK logged by mock C2 |
 | R1b (`twin-r1b`) | `replay-open` (mock C2 here) | `eth0=none` | attempts **still answered** — egress none does not block same-network peers |
 
-- Conntrack: flush inherited entries (`conntrack -D -p tcp --state SYN_SENT`) or wait ≥ 2 min after
-  the last failed connection; record which method was used. (Not exercised in the 2026-12-29 P0 run;
-  the replay stage is still plan-only.)
+- Conntrack: flush inherited entries (`sudo conntrack -F`) or wait ≥ 2 min after the last failed
+  connection; record which method was used. On the single-node cluster the host conntrack table does
+  not show guest→guest traffic (`conntrack -L`/`-D` filters fail on conntrack-tools 1.4.8; `-F` works);
+  the forks visibly inherit the original's `TIME_WAIT` sockets in `ss`. `twin replay` runs
+  `conntrack -F` before each branch and records `conntrack_handled=flush`.
 - In the 2026-12-29 P0 run, the control forks confirmed the network/egress behaviour (N=1): `acq-1`
   on a fresh network with `--egress eth0=none` failed DNS/TCP and cross-network peers; `open-1` on the
   mock-C2 network with `--egress eth0=all` reached internet and mock C2; `r1b` on the mock-C2 network
   with `--egress eth0=none` still reached mock C2. See `results/boxd/controls.log`.
-- Full replay differential recorded over N ≥ 20 runs in `results/boxd/replay.csv` (`TODO(evidence)`;
-  `twin replay` is still a plan-only stub).
+- **Measured N=20 on twin-b EFI (`results/boxd/replay.csv`): 20/20 differential** — R1 fresh isolated
+  net `eth0=none`: 3 attempts/run (60 total), **0 answered**; R2 `p1-open` `eth0=all`: 6–7 attempts
+  (123 total), **129 ACK lines**; R1b `p1-open` `eth0=none`: 6–7 attempts (122 total), **126 ACK
+  lines**; `conntrack_method=flush` every run; capture call 6–13 ms, point ready 22–83 ms, fork
+  create 114–258 ms. `twin replay` reproduces this from the CLI (R1 fresh net, R2/R1b on
+  `--control-network`; R2 `eth0=all` requires `--allow-non-none`; `--runs N`).
 - Honest framing: R1 is isolated because it is on a **different network** with egress none; R1b
   proves egress rules alone are outbound-internet only. Do not claim "egress none blocked the C2"
   when the C2 was on another network.
@@ -97,12 +123,28 @@ sha256 `76aa63d9…e8d0`, mock C2 `10.64.0.2:4444`, ground-truth match **1/1** (
 ## 6. Containment and remediation
 
 - **Containment** on the original: `vx machine egress victim eth0 --none`; verify outbound curl fails
-  and external DNS returns NXDOMAIN; original still serves HTTP 200; show that a same-network peer
-  can still reach it (why lateral isolation needs unplug/network move).
+  and external DNS returns NXDOMAIN (after `resolvectl flush-caches`); original still serves HTTP 200;
+  show that a same-network peer can still reach it (why lateral isolation needs unplug/network move).
+  **Measured N=20 on twin-b EFI (`results/boxd/containment.csv`): 20/20 pass** — flip 6–10 ms, curl
+  `blocked_timeout` 20/20, DNS `nxdomain` 20/20, HTTP 200 20/20, original running 20/20, same-network
+  peer reachable both directions 20/20, same-network mock C2 kept ACKing the beacon while contained
+  (4–5 hits per 6 s trial); egress restored after each trial 20/20. `twin contain --machine <id>
+  --net eth0` does the same from the CLI (add `--restore` to put egress back; `--peer-ip` /
+  `--peer-port` for the same-network peer check).
 - **Remediation proof** in a twin: fork `twin-fix` from the incident point; remove
-  `/opt/beacon/beacon` and `/etc/cron.d/twin-beacon`, stop the beacon; capture a remediated point;
-  fork `proof`; the probe (beacon process/file absent) fails on `proof` and passes on the unpatched
-  twin; the original remains compromised and untouched (API/events + probe).
+  `/opt/beacon/beacon`, `/etc/cron.d/twin-beacon` and `/var/log/twin-beacon.log`, stop the beacon;
+  capture a remediated point; fork `proof`; the probe (beacon process/file absent, app 200) fails on
+  `proof` and passes on the unpatched twin; the original remains compromised and untouched (API/events
+  + probe). **Measured N=20 on twin-b EFI (`results/boxd/remediation.csv`): 20/20 differential**
+  (`beacon_absent_app_200` vs `beacon_present_app_200`), **20/20 original untouched**, **20/20
+  rollback**; patch sha `f3a29741…`. YARA is recorded as measured, not a pass gate: the P1 patched
+  **in-memory** proof dump hit 1 rule / 4 string offsets in freed pages (pslist beacon 0) and the
+  rebooted dump (16,061 ms) hit 0; incident runs (patch removes beacon log/binary/files and zeroes
+  free memory) hit 0 in the patched in-memory dump but can leave a freed-page/slab copy of the
+  beacon protocol line after a warm reboot (1 rule hit / 1–2 string offsets). `twin remediate
+  --point <id> ... --yara` runs the same proof (reboot/YARA step enabled by default; `--no-reboot-proof`
+  skips it); pass = probe differential + original untouched + rollback + pslist beacon 0 + hash
+  matches (`results/boxd/p1-proof-summary.txt`, `results/boxd/p1-rbproof-summary.txt`).
 
 ## 7. Build and run on the boxd machine (P0 run 2026-12-29, N=1)
 
@@ -135,8 +177,29 @@ docker pull vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426
 
 The exact `vx` flags are in `docs/architecture.md` §3 and `scripts/p0-quickstart.sh`. The 2026-12-29
 run passed capture/fork/acquire/analyze + controls + ledger verify/tamper (see `results/boxd/` and
-`evidence/p0/`); `replay`, `contain` and `remediate` are still plan-only stubs and repeated trials
-(N≥100 / N≥20) are `TODO(evidence)`.
+`evidence/p0/`).
+
+### One-command incident run (`twin incident`, twin-b EFI)
+
+On the boxd host with the EFI scenario up (victim `p1-victim`, mock C2 `p1-c2`, network `p1-open`,
+tools `avml` / `vol` / ISF / `yara`, SSH key `~/.ssh/twin_efi`; bring-up scripts
+`scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh`), the whole loop is one command:
+
+```bash
+twin incident --scenario dvwa-beacon --case ~/cases/inc-1 --replay-runs 1
+# preflight -> keygen/ledger init -> capture -> fork acq -> acquire (AVML) -> analyze (Vol3+YARA)
+# -> teardown acq -> replay (R1/R2/R1b x N) -> contain (--restore) -> remediate (patch + proof +
+#    unpatched rollback + original untouched + YARA after reboot) -> cleanup point -> checkpoint
+# -> offline verify -> tamper/truncation self-checks -> summary.json + summary.md
+```
+
+`--scenario` loads `profiles.<name>` from `scenario/ground_truth.json` (victim/mock-C2/network names
+or ids, beacon pid, expected banner/pslist/bash lines, replay/containment/remediation specs). Flags:
+`--replay-runs N` (default 1), `--no-reboot-proof` (skip the rebooted YARA proof; leaves the in-memory
+YARA residual as-is), `--case <dir>` (case key `case.key` 0600 stays in that dir, never committed).
+The case evidence written to `<case>/`: `ledger.jsonl`, `checkpoint.json`, `verify.json`,
+`tamper/`, `summary.json`, `summary.md`, `case.pub`, stage JSONs. Measured runs on twin-b EFI are in
+`results/boxd/incident/` and `docs/evidence-program.md`.
 
 ## 8. Deliberately not included
 
@@ -163,3 +226,20 @@ run passed capture/fork/acquire/analyze + controls + ledger verify/tamper (see `
   not a full RAM image; both are recorded in `results/boxd/analysis.csv` and `acquisition.csv`.
 - The beacon's marker strings are intentional and public — this is a controlled scenario, not a
   detection benchmark. Do not present it as malware detection.
+- **EFI scenario (twin-b) deviations, recorded honestly:** victim and mock C2 share network
+  `p1-open` (so the captured beacon has one fixed C2 IP `10.64.0.2` reachable from the original and
+  from R2/R1b); the victim app is DVWA 2.5 from the source tarball (no container runtime in the EFI
+  Debian guest, 2 GiB RAM); EFI machines have no virtax guest channel, so the `twin` Guest transport
+  uses host→guest SSH (`~/.ssh/twin_efi`, user `twin`, `sudo bash -s`) for in-guest commands and
+  file transfer; analysis runs on the twin-b host, not a separate isolated analyst machine.
+- **sockstat is timing-sensitive on EFI:** the beacon's `connect()` socket is transient (2 s of a 4 s
+  cycle), so natural dumps can show 0 TCP rows in `linux.sockstat`; `acq3` recovered the expected
+  `SYN_SENT` row only after `SIGSTOP`-freezing the beacon mid-connect. `twin analyze` records the
+  sockstat finding as measured and does not weaken the ground-truth predicate.
+- **YARA hits on patched memory are recorded as measured, not as a pass gate:** the beacon's protocol
+  line survives in freed-page/slab copies after the process is killed and files removed; P1 saw 1
+  rule hit / 4 offsets in-memory and 0 after reboot (N=1), incident runs saw 0 in-memory and 1 rule
+  hit / 1–2 offsets after a warm reboot (N=2). Remediation passes on the probe differential, original
+  untouched, rollback and pslist beacon 0.
+- **`twin incident` restores the victim's egress after containment checks** (`egress_restored=true`)
+  so runs are repeatable; `twin contain` without `--restore` leaves the machine contained.

@@ -1,0 +1,14 @@
+{
+  "anchored": true,
+  "case": "dvwa-beacon-1798592155",
+  "checkpoint_tree_size": 8,
+  "entries": 8,
+  "exit_code": 0,
+  "failure": null,
+  "head_hash": "9b1c05f739ad88939718035669de4d3fb53c404c33406790cb3577b239707d58",
+  "key_fp": "ec397a6b30e4c65f",
+  "merkle_root": "e6ab5adeb4f2722e49dc5fc97c4fd6d441d43869c1b09fe03b42250d89556953",
+  "ok": true,
+  "pubkey": "ec23fcac01d559a196fe06d44bc2c4e465f98a3469fd0811db7af70e81202cbb",
+  "warnings": []
+}

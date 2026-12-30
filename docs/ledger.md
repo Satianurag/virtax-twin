@@ -156,7 +156,6 @@ known) plus a stable failure code. If all entries pass and a checkpoint is suppl
 | 1 | verification failed (tamper, truncation, rewrite, bad signature, bad checkpoint) |
 | 2 | usage / I/O error (unreadable file, invalid pubkey, bad args) |
 | 3 | chain intact but **unanchored** (no checkpoint supplied) — tail truncation is not detectable |
-| 4 | stage stub plan printed (`replay`, `contain`, `remediate` plan-only) |
 
 Exit 3 fails closed on purpose: a script that only checks for exit 0 cannot silently accept an
 unanchored ledger. `--allow-unanchored` exists for development and is labelled `OK (unanchored)`.

@@ -3,7 +3,9 @@
 How Virtax Twin keeps a twin away from production and from the internet on stock virtax 0.1.26, what
 egress rules actually cover, and what a fork does **not** copy from the original. Fork isolation
 controls ran on `twin-a` on 2026-12-29 (N=1, 22/22 PASS in `results/boxd/controls.log`); repeated
-trials, replay differential and containment checks remain `TODO(evidence)`.
+trials ran on `twin-b` (EFI Debian 13 victim, 2026-12-29/30): **N=20 replay differential 20/20**
+(`results/boxd/replay.csv`), **N=20 containment 20/20** (`results/boxd/containment.csv`) and
+**N=20 remediation proof 20/20** (`results/boxd/remediation.csv`).
 
 Sources: virtax 0.1.26 docs `build/fork`, `build/isolate`, `concepts/networks`, `concepts/points`,
 `internals/machine-network`, `internals/node-guard` and the CLI read in HOME-120; corrections in
@@ -70,8 +72,18 @@ with `--egress eth0=none` failed external DNS and TCP 1.1.1.1:80/443 and could n
 peers, while the carried-over DVWA service still answered locally (HTTP 200); `open-1` on the mock-C2
 network with `--egress eth0=all` reached DNS, 1.1.1.1:80/443 and mock C2 `10.64.0.2:4444`; `r1b` on
 the mock-C2 network with `--egress eth0=none` still reached mock C2 (same-network probe); the original
-victim stayed untouched (HTTP 200, marker file present, `vx machine get` unchanged). Repeated trials
-and the containment checks on the original remain `TODO(evidence)`.
+victim stayed untouched (HTTP 200, marker file present, `vx machine get` unchanged).
+
+**Measured N=20 on twin-b (EFI Debian 13 victim, 2026-12-29/30, controlled scenario):** each replay
+run captured a fresh point of the EFI victim (capture call 6–13 ms, point ready 22–83 ms) and forked
+three twins from it (create 114–258 ms): R1 on a fresh `p1-iso-<r>` network with `--egress eth0=none`
+(3 attempts/run, 60 total, **0 answered**), R2 on `p1-open` with `--egress eth0=all` (6–7 attempts,
+123 total, **129 ACK lines** from the fork IP), R1b on `p1-open` with `--egress eth0=none` (6–7
+attempts, 122 total, **126 ACK lines**) — **20/20 differential**, `conntrack_method=flush`
+(`sudo conntrack -F`) every run, 20/20 runs left only the two base machines. On this cluster host
+conntrack does not see guest→guest traffic (`conntrack -L`/`-D` filters fail on conntrack-tools
+1.4.8; `-F` works); the forks visibly inherit the original's `TIME_WAIT` sockets in `ss`. Details:
+`results/boxd/replay.csv`, `results/boxd/p1-scenario.json`.
 
 ## 4. Replay design: three twins, one variable at a time
 
@@ -106,6 +118,28 @@ vx machine exec <original> -- sh -c 'curl -sS -m 3 http://127.0.0.1:8080/health 
   to its own network; optionally cut inbound public routing (`vx port route <PORT>` with no `--to`).
 - Record before/after egress state, the curl/DNS results, same-network peer reachability (shown
   explicitly), and the cluster event anchor in the `containment` ledger entry.
+- **DNS probe:** `systemd-resolved` may answer a cached name after the egress flip; flush caches
+  (`resolvectl flush-caches`) or query a valid name never queried before. Random nonexistent names
+  return NXDOMAIN even with internet and prove nothing.
+
+**Measured N=20 on twin-b (EFI Debian 13 victim, 2026-12-29/30, `results/boxd/containment.csv`):**
+**20/20 pass** — `vx machine egress <victim> eth0 --none` (flip 6–10 ms), `curl` internet
+`blocked_timeout` 20/20, DNS `nxdomain` 20/20 (after `resolvectl flush-caches`), original HTTP 200
+20/20 and still running 20/20 (beacon pid alive), same-network peer reachable both directions 20/20
+(victim → mock C2 `:4444` and C2 → victim `:8080`), and the same-network mock C2 kept ACKing the
+beacon **while contained** (4–5 C2 hits per 6 s trial) — the explicit demonstration that egress none
+cuts outbound internet only and is **not** lateral isolation. `twin contain --restore` (and
+`twin incident`) restores the original's egress after the checks (`restored` 20/20 in P1;
+`egress_restored=true` in incident runs); `twin contain` without `--restore` leaves it contained.
+
+**EFI control channel and topology (twin-b P1 / incident runs):** EFI machines have no virtax guest
+channel (`vx machine exec/fs` refuse), so the `twin` Guest transport uses host→guest SSH
+(`ssh -i ~/.ssh/twin_efi twin@<guest-ip>`, `sudo bash -s`) for in-guest checks, AVML runs and patch
+application; OCI machines use `vx machine exec/fs`. In the twin-b scenario the victim and the mock C2
+share network `p1-open` (so the captured beacon has one fixed C2 IP `10.64.0.2` reachable from the
+original and from R2/R1b); R1 is always on a fresh isolated network. This deviates from the
+separate `victim-app` network in §1 and is recorded in `results/boxd/p1-scenario.json` and
+`scenario/ground_truth.json` (`profiles.dvwa-beacon.topology_note`).
 
 ## 6. Fork fidelity — the fork is not the point
 
@@ -140,4 +174,7 @@ Consequences for claims and ledger entries:
   copies and dumps after hashing/encryption; keep only the retained point + final evidence bundle.
 - Measured `df -h /`, `vx cluster pool`, `vx node get` and RAM headroom: N=1 on twin-a in
   `evidence/p0/logs/pool-after-cleanup.txt` (48 GiB free after cleanup) and `results/boxd/hour0.log`;
-  repeated-trial headroom measurements remain `TODO(evidence)` (T-F7).
+  twin-b EFI P1 runs kept ≤ 4 EFI machines of 2 GiB at a time (victim + mock C2 + ≤ 3 forks; peak
+  ~12 GiB of 31 GiB), and after cleanup `vx machine list` = 2 base machines, 0 points, 1 network,
+  6 disks, pool 48 GiB free (`results/boxd/p1-cleanup.txt`); repeated-trial headroom measurements
+  beyond that remain `TODO(evidence)` (T-F7).

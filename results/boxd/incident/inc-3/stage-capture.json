@@ -1,0 +1,90 @@
+{
+  "capture_pause_ms": 5,
+  "disks": [
+    {
+      "disk": "dsk_eb5637e3e5a896d75ba8",
+      "name": "boot"
+    },
+    {
+      "disk": "dsk_b6a643e25a1b236343f5",
+      "name": "seed"
+    }
+  ],
+  "event_anchor": {
+    "events_seen": 8,
+    "first_at": 7250,
+    "last_at": 7262,
+    "last_what": "changed",
+    "source": "vx cluster events --json"
+  },
+  "guard": {
+    "held_guard": {
+      "checked": true,
+      "machines": 2,
+      "path": "/var/lib/virtax/worker/held.json",
+      "region_collisions": 0,
+      "target_regions": 1,
+      "target_unsure": false
+    },
+    "host_module_reloads": 0,
+    "one_marked_machine_per_worker": true,
+    "other_marked_running": [],
+    "running_machines": 2
+  },
+  "guest_transport": "ssh",
+  "ledger": {
+    "entry_hash": "19383ef9a5931de0a54e125c2ed73b9753d50c6a0a065a05a0657aa0f40bd30f",
+    "kind": "point.captured",
+    "payload_hash": "2513dd427523f658309c02443b0af1dbef757c9a938f933567ec85f1d1c0cf91",
+    "seq": 1
+  },
+  "made": "2026-12-30T01:03:08.794597343Z",
+  "marker_file": "/dev/shm/twin-provenance-TWINPROV_845960ed100194c4c48b7175d4e56e7d",
+  "marker_pid": 16434,
+  "marker_planted": true,
+  "marker_readback_ok": true,
+  "marker_token": "TWINPROV_845960ed100194c4c48b7175d4e56e7d",
+  "name": "incident-1798592588",
+  "of_machine": "mch_f2803f3e902f7cb7a5de",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "pinned_wait_ms": 7563,
+  "point_id": "pnt_4d073c0939e2a14dd3a1",
+  "point_ready_ms": 90,
+  "point_wait_call_ms": 84,
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_1a0ef973e5e2e5919c37",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "disk": "dsk_6552d45c9d1e6b5c2fcc",
+        "kind": "block",
+        "name": "seed"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_ac8aa2ccad3936ac84b9"
+      }
+    ],
+    "kind": "efi",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "worker": "worker-0"
+}

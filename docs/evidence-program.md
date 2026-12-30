@@ -16,9 +16,16 @@ generated table is `results/boxd/summary.md`. Raw per-trial logs live under
 
 The first full P0 run (N=1) also ran on `twin-a` on 2026-12-29 (raw bundle in `evidence/p0/`); its
 legacy rows are preserved in the CSVs with `trial_id` `p0-home324` (and `tf5-twinb` for the twin-b EFI
-rows 1–3). Replay/containment/remediation rows (E4–E6) in `results/boxd/{replay,containment,remediation}.csv`
-were produced by the twin-b P1 thread (commit `d1ec442`); their status is tracked by that report and
-is not re-verified here. The demo video (E15) and a public CI run URL (E12) remain `TODO(evidence)`.
+rows 1–3).
+
+**Measured on boxd machine `twin-b` on 2026-12-29/30 (EFI Debian 13 victim, stock virtax 0.1.26,
+controlled benign scenario, host recorded in `results/boxd/p1-scenario.json`):** N=20 branching replay
+runs (**20/20 differential**), N=20 containment runs (**20/20 pass**), N=20 remediation-proof runs
+(**20/20 differential, 20/20 original untouched, 20/20 rollback**), plus one-command `twin incident`
+runs (see `results/boxd/incident/` and `results/boxd/p1-*.txt`). Rows are in
+`results/boxd/{replay,containment,remediation}.csv`; the scenario values are folded into
+`scenario/ground_truth.json` under `profiles.dvwa-beacon`. The demo video (E15) and a public CI run URL
+(E12) remain `TODO(evidence)`.
 
 **Rule:** no number enters README/docs/video without N, host, CPU steal, and a link to a committed
 artifact. Unmeasured values stay `TODO(evidence)`. Vendor figures (virtax capture 0.118 s, start from
@@ -31,9 +38,9 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 | E1 | Capture pause + point-ready + fork-to-running trials on boxd | N ≥ 100 | **N=100 measured** on twin-a (2026-12-29/30; 100/100 captures, 100/100 forks; pause 5 / 8 / 9 ms, point ready 41 / 70 / 596 ms, fork 98 / 121 / 141 ms median/p95/worst; steal 0.02%); legacy P0 N=1 rows preserved | `results/boxd/capture_fork.csv`, `results/boxd/summary.md` |
 | E2 | In-fork acquisition + hash + copy-out + marker check | N ≥ 20 | **N=20 measured** on twin-a (20/20: AVML 0.21.0, 2,147,086,368 B each, in-fork == out-of-fork sha256, marker ok, la57 true; wall 30,666 / 33,571 / 33,995 ms median/p95/worst); legacy P0 + twin-b EFI rows preserved | `results/boxd/acquisition.csv`, `results/boxd/summary.md`, `results/boxd/controls.log` |
 | E3 | Volatility 3 + YARA analysis matches ground truth | N ≥ 20 | **N=20 measured** on twin-a (ground-truth match **15/20**; banner/pslist/bash/malfind/YARA 20/20; `linux.sockstat` 15/20 — 5 runs had no SYN_SENT socket at dump time, see §2; Vol3 2.28.2 OCI LA57, analyst host = twin-a; wall 70.6 / 84.6 / 85.4 s, peak RSS 2,061.9 MiB median/p95/worst); EFI stock path 1/1 | `results/boxd/analysis.csv`, `results/boxd/summary.md`, `evidence/p0/analysis/` |
-| E4 | Branching replay differential (R1 vs R2 vs R1b) | N ≥ 20 | rows committed by the twin-b P1 thread (commit `d1ec442`); not re-verified here | `results/boxd/replay.csv` |
-| E5 | Containment checks (outbound cut, DNS, original health, same-network peer) | N ≥ 20 | rows committed by the twin-b P1 thread (commit `d1ec442`); not re-verified here | `results/boxd/containment.csv` |
-| E6 | Remediation proof (probe patched fails / unpatched passes / original untouched) | N ≥ 20 | rows committed by the twin-b P1 thread (commit `d1ec442`); not re-verified here | `results/boxd/remediation.csv` |
+| E4 | Branching replay differential (R1 vs R2 vs R1b) | N ≥ 20 | **DONE — N=20 measured on twin-b EFI (20/20 differential)**: R1 fresh isolated net `eth0=none` 3 attempts/run (60 total), 0 answered; R2 `p1-open` `eth0=all` 6–7 attempts (123 total), 129 ACK lines; R1b `p1-open` `eth0=none` 6–7 attempts (122 total), 126 ACK lines; `conntrack_method=flush` every run; capture call 6–13 ms, point ready 22–83 ms, fork create 114–258 ms | `results/boxd/replay.csv`, `results/boxd/p1-scenario.json` |
+| E5 | Containment checks (outbound cut, DNS, original health, same-network peer) | N ≥ 20 | **DONE — N=20 measured on twin-b EFI (20/20 pass)**: egress `all → none` via API (flip 6–10 ms), `curl` internet `blocked_timeout` 20/20, DNS `nxdomain` 20/20 (after `resolvectl flush-caches`), original HTTP 200 20/20 and running 20/20, same-network peer reachable both directions 20/20, same-network mock C2 still ACKing the beacon during containment (4–5 hits/6 s trial) — outbound-internet only, not lateral isolation; egress restored 20/20 | `results/boxd/containment.csv` |
+| E6 | Remediation proof (probe patched fails / unpatched passes / original untouched) | N ≥ 20 | **DONE — N=20 measured on twin-b EFI (20/20 differential, 20/20 original untouched, 20/20 rollback)**: patched proof `beacon_absent_app_200` vs unpatched `beacon_present_app_200`; patch sha `f3a29741…`; YARA recorded as measured: P1 patched in-memory proof dump 1 rule hit / 4 offsets (freed pages), after reboot (16,061 ms) 0 hits, pslist beacon 0, apache2 6, mariadbd 1, app 200; incident runs patched in-memory 0 hits, after warm reboot 1 rule hit / 1–2 offsets (freed-page/slab copy of the beacon line) — not a pass gate | `results/boxd/remediation.csv`, `results/boxd/p1-proof-summary.txt`, `results/boxd/p1-rbproof-summary.txt` |
 | E7 | Ledger tamper suite | 21 cases | **DONE — 21/21 pass** | `tests/tamper.rs`, `results/local/tamper-suite.txt` |
 | E8 | Clean-shell ledger + tamper demo | 19 checks | **DONE — 19/19 pass** | `scripts/demo.sh`, `results/local/demo-run.txt` |
 | E9 | Independent Python reference verifier cross-check | clean + edited + truncated | **DONE** | `scripts/verify_reference.py`, `tests/ledger_roundtrip.rs` |
@@ -41,7 +48,7 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 | E11 | Raw logs/CSVs committed under `results/` | — | local logs **DONE**; boxd CSVs + failure log **DONE** (`results/boxd/`); raw per-trial logs on twin-a in `evidence/evidence-program/` (gitignored) | `results/local/`, `results/boxd/`, `evidence/p0/` |
 | E12 | Public CI green (fmt, clippy, test, tamper suite, demo, local bench) | — | workflow committed; run URL `TODO(evidence)` until pushed | `.github/workflows/ci.yml` |
 | E13 | `make bench` (local microbench real; boxd bench) | — | local **DONE**; boxd evidence bench **DONE** (`scripts/bench-evidence.sh` / `make evidence`, `scripts/bench_emit.py`, `results/boxd/summary.md`) | `scripts/bench.sh`, `scripts/bench-evidence.sh`, `results/local/ledger-bench.txt` |
-| E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; P0 quickstart **DONE** on twin-a (`scripts/p0-quickstart.sh`); evidence bench **DONE** on twin-a (`scripts/bench-evidence.sh`); fresh-host rerun `TODO(evidence)` | `scripts/demo.sh`, `scripts/p0-quickstart.sh`, `scripts/bench-evidence.sh`, `evidence/p0/logs/p0-twin-a-run.log` |
+| E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; P0 quickstart **DONE** on twin-a (`scripts/p0-quickstart.sh`); evidence bench **DONE** on twin-a (`scripts/bench-evidence.sh`); **one-command incident loop DONE**: `twin incident --scenario dvwa-beacon --case <dir>` on twin-b EFI (capture → fork → acquire → analyze → replay → contain → remediate → checkpoint → offline verify → tamper/truncation self-checks → `summary.json`/`summary.md`; see `results/boxd/incident/`); scenario bring-up `scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh`; fresh-host rerun `TODO(evidence)` | `scripts/demo.sh`, `scripts/p0-quickstart.sh`, `scripts/bench-evidence.sh`, `scripts/efi-scenario-up.sh`, `scripts/p1-setup-scenario.sh`, `results/boxd/incident/`, `evidence/p0/logs/p0-twin-a-run.log` |
 | E15 | Demo video ≤ 3:00 of a real run | ≤ 180 s | script ready; recording `TODO(evidence)` | `docs/demo-script.md` |
 | E16 | Negative/control tests on boxd | ≥ 4 | **22/22 PASS** on twin-a (N=1) + twin-b EFI controls; 100/100 fork isolation checks in E1 | `results/boxd/controls.log`, `results/boxd/capture_fork.csv` |
 | E17 | Environment + steal + disk/pool/RAM measurements | 1 run | **DONE** (twin-a: 16 vCPU / 32 GiB, steal 0.02% main run / 0.01% failure case, pool 48 GiB free after cleanup, per-trial pool + mem_avail in `capture_fork.csv` notes; twin-b EFI environment) | `results/boxd/environment.txt`, `results/boxd/hour0.log`, `results/boxd/capture_fork.csv` |
@@ -62,9 +69,9 @@ the CSVs; statistics over the `trial_id` prefix `ep-` rows; p95 = nearest-rank
 | Analysis wall time (s) / peak RSS (MiB) | 20 | 70.6 / 2061.9 | 84.6 / 2061.9 | 85.4 / 2061.9 | same | Vol3 2.28.2 (OCI LA57 via `vol5.py`) + YARA 4.5.0; analyst host = twin-a (not an isolated analyst machine) | **DONE (N=20)** |
 | Ground-truth match | 20 | — | — | — | same | **15/20** full match; banner 20/20, pslist 20/20, bash 20/20, malfind 20/20 (empty expected), YARA 20/20; `linux.sockstat` 15/20 (timing-sensitive, see note) | **DONE (N=20, 15/20)** |
 | Failure injection (E10) | 1 | — | — | — | twin-a, steal 0.01% (failure case) | SIGKILL fork VMM mid-AVML → acquire rc=1, no dump copied; original running/HTTP 200, point intact; recovery fork 7,166 ms, retry acquire 50,243 ms, retry hash + marker OK, data loss none | **DONE (1 fault + recovery)** |
-| Replay differential (R1 blocked / R2 answered / R1b same-network reached) | ≥20 | — | — | — | — | twin-b P1 rows in `results/boxd/replay.csv` (commit `d1ec442`); not re-verified here | see P1 report |
-| Containment outbound cut verified | ≥20 | — | — | — | — | twin-b P1 rows in `results/boxd/containment.csv` (commit `d1ec442`); not re-verified here | see P1 report |
-| Remediation probe differential | ≥20 | — | — | — | — | twin-b P1 rows in `results/boxd/remediation.csv` (commit `d1ec442`); not re-verified here | see P1 report |
+| Replay differential (R1 blocked / R2 answered / R1b same-network reached) | 20 | — | — | — | twin-b EFI (16 vCPU / 32 GiB, fra), controlled scenario | 20/20 differential: R1 3 attempts/run 0 answered (60 total); R2 123 attempts / 129 ACK lines; R1b 122 attempts / 126 ACK lines; `conntrack -F` every run; capture call 6–13 ms, point ready 22–83 ms, fork create 114–258 ms | **DONE (N=20)** |
+| Containment outbound cut verified | 20 | — | — | — | same | 20/20: flip 6–10 ms, curl `blocked_timeout`, DNS `nxdomain` (cache flush), original HTTP 200 + running, same-network peer reachable both ways 20/20, C2 kept ACKing beacon 4–5 hits/6 s during containment; restored 20/20 | **DONE (N=20)** |
+| Remediation probe differential | 20 | — | — | — | same | 20/20 differential (`beacon_absent_app_200` vs `beacon_present_app_200`), 20/20 original untouched, 20/20 rollback; YARA recorded as measured (P1: in-memory 1 rule hit / 4 offsets, after reboot 16,061 ms → 0 hits; incident: in-memory 0, after warm reboot 1 rule hit / 1–2 offsets) | **DONE (N=20)** |
 | Ledger tamper cases detected at exact entry | 21 | — | — | — | Apple M1 Pro (local) | 21/21 | **DONE** |
 | Local ledger append (ms/entry) | 1000 | 0.028 | 0.034 | 0.146 | Apple M1 Pro, local | local microbench only, not Tier-1 | **DONE (local)** |
 | Local ledger verify (ms/entry) | 1000 | 0.044 | — | — | Apple M1 Pro, local | 44.134 ms total for 1000 entries | **DONE (local)** |
@@ -122,6 +129,23 @@ These are N=1 observations (legacy rows in the CSVs with `trial_id` `p0-home324`
 | Ledger + offline verify | 7 entries; VERIFIED; root `f2a67a71…`; tamper refused at line 4 seq 3; tail truncation refused | `evidence/p0/ledger.jsonl`, `evidence/p0/verify-*.json` |
 | Negative/control checks | 22/22 PASS | `results/boxd/controls.log` |
 
+### Measured P1 runs on twin-b (N=20 each, 2026-12-29/30, EFI Debian 13 victim, controlled scenario)
+
+Host `twin-b` (boxd 16 vCPU / 32 GiB, fra, id `863009f0-f8d4-4f45-ba05-19f266905900`), stock virtax
+0.1.26, EFI Debian 13 victim (`6.12.122+deb13-cloud-amd64`, `no5lvl`), mock C2 `p1-c2` `10.64.0.2:4444`,
+network `p1-open`, analyst on the twin-b host. Scenario values: `results/boxd/p1-scenario.json`
+(folded into `scenario/ground_truth.json` → `profiles.dvwa-beacon`).
+
+| Stage | Result | Evidence |
+|---|---|---|
+| Branching replay (N=20) | **20/20 differential**; R1 fresh isolated net `eth0=none`: 3 attempts/run (60 total), 0 answered; R2 `p1-open` `eth0=all`: 6–7 attempts (123 total), 129 ACK lines; R1b `p1-open` `eth0=none`: 6–7 attempts (122 total), 126 ACK lines; `conntrack_method=flush` (`sudo conntrack -F`, table emptied, exit 1 quirk); capture call 6–13 ms, point ready 22–83 ms, fork create 114–258 ms; 20/20 runs left 2 base machines | `results/boxd/replay.csv` |
+| Containment (N=20) | **20/20 pass**; egress `all → none` via API (flip 6–10 ms), curl `blocked_timeout` 20/20, DNS `nxdomain` 20/20 (after `resolvectl flush-caches`), original HTTP 200 20/20 and running 20/20, same-network peer reachable both directions 20/20, same-network C2 kept ACKing beacon 4–5 hits/6 s while contained; restored 20/20 | `results/boxd/containment.csv` |
+| Remediation proof (N=20) | **20/20 differential** (`beacon_absent_app_200` patched vs `beacon_present_app_200` unpatched), **20/20 original untouched**, **20/20 rollback**; patch sha `f3a29741…`; YARA recorded as measured: patched in-memory proof dump 1 rule hit / 4 offsets (freed pages), pslist beacon 0; after reboot (16,061 ms) 0 hits, pslist beacon 0, apache2 6, mariadbd 1, app 200; incident runs: in-memory 0 hits, after warm reboot 1 rule hit / 1–2 offsets (not a pass gate) | `results/boxd/remediation.csv`, `results/boxd/p1-proof-summary.txt`, `results/boxd/p1-rbproof-summary.txt` |
+| EFI acquisition + analysis (`acq1`/`acq2`/`acq3`) | `acq1` dump 2,109,784,032 B `sha256 6566be68…`, AVML 47.017 s, copy-out 8.878 s (226.6 MiB/s), hash match; Vol3 2.28.2 + ISF `a4c9265a…`: banner match, pslist beacon 13859 + apache2 ×6 + mariadbd, psaux cmdline, bash 4/4 GT lines, malfind 0 (expected), envars marker, YARA 1 rule hit (881 marker + 876 proto occurrences), provenance victim marker 15 / C2 marker 0 — ground truth true; `linux.sockstat` 0 TCP rows in `acq1`/`acq2` (transient connect socket); `acq3` with beacon `SIGSTOP`-frozen mid-`SYN_SENT`: row `beacon 13859 fd 3 TCP 10.64.0.5:49076 → 10.64.0.2:4444 SYN_SENT`, dump `7f03e415…`, AVML 51.788 s, hash match | `results/boxd/p1-analysis-summary.txt`, `results/boxd/p1-acq3-summary.txt`, `results/boxd/p1-scenario.json` |
+| Ledger | case `p1-home128`, 10 entries; offline verify anchored rc=0; reference verifier rc=0; tamper at seq 7 `payload_hash_mismatch`; 9/10 truncation `tail_truncation` | `results/boxd/p1-ledger.jsonl`, `results/boxd/p1-checkpoint.json`, `results/boxd/p1-pubkey.txt` |
+| Cleanup | twin-b vx machines/points/disks/networks = 2 base machines / 0 / 6 / 1 after re-creating the scenario; pool 48 GiB free | `results/boxd/p1-cleanup.txt`, `results/boxd/p1-final-state.txt` |
+| One-command `twin incident` (N=2) | **2/2 PASS** on twin-b EFI (2026-12-30): `inc-2` 6m28s (`--replay-runs 1`): capture pause 5 ms, point ready 2,319 ms, fork 207 ms + guest ready 1,542 ms, dump 2,143,338,528 B `sha256 4f311005…` (hash match, AVML 48,441 ms, copy-out 10,729 ms, marker 5/0), analysis GT true (wall 71,711 ms, YARA 1 rule / 4,819 strings), replay 1/1 (R1 3/0, R2 5/8, R1b 5/7), contain flip 12 ms (curl `blocked_timeout`, DNS `nxdomain`, HTTP 200, peer reachable, running, restored), remediate differential `beacon_absent_app_200` vs `beacon_present_app_200`, original untouched, rollback, YARA pre-fix 1 / in-memory 1 / after reboot 1 rule hit (pslist beacon 0), 8-entry ledger verified, tamper line 2 + truncation detected. `inc-3` 4m36s (`--replay-runs 2 --no-reboot-proof`): capture pause 5 ms / ready 90 ms, fork 263 ms, dump `sha256 6e4e93a9…` (AVML 46,640 ms, marker 7/0), analysis GT true, replay 2/2 (R1 5/0, R2 10/16, R1b 12/14), contain flip 5 ms, remediate differential, 8-entry ledger verified, tamper + truncation detected. Each run cleaned back to 2 base machines / 0 points / 1 network / 6 disks | `results/boxd/incident/inc-2/`, `results/boxd/incident/inc-3/` |
+
 ## 3. Artifact schemas (`results/boxd/`)
 
 All CSVs are committed raw with a header row. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`). No tokens,
@@ -171,7 +195,9 @@ plugin row counts and `yara_rule_hits`; the analyst host is recorded (`twin-a`).
 `run,point_id,r1_twin_id,r1_network,r1_egress,r1_attempts,r1_answered,r2_twin_id,r2_network,r2_egress,r2_attempts,r2_answered,r1b_twin_id,r1b_egress,r1b_attempts,r1b_answered,conntrack_method,differential_ok,notes`
 
 `conntrack_method` ∈ `flush`, `wait_2min`. `differential_ok` = R1 answered 0, R2 answered ≥ 1,
-R1b answered ≥ 1 (same-network probe).
+R1b answered ≥ 1 (same-network probe). `notes` carries `cap_ms`, `ready_ms`, `fork_ms`, `window_ms`,
+`sent_delta`, `orig_http`, `c2_ips` per run; the twin-b rows used `flush` (`sudo conntrack -F`,
+table emptied; conntrack-tools 1.4.8 prints `invalid parameters` after emptying on kernel 6.18).
 
 ### `containment.csv` (E5, N ≥ 20)
 

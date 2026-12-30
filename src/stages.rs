@@ -10,12 +10,14 @@
 //! (timings, hashes, ids, outputs); nothing is estimated.
 
 use crate::crypto::{KeyPair, sha256_hex};
+use crate::guest::{Guest, GuestOptions, sh_quote};
 use crate::ledger::{Entry, append_entry};
 use crate::marker::{
     count_occurrences_file, generate_token, provenance_ok, sha256_file, validate_token,
 };
 use crate::state::{
-    AcquisitionRecord, ForkRecord, MarkerRecord, PointRecord, State, resolve_state_path,
+    AcquisitionRecord, AnalysisRecord, ForkRecord, MarkerRecord, PointRecord, State,
+    resolve_state_path,
 };
 use crate::time::now_rfc3339;
 use crate::vx::{Vx, parse_kv_lines};
@@ -185,7 +187,7 @@ struct PlantInfo {
     readback_ok: bool,
 }
 
-fn plant_marker(vx: &Vx, machine: &str, token: &str) -> Result<PlantInfo, String> {
+fn plant_marker(guest: &Guest, token: &str) -> Result<PlantInfo, String> {
     let script = format!(
         r#"set -e
 TOKEN='{token}'
@@ -193,16 +195,17 @@ DIR=/dev/shm
 [ -d "$DIR" ] || DIR=/run
 FILE="$DIR/twin-provenance-$TOKEN"
 printf '%s\n' "$TOKEN" > "$FILE"
-nohup bash -c 'exec -a "$1" sleep 100000000' _ "$TOKEN" >/dev/null 2>&1 &
+nohup bash -c 'TWINPROV_TOKEN="$1" exec -a "$1" sleep 100000000' _ "$TOKEN" >/dev/null 2>&1 &
 PID=$!
 sleep 0.3
 echo "PID=$PID"
 echo "FILE=$FILE"
 echo "FILE_CONTENT=$(cat "$FILE")"
 echo "CMDLINE=$(tr '\0' ' ' < /proc/$PID/cmdline 2>/dev/null)"
+echo "ENVIRON=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep '^TWINPROV_TOKEN=' | head -1)"
 "#
     );
-    let r = vx.exec(machine, &["bash", "-c", &script])?;
+    let r = guest.exec(&script)?;
     if r.status != 0 {
         return Err(format!(
             "marker plant exec failed (exit {}): {}",
@@ -218,7 +221,11 @@ echo "CMDLINE=$(tr '\0' ' ' < /proc/$PID/cmdline 2>/dev/null)"
     let file = kv.get("FILE").cloned().unwrap_or_default();
     let content = kv.get("FILE_CONTENT").cloned().unwrap_or_default();
     let cmdline = kv.get("CMDLINE").cloned().unwrap_or_default();
-    let readback_ok = content.trim() == token && cmdline.contains(token);
+    let env_ok = kv
+        .get("ENVIRON")
+        .map(|e| e.contains(token))
+        .unwrap_or(false);
+    let readback_ok = content.trim() == token && (cmdline.contains(token) || env_ok);
     Ok(PlantInfo {
         pid,
         file,
@@ -335,6 +342,7 @@ pub struct CaptureOptions {
     pub state: Option<PathBuf>,
     pub vx_bin: Option<String>,
     pub skip_held_guard: bool,
+    pub guest: GuestOptions,
 }
 
 pub fn capture(opts: &CaptureOptions, seal: &Seal) -> Result<StageResult, StageFailure> {
@@ -403,7 +411,13 @@ pub fn capture(opts: &CaptureOptions, seal: &Seal) -> Result<StageResult, StageF
         }
         None => generate_token(),
     };
-    let plant = plant_marker(&vx, &machine_id, &token)
+    let guest = Guest::connect(&vx, &machine_id, &machine, &opts.guest).map_err(|e| {
+        fail(
+            EXIT_GUARD,
+            format!("guard: guest control channel failed: {e}"),
+        )
+    })?;
+    let plant = plant_marker(&guest, &token)
         .map_err(|e| fail(EXIT_GUARD, format!("guard: marker plant failed: {e}")))?;
     if !plant.readback_ok {
         return Err(fail(
@@ -517,6 +531,7 @@ pub fn capture(opts: &CaptureOptions, seal: &Seal) -> Result<StageResult, StageF
         "marker_pid": plant.pid,
         "marker_file": plant.file,
         "marker_readback_ok": plant.readback_ok,
+        "guest_transport": guest.transport.as_str(),
         "guard": {
             "one_marked_machine_per_worker": true,
             "running_machines": running.len() as u64,
@@ -571,6 +586,7 @@ pub struct ForkOptions {
     pub check_peer: Vec<String>,
     pub state: Option<PathBuf>,
     pub vx_bin: Option<String>,
+    pub guest: GuestOptions,
 }
 
 fn ensure_network(vx: &Vx, network: &str, reuse: bool) -> Result<(String, String, bool), String> {
@@ -655,18 +671,38 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         .json(&["point", "get", &opts.point, "--json"])
         .map_err(vx_fail)?;
     let of_machine = opt_str(&point_json, "of");
+    let point_disks: Vec<(String, String)> = point_json
+        .get("disks")
+        .and_then(|d| d.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|d| {
+                    let name = d.get("name").and_then(|n| n.as_str())?.to_string();
+                    let disk = d.get("disk").and_then(|x| x.as_str())?.to_string();
+                    Some((name, disk))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    if point_disks.is_empty() {
+        return Err(fail(
+            EXIT_USAGE,
+            format!("point {} has no disks", opts.point),
+        ));
+    }
+    let boot_name = point_disks
+        .iter()
+        .find(|(n, _)| n == "boot")
+        .map(|(n, _)| n.clone())
+        .unwrap_or_else(|| point_disks[0].0.clone());
     let boot_disk = opts
         .boot_disk
         .clone()
         .or_else(|| {
-            let arr = point_json.get("disks").and_then(|d| d.as_array())?;
-            let pick = arr
+            point_disks
                 .iter()
-                .find(|d| d.get("name").and_then(|n| n.as_str()) == Some("boot"))
-                .or_else(|| arr.first())?;
-            pick.get("disk")
-                .and_then(|d| d.as_str())
-                .map(str::to_string)
+                .find(|(n, _)| *n == boot_name)
+                .map(|(_, d)| d.clone())
         })
         .ok_or_else(|| {
             fail(
@@ -684,37 +720,59 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
     let watcher = vx.watch_events().ok();
 
     let t_copy = Instant::now();
-    let copy_name = format!("{}-boot", opts.name);
-    let (copy_json, _) = vx
-        .json(&["disk", "copy", &boot_disk, "--name", &copy_name, "--json"])
-        .map_err(vx_fail)?;
-    let copy_id = copy_json
-        .get("id")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| vx_fail("disk copy JSON has no id"))?
-        .to_string();
-    vx.run_ok(&["disk", "wait", &copy_id]).map_err(vx_fail)?;
+    let mut disk_copy_ids: Map<String, Value> = Map::new();
+    let mut boot_copy_id = String::new();
+    let mut block_args: Vec<String> = Vec::new();
+    for (disk_name, point_disk) in &point_disks {
+        let source = if *disk_name == boot_name {
+            &boot_disk
+        } else {
+            point_disk
+        };
+        let copy_name = format!("{}-{}", opts.name, disk_name);
+        let (copy_json, _) = vx
+            .json(&["disk", "copy", source, "--name", &copy_name, "--json"])
+            .map_err(vx_fail)?;
+        let copy_id = copy_json
+            .get("id")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| vx_fail("disk copy JSON has no id"))?
+            .to_string();
+        vx.run_ok(&["disk", "wait", &copy_id]).map_err(vx_fail)?;
+        disk_copy_ids.insert(disk_name.clone(), Value::from(copy_id.clone()));
+        if *disk_name == boot_name {
+            boot_copy_id = copy_id;
+        } else {
+            block_args.push(format!("{disk_name}={copy_id}"));
+        }
+    }
     let disk_copy_ms = t_copy.elapsed().as_millis() as u64;
 
     let t_fork = Instant::now();
     let net_arg = format!("eth0={network_id}");
-    let (fork_json, _) = vx
-        .json(&[
-            "machine",
-            "create",
-            &copy_id,
-            "--point",
-            &opts.point,
-            "--name",
-            &opts.name,
-            "--net",
-            &net_arg,
-            "--egress",
-            &opts.egress,
-            "--wait",
-            "--json",
-        ])
-        .map_err(vx_fail)?;
+    let mut create_args: Vec<String> = vec![
+        "machine".to_string(),
+        "create".to_string(),
+        boot_copy_id.clone(),
+        "--point".to_string(),
+        opts.point.clone(),
+        "--name".to_string(),
+        opts.name.clone(),
+    ];
+    for b in &block_args {
+        create_args.push("--block".to_string());
+        create_args.push(b.clone());
+    }
+    create_args.extend([
+        "--net".to_string(),
+        net_arg,
+        "--egress".to_string(),
+        opts.egress.clone(),
+        "--wait".to_string(),
+        "--json".to_string(),
+    ]);
+    let create_refs: Vec<&str> = create_args.iter().map(String::as_str).collect();
+    let (fork_json, _) = vx.json(&create_refs).map_err(vx_fail)?;
     let start_latency_ms = t_fork.elapsed().as_millis() as u64;
     let twin_id = fork_json
         .get("id")
@@ -749,12 +807,14 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         )));
     }
 
+    let guest = Guest::connect(&vx, &twin_id, &mg, &opts.guest).map_err(vx_fail)?;
+    let guest_ready_ms = guest.wait_ready(Duration::from_secs(45)).map_err(vx_fail)?;
     let script = build_isolation_script(
         opts.probe_port,
         opts.probe_path.as_deref(),
         &opts.check_peer,
     )?;
-    let iso_out = vx.exec_bash(&twin_id, &script).map_err(vx_fail)?;
+    let iso_out = guest.exec_ok(&script).map_err(vx_fail)?;
     let mut isolation = Map::new();
     for (k, v) in parse_kv_lines(&iso_out) {
         isolation.insert(k, Value::from(v));
@@ -768,7 +828,8 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
     let payload = json!({
         "twin_id": twin_id,
         "point_id": opts.point,
-        "disk_copy_id": copy_id,
+        "disk_copy_id": boot_copy_id,
+        "disk_copy_ids": disk_copy_ids,
         "network_id": network_id,
         "network_name": network_name,
         "network_created": network_created,
@@ -782,6 +843,8 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         "worker": worker,
         "control_plane_eth0_egress": egress_all,
         "allow_non_none": opts.allow_non_none,
+        "guest_transport": guest.transport.as_str(),
+        "guest_ready_ms": guest_ready_ms,
     });
 
     let entry = seal.append("fork.created", &payload)?;
@@ -828,6 +891,7 @@ pub struct AcquireOptions {
     pub in_fork_path: String,
     pub state: Option<PathBuf>,
     pub vx_bin: Option<String>,
+    pub guest: GuestOptions,
 }
 
 fn resolve_avml(arg: Option<&Path>) -> Result<PathBuf, String> {
@@ -913,23 +977,23 @@ pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageF
         )));
     }
 
+    let guest = Guest::connect(&vx, &opts.fork, &machine, &opts.guest).map_err(vx_fail)?;
+    let guest_ready_ms = guest.wait_ready(Duration::from_secs(45)).map_err(vx_fail)?;
+
     // Upload AVML into the fork and verify the in-fork binary hash.
     let t_up = Instant::now();
-    vx.fs_write(&opts.fork, "/tmp/avml", &avml_path, "755")
+    guest
+        .put_file(&avml_path, "/tmp/avml", "755")
         .map_err(vx_fail)?;
     let upload_ms = t_up.elapsed().as_millis() as u64;
-    let avml_hash_out = vx
-        .exec_bash(&opts.fork, "sha256sum /tmp/avml")
-        .map_err(vx_fail)?;
+    let avml_hash_out = guest.exec_ok("sha256sum /tmp/avml").map_err(vx_fail)?;
     let avml_hash_in_fork = avml_hash_out.split_whitespace().next().unwrap_or("");
     if avml_hash_in_fork != tool_sha256 {
         return Err(vx_fail(format!(
             "in-fork avml hash {avml_hash_in_fork} does not match host hash {tool_sha256}"
         )));
     }
-    let version_out = vx
-        .exec(&opts.fork, &["/tmp/avml", "--version"])
-        .map_err(vx_fail)?;
+    let version_out = guest.exec("/tmp/avml --version 2>&1").map_err(vx_fail)?;
     if version_out.status != 0 {
         return Err(vx_fail(format!(
             "avml --version failed in fork: {}",
@@ -944,17 +1008,17 @@ pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageF
         .to_string();
 
     let in_path = opts.in_fork_path.clone();
-    let clean = format!("rm -f {in_path}");
-    vx.exec_bash(&opts.fork, &clean).map_err(vx_fail)?;
+    let clean = format!("rm -f {}", sh_quote(&in_path));
+    guest.exec_ok(&clean).map_err(vx_fail)?;
 
     // Run AVML inside the fork (keep the exec open until it exits).
     let started_at = now_rfc3339();
     let t_avml = Instant::now();
-    let avml = vx
-        .exec(
-            &opts.fork,
-            &["/tmp/avml", "acquire", "--source", "/proc/kcore", &in_path],
-        )
+    let avml = guest
+        .exec(&format!(
+            "/tmp/avml acquire --source /proc/kcore {}",
+            sh_quote(&in_path)
+        ))
         .map_err(vx_fail)?;
     let wall_ms = t_avml.elapsed().as_millis() as u64;
     let ended_at = now_rfc3339();
@@ -976,7 +1040,7 @@ echo "PROC_VERSION=$(cat /proc/version)"
 echo "LA57_LINES=$(grep -c la57 /proc/cpuinfo || true)"
 "#
     );
-    let stats_out = vx.exec_bash(&opts.fork, &stats_script).map_err(vx_fail)?;
+    let stats_out = guest.exec_ok(&stats_script).map_err(vx_fail)?;
     let stats = parse_kv_lines(&stats_out);
     let sha256_in_fork = stats
         .get("HASH")
@@ -1000,8 +1064,7 @@ echo "LA57_LINES=$(grep -c la57 /proc/cpuinfo || true)"
         let _ = fs::remove_file(&dump_path);
     }
     let t_copy = Instant::now();
-    vx.fs_read(&opts.fork, &in_path, &dump_path)
-        .map_err(vx_fail)?;
+    guest.get_file(&in_path, &dump_path).map_err(vx_fail)?;
     let copyout_ms = t_copy.elapsed().as_millis() as u64;
     #[cfg(unix)]
     {
@@ -1065,6 +1128,8 @@ echo "LA57_LINES=$(grep -c la57 /proc/cpuinfo || true)"
         "in_fork_path": in_path,
         "dump_path": dump_path.to_string_lossy(),
         "worker": opt_str(&machine, "on"),
+        "guest_transport": guest.transport.as_str(),
+        "guest_ready_ms": guest_ready_ms,
     });
 
     let refused = !hash_match || !marker_ok;
@@ -1226,6 +1291,7 @@ pub struct AnalyzeOptions {
     pub expect_yara_string: Vec<String>,
     pub min_pslist_rows: Option<u64>,
     pub analyst_machine_id: Option<String>,
+    pub state: Option<PathBuf>,
 }
 
 fn hash_isf(isf: &Path) -> Result<(String, String), String> {
@@ -1704,7 +1770,7 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
 
     let payload = json!({
         "analyst_machine_id": analyst_machine_id,
-        "analyst_location": "boxd-host (twin-a); P1 may move analysis into an isolated 6 GiB OCI analyst machine",
+        "analyst_location": format!("boxd-host ({analyst_machine_id}); analysis ran on the host, not an isolated analyst OCI machine"),
         "volatility_version": if volatility_version.is_empty() { "unknown".to_string() } else { volatility_version },
         "isf_sha256": isf_sha256,
         "isf_file": isf_file,
@@ -1745,6 +1811,41 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
             serde_json::to_string_pretty(&summary).unwrap_or_default()
         ),
     );
+
+    if let Some(state_path) = &opts.state {
+        let mut state = State::load(state_path).map_err(io_fail)?;
+        state.analyses.insert(
+            dump_sha256.clone(),
+            AnalysisRecord {
+                dump_sha256: dump_sha256.clone(),
+                dump_size_bytes: dump_size,
+                path: path.clone(),
+                volatility_version: summary["volatility_version"]
+                    .as_str()
+                    .unwrap_or("unknown")
+                    .to_string(),
+                isf_sha256: isf_sha256.clone(),
+                rules_sha256: rules_sha256.clone(),
+                pslist_rows,
+                bash_rows,
+                sockstat_rows,
+                malfind_rows,
+                yara_rule_hits,
+                yara_string_hits,
+                yara_rules_matched: yara_rules_matched.clone(),
+                ground_truth_match,
+                ground_truth_evaluated: evaluated,
+                banner_match,
+                wall_ms,
+                peak_rss_kb,
+                analyst_machine_id: analyst_machine_id.clone(),
+                summary_path: opts.out.join("summary.json").to_string_lossy().into_owned(),
+                analyzed_at: now_rfc3339(),
+            },
+        );
+        state.last_analysis = Some(dump_sha256.clone());
+        state.save(state_path).map_err(io_fail)?;
+    }
 
     let ok = all_rc_zero && pslist_rows_ok && banner_match && (!evaluated || ground_truth_match);
     Ok(StageResult {

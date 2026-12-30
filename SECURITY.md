@@ -2,10 +2,12 @@
 
 ## Status and scope
 
-This repository is a P0 implementation (2026-12-30): the evidence ledger, offline verifier and the
-boxd/virtax stages `capture`, `fork`, `acquire`, `analyze` and `marker-check` are real and completed
-one controlled loop on boxd machine `twin-a` (N=1, 2026-12-29; `results/boxd/`, `evidence/p0/`).
-`replay`, `contain` and `remediate` remain plan-only stubs that do not contact boxd or any cluster.
+This repository is a working implementation (2026-12-30): the evidence ledger, offline verifier and
+all boxd/virtax stages `capture`, `fork`, `acquire`, `analyze`, `marker-check`, `replay`, `contain`
+and `remediate` are real, plus the one-command `twin incident` loop. One controlled loop ran on
+boxd machine `twin-a` (N=1, 2026-12-29; `results/boxd/`, `evidence/p0/`); N=20 replay, containment
+and remediation runs plus one-command incident runs ran on `twin-b` (EFI Debian 13 victim,
+2026-12-29/30; `results/boxd/replay.csv`, `containment.csv`, `remediation.csv`, `results/boxd/incident/`).
 
 ## Reporting a vulnerability
 
@@ -75,10 +77,12 @@ Not protected (documented limits):
 
 ## Container / command hygiene
 
-- The P0 stages (`capture`, `fork`, `acquire`, `analyze`, `marker-check`) execute explicit `vx`
-  commands against the configured cluster; `replay`, `contain` and `remediate` still print plans and
-  exit 4. Secrets (API key, tokens, case signing key) are never written into ledger entries, stage
-  JSON, evidence CSVs or logs; the case key stays 0600 on the boxd host and is never committed.
+- All stages (`capture`, `fork`, `acquire`, `analyze`, `marker-check`, `replay`, `contain`,
+  `remediate`, `incident`) execute explicit `vx` commands against the configured cluster; for EFI
+  machines the Guest transport uses host→guest SSH with the operator's key (`~/.ssh/twin_efi` by
+  default) and `sudo bash -s` inside the disposable guest. Secrets (API key, tokens, case signing
+  key) are never written into ledger entries, stage JSON, evidence CSVs or logs; the case key stays
+  0600 on the boxd host (in the case dir, never copied into `results/`) and is never committed.
 - `twin fork` refuses any egress rule other than `eth0=none` unless `--allow-non-none` is passed
   (negative-control twins only). Do not remove that guard.
 - `twin ledger append` re-verifies the whole chain before appending and refuses to extend a ledger

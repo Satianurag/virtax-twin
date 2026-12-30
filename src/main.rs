@@ -1,6 +1,6 @@
-//! `twin` CLI: real for keys, ledger, checkpoint, proof, verify, bench and the
-//! P0 stages capture, fork, acquire, analyze (+ provenance marker check);
-//! explicit plans (stubs) for the P1 stages replay, contain, remediate.
+//! `twin` CLI: real for keys, ledger, checkpoint, proof, verify, bench, the P0
+//! stages capture, fork, acquire, analyze (+ provenance marker check), the P1
+//! stages replay, contain, remediate, and the one-command `twin incident` run.
 
 use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
@@ -9,29 +9,30 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 use virtax_twin::crypto::{KeyPair, PublicKey};
+use virtax_twin::guest::GuestOptions;
+use virtax_twin::incident::{self, IncidentOptions};
 use virtax_twin::ledger::{
     ZERO_HASH, append_entry, entry_line, init_ledger, make_checkpoint, make_entry, parse_entries,
     write_checkpoint,
 };
 use virtax_twin::merkle::{inclusion_proof, merkle_root, verify_inclusion};
+use virtax_twin::p1::{self, ContainOptions, RemediateOptions, ReplayOptions, YaraProofOptions};
 use virtax_twin::stages::{
     self, AcquireOptions, AnalyzeOptions, CaptureOptions, ForkOptions, MarkerCheckOptions, Seal,
     StageFailure, StageResult,
 };
-use virtax_twin::stubs;
 use virtax_twin::verify::{VerifyOptions, verify_file, verify_str};
 
 const EXIT_OK: i32 = 0;
 const EXIT_VERIFY_FAILED: i32 = 1;
 const EXIT_USAGE_OR_IO: i32 = 2;
 const EXIT_UNANCHORED: i32 = 3;
-const EXIT_STUB: i32 = 4;
 
 #[derive(Parser)]
 #[command(
     name = "twin",
     version,
-    about = "Virtax Twin — evidence ledger, offline verifier, and CLI scaffold for live incident-response twins on stock virtax"
+    about = "Virtax Twin — live incident-response twins on stock virtax: capture, fork, acquire, analyze, replay, contain, remediate, ledger and offline verifier"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -59,12 +60,14 @@ enum Commands {
     Analyze(AnalyzeArgs),
     /// Check a dump for the target machine's provenance marker and no other machine's
     MarkerCheck(MarkerCheckArgs),
-    /// [STUB] Branching replay: isolated twin vs mock-C2-answering control twin
+    /// Branching replay: fork R1/R2/R1b from a point and record the behavioural differential
     Replay(ReplayArgs),
-    /// [STUB] Contain the original machine's outbound internet egress
+    /// Contain the original machine's outbound internet egress (outbound-only, not lateral isolation)
     Contain(ContainArgs),
-    /// [STUB] Prove a remediation in a twin; original untouched
+    /// Prove a remediation in a twin (patch, proof fork, rollback fork, original untouched)
     Remediate(RemediateArgs),
+    /// One-command end-to-end incident run: capture → fork → acquire → analyze → replay → contain → remediate → verify
+    Incident(IncidentArgs),
 }
 
 #[derive(Args)]
@@ -228,6 +231,15 @@ struct CaptureArgs {
     /// Skip the /var/lib/virtax/worker/held.json (#2966) guard (not recommended)
     #[arg(long)]
     skip_held_guard: bool,
+    /// Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    /// SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    /// SSH user for EFI guest control (default twin)
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
     #[arg(long)]
     json: bool,
 }
@@ -274,6 +286,15 @@ struct ForkArgs {
     state: Option<PathBuf>,
     #[arg(long)]
     vx: Option<String>,
+    /// Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    /// SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    /// SSH user for EFI guest control (default twin)
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
     #[arg(long)]
     json: bool,
 }
@@ -293,7 +314,7 @@ struct AcquireArgs {
     #[arg(long)]
     avml: Option<PathBuf>,
     /// Dump path inside the fork (root disk, not /tmp tmpfs)
-    #[arg(long, default_value = "/mem-twin.lime")]
+    #[arg(long, default_value = "/var/tmp/mem-twin.lime")]
     in_fork_path: String,
     #[arg(long)]
     ledger: Option<PathBuf>,
@@ -305,6 +326,15 @@ struct AcquireArgs {
     state: Option<PathBuf>,
     #[arg(long)]
     vx: Option<String>,
+    /// Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    /// SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    /// SSH user for EFI guest control (default twin)
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
     #[arg(long)]
     json: bool,
 }
@@ -374,6 +404,9 @@ struct AnalyzeArgs {
     key: Option<PathBuf>,
     #[arg(long, default_value = "twin-cli")]
     actor: String,
+    /// Stage state file (records the analysis summary for replay's static evidence)
+    #[arg(long)]
+    state: Option<PathBuf>,
     #[arg(long)]
     json: bool,
 }
@@ -398,36 +431,245 @@ struct MarkerCheckArgs {
 
 #[derive(Args)]
 struct ReplayArgs {
+    /// Point id to fork the three branches from
     #[arg(long)]
     point: String,
-    #[arg(long, default_value = "twin-isolated")]
-    isolated_network: String,
-    #[arg(long, default_value = "replay-open")]
-    control_network: String,
-    #[arg(long, default_value_t = 20)]
+    /// Runs (each run forks R1, R2, R1b from the same point)
+    #[arg(long, default_value_t = 1)]
     runs: u32,
+    /// Prefix for the fresh isolated network created per run
+    #[arg(long, default_value = "twin-iso")]
+    isolated_prefix: String,
+    /// Existing network containing the mock C2 (R2 and R1b fork onto it)
+    #[arg(long)]
+    control_network: String,
+    /// Egress rule for the R2 negative-control branch
+    #[arg(long, default_value = "eth0=all")]
+    control_egress: String,
+    /// Required opt-in for the R2 negative-control branch
+    #[arg(long)]
+    allow_non_none: bool,
+    /// Seconds to sample attempts in each branch
+    #[arg(long, default_value_t = 10)]
+    window_seconds: u64,
+    /// Mock C2 machine id or name (its log gives ACK counts per fork IP)
+    #[arg(long)]
+    c2_machine: String,
+    #[arg(long, default_value_t = 4444)]
+    c2_port: u16,
+    #[arg(long, default_value = "/var/log/mock_c2.jsonl")]
+    c2_log: String,
+    #[arg(long, default_value = "/var/log/twin-beacon.log")]
+    beacon_log: String,
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    #[arg(long)]
+    state: Option<PathBuf>,
+    #[arg(long)]
+    vx: Option<String>,
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 struct ContainArgs {
+    /// Original machine id or name to contain
     #[arg(long)]
     machine: String,
     #[arg(long, default_value = "eth0")]
     net: String,
+    /// External URL probed before/after containment (must be reachable before)
+    #[arg(long, default_value = "http://1.1.1.1/")]
+    external_url: String,
+    /// External DNS name probed (flush-caches + getent hosts)
+    #[arg(long, default_value = "example.com")]
+    dns_name: String,
+    /// Local service health URL inside the machine (must stay 200)
+    #[arg(long, default_value = "http://127.0.0.1:8080/login.php")]
+    local_health_url: String,
+    /// Process expected to stay alive in the original (e.g. beacon)
+    #[arg(long)]
+    beacon_process: Option<String>,
+    /// Same-network peer machine (mock C2) for the explicit not-lateral-isolation check
+    #[arg(long)]
+    c2_machine: Option<String>,
+    #[arg(long, default_value_t = 4444)]
+    c2_port: u16,
+    #[arg(long, default_value = "/var/log/mock_c2.jsonl")]
+    c2_log: String,
+    /// Health URL the peer curls on the original (e.g. http://<victim-ip>:8080/login.php)
+    #[arg(long)]
+    peer_health_url: Option<String>,
+    /// Restore egress all after verification and verify recovery
+    #[arg(long)]
+    restore: bool,
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    #[arg(long)]
+    state: Option<PathBuf>,
+    #[arg(long)]
+    vx: Option<String>,
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 struct RemediateArgs {
+    /// Pre-fix point id (e.g. the incident point)
     #[arg(long)]
     point: String,
+    /// Original machine id or name for untouched checks
     #[arg(long)]
-    fork: String,
-    #[arg(long, default_value = "curl -fsS -m 3 http://127.0.0.1:8080/health")]
-    probe: String,
+    machine: Option<String>,
+    /// Patch script file run inside the fix fork (default: beacon removal + drop_caches)
+    #[arg(long)]
+    patch_script: Option<PathBuf>,
+    /// Patch description hashed into patch_diff_sha256
+    #[arg(
+        long,
+        default_value = "remove /opt/beacon/beacon; remove /etc/cron.d/twin-beacon; stop beacon; drop_caches"
+    )]
+    patch_description: String,
+    /// Probe script file run in the proof and unpatched twins (default: beacon/app probe)
+    #[arg(long)]
+    probe_script: Option<PathBuf>,
+    /// Substring expected in the patched probe output (repeatable)
+    #[arg(long = "patched-expect")]
+    patched_expect: Vec<String>,
+    /// Substring expected in the unpatched probe output (repeatable)
+    #[arg(long = "unpatched-expect")]
+    unpatched_expect: Vec<String>,
+    /// Label recorded for a matching patched probe
+    #[arg(long, default_value = "beacon_absent_app_200")]
+    patched_label: String,
+    /// Label recorded for a matching unpatched probe
+    #[arg(long, default_value = "beacon_present_app_200")]
+    unpatched_label: String,
+    #[arg(long, default_value = "beacon")]
+    beacon_process: String,
+    #[arg(long, default_value = "/opt/beacon/beacon")]
+    beacon_path: String,
+    #[arg(long, default_value = "/etc/cron.d/twin-beacon")]
+    cron_path: String,
+    /// Host-side URL for the original's health check (e.g. http://<victim-ip>:8080/login.php)
+    #[arg(long)]
+    original_health_url: Option<String>,
+    /// Mock C2 machine id or name (original still receiving ACKs)
+    #[arg(long)]
+    c2_machine: Option<String>,
+    #[arg(long, default_value_t = 4444)]
+    c2_port: u16,
+    #[arg(long, default_value = "/var/log/mock_c2.jsonl")]
+    c2_log: String,
+    /// Also prove YARA clean after a reboot of the patched proof twin
+    #[arg(long)]
+    yara_proof: bool,
+    #[arg(long)]
+    rules: Option<PathBuf>,
+    #[arg(long)]
+    yara_bin: Option<PathBuf>,
+    #[arg(long)]
+    vol_bin: Option<PathBuf>,
+    #[arg(long)]
+    isf: Option<PathBuf>,
+    #[arg(long)]
+    avml: Option<PathBuf>,
+    #[arg(long, default_value = "evidence/remediation")]
+    dumps_dir: PathBuf,
+    #[arg(long)]
+    keep_dumps: bool,
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+    #[arg(long)]
+    key: Option<PathBuf>,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    #[arg(long)]
+    state: Option<PathBuf>,
+    #[arg(long)]
+    vx: Option<String>,
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct IncidentArgs {
+    /// Scenario profile in scenario/ground_truth.json
+    #[arg(long, default_value = "dvwa-beacon")]
+    scenario: String,
+    /// Scenario file (profiles.<name> drives the whole run)
+    #[arg(long, default_value = "scenario/ground_truth.json")]
+    scenario_file: PathBuf,
+    /// Case directory for ledger, checkpoint, evidence, analysis and summary
+    #[arg(long)]
+    case: PathBuf,
+    /// Replay runs inside the incident (each forks R1/R2/R1b from the incident point)
+    #[arg(long, default_value_t = 1)]
+    replay_runs: u32,
+    /// Replay sample window in seconds (default: scenario value, 10)
+    #[arg(long)]
+    window_seconds: Option<u64>,
+    /// Keep memory dumps in the case directory (default: delete after hashing/analysis)
+    #[arg(long)]
+    keep_dump: bool,
+    /// Skip the YARA-after-reboot proof in remediate
+    #[arg(long)]
+    no_reboot_proof: bool,
+    #[arg(long)]
+    avml: Option<PathBuf>,
+    #[arg(long)]
+    vol_bin: Option<PathBuf>,
+    #[arg(long)]
+    vol_python: Option<PathBuf>,
+    #[arg(long)]
+    vol5: Option<PathBuf>,
+    /// ISF file or directory (default: $HOME/tf5/isf if present, else /opt/isf)
+    #[arg(long)]
+    isf: Option<PathBuf>,
+    /// YARA rules file (default: scenario yara.rule_file)
+    #[arg(long)]
+    rules: Option<PathBuf>,
+    #[arg(long)]
+    yara_bin: Option<PathBuf>,
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    #[arg(long)]
+    ssh_user: Option<String>,
+    #[arg(long)]
+    vx: Option<String>,
+    #[arg(long)]
+    analyst_machine_id: Option<String>,
+    /// Case id (default: <scenario>-<unix seconds>)
+    #[arg(long)]
+    case_name: Option<String>,
     #[arg(long)]
     json: bool,
 }
@@ -450,6 +692,11 @@ fn main() {
                         state: a.state.clone(),
                         vx_bin: a.vx.clone(),
                         skip_held_guard: a.skip_held_guard,
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
                     },
                     &seal,
                 )
@@ -473,6 +720,11 @@ fn main() {
                         check_peer: a.check_peer.clone(),
                         state: a.state.clone(),
                         vx_bin: a.vx.clone(),
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
                     },
                     &seal,
                 )
@@ -491,6 +743,11 @@ fn main() {
                         in_fork_path: a.in_fork_path.clone(),
                         state: a.state.clone(),
                         vx_bin: a.vx.clone(),
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
                     },
                     &seal,
                 )
@@ -521,6 +778,7 @@ fn main() {
                         expect_yara_string: a.expect_yara_string.clone(),
                         min_pslist_rows: a.min_pslist_rows,
                         analyst_machine_id: a.analyst_machine_id.clone(),
+                        state: a.state.clone(),
                     },
                     &seal,
                 )
@@ -538,13 +796,227 @@ fn main() {
             },
             a.json,
         ),
-        Commands::Replay(a) => print_plan(
-            stubs::replay_plan(&a.point, &a.isolated_network, &a.control_network, a.runs),
+        Commands::Replay(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                p1::replay(
+                    &ReplayOptions {
+                        point: a.point.clone(),
+                        runs: a.runs,
+                        isolated_prefix: a.isolated_prefix.clone(),
+                        control_network: a.control_network.clone(),
+                        control_egress: a.control_egress.clone(),
+                        allow_non_none: a.allow_non_none,
+                        window_seconds: a.window_seconds,
+                        c2_machine: a.c2_machine.clone(),
+                        c2_port: a.c2_port,
+                        c2_log: a.c2_log.clone(),
+                        beacon_log: a.beacon_log.clone(),
+                        probe_port: None,
+                        probe_path: None,
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
+                    },
+                    &seal,
+                )
+            },
             a.json,
         ),
-        Commands::Contain(a) => print_plan(stubs::contain_plan(&a.machine, &a.net), a.json),
-        Commands::Remediate(a) => {
-            print_plan(stubs::remediate_plan(&a.point, &a.fork, &a.probe), a.json)
+        Commands::Contain(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                p1::contain(
+                    &ContainOptions {
+                        machine: a.machine.clone(),
+                        net: a.net.clone(),
+                        external_url: a.external_url.clone(),
+                        dns_name: a.dns_name.clone(),
+                        local_health_url: a.local_health_url.clone(),
+                        beacon_process: a.beacon_process.clone(),
+                        c2_machine: a.c2_machine.clone(),
+                        c2_port: a.c2_port,
+                        c2_log: a.c2_log.clone(),
+                        peer_health_url: a.peer_health_url.clone(),
+                        restore: a.restore,
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::Remediate(a) => run_stage(
+            || {
+                let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
+                let default_patch = "timeout 5 systemctl stop twin-beacon-loop.service 2>/dev/null || true\npkill -9 -x beacon 2>/dev/null || true\nsleep 1\nrm -f /opt/beacon/beacon /etc/cron.d/twin-beacon /tmp/beacon /tmp/persistence.sh /var/log/twin-beacon.log\nrmdir /opt/beacon 2>/dev/null || true\nsync\necho 3 > /proc/sys/vm/drop_caches 2>/dev/null || true\n".to_string();
+                let default_probe = "b=$(pgrep -x beacon | head -1); f=no; [ -f /opt/beacon/beacon ] && f=yes; c=no; [ -f /etc/cron.d/twin-beacon ] && c=yes; app=$(curl -s -m 3 -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8080/login.php 2>/dev/null || echo 000); echo \"pid=${b:-none} bin=$f cron=$c app=$app\"".to_string();
+                let patch_script = match &a.patch_script {
+                    Some(p) => fs::read_to_string(p).map_err(|e| StageFailure {
+                        code: EXIT_USAGE_OR_IO,
+                        message: format!("cannot read patch script {}: {e}", p.display()),
+                    })?,
+                    None => default_patch,
+                };
+                let probe_script = match &a.probe_script {
+                    Some(p) => fs::read_to_string(p).map_err(|e| StageFailure {
+                        code: EXIT_USAGE_OR_IO,
+                        message: format!("cannot read probe script {}: {e}", p.display()),
+                    })?,
+                    None => default_probe,
+                };
+                let patched_expect = if a.patched_expect.is_empty() {
+                    vec![
+                        "pid=none".to_string(),
+                        "bin=no".to_string(),
+                        "cron=no".to_string(),
+                        "app=200".to_string(),
+                    ]
+                } else {
+                    a.patched_expect.clone()
+                };
+                let unpatched_expect = if a.unpatched_expect.is_empty() {
+                    vec![
+                        "bin=yes".to_string(),
+                        "cron=yes".to_string(),
+                        "app=200".to_string(),
+                    ]
+                } else {
+                    a.unpatched_expect.clone()
+                };
+                let yara_proof = if a.yara_proof {
+                    let rules = a.rules.clone().ok_or_else(|| StageFailure {
+                        code: EXIT_USAGE_OR_IO,
+                        message: "--yara-proof needs --rules <file>".to_string(),
+                    })?;
+                    Some(YaraProofOptions {
+                        rules,
+                        yara_bin: a.yara_bin.clone(),
+                        vol_bin: a.vol_bin.clone(),
+                        isf: a.isf.clone(),
+                        avml: a.avml.clone(),
+                        dumps_dir: a.dumps_dir.clone(),
+                        keep_dumps: a.keep_dumps,
+                        pre_fix_yara_hits: None,
+                        pre_fix_yara_strings: None,
+                        pre_fix_dump_sha256: None,
+                    })
+                } else {
+                    None
+                };
+                p1::remediate(
+                    &RemediateOptions {
+                        point: a.point.clone(),
+                        machine: a.machine.clone(),
+                        patch_script,
+                        patch_description: a.patch_description.clone(),
+                        probe_script,
+                        patched_expect,
+                        unpatched_expect,
+                        patched_label: a.patched_label.clone(),
+                        unpatched_label: a.unpatched_label.clone(),
+                        beacon_process: a.beacon_process.clone(),
+                        beacon_path: a.beacon_path.clone(),
+                        cron_path: a.cron_path.clone(),
+                        original_health_url: a.original_health_url.clone(),
+                        c2_machine: a.c2_machine.clone(),
+                        c2_port: a.c2_port,
+                        c2_log: a.c2_log.clone(),
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
+                        yara_proof,
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::Incident(a) => {
+            let home = std::env::var("HOME").unwrap_or_default();
+            let isf = a.isf.clone().unwrap_or_else(|| {
+                let p = PathBuf::from(format!("{home}/tf5/isf"));
+                if p.exists() {
+                    p
+                } else {
+                    PathBuf::from("/opt/isf")
+                }
+            });
+            let avml = a.avml.clone().or_else(|| {
+                [
+                    PathBuf::from(format!("{home}/bin/avml")),
+                    PathBuf::from(format!("{home}/tf5/avml")),
+                    PathBuf::from("bin/avml"),
+                ]
+                .into_iter()
+                .find(|p| p.exists())
+            });
+            let opts = IncidentOptions {
+                scenario_name: a.scenario.clone(),
+                scenario_file: a.scenario_file.clone(),
+                case_dir: a.case.clone(),
+                replay_runs: a.replay_runs,
+                window_seconds: a.window_seconds,
+                keep_dump: a.keep_dump,
+                reboot_proof: !a.no_reboot_proof,
+                avml,
+                vol_bin: a.vol_bin.clone(),
+                vol_python: a.vol_python.clone(),
+                vol5: a.vol5.clone(),
+                isf,
+                rules: a.rules.clone(),
+                yara_bin: a.yara_bin.clone(),
+                ssh_key: a.ssh_key.clone(),
+                ssh_user: a.ssh_user.clone(),
+                transport: a.transport.clone(),
+                vx_bin: a.vx.clone(),
+                analyst_machine_id: a.analyst_machine_id.clone(),
+                case_name: a.case_name.clone(),
+            };
+            match incident::run_incident(&opts) {
+                Ok(summary) => {
+                    if a.json {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&summary).expect("summary serializes")
+                        );
+                    } else {
+                        println!(
+                            "INCIDENT case={} scenario={} pass={} entries={} verify_ok={}",
+                            summary["case"].as_str().unwrap_or("-"),
+                            summary["scenario"].as_str().unwrap_or("-"),
+                            summary["pass"].as_bool().unwrap_or(false),
+                            summary["ledger"]["entries"].as_u64().unwrap_or(0),
+                            summary["ledger"]["verify"]["ok"].as_bool().unwrap_or(false),
+                        );
+                        println!(
+                            "summary={} ledger={} checkpoint={}",
+                            a.case.join("summary.md").display(),
+                            a.case.join("ledger.jsonl").display(),
+                            a.case.join("checkpoint.json").display(),
+                        );
+                    }
+                    EXIT_OK
+                }
+                Err(e) => {
+                    eprintln!("error: {}", e.message);
+                    e.code
+                }
+            }
         }
     };
     std::process::exit(code);
@@ -580,36 +1052,6 @@ where
             e.code
         }
     }
-}
-
-fn print_plan(plan: stubs::StagePlan, as_json: bool) -> i32 {
-    if as_json {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&plan).expect("plan serializes")
-        );
-    } else {
-        println!("stage: {}", plan.stage);
-        println!("status: {}", plan.status);
-        println!("requires:");
-        for r in &plan.requires {
-            println!("  - {r}");
-        }
-        println!("planned commands (not executed):");
-        for (i, c) in plan.commands.iter().enumerate() {
-            println!("  {:>2}. {c}", i + 1);
-        }
-        println!("ledger entry kind: {}", plan.ledger_kind);
-        println!("ledger fields: {}", plan.ledger_fields.join(", "));
-        println!("TODO(evidence):");
-        for t in &plan.todo_evidence {
-            println!("  - {t}");
-        }
-        for w in &plan.warnings {
-            println!("warning: {w}");
-        }
-    }
-    EXIT_STUB
 }
 
 fn write_new_file(path: &Path, content: &str, mode: u32) -> std::io::Result<()> {
