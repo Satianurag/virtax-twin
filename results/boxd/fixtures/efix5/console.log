@@ -1,0 +1,34 @@
+[2026-12-30T11:17:09Z] === E-FIX-5 start (runs=20, fresh=True) ===
+[2026-12-30T11:17:10Z] fresh: cleaned leftover efix5 resources: {'machines_removed': 1, 'points_removed': 1, 'disks_removed': 2, 'networks_removed': 1, 'errors': []}
+[2026-12-30T11:17:11Z] preflight ok: twin sha=d7e86713000cc5e5 pool_free=34.4 GiB host_free=60.8 GiB
+[2026-12-30T11:17:13Z] captured point pnt_d993dbdb1dc9b734d5ce (marker pid 22170, capture_pause_ms=9, ready_ms=79, http=200)
+[2026-12-30T11:19:56Z] main run-01 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:22:40Z] main run-02 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:25:24Z] main run-03 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:28:08Z] main run-04 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:30:51Z] main run-05 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:33:32Z] main run-06 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:36:15Z] main run-07 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:38:56Z] main run-08 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:41:40Z] main run-09 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:44:22Z] main run-10 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:47:07Z] main run-11 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:49:50Z] main run-12 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:52:36Z] main run-13 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:55:18Z] main run-14 status=ok verdict=pass strict=True between=True
+[2026-12-30T11:58:02Z] main run-15 status=ok verdict=pass strict=True between=True
+[2026-12-30T12:00:50Z] main run-16 status=ok verdict=pass strict=True between=True
+[2026-12-30T12:03:37Z] main run-17 status=ok verdict=pass strict=True between=True
+[2026-12-30T12:06:26Z] main run-18 status=ok verdict=pass strict=True between=True
+[2026-12-30T12:09:10Z] main run-19 status=ok verdict=pass strict=True between=True
+[2026-12-30T12:11:54Z] main run-20 status=ok verdict=pass strict=True between=True
+[2026-12-30T12:14:39Z] killed control-killed-01 status=control_ok verdict=inconclusive strict=False between=False
+[2026-12-30T12:17:24Z] killed control-killed-02 status=control_ok verdict=inconclusive strict=False between=False
+[2026-12-30T12:20:06Z] killed control-killed-03 status=control_ok verdict=inconclusive strict=False between=False
+[2026-12-30T12:22:41Z] no-sentinel control-nosentinel status=failed verdict=None strict=None between=None
+[2026-12-30T12:22:41Z] wrong control wrong_cmdline_pid: verdict=fail caught=True
+[2026-12-30T12:22:41Z] wrong control wrong_cmdline_nonce: verdict=fail caught=True
+[2026-12-30T12:22:41Z] wrong control wrong_env_nonce: verdict=fail caught=True
+[2026-12-30T12:22:41Z] wrong control wrong_socket_port: verdict=fail caught=True
+[2026-12-30T12:22:41Z] wrong control wrong_socket_pid: verdict=fail caught=True
+[2026-12-30T12:22:42Z] === E-FIX-5 done: main ok=20/20, wrong=5/5, killed=3/3 ===

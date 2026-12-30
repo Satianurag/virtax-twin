@@ -1,0 +1,23 @@
+{
+  "schema": "twin-consistent-cut-check-v1",
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "witness_gap:A->B:[1, 2, 4, 5, 6, 7, 8, 9, 10, 11]"
+  ],
+  "counters": {
+    "a_sent_to_b": 12,
+    "a_recv_from_b": 12,
+    "b_sent_to_a": 12,
+    "b_recv_from_a": 12
+  },
+  "in_flight": {
+    "a_to_b": 0,
+    "b_to_a": 0
+  },
+  "witness_messages": {
+    "a_to_b": 11,
+    "b_to_a": 12
+  },
+  "rule": "consistent iff b_recv_from_a <= a_sent_to_b and a_recv_from_b <= b_sent_to_a, with contiguous witness coverage"
+}

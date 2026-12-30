@@ -1,0 +1,46 @@
+{
+  "version": "1.25.0",
+  "matches": [
+    {
+      "rule": "Twin_Sentinel_Nonces",
+      "file": "/home/boxd/fixtures-lab/results/efix5/run-19/acq/mem.lime",
+      "strings": [
+        {
+          "identifier": "$cmdline",
+          "offset": 1825988328,
+          "match": "TWIN_SENTINEL_CMDLINE_c705bfe819ea6dc136d4983a55035523"
+        },
+        {
+          "identifier": "$env",
+          "offset": 1296350987,
+          "match": "TWIN_SENTINEL_ENV_fc66fcfb9c23cd527251a6e13d81bc8b"
+        },
+        {
+          "identifier": "$env",
+          "offset": 2005577480,
+          "match": "TWIN_SENTINEL_ENV_fc66fcfb9c23cd527251a6e13d81bc8b"
+        },
+        {
+          "identifier": "$tmpfs",
+          "offset": 1624289363,
+          "match": "TWIN_SENTINEL_TMPFS_3a699eefad639a68fe08a5268a17bc21"
+        },
+        {
+          "identifier": "$tmpfs",
+          "offset": 1654861971,
+          "match": "TWIN_SENTINEL_TMPFS_3a699eefad639a68fe08a5268a17bc21"
+        },
+        {
+          "identifier": "$file",
+          "offset": 1624293459,
+          "match": "TWIN_SENTINEL_FILE_4b74a951dabe0b4ecaad65bcda337558"
+        },
+        {
+          "identifier": "$file",
+          "offset": 1654866067,
+          "match": "TWIN_SENTINEL_FILE_4b74a951dabe0b4ecaad65bcda337558"
+        }
+      ]
+    }
+  ]
+}

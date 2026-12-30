@@ -510,7 +510,13 @@ one boxd machine; cost negligible (no AVML). **DEFERRED:** live sibling run on t
 ## 4. Consistent-cut 2-VM experiment spec (Fission/Multiverse-style)
 
 Status: **spec + offline model/checker validated** (`scenario/fixtures/consistent_cut/cut_check.py`,
-8 tests); the live 2-VM run on virtax is **DEFERRED**. This section is the full experiment spec.
+8 tests) and **live 2-VM run completed on the twin-b EFI lab (E-FIX-7)**: N=10 coordinated
+barrier cuts consistent (zero in flight), N=10 uncoordinated cuts inconsistent/fail-closed
+(`orphan_receive_a_to_b`), 5/5 checker fail-closed controls; runner
+`scripts/fixtures-lab/efix7_cut.sh`, results `results/boxd/fixtures/efix7/`, summary
+`docs/design/fixtures-lab-results.md`. The witness ran as a third EFI VM on the same network
+because a host-process witness was measured unreachable from guests on virtax 0.1.26 (see
+`docs/isolation.md`). This section is the full experiment spec.
 
 ### 4.1 Goal and scope
 
@@ -620,7 +626,7 @@ is still consistent and reported as such.
   `orphan_receive_a_to_b:b_recv=…>a_sent=…`; deterministic simulation; missing counter fails
   closed; witness gap inconsistent; witness coverage shortfall inconsistent; CLI round-trip.
 
-### 4.6 Lab runbook (DEFERRED)
+### 4.6 Lab runbook (measured in E-FIX-7 on twin-b EFI; witness as a third VM)
 
 1. Bring up two guest VMs A and B on the lab network (twin-a OCI with python3 or twin-b EFI
    Debian 13), plus the witness relay on the host (or a third VM). Start the two benign sequence
@@ -642,8 +648,9 @@ is still consistent and reported as such.
 startup and SSH/exec readiness; ~30–40 min on one boxd machine. No AVML required. Local model
 tests $0.
 
-**DEFERRED:** live 2-VM run on virtax (twin-a/twin-b); the benign sequence apps and controller
-script are lab-wave items (only the offline model/checker is in this repo); ledger integration.
+**Run (E-FIX-7):** live 2-VM run on twin-b EFI (`p1-victim` + `efix7-b` + third-VM witness
+`efix7-witness`), runner `scripts/fixtures-lab/efix7_cut.sh` (`efix7_cut.py`, `efix7_app.py`,
+`efix7_witness.py`), results `results/boxd/fixtures/efix7/`. Ledger integration remains deferred.
 
 ## 5. Lab runbook summary (twin-a OCI / twin-b EFI)
 
@@ -674,8 +681,9 @@ and need no boxd machine.
 
 ## 6. DEFERRED items (explicit)
 
-1. All live boxd runs of E-FIX-1..6 and the 2-VM consistent-cut experiment (this lane is
-   device-only; no boxd machine was woken).
+1. All live boxd runs of E-FIX-1..7 (including the 2-VM consistent-cut experiment) are complete
+   on twin-b EFI: E-FIX-1..6 in `results/boxd/fixtures/efix{1,2,3,4,5,6}/`, E-FIX-7 in
+   `results/boxd/fixtures/efix7/`; see `docs/design/fixtures-lab-results.md`.
 2. Guest-side validation of the exact `freeze_mid_connect.sh` script on a Linux guest (local
    validation: `bash -n`, `--selftest` hex conversions, `--resume`; the underlying SIGSTOP pattern
    was proven on twin-b `acq3`).
@@ -683,8 +691,8 @@ and need no boxd machine.
    `results/boxd/fixtures/` (existing `results/boxd/analysis.csv` and `scenario/ground_truth.json`
    are not touched by this lane).
 4. OCI image with `python3` for the journal fixtures (DVWA Debian 9 image may lack python3).
-5. Live 2-VM consistent-cut apps + controller + ledger integration; only the offline model/checker
-   ships here.
+5. Live 2-VM consistent-cut apps + controller shipped in `scripts/fixtures-lab/efix7_*` and run
+   in E-FIX-7; ledger integration for consistent cuts remains deferred.
 6. Fork-per-candidate replay for the causal reducer (currently fresh journal_app instances; the
    reducer logic is fork-agnostic).
 7. Any arbitrary-TCP-continuity or >2-VM scale claim (explicitly out of scope, §4.1).

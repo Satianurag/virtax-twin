@@ -1,0 +1,12 @@
+{
+  "control": "witness_missing_direction",
+  "expected_violation_prefix": "witness_missing_direction",
+  "expected": "inconsistent/fail_closed",
+  "exit_code": 1,
+  "consistent": false,
+  "fail_closed": true,
+  "violations": [
+    "witness_missing_direction:A->B"
+  ],
+  "caught": true
+}

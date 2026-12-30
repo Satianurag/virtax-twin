@@ -1,0 +1,1786 @@
+{
+  "schema": "twin-observer-truth-v1",
+  "fixture_id": "sentinel-1001-cbf15150",
+  "created_utc": "2026-12-30T11:18:37Z",
+  "scope": "memory",
+  "complete": true,
+  "errors": [],
+  "observer": {
+    "tool": "scenario/fixtures/sentinels/collect.py",
+    "transport": "ssh",
+    "independent_of": [
+      "volatility3",
+      "yara"
+    ],
+    "no_volatility": true,
+    "no_yara": true,
+    "forbidden_tools_called": []
+  },
+  "manifest": {
+    "sha256": "d5c32d52500f593d8d7ef6cca72d2aeb1155a41cff0beeecbb622f5f6bdaedc3",
+    "seed": 1001,
+    "nonces": {
+      "cmdline": "TWIN_SENTINEL_CMDLINE_c29f12fbc2b9546e0f0220f3edb7f1d5",
+      "env": "TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad",
+      "tmpfs": "TWIN_SENTINEL_TMPFS_c9307bec60973af4e709be9c8e3b7512",
+      "file": "TWIN_SENTINEL_FILE_5fdd707eb8d3af23681c2889290464c5",
+      "decoy": "TWIN_SENTINEL_DECOY_66a2ffa0c60f8fe0a62695279070962c"
+    },
+    "yara_rule": {
+      "path": "sentinels.yar",
+      "sha256": "2c831bef4e5a09470edcca700f0d6ca8145b1a698f1556fff6d6a8bf1cfda7f2"
+    }
+  },
+  "before": {
+    "schema": "twin-observer-snapshot-v1",
+    "fixture_id": "sentinel-1001-cbf15150",
+    "phase": "before",
+    "collected_utc": "2026-12-30T11:17:32Z",
+    "transport": "ssh",
+    "target": {
+      "machine": null,
+      "ssh_target": "twin@10.64.0.4",
+      "hostname": "p1-victim",
+      "uname": "Linux p1-victim 6.12.122+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64 GNU/Linux"
+    },
+    "observer": {
+      "tool": "scenario/fixtures/sentinels/collect.py",
+      "independent_of": [
+        "volatility3",
+        "yara"
+      ],
+      "forbidden_tools_called": [],
+      "method": "POSIX sh probe of guest kernel/process/filesystem state; host parses; no Volatility/YARA",
+      "probe_sha256": "bcb502f15b07f971f962d833bd3d6b9c4a773df206438f8d9f33bd1f85029681"
+    },
+    "manifest_sha256": "d5c32d52500f593d8d7ef6cca72d2aeb1155a41cff0beeecbb622f5f6bdaedc3",
+    "focus": {
+      "manifest_pids": [
+        22270,
+        22271
+      ],
+      "socket_pids": [
+        22288
+      ],
+      "socket_remote": "0.0.0.0:0",
+      "env_prefix": "TWIN_SENTINEL_",
+      "extra_files": []
+    },
+    "processes": [
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "cmdline": "/sbin/init no5lvl"
+      },
+      {
+        "pid": 10927,
+        "comm": "kworker/R-dio/vda1",
+        "cmdline": ""
+      },
+      {
+        "pid": 11,
+        "comm": "kworker/0:0H-events_highpri",
+        "cmdline": ""
+      },
+      {
+        "pid": 11021,
+        "comm": "mariadbd",
+        "cmdline": "/usr/sbin/mariadbd"
+      },
+      {
+        "pid": 12647,
+        "comm": "htcacheclean",
+        "cmdline": "/usr/bin/htcacheclean -d 120 -p /var/cache/apache2/mod_cache_disk -l 300M -n"
+      },
+      {
+        "pid": 13343,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13346,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13347,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13348,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13349,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13350,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13425,
+        "comm": "tmux: server",
+        "cmdline": "tmux new-session -d -s p1hist bash --norc -i"
+      },
+      {
+        "pid": 13426,
+        "comm": "bash",
+        "cmdline": "bash --norc -i"
+      },
+      {
+        "pid": 13461,
+        "comm": "beacon",
+        "cmdline": "/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log"
+      },
+      {
+        "pid": 13483,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_efd2ddf023015e7bf1f8e43f6eb5b74c 100000000"
+      },
+      {
+        "pid": 13622,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_5bd2bfbeb9269cbc457c9226e4d24820 100000000"
+      },
+      {
+        "pid": 13708,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_5c71069abcadd1767ee9394e7f17fd53 100000000"
+      },
+      {
+        "pid": 14,
+        "comm": "kworker/R-mm_percpu_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 14646,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_19a9bf0aa61430029a7bc89ef57aa51c 100000000"
+      },
+      {
+        "pid": 15,
+        "comm": "rcu_tasks_kthread",
+        "cmdline": ""
+      },
+      {
+        "pid": 15080,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_632322e90489eb344befdd12968412c5 100000000"
+      },
+      {
+        "pid": 15484,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_24b11af981f94100f66b07ec33527c63 100000000"
+      },
+      {
+        "pid": 16,
+        "comm": "rcu_tasks_rude_kthread",
+        "cmdline": ""
+      },
+      {
+        "pid": 16051,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_1e8ae0c908e2af474b1949c4f0e3b02e 100000000"
+      },
+      {
+        "pid": 16434,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_845960ed100194c4c48b7175d4e56e7d 100000000"
+      },
+      {
+        "pid": 16797,
+        "comm": "agetty",
+        "cmdline": "/sbin/agetty -o -- \\u --noreset --noclear --keep-baud 115200,57600,38400,9600 - vt220"
+      },
+      {
+        "pid": 17,
+        "comm": "rcu_tasks_trace_kthread",
+        "cmdline": ""
+      },
+      {
+        "pid": 17033,
+        "comm": "psimon",
+        "cmdline": ""
+      },
+      {
+        "pid": 17218,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_4f8112ea9a01f693d2adc61f7aab1397 100000000"
+      },
+      {
+        "pid": 17250,
+        "comm": "kworker/u8:2-events_unbound",
+        "cmdline": ""
+      },
+      {
+        "pid": 18,
+        "comm": "ksoftirqd/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 19,
+        "comm": "rcu_preempt",
+        "cmdline": ""
+      },
+      {
+        "pid": 19893,
+        "comm": "kworker/u8:3-flush-254:0",
+        "cmdline": ""
+      },
+      {
+        "pid": 19906,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_acb4b023fb3bb5962a6d719336e61625 100000000"
+      },
+      {
+        "pid": 2,
+        "comm": "kthreadd",
+        "cmdline": ""
+      },
+      {
+        "pid": 20,
+        "comm": "rcu_exp_par_gp_kthread_worker/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 20045,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_27e7a40f592795064553383773bf4ea6 100000000"
+      },
+      {
+        "pid": 20432,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_092bc225d70eb1a8a7ac8bef7ad04050 100000000"
+      },
+      {
+        "pid": 20815,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_9e098efff899287c240728fab6d3e1d9 100000000"
+      },
+      {
+        "pid": 20950,
+        "comm": "kworker/u8:0-kvfree_rcu_reclaim",
+        "cmdline": ""
+      },
+      {
+        "pid": 21,
+        "comm": "rcu_exp_gp_kthread_worker",
+        "cmdline": ""
+      },
+      {
+        "pid": 21199,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_d4feb1dbe6be23b23413d57bc6556d30 100000000"
+      },
+      {
+        "pid": 21364,
+        "comm": "kworker/0:0-events",
+        "cmdline": ""
+      },
+      {
+        "pid": 21884,
+        "comm": "kworker/0:2-cgroup_free",
+        "cmdline": ""
+      },
+      {
+        "pid": 21918,
+        "comm": "kworker/1:2-events",
+        "cmdline": ""
+      },
+      {
+        "pid": 22,
+        "comm": "migration/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 22021,
+        "comm": "kworker/1:0-cgroup_free",
+        "cmdline": ""
+      },
+      {
+        "pid": 22058,
+        "comm": "kworker/0:1-events",
+        "cmdline": ""
+      },
+      {
+        "pid": 22109,
+        "comm": "kworker/u8:1-kvfree_rcu_reclaim",
+        "cmdline": ""
+      },
+      {
+        "pid": 22144,
+        "comm": "kworker/1:1-cgroup_free",
+        "cmdline": ""
+      },
+      {
+        "pid": 22170,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_e1dd32d3979bfd90e7bf78e2fa599752 100000000"
+      },
+      {
+        "pid": 22270,
+        "comm": "sh",
+        "cmdline": "sh -c sleep 1800 & wait twin-sentinel-cmdline TWIN_SENTINEL_CMDLINE_c29f12fbc2b9546e0f0220f3edb7f1d5"
+      },
+      {
+        "pid": 22271,
+        "comm": "sh",
+        "cmdline": "sh -c sleep 1800 & wait twin-sentinel-env"
+      },
+      {
+        "pid": 22272,
+        "comm": "sleep",
+        "cmdline": "sleep 1800"
+      },
+      {
+        "pid": 22273,
+        "comm": "sleep",
+        "cmdline": "sleep 1800"
+      },
+      {
+        "pid": 22288,
+        "comm": "TWINSENT_ee25c7",
+        "cmdline": "python3 /tmp/twinsent_listen.py TWINSENT_ee25c7 20022 1800"
+      },
+      {
+        "pid": 22314,
+        "comm": "sshd-session",
+        "cmdline": "sshd-session: twin [priv]"
+      },
+      {
+        "pid": 22322,
+        "comm": "sshd-session",
+        "cmdline": "sshd-session: twin@notty"
+      },
+      {
+        "pid": 22323,
+        "comm": "sudo",
+        "cmdline": "sudo sh -s"
+      },
+      {
+        "pid": 22325,
+        "comm": "sh",
+        "cmdline": "sh -s"
+      },
+      {
+        "pid": 23,
+        "comm": "idle_inject/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 24,
+        "comm": "cpuhp/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 248,
+        "comm": "jbd2/vda1-8",
+        "cmdline": ""
+      },
+      {
+        "pid": 249,
+        "comm": "kworker/R-ext4-rsv-conversion",
+        "cmdline": ""
+      },
+      {
+        "pid": 25,
+        "comm": "cpuhp/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 26,
+        "comm": "idle_inject/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 27,
+        "comm": "migration/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 28,
+        "comm": "ksoftirqd/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 3,
+        "comm": "pool_workqueue_release",
+        "cmdline": ""
+      },
+      {
+        "pid": 30,
+        "comm": "kworker/1:0H-events_highpri",
+        "cmdline": ""
+      },
+      {
+        "pid": 304,
+        "comm": "systemd-journal",
+        "cmdline": "/usr/lib/systemd/systemd-journald"
+      },
+      {
+        "pid": 33,
+        "comm": "kdevtmpfs",
+        "cmdline": ""
+      },
+      {
+        "pid": 34,
+        "comm": "kworker/R-inet_frag_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 35,
+        "comm": "kauditd",
+        "cmdline": ""
+      },
+      {
+        "pid": 356,
+        "comm": "systemd-resolve",
+        "cmdline": "/usr/lib/systemd/systemd-resolved"
+      },
+      {
+        "pid": 357,
+        "comm": "systemd-timesyn",
+        "cmdline": "/usr/lib/systemd/systemd-timesyncd"
+      },
+      {
+        "pid": 36,
+        "comm": "khungtaskd",
+        "cmdline": ""
+      },
+      {
+        "pid": 37,
+        "comm": "oom_reaper",
+        "cmdline": ""
+      },
+      {
+        "pid": 370,
+        "comm": "systemd-udevd",
+        "cmdline": "/usr/lib/systemd/systemd-udevd"
+      },
+      {
+        "pid": 372,
+        "comm": "psimon",
+        "cmdline": ""
+      },
+      {
+        "pid": 39,
+        "comm": "kworker/R-writeback",
+        "cmdline": ""
+      },
+      {
+        "pid": 390,
+        "comm": "kworker/R-cryptd",
+        "cmdline": ""
+      },
+      {
+        "pid": 4,
+        "comm": "kworker/R-kvfree_rcu_reclaim",
+        "cmdline": ""
+      },
+      {
+        "pid": 40,
+        "comm": "kcompactd0",
+        "cmdline": ""
+      },
+      {
+        "pid": 42,
+        "comm": "ksmd",
+        "cmdline": ""
+      },
+      {
+        "pid": 43,
+        "comm": "khugepaged",
+        "cmdline": ""
+      },
+      {
+        "pid": 44,
+        "comm": "kworker/R-kintegrityd",
+        "cmdline": ""
+      },
+      {
+        "pid": 45,
+        "comm": "kworker/R-kblockd",
+        "cmdline": ""
+      },
+      {
+        "pid": 46,
+        "comm": "kworker/R-blkcg_punt_bio",
+        "cmdline": ""
+      },
+      {
+        "pid": 47,
+        "comm": "kworker/R-tpm_dev_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 48,
+        "comm": "kworker/1:1H-kblockd",
+        "cmdline": ""
+      },
+      {
+        "pid": 49,
+        "comm": "kswapd0",
+        "cmdline": ""
+      },
+      {
+        "pid": 5,
+        "comm": "kworker/R-rcu_gp",
+        "cmdline": ""
+      },
+      {
+        "pid": 56,
+        "comm": "kworker/R-kthrotld",
+        "cmdline": ""
+      },
+      {
+        "pid": 6,
+        "comm": "kworker/R-sync_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 60,
+        "comm": "irq/24-ACPI:Ged",
+        "cmdline": ""
+      },
+      {
+        "pid": 61,
+        "comm": "kworker/R-acpi_thermal_pm",
+        "cmdline": ""
+      },
+      {
+        "pid": 62,
+        "comm": "kworker/R-nvme-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 63,
+        "comm": "kworker/R-nvme-reset-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 64,
+        "comm": "kworker/R-nvme-delete-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 65,
+        "comm": "kworker/R-nvme-auth-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 66,
+        "comm": "kworker/R-mld",
+        "cmdline": ""
+      },
+      {
+        "pid": 67,
+        "comm": "kworker/0:1H-kblockd",
+        "cmdline": ""
+      },
+      {
+        "pid": 68,
+        "comm": "kworker/R-ipv6_addrconf",
+        "cmdline": ""
+      },
+      {
+        "pid": 682,
+        "comm": "systemd-network",
+        "cmdline": "/usr/lib/systemd/systemd-networkd"
+      },
+      {
+        "pid": 7,
+        "comm": "kworker/R-slub_flushwq",
+        "cmdline": ""
+      },
+      {
+        "pid": 73,
+        "comm": "kworker/R-kstrp",
+        "cmdline": ""
+      },
+      {
+        "pid": 741,
+        "comm": "dbus-daemon",
+        "cmdline": "/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
+      },
+      {
+        "pid": 749,
+        "comm": "systemd-logind",
+        "cmdline": "/usr/lib/systemd/systemd-logind"
+      },
+      {
+        "pid": 75,
+        "comm": "kworker/u9:0",
+        "cmdline": ""
+      },
+      {
+        "pid": 771,
+        "comm": "agetty",
+        "cmdline": "/sbin/agetty -o -- \\u --noreset --noclear - linux"
+      },
+      {
+        "pid": 777,
+        "comm": "unattended-upgr",
+        "cmdline": "/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal"
+      },
+      {
+        "pid": 784,
+        "comm": "sshd",
+        "cmdline": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+      },
+      {
+        "pid": 8,
+        "comm": "kworker/R-netns",
+        "cmdline": ""
+      },
+      {
+        "pid": 831,
+        "comm": "systemd",
+        "cmdline": "/usr/lib/systemd/systemd --user"
+      },
+      {
+        "pid": 834,
+        "comm": "(sd-pam)",
+        "cmdline": "(sd-pam)"
+      },
+      {
+        "pid": 9,
+        "comm": "kworker/R-quota_events_unbound",
+        "cmdline": ""
+      }
+    ],
+    "env": [
+      {
+        "pid": 22271,
+        "var": "TWIN_SENTINEL_ENV",
+        "value": "TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad",
+        "kv": "TWIN_SENTINEL_ENV=TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad"
+      },
+      {
+        "pid": 22271,
+        "var": "TWIN_SENTINEL_FIXTURE",
+        "value": "sentinel-1001-cbf15150",
+        "kv": "TWIN_SENTINEL_FIXTURE=sentinel-1001-cbf15150"
+      },
+      {
+        "pid": 22273,
+        "var": "TWIN_SENTINEL_ENV",
+        "value": "TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad",
+        "kv": "TWIN_SENTINEL_ENV=TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad"
+      },
+      {
+        "pid": 22273,
+        "var": "TWIN_SENTINEL_FIXTURE",
+        "value": "sentinel-1001-cbf15150",
+        "kv": "TWIN_SENTINEL_FIXTURE=sentinel-1001-cbf15150"
+      }
+    ],
+    "files": [
+      {
+        "path": "/dev/shm/twin-sentinel-sentinel-1001-cbf15150-tmpfs.txt",
+        "exists": true,
+        "size": 72,
+        "sha256": "7295e985be53dfef5d8c3d0351ccdcabf5f21552bfa51b075ad92ee4aed5ba0a",
+        "nonce_present": true
+      },
+      {
+        "path": "/var/tmp/twin-sentinels-1001/files/twin-sentinel-sentinel-1001-cbf15150-file.txt",
+        "exists": true,
+        "size": 71,
+        "sha256": "f4ee413ffd50f225c0e3bd87f47f1f983398eb541838ceadb24240c082598a72",
+        "nonce_present": true
+      }
+    ],
+    "sockets": [
+      {
+        "pid": 356,
+        "local": "127.0.0.54:53",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "2510",
+        "comm": "systemd-resolve"
+      },
+      {
+        "pid": 22288,
+        "local": "0.0.0.0:20022",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "105890",
+        "comm": "TWINSENT_ee25c7"
+      },
+      {
+        "pid": 784,
+        "local": "0.0.0.0:22",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "6482",
+        "comm": "sshd"
+      },
+      {
+        "pid": 356,
+        "local": "0.0.0.0:5355",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "2495",
+        "comm": "systemd-resolve"
+      },
+      {
+        "pid": 356,
+        "local": "127.0.0.53:53",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "2508",
+        "comm": "systemd-resolve"
+      },
+      {
+        "pid": 11021,
+        "local": "127.0.0.1:3306",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "19575",
+        "comm": "mariadbd"
+      },
+      {
+        "pid": 22314,
+        "local": "10.64.0.4:22",
+        "remote": "10.255.255.249:59938",
+        "state": "ESTABLISHED",
+        "inode": "105937",
+        "comm": "sshd-session"
+      },
+      {
+        "pid": 22322,
+        "local": "10.64.0.4:22",
+        "remote": "10.255.255.249:59938",
+        "state": "ESTABLISHED",
+        "inode": "105937",
+        "comm": "sshd-session"
+      },
+      {
+        "pid": 13343,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13346,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13347,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13348,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13349,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13350,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 784,
+        "local": "00000000000000000000000000000000:22",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "6484",
+        "comm": "sshd"
+      },
+      {
+        "pid": 356,
+        "local": "00000000000000000000000000000000:5355",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "2503",
+        "comm": "systemd-resolve"
+      }
+    ]
+  },
+  "after": {
+    "schema": "twin-observer-snapshot-v1",
+    "fixture_id": "sentinel-1001-cbf15150",
+    "phase": "after",
+    "collected_utc": "2026-12-30T11:18:37Z",
+    "transport": "ssh",
+    "target": {
+      "machine": null,
+      "ssh_target": "twin@10.64.0.4",
+      "hostname": "p1-victim",
+      "uname": "Linux p1-victim 6.12.122+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64 GNU/Linux"
+    },
+    "observer": {
+      "tool": "scenario/fixtures/sentinels/collect.py",
+      "independent_of": [
+        "volatility3",
+        "yara"
+      ],
+      "forbidden_tools_called": [],
+      "method": "POSIX sh probe of guest kernel/process/filesystem state; host parses; no Volatility/YARA",
+      "probe_sha256": "bcb502f15b07f971f962d833bd3d6b9c4a773df206438f8d9f33bd1f85029681"
+    },
+    "manifest_sha256": "d5c32d52500f593d8d7ef6cca72d2aeb1155a41cff0beeecbb622f5f6bdaedc3",
+    "focus": {
+      "manifest_pids": [
+        22270,
+        22271
+      ],
+      "socket_pids": [
+        22288
+      ],
+      "socket_remote": "0.0.0.0:0",
+      "env_prefix": "TWIN_SENTINEL_",
+      "extra_files": []
+    },
+    "processes": [
+      {
+        "pid": 1,
+        "comm": "systemd",
+        "cmdline": "/sbin/init no5lvl"
+      },
+      {
+        "pid": 10927,
+        "comm": "kworker/R-dio/vda1",
+        "cmdline": ""
+      },
+      {
+        "pid": 11,
+        "comm": "kworker/0:0H-events_highpri",
+        "cmdline": ""
+      },
+      {
+        "pid": 11021,
+        "comm": "mariadbd",
+        "cmdline": "/usr/sbin/mariadbd"
+      },
+      {
+        "pid": 12647,
+        "comm": "htcacheclean",
+        "cmdline": "/usr/bin/htcacheclean -d 120 -p /var/cache/apache2/mod_cache_disk -l 300M -n"
+      },
+      {
+        "pid": 13343,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13346,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13347,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13348,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13349,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13350,
+        "comm": "apache2",
+        "cmdline": "/usr/sbin/apache2 -k start"
+      },
+      {
+        "pid": 13425,
+        "comm": "tmux: server",
+        "cmdline": "tmux new-session -d -s p1hist bash --norc -i"
+      },
+      {
+        "pid": 13426,
+        "comm": "bash",
+        "cmdline": "bash --norc -i"
+      },
+      {
+        "pid": 13461,
+        "comm": "beacon",
+        "cmdline": "/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log"
+      },
+      {
+        "pid": 13483,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_efd2ddf023015e7bf1f8e43f6eb5b74c 100000000"
+      },
+      {
+        "pid": 13622,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_5bd2bfbeb9269cbc457c9226e4d24820 100000000"
+      },
+      {
+        "pid": 13708,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_5c71069abcadd1767ee9394e7f17fd53 100000000"
+      },
+      {
+        "pid": 14,
+        "comm": "kworker/R-mm_percpu_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 14646,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_19a9bf0aa61430029a7bc89ef57aa51c 100000000"
+      },
+      {
+        "pid": 15,
+        "comm": "rcu_tasks_kthread",
+        "cmdline": ""
+      },
+      {
+        "pid": 15080,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_632322e90489eb344befdd12968412c5 100000000"
+      },
+      {
+        "pid": 15484,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_24b11af981f94100f66b07ec33527c63 100000000"
+      },
+      {
+        "pid": 16,
+        "comm": "rcu_tasks_rude_kthread",
+        "cmdline": ""
+      },
+      {
+        "pid": 16051,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_1e8ae0c908e2af474b1949c4f0e3b02e 100000000"
+      },
+      {
+        "pid": 16434,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_845960ed100194c4c48b7175d4e56e7d 100000000"
+      },
+      {
+        "pid": 16797,
+        "comm": "agetty",
+        "cmdline": "/sbin/agetty -o -- \\u --noreset --noclear --keep-baud 115200,57600,38400,9600 - vt220"
+      },
+      {
+        "pid": 17,
+        "comm": "rcu_tasks_trace_kthread",
+        "cmdline": ""
+      },
+      {
+        "pid": 17033,
+        "comm": "psimon",
+        "cmdline": ""
+      },
+      {
+        "pid": 17218,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_4f8112ea9a01f693d2adc61f7aab1397 100000000"
+      },
+      {
+        "pid": 17250,
+        "comm": "kworker/u8:2-kvfree_rcu_reclaim",
+        "cmdline": ""
+      },
+      {
+        "pid": 18,
+        "comm": "ksoftirqd/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 19,
+        "comm": "rcu_preempt",
+        "cmdline": ""
+      },
+      {
+        "pid": 19893,
+        "comm": "kworker/u8:3-flush-254:0",
+        "cmdline": ""
+      },
+      {
+        "pid": 19906,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_acb4b023fb3bb5962a6d719336e61625 100000000"
+      },
+      {
+        "pid": 2,
+        "comm": "kthreadd",
+        "cmdline": ""
+      },
+      {
+        "pid": 20,
+        "comm": "rcu_exp_par_gp_kthread_worker/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 20045,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_27e7a40f592795064553383773bf4ea6 100000000"
+      },
+      {
+        "pid": 20432,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_092bc225d70eb1a8a7ac8bef7ad04050 100000000"
+      },
+      {
+        "pid": 20815,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_9e098efff899287c240728fab6d3e1d9 100000000"
+      },
+      {
+        "pid": 20950,
+        "comm": "kworker/u8:0-kvfree_rcu_reclaim",
+        "cmdline": ""
+      },
+      {
+        "pid": 21,
+        "comm": "rcu_exp_gp_kthread_worker",
+        "cmdline": ""
+      },
+      {
+        "pid": 21199,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_d4feb1dbe6be23b23413d57bc6556d30 100000000"
+      },
+      {
+        "pid": 21364,
+        "comm": "kworker/0:0-cgwb_release",
+        "cmdline": ""
+      },
+      {
+        "pid": 21884,
+        "comm": "kworker/0:2-cgroup_free",
+        "cmdline": ""
+      },
+      {
+        "pid": 21918,
+        "comm": "kworker/1:2-events",
+        "cmdline": ""
+      },
+      {
+        "pid": 22,
+        "comm": "migration/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 22021,
+        "comm": "kworker/1:0-cgroup_free",
+        "cmdline": ""
+      },
+      {
+        "pid": 22058,
+        "comm": "kworker/0:1-events",
+        "cmdline": ""
+      },
+      {
+        "pid": 22109,
+        "comm": "kworker/u8:1-writeback",
+        "cmdline": ""
+      },
+      {
+        "pid": 22144,
+        "comm": "kworker/1:1-cgroup_free",
+        "cmdline": ""
+      },
+      {
+        "pid": 22170,
+        "comm": "sleep",
+        "cmdline": "TWINPROV_e1dd32d3979bfd90e7bf78e2fa599752 100000000"
+      },
+      {
+        "pid": 22270,
+        "comm": "sh",
+        "cmdline": "sh -c sleep 1800 & wait twin-sentinel-cmdline TWIN_SENTINEL_CMDLINE_c29f12fbc2b9546e0f0220f3edb7f1d5"
+      },
+      {
+        "pid": 22271,
+        "comm": "sh",
+        "cmdline": "sh -c sleep 1800 & wait twin-sentinel-env"
+      },
+      {
+        "pid": 22272,
+        "comm": "sleep",
+        "cmdline": "sleep 1800"
+      },
+      {
+        "pid": 22273,
+        "comm": "sleep",
+        "cmdline": "sleep 1800"
+      },
+      {
+        "pid": 22288,
+        "comm": "TWINSENT_ee25c7",
+        "cmdline": "python3 /tmp/twinsent_listen.py TWINSENT_ee25c7 20022 1800"
+      },
+      {
+        "pid": 23,
+        "comm": "idle_inject/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 24,
+        "comm": "cpuhp/0",
+        "cmdline": ""
+      },
+      {
+        "pid": 24158,
+        "comm": "sshd-session",
+        "cmdline": "sshd-session: twin [priv]"
+      },
+      {
+        "pid": 24166,
+        "comm": "sshd-session",
+        "cmdline": "sshd-session: twin@notty"
+      },
+      {
+        "pid": 24167,
+        "comm": "sudo",
+        "cmdline": "sudo sh -s"
+      },
+      {
+        "pid": 24169,
+        "comm": "sh",
+        "cmdline": "sh -s"
+      },
+      {
+        "pid": 248,
+        "comm": "jbd2/vda1-8",
+        "cmdline": ""
+      },
+      {
+        "pid": 249,
+        "comm": "kworker/R-ext4-rsv-conversion",
+        "cmdline": ""
+      },
+      {
+        "pid": 25,
+        "comm": "cpuhp/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 26,
+        "comm": "idle_inject/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 27,
+        "comm": "migration/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 28,
+        "comm": "ksoftirqd/1",
+        "cmdline": ""
+      },
+      {
+        "pid": 3,
+        "comm": "pool_workqueue_release",
+        "cmdline": ""
+      },
+      {
+        "pid": 30,
+        "comm": "kworker/1:0H-events_highpri",
+        "cmdline": ""
+      },
+      {
+        "pid": 304,
+        "comm": "systemd-journal",
+        "cmdline": "/usr/lib/systemd/systemd-journald"
+      },
+      {
+        "pid": 33,
+        "comm": "kdevtmpfs",
+        "cmdline": ""
+      },
+      {
+        "pid": 34,
+        "comm": "kworker/R-inet_frag_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 35,
+        "comm": "kauditd",
+        "cmdline": ""
+      },
+      {
+        "pid": 356,
+        "comm": "systemd-resolve",
+        "cmdline": "/usr/lib/systemd/systemd-resolved"
+      },
+      {
+        "pid": 357,
+        "comm": "systemd-timesyn",
+        "cmdline": "/usr/lib/systemd/systemd-timesyncd"
+      },
+      {
+        "pid": 36,
+        "comm": "khungtaskd",
+        "cmdline": ""
+      },
+      {
+        "pid": 37,
+        "comm": "oom_reaper",
+        "cmdline": ""
+      },
+      {
+        "pid": 370,
+        "comm": "systemd-udevd",
+        "cmdline": "/usr/lib/systemd/systemd-udevd"
+      },
+      {
+        "pid": 372,
+        "comm": "psimon",
+        "cmdline": ""
+      },
+      {
+        "pid": 39,
+        "comm": "kworker/R-writeback",
+        "cmdline": ""
+      },
+      {
+        "pid": 390,
+        "comm": "kworker/R-cryptd",
+        "cmdline": ""
+      },
+      {
+        "pid": 4,
+        "comm": "kworker/R-kvfree_rcu_reclaim",
+        "cmdline": ""
+      },
+      {
+        "pid": 40,
+        "comm": "kcompactd0",
+        "cmdline": ""
+      },
+      {
+        "pid": 42,
+        "comm": "ksmd",
+        "cmdline": ""
+      },
+      {
+        "pid": 43,
+        "comm": "khugepaged",
+        "cmdline": ""
+      },
+      {
+        "pid": 44,
+        "comm": "kworker/R-kintegrityd",
+        "cmdline": ""
+      },
+      {
+        "pid": 45,
+        "comm": "kworker/R-kblockd",
+        "cmdline": ""
+      },
+      {
+        "pid": 46,
+        "comm": "kworker/R-blkcg_punt_bio",
+        "cmdline": ""
+      },
+      {
+        "pid": 47,
+        "comm": "kworker/R-tpm_dev_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 48,
+        "comm": "kworker/1:1H-kblockd",
+        "cmdline": ""
+      },
+      {
+        "pid": 49,
+        "comm": "kswapd0",
+        "cmdline": ""
+      },
+      {
+        "pid": 5,
+        "comm": "kworker/R-rcu_gp",
+        "cmdline": ""
+      },
+      {
+        "pid": 56,
+        "comm": "kworker/R-kthrotld",
+        "cmdline": ""
+      },
+      {
+        "pid": 6,
+        "comm": "kworker/R-sync_wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 60,
+        "comm": "irq/24-ACPI:Ged",
+        "cmdline": ""
+      },
+      {
+        "pid": 61,
+        "comm": "kworker/R-acpi_thermal_pm",
+        "cmdline": ""
+      },
+      {
+        "pid": 62,
+        "comm": "kworker/R-nvme-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 63,
+        "comm": "kworker/R-nvme-reset-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 64,
+        "comm": "kworker/R-nvme-delete-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 65,
+        "comm": "kworker/R-nvme-auth-wq",
+        "cmdline": ""
+      },
+      {
+        "pid": 66,
+        "comm": "kworker/R-mld",
+        "cmdline": ""
+      },
+      {
+        "pid": 67,
+        "comm": "kworker/0:1H-kblockd",
+        "cmdline": ""
+      },
+      {
+        "pid": 68,
+        "comm": "kworker/R-ipv6_addrconf",
+        "cmdline": ""
+      },
+      {
+        "pid": 682,
+        "comm": "systemd-network",
+        "cmdline": "/usr/lib/systemd/systemd-networkd"
+      },
+      {
+        "pid": 7,
+        "comm": "kworker/R-slub_flushwq",
+        "cmdline": ""
+      },
+      {
+        "pid": 73,
+        "comm": "kworker/R-kstrp",
+        "cmdline": ""
+      },
+      {
+        "pid": 741,
+        "comm": "dbus-daemon",
+        "cmdline": "/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
+      },
+      {
+        "pid": 749,
+        "comm": "systemd-logind",
+        "cmdline": "/usr/lib/systemd/systemd-logind"
+      },
+      {
+        "pid": 75,
+        "comm": "kworker/u9:0",
+        "cmdline": ""
+      },
+      {
+        "pid": 771,
+        "comm": "agetty",
+        "cmdline": "/sbin/agetty -o -- \\u --noreset --noclear - linux"
+      },
+      {
+        "pid": 777,
+        "comm": "unattended-upgr",
+        "cmdline": "/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal"
+      },
+      {
+        "pid": 784,
+        "comm": "sshd",
+        "cmdline": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+      },
+      {
+        "pid": 8,
+        "comm": "kworker/R-netns",
+        "cmdline": ""
+      },
+      {
+        "pid": 831,
+        "comm": "systemd",
+        "cmdline": "/usr/lib/systemd/systemd --user"
+      },
+      {
+        "pid": 834,
+        "comm": "(sd-pam)",
+        "cmdline": "(sd-pam)"
+      },
+      {
+        "pid": 9,
+        "comm": "kworker/R-quota_events_unbound",
+        "cmdline": ""
+      }
+    ],
+    "env": [
+      {
+        "pid": 22271,
+        "var": "TWIN_SENTINEL_ENV",
+        "value": "TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad",
+        "kv": "TWIN_SENTINEL_ENV=TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad"
+      },
+      {
+        "pid": 22271,
+        "var": "TWIN_SENTINEL_FIXTURE",
+        "value": "sentinel-1001-cbf15150",
+        "kv": "TWIN_SENTINEL_FIXTURE=sentinel-1001-cbf15150"
+      },
+      {
+        "pid": 22273,
+        "var": "TWIN_SENTINEL_ENV",
+        "value": "TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad",
+        "kv": "TWIN_SENTINEL_ENV=TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad"
+      },
+      {
+        "pid": 22273,
+        "var": "TWIN_SENTINEL_FIXTURE",
+        "value": "sentinel-1001-cbf15150",
+        "kv": "TWIN_SENTINEL_FIXTURE=sentinel-1001-cbf15150"
+      }
+    ],
+    "files": [
+      {
+        "path": "/dev/shm/twin-sentinel-sentinel-1001-cbf15150-tmpfs.txt",
+        "exists": true,
+        "size": 72,
+        "sha256": "7295e985be53dfef5d8c3d0351ccdcabf5f21552bfa51b075ad92ee4aed5ba0a",
+        "nonce_present": true
+      },
+      {
+        "path": "/var/tmp/twin-sentinels-1001/files/twin-sentinel-sentinel-1001-cbf15150-file.txt",
+        "exists": true,
+        "size": 71,
+        "sha256": "f4ee413ffd50f225c0e3bd87f47f1f983398eb541838ceadb24240c082598a72",
+        "nonce_present": true
+      }
+    ],
+    "sockets": [
+      {
+        "pid": 356,
+        "local": "127.0.0.54:53",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "2510",
+        "comm": "systemd-resolve"
+      },
+      {
+        "pid": 22288,
+        "local": "0.0.0.0:20022",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "105890",
+        "comm": "TWINSENT_ee25c7"
+      },
+      {
+        "pid": 784,
+        "local": "0.0.0.0:22",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "6482",
+        "comm": "sshd"
+      },
+      {
+        "pid": 356,
+        "local": "0.0.0.0:5355",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "2495",
+        "comm": "systemd-resolve"
+      },
+      {
+        "pid": 356,
+        "local": "127.0.0.53:53",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "2508",
+        "comm": "systemd-resolve"
+      },
+      {
+        "pid": 11021,
+        "local": "127.0.0.1:3306",
+        "remote": "0.0.0.0:0",
+        "state": "LISTEN",
+        "inode": "19575",
+        "comm": "mariadbd"
+      },
+      {
+        "pid": 24158,
+        "local": "10.64.0.4:22",
+        "remote": "10.255.255.249:33514",
+        "state": "ESTABLISHED",
+        "inode": "108440",
+        "comm": "sshd-session"
+      },
+      {
+        "pid": 24166,
+        "local": "10.64.0.4:22",
+        "remote": "10.255.255.249:33514",
+        "state": "ESTABLISHED",
+        "inode": "108440",
+        "comm": "sshd-session"
+      },
+      {
+        "pid": 13461,
+        "local": "10.64.0.4:49216",
+        "remote": "10.64.0.2:4444",
+        "state": "SYN_SENT",
+        "inode": "109766",
+        "comm": "beacon"
+      },
+      {
+        "pid": 13343,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13346,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13347,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13348,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13349,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 13350,
+        "local": "00000000000000000000000000000000:8080",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "24819",
+        "comm": "apache2"
+      },
+      {
+        "pid": 784,
+        "local": "00000000000000000000000000000000:22",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "6484",
+        "comm": "sshd"
+      },
+      {
+        "pid": 356,
+        "local": "00000000000000000000000000000000:5355",
+        "remote": "00000000000000000000000000000000:0",
+        "state": "LISTEN",
+        "inode": "2503",
+        "comm": "systemd-resolve"
+      }
+    ]
+  },
+  "diff": {
+    "processes_added": [
+      [
+        24158,
+        "sshd-session: twin [priv]"
+      ],
+      [
+        24166,
+        "sshd-session: twin@notty"
+      ],
+      [
+        24167,
+        "sudo sh -s"
+      ],
+      [
+        24169,
+        "sh -s"
+      ]
+    ],
+    "processes_removed": [
+      [
+        22314,
+        "sshd-session: twin [priv]"
+      ],
+      [
+        22322,
+        "sshd-session: twin@notty"
+      ],
+      [
+        22323,
+        "sudo sh -s"
+      ],
+      [
+        22325,
+        "sh -s"
+      ]
+    ],
+    "files_added": [],
+    "files_changed": [],
+    "files_removed": [],
+    "sockets_added": [
+      [
+        13461,
+        "10.64.0.4:49216",
+        "10.64.0.2:4444",
+        "SYN_SENT"
+      ],
+      [
+        24158,
+        "10.64.0.4:22",
+        "10.255.255.249:33514",
+        "ESTABLISHED"
+      ],
+      [
+        24166,
+        "10.64.0.4:22",
+        "10.255.255.249:33514",
+        "ESTABLISHED"
+      ]
+    ],
+    "sockets_removed": [
+      [
+        22314,
+        "10.64.0.4:22",
+        "10.255.255.249:59938",
+        "ESTABLISHED"
+      ],
+      [
+        22322,
+        "10.64.0.4:22",
+        "10.255.255.249:59938",
+        "ESTABLISHED"
+      ]
+    ],
+    "socket_state_changes": [],
+    "nonces_observed_after": {
+      "cmdline": true,
+      "env": true,
+      "tmpfs": true,
+      "file": true
+    }
+  },
+  "expectations": [
+    {
+      "id": "cmdline-22270",
+      "kind": "process_cmdline",
+      "channel": "cmdline",
+      "pid": 22271,
+      "comm": "sh",
+      "nonce": "TWIN_SENTINEL_CMDLINE_c29f12fbc2b9546e0f0220f3edb7f1d5",
+      "required": true,
+      "source": "sentinel"
+    },
+    {
+      "id": "env-22271",
+      "kind": "process_env",
+      "channel": "envars",
+      "pid": 22271,
+      "comm": "sh",
+      "var": "TWIN_SENTINEL_ENV",
+      "nonce": "TWIN_SENTINEL_ENV_175dbc22f1d5effedcda26fb32b27cad",
+      "required": true,
+      "source": "sentinel"
+    },
+    {
+      "id": "file-tmpfs",
+      "kind": "string_in_memory",
+      "channel": "yara",
+      "path": "/dev/shm/twin-sentinel-sentinel-1001-cbf15150-tmpfs.txt",
+      "nonce": "TWIN_SENTINEL_TMPFS_c9307bec60973af4e709be9c8e3b7512",
+      "sha256": "7295e985be53dfef5d8c3d0351ccdcabf5f21552bfa51b075ad92ee4aed5ba0a",
+      "required": true,
+      "source": "sentinel"
+    },
+    {
+      "id": "file-disk",
+      "kind": "file_hash",
+      "channel": "files",
+      "path": "/var/tmp/twin-sentinels-1001/files/twin-sentinel-sentinel-1001-cbf15150-file.txt",
+      "nonce": "TWIN_SENTINEL_FILE_5fdd707eb8d3af23681c2889290464c5",
+      "sha256": "f4ee413ffd50f225c0e3bd87f47f1f983398eb541838ceadb24240c082598a72",
+      "required": false,
+      "reason": "disk file content is not guaranteed in a memory-only analysis",
+      "source": "sentinel"
+    },
+    {
+      "id": "socket-22288-0.0.0.0:0-LISTEN",
+      "kind": "socket",
+      "channel": "sockstat",
+      "pid": 22288,
+      "comm": "TWINSENT_ee25c7",
+      "local": "0.0.0.0:20022",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "required": true,
+      "source": "observer_socket"
+    },
+    {
+      "id": "decoy-absent",
+      "kind": "absent",
+      "channel": "yara",
+      "nonce": "TWIN_SENTINEL_DECOY_66a2ffa0c60f8fe0a62695279070962c",
+      "required": true,
+      "source": "negative_control"
+    },
+    {
+      "id": "malfind-empty",
+      "kind": "empty",
+      "channel": "malfind",
+      "required": true,
+      "source": "negative_control"
+    }
+  ],
+  "verdict_rule": "fail if any required check fails; else inconclusive if any required check is inconclusive or truth is incomplete; else pass"
+}

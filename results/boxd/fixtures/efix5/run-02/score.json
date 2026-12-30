@@ -1,0 +1,164 @@
+{
+  "schema": "twin-score-batch-v1",
+  "fixtures": 1,
+  "pass": 1,
+  "fail": 0,
+  "inconclusive": 0,
+  "results": [
+    {
+      "schema": "twin-score-v1",
+      "fixture_id": "sentinel-1002-855cdff8",
+      "verdict": "pass",
+      "counts": {
+        "pass": 6,
+        "fail": 0,
+        "inconclusive": 0
+      },
+      "optional": [
+        {
+          "id": "file-disk",
+          "kind": "file_hash",
+          "channel": "files",
+          "required": false,
+          "verdict": "inconclusive",
+          "detail": "files channel missing",
+          "checks": [
+            {
+              "name": "files",
+              "channel": "files",
+              "status": "inconclusive",
+              "detail": "files channel missing"
+            }
+          ]
+        }
+      ],
+      "expectations": [
+        {
+          "id": "cmdline-22270",
+          "kind": "process_cmdline",
+          "channel": "cmdline",
+          "required": true,
+          "verdict": "pass",
+          "detail": "process_cmdline pid=22270",
+          "checks": [
+            {
+              "name": "pslist",
+              "channel": "pslist",
+              "status": "pass",
+              "detail": "pid 22270 present"
+            },
+            {
+              "name": "cmdline",
+              "channel": "cmdline",
+              "status": "pass",
+              "detail": "cmdline nonce present"
+            }
+          ]
+        },
+        {
+          "id": "env-22271",
+          "kind": "process_env",
+          "channel": "envars",
+          "required": true,
+          "verdict": "pass",
+          "detail": "process_env pid=22271",
+          "checks": [
+            {
+              "name": "pslist",
+              "channel": "pslist",
+              "status": "pass",
+              "detail": "pid 22271 present"
+            },
+            {
+              "name": "envars",
+              "channel": "envars",
+              "status": "pass",
+              "detail": "env nonce present"
+            }
+          ]
+        },
+        {
+          "id": "file-tmpfs",
+          "kind": "string_in_memory",
+          "channel": "yara",
+          "required": true,
+          "verdict": "pass",
+          "detail": "sentinel nonce in YARA match",
+          "checks": [
+            {
+              "name": "yara",
+              "channel": "yara",
+              "status": "pass",
+              "detail": "sentinel nonce in YARA match"
+            }
+          ]
+        },
+        {
+          "id": "file-disk",
+          "kind": "file_hash",
+          "channel": "files",
+          "required": false,
+          "verdict": "inconclusive",
+          "detail": "files channel missing",
+          "checks": [
+            {
+              "name": "files",
+              "channel": "files",
+              "status": "inconclusive",
+              "detail": "files channel missing"
+            }
+          ]
+        },
+        {
+          "id": "socket-22288-0.0.0.0:0-LISTEN",
+          "kind": "socket",
+          "channel": "sockstat",
+          "required": true,
+          "verdict": "pass",
+          "detail": "socket pid=22288 remote=0.0.0.0:0 state=LISTEN",
+          "checks": [
+            {
+              "name": "sockstat",
+              "channel": "sockstat",
+              "status": "pass",
+              "detail": "socket row matched"
+            }
+          ]
+        },
+        {
+          "id": "decoy-absent",
+          "kind": "absent",
+          "channel": "yara",
+          "required": true,
+          "verdict": "pass",
+          "detail": "decoy nonce absent from findings",
+          "checks": [
+            {
+              "name": "decoy",
+              "channel": "yara",
+              "status": "pass",
+              "detail": "decoy nonce absent from findings"
+            }
+          ]
+        },
+        {
+          "id": "malfind-empty",
+          "kind": "empty",
+          "channel": "malfind",
+          "required": true,
+          "verdict": "pass",
+          "detail": "malfind empty as expected",
+          "checks": [
+            {
+              "name": "malfind",
+              "channel": "malfind",
+              "status": "pass",
+              "detail": "malfind empty"
+            }
+          ]
+        }
+      ],
+      "reasons": []
+    }
+  ]
+}

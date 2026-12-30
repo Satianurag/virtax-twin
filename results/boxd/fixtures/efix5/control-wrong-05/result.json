@@ -1,0 +1,58 @@
+{
+  "control": "wrong_socket_pid",
+  "description": "wrong sentinel process (pid) on the LISTEN socket in expected truth",
+  "source_run": "run-05",
+  "expectation_kind": "socket",
+  "field": "pid",
+  "original_value": 22288,
+  "wrong_value": 22289,
+  "expected": "fail",
+  "verdict": "fail",
+  "score_exit_code": 1,
+  "caught": true,
+  "reasons": [],
+  "expectations": [
+    {
+      "id": "cmdline-22270",
+      "kind": "process_cmdline",
+      "verdict": "pass",
+      "detail": "process_cmdline pid=22270"
+    },
+    {
+      "id": "env-22271",
+      "kind": "process_env",
+      "verdict": "pass",
+      "detail": "process_env pid=22271"
+    },
+    {
+      "id": "file-tmpfs",
+      "kind": "string_in_memory",
+      "verdict": "pass",
+      "detail": "sentinel nonce in YARA match"
+    },
+    {
+      "id": "file-disk",
+      "kind": "file_hash",
+      "verdict": "inconclusive",
+      "detail": "files channel missing"
+    },
+    {
+      "id": "socket-22288-0.0.0.0:0-LISTEN",
+      "kind": "socket",
+      "verdict": "fail",
+      "detail": "expected pid=22289 remote=0.0.0.0:0 state=LISTEN; observed: no rows for pid/remote"
+    },
+    {
+      "id": "decoy-absent",
+      "kind": "absent",
+      "verdict": "pass",
+      "detail": "decoy nonce absent from findings"
+    },
+    {
+      "id": "malfind-empty",
+      "kind": "empty",
+      "verdict": "pass",
+      "detail": "malfind empty as expected"
+    }
+  ]
+}

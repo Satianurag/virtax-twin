@@ -1,0 +1,47 @@
+{
+  "schema": "twin-efix7-cleanup-v1",
+  "generated_utc": "2026-12-30T14:21:57Z",
+  "created": {
+    "machines": 42,
+    "points": 40,
+    "disks": 84,
+    "networks": 40
+  },
+  "removed": {
+    "machines": 40,
+    "points": 40,
+    "disks": 80,
+    "networks": 40
+  },
+  "final_cleanup": {
+    "machines_removed": 2,
+    "points_removed": 0,
+    "disks_removed": 4,
+    "networks_removed": 0,
+    "errors": []
+  },
+  "remaining_efix7": {
+    "machines": [],
+    "points": [],
+    "disks": [],
+    "networks": []
+  },
+  "cleanup_errors": [],
+  "preserved": {
+    "p1_victim_running": true,
+    "p1_c2_running": true,
+    "p1_open_exists": true,
+    "victim_http_after": 200,
+    "beacon_pid_after": "13461",
+    "victim_efix7_dirs_absent": true
+  },
+  "pool_after": {
+    "size_gib": 97.87,
+    "used_gib": 32.41,
+    "free_est_gib": 60.45
+  },
+  "host_after": {
+    "free_gib": 60.45,
+    "size_gib": 97.87
+  }
+}

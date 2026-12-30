@@ -1,0 +1,2 @@
+{"from":"A","to":"B","seq":1,"nonce":"EFIX7_A_cc5d8c10abfa6cbb","witness_recv_step":1,"forwarded":true,"witness_wall_ms":1798640029732,"run_id":"efix7-coordinated-run-01-s7001"}
+{"from":"B","to":"A","seq":1,"nonce":"EFIX7_B_d7a506793e5a8b54","witness_recv_step":2,"forwarded":true,"witness_wall_ms":1798640030193,"run_id":"efix7-coordinated-run-01-s7001"}

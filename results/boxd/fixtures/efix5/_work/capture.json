@@ -1,0 +1,87 @@
+{
+  "capture_pause_ms": 9,
+  "disks": [
+    {
+      "disk": "dsk_1a9b0d963f7424780e9a",
+      "name": "boot"
+    },
+    {
+      "disk": "dsk_3d3874fb28c35c5533ed",
+      "name": "seed"
+    }
+  ],
+  "event_anchor": {
+    "events_seen": 8,
+    "first_at": 16766,
+    "last_at": 16778,
+    "last_what": "changed",
+    "source": "vx cluster events --json"
+  },
+  "guard": {
+    "held_guard": {
+      "checked": true,
+      "machines": 2,
+      "path": "/var/lib/virtax/worker/held.json",
+      "region_collisions": 0,
+      "target_regions": 1,
+      "target_unsure": false
+    },
+    "host_module_reloads": 0,
+    "one_marked_machine_per_worker": true,
+    "other_marked_running": [],
+    "running_machines": 2
+  },
+  "guest_transport": "ssh",
+  "made": "2026-12-30T12:37:57.363483233Z",
+  "marker_file": "/dev/shm/twin-provenance-TWINPROV_7ab30d3f85c9fc0aa8baf1d9f4bfa183",
+  "marker_pid": 22382,
+  "marker_planted": true,
+  "marker_readback_ok": true,
+  "marker_token": "TWINPROV_7ab30d3f85c9fc0aa8baf1d9f4bfa183",
+  "name": "efix5-victim",
+  "of_machine": "mch_f2803f3e902f7cb7a5de",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "pinned_wait_ms": 5327,
+  "point_id": "pnt_20b30c1626b1ef9bd4b5",
+  "point_ready_ms": 126,
+  "point_wait_call_ms": 117,
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_1a0ef973e5e2e5919c37",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "disk": "dsk_6552d45c9d1e6b5c2fcc",
+        "kind": "block",
+        "name": "seed"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_ac8aa2ccad3936ac84b9"
+      }
+    ],
+    "kind": "efi",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "worker": "worker-0",
+  "capture_wall_ms": 6366,
+  "victim_ip": "10.64.0.3",
+  "victim_http_after_capture": "200"
+}

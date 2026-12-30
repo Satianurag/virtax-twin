@@ -1,0 +1,3 @@
+Twin_Sentinel_Nonces /home/boxd/fixtures-lab/results/efix5/control-killed-03/acq/mem.lime
+0x4cfbe053:$tmpfs: TWIN_SENTINEL_TMPFS_0deda098bbf222eae828b234c094bef1
+0x4b949053:$file: TWIN_SENTINEL_FILE_0e3f36b05af97b4deec21809597e849c

@@ -1,0 +1,125 @@
+{
+  "schema": "twin-efix7-score-fix-recheck-v1",
+  "score_py": "/home/boxd/fixtures-lab/fixtures/sentinels/score.py",
+  "score_sha256": "bf1293bbed71803025c8e5685a397d8b2f58eeffa6fee0ed3d53301f4cdce254",
+  "source": "/home/boxd/fixtures-lab/results/efix5",
+  "main": {
+    "pass": 20,
+    "fail": 0,
+    "inconclusive": 0
+  },
+  "runs": [
+    {
+      "run": "run-01",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-02",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-03",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-04",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-05",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-06",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-07",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-08",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-09",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-10",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-11",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-12",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-13",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-14",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-15",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-16",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-17",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-18",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-19",
+      "verdict": "pass",
+      "exit_code": 0
+    },
+    {
+      "run": "run-20",
+      "verdict": "pass",
+      "exit_code": 0
+    }
+  ],
+  "wrong_local_port": {
+    "run": "run-01",
+    "original_local": "0.0.0.0:20022",
+    "wrong_local": "0.0.0.0:21047",
+    "verdict": "fail",
+    "exit_code": 1,
+    "caught": true,
+    "detail": [
+      "expected pid=22288 local=0.0.0.0:21047 remote=0.0.0.0:0 state=LISTEN; observed: 22288 0.0.0.0:20022->0.0.0.0:0:LISTEN"
+    ]
+  },
+  "main_all_pass": true
+}

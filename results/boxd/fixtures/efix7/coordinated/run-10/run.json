@@ -1,0 +1,487 @@
+{
+  "schema": "twin-efix7-run-v1",
+  "mode": "coordinated",
+  "label": "run-10",
+  "seed": 7010,
+  "run_id": "efix7-coordinated-run-10-s7010",
+  "started_utc": "2026-12-30T14:17:25Z",
+  "status": "ok",
+  "error": null,
+  "witness_reset": {
+    "ok": true,
+    "schema": "twin-efix7-witness-v1",
+    "run_id": "efix7-coordinated-run-10-s7010",
+    "pid": 901,
+    "step": 0,
+    "connections": {
+      "A": false,
+      "B": false
+    },
+    "pending_forward": 0,
+    "received_from": {
+      "A": 0,
+      "B": 0
+    },
+    "forwarded_to": {
+      "A": 0,
+      "B": 0
+    },
+    "log_lines": 0,
+    "log_bytes": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "log_path": "/var/lib/efix7/witness.jsonl",
+    "wall_ms": 1798640245819
+  },
+  "witness_after_connect": {
+    "ok": true,
+    "schema": "twin-efix7-witness-v1",
+    "run_id": "efix7-coordinated-run-10-s7010",
+    "pid": 901,
+    "step": 2,
+    "connections": {
+      "A": true,
+      "B": true
+    },
+    "pending_forward": 0,
+    "received_from": {
+      "A": 1,
+      "B": 1
+    },
+    "forwarded_to": {
+      "A": 1,
+      "B": 1
+    },
+    "log_lines": 2,
+    "log_bytes": 356,
+    "log_sha256": "8a4f70416df143ef36b90382c10c135aa95c58964686717e5e65f1cee61276b5",
+    "log_path": "/var/lib/efix7/witness.jsonl",
+    "wall_ms": 1798640246791
+  },
+  "warmup": {
+    "rounds_target": 12,
+    "last": {
+      "a": {
+        "sent_to_peer": 12,
+        "recv_from_peer": 12,
+        "last_sent_seq": 12,
+        "last_recv_seq": 12,
+        "in_flight": 0
+      },
+      "b": {
+        "sent_to_peer": 12,
+        "recv_from_peer": 12,
+        "last_sent_seq": 12,
+        "last_recv_seq": 12,
+        "in_flight": 0
+      }
+    },
+    "ms": 2241
+  },
+  "barrier": {
+    "method": "app_pause_drain_A_then_B + witness pending_forward==0",
+    "pause_a": {
+      "paused": true,
+      "paused_ack": true,
+      "in_flight": 0,
+      "sent_to_peer": 12,
+      "recv_from_peer": 12,
+      "pending_send_seq": null
+    },
+    "pause_b": {
+      "paused": true,
+      "paused_ack": true,
+      "in_flight": 0,
+      "sent_to_peer": 12,
+      "recv_from_peer": 12,
+      "pending_send_seq": null
+    },
+    "witness": {
+      "step": 24,
+      "pending_forward": 0,
+      "connections": {
+        "A": true,
+        "B": true
+      },
+      "received_from": {
+        "A": 12,
+        "B": 12
+      },
+      "forwarded_to": {
+        "A": 12,
+        "B": 12
+      },
+      "log_lines": 24,
+      "log_sha256": "d2c19a2f39ab4bfe0457f4b2ab750a66f2720b6eae4f9c07b34f340ad9a39cbc"
+    },
+    "live_status_a": {
+      "paused": true,
+      "paused_ack": true,
+      "in_flight": 0,
+      "sent_to_peer": 12,
+      "recv_from_peer": 12,
+      "last_sent_seq": 12,
+      "last_recv_seq": 12,
+      "pid": 24184,
+      "boot_id": "0cbeced7-a181-4dbe-ba92-b69032c917c5"
+    },
+    "live_status_b": {
+      "paused": true,
+      "paused_ack": true,
+      "in_flight": 0,
+      "sent_to_peer": 12,
+      "recv_from_peer": 12,
+      "last_sent_seq": 12,
+      "last_recv_seq": 12,
+      "pid": 2028,
+      "boot_id": "6dfa6e4c-c555-47c1-a13b-9096f53c52cd"
+    },
+    "barrier_ok": true,
+    "counters": {
+      "a_sent_to_b": 12,
+      "a_recv_from_b": 12,
+      "b_sent_to_a": 12,
+      "b_recv_from_a": 12
+    },
+    "balanced": true,
+    "zero_in_flight": true
+  },
+  "witness": {
+    "snapshot": "barrier (after both apps paused/drained, before captures)",
+    "path": "witness.jsonl",
+    "lines": 24,
+    "sha256": "d2c19a2f39ab4bfe0457f4b2ab750a66f2720b6eae4f9c07b34f340ad9a39cbc",
+    "bytes": 4293,
+    "status_at_cut": {
+      "step": 24,
+      "pending_forward": 0,
+      "connections": {
+        "A": true,
+        "B": true
+      }
+    },
+    "full_lines": 28,
+    "full_sha256": "4ba48d19332b14197d6172c908b18fc535c79dc084c719201dc2c1406fd96fb0",
+    "reset_before_forks": {
+      "ok": true,
+      "schema": "twin-efix7-witness-v1",
+      "run_id": "efix7-coordinated-run-10-s7010-post",
+      "pid": 901,
+      "step": 0,
+      "connections": {
+        "A": false,
+        "B": false
+      },
+      "pending_forward": 0,
+      "received_from": {
+        "A": 0,
+        "B": 0
+      },
+      "forwarded_to": {
+        "A": 0,
+        "B": 0
+      },
+      "log_lines": 0,
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_path": "/var/lib/efix7/witness.jsonl",
+      "wall_ms": 1798640251373
+    },
+    "after_forks": {
+      "connections": {
+        "A": false,
+        "B": false
+      },
+      "step": 0,
+      "pending_forward": 0
+    }
+  },
+  "captures": {
+    "A": {
+      "point": "pnt_fae72e27930748178c97",
+      "name": "efix7-cut-efix7-coordinated-run-10-s7010-A",
+      "capture_ms": 7,
+      "ready_ms": 97,
+      "t0_ms": 1798640249421,
+      "t1_ms": 1798640249428
+    },
+    "B": {
+      "point": "pnt_f59fd281eed0e9116d34",
+      "name": "efix7-cut-efix7-coordinated-run-10-s7010-B",
+      "capture_ms": 12,
+      "ready_ms": 96,
+      "t0_ms": 1798640249428,
+      "t1_ms": 1798640249440
+    },
+    "gap_ms": 0,
+    "span_ms": 19,
+    "vm_quiesce_mode": "vx_machine_pause",
+    "vm_ops": {
+      "pause_A": {
+        "ok": true,
+        "ms": 13
+      },
+      "pause_B": {
+        "ok": true,
+        "ms": 10
+      },
+      "resume_A": {
+        "ok": true,
+        "ms": 37
+      },
+      "resume_B": {
+        "ok": true,
+        "ms": 30
+      }
+    },
+    "capture_error": null,
+    "points": {
+      "A": {
+        "point": "pnt_fae72e27930748178c97",
+        "name": "efix7-cut-efix7-coordinated-run-10-s7010-A",
+        "t0_ms": 1798640249421,
+        "t1_ms": 1798640249428,
+        "capture_ms": 7,
+        "ready_ms": 97,
+        "disks": {
+          "boot": "dsk_55c91d974bb71aabb249",
+          "seed": "dsk_5eb95b02c74dd6eec12d"
+        }
+      },
+      "B": {
+        "point": "pnt_f59fd281eed0e9116d34",
+        "name": "efix7-cut-efix7-coordinated-run-10-s7010-B",
+        "t0_ms": 1798640249428,
+        "t1_ms": 1798640249440,
+        "capture_ms": 12,
+        "ready_ms": 96,
+        "disks": {
+          "boot": "dsk_07f1578f0776b0969263",
+          "seed": "dsk_e920c6e5870e0556f7c0"
+        }
+      }
+    }
+  },
+  "resume": {
+    "A": {
+      "paused": false,
+      "paused_ack": false,
+      "sent_to_peer": 12,
+      "recv_from_peer": 12
+    },
+    "B": {
+      "paused": false,
+      "paused_ack": false,
+      "sent_to_peer": 12,
+      "recv_from_peer": 13
+    },
+    "after_200ms_a_sent": 14,
+    "traffic_resumed": true
+  },
+  "forks": {
+    "A": {
+      "machine": "mch_308707d03603da02f531",
+      "name": "efix7-fork-run-10-a",
+      "ip": "10.64.0.6",
+      "net_id": "net_1418853684f12cdabbc1",
+      "egress": "none",
+      "ssh_ready": true,
+      "ssh_ready_ms": 1510,
+      "disk_copy_ms": 19,
+      "create_ms": 281
+    },
+    "B": {
+      "machine": "mch_836392a07e6904f9c8f8",
+      "name": "efix7-fork-run-10-b",
+      "ip": "10.64.0.7",
+      "net_id": "net_8c951b6024679d74e478",
+      "egress": "none",
+      "ssh_ready": true,
+      "ssh_ready_ms": 1536,
+      "disk_copy_ms": 20,
+      "create_ms": 109
+    },
+    "ready_ms": 3499
+  },
+  "fork_obs": {
+    "A": {
+      "ip": "10.64.0.6",
+      "machine": "mch_308707d03603da02f531",
+      "status": {
+        "ok": true,
+        "schema": "twin-efix7-app-status-v1",
+        "role": "A",
+        "run_id": "efix7-coordinated-run-10-s7010",
+        "seed": "7010",
+        "pid": 24184,
+        "boot_id": "0cbeced7-a181-4dbe-ba92-b69032c917c5",
+        "uptime_s": 32666.75,
+        "witness": "10.64.0.5:18800",
+        "connected": true,
+        "paused": true,
+        "pause_requested": true,
+        "paused_ack": true,
+        "sent_to_peer": 12,
+        "recv_from_peer": 12,
+        "last_sent_seq": 12,
+        "last_recv_seq": 12,
+        "pending_send_seq": null,
+        "reply_queue_len": 0,
+        "in_flight": 0,
+        "journal_events": 25,
+        "journal_path": "/var/lib/efix7/journal-A.jsonl",
+        "last_error": "",
+        "wall_ms": 1798640252675
+      },
+      "status_after_350ms": {
+        "sent_to_peer": 12,
+        "recv_from_peer": 12,
+        "last_sent_seq": 12,
+        "last_recv_seq": 12,
+        "paused": true,
+        "paused_ack": true
+      },
+      "status_stable": true,
+      "journal_http": {
+        "raw_sha256": "df8eddb0a467cb191921e80e7ace0bd2a6c2ff78fba888ee1d7ef15fa0f06431",
+        "raw_bytes": 3948,
+        "events": 25,
+        "derived_sent": 12,
+        "derived_recv": 12
+      },
+      "journal_disk": {
+        "sha256": "df8eddb0a467cb191921e80e7ace0bd2a6c2ff78fba888ee1d7ef15fa0f06431",
+        "bytes": 3948,
+        "events": 25,
+        "derived_sent": 12,
+        "derived_recv": 12
+      },
+      "journal_http_matches_disk": true,
+      "journal_matches_status": true,
+      "witness_probe": "BLOCKED",
+      "witness_unreachable": true
+    },
+    "B": {
+      "ip": "10.64.0.7",
+      "machine": "mch_836392a07e6904f9c8f8",
+      "status": {
+        "ok": true,
+        "schema": "twin-efix7-app-status-v1",
+        "role": "B",
+        "run_id": "efix7-coordinated-run-10-s7010",
+        "seed": "7010",
+        "pid": 2028,
+        "boot_id": "6dfa6e4c-c555-47c1-a13b-9096f53c52cd",
+        "uptime_s": 251.23,
+        "witness": "10.64.0.5:18800",
+        "connected": true,
+        "paused": true,
+        "pause_requested": true,
+        "paused_ack": true,
+        "sent_to_peer": 12,
+        "recv_from_peer": 12,
+        "last_sent_seq": 12,
+        "last_recv_seq": 12,
+        "pending_send_seq": null,
+        "reply_queue_len": 0,
+        "in_flight": 0,
+        "journal_events": 25,
+        "journal_path": "/var/lib/efix7/journal-B.jsonl",
+        "last_error": "",
+        "wall_ms": 1798640252727
+      },
+      "status_after_350ms": {
+        "sent_to_peer": 12,
+        "recv_from_peer": 12,
+        "last_sent_seq": 12,
+        "last_recv_seq": 12,
+        "paused": true,
+        "paused_ack": true
+      },
+      "status_stable": true,
+      "journal_http": {
+        "raw_sha256": "a278dfe60f570b17ede98c992a29794f1a45876b2bf0c94bb7e8aa343ea0fa46",
+        "raw_bytes": 3947,
+        "events": 25,
+        "derived_sent": 12,
+        "derived_recv": 12
+      },
+      "journal_disk": {
+        "sha256": "a278dfe60f570b17ede98c992a29794f1a45876b2bf0c94bb7e8aa343ea0fa46",
+        "bytes": 3947,
+        "events": 25,
+        "derived_sent": 12,
+        "derived_recv": 12
+      },
+      "journal_http_matches_disk": true,
+      "journal_matches_status": true,
+      "witness_probe": "BLOCKED",
+      "witness_unreachable": true
+    }
+  },
+  "counters": {
+    "a_sent_to_b": 12,
+    "a_recv_from_b": 12,
+    "b_sent_to_a": 12,
+    "b_recv_from_a": 12
+  },
+  "counters_source": "forks of A and B points (HTTP status endpoints)",
+  "checks": {
+    "fork_a_counters_match_live_barrier": true,
+    "fork_b_counters_match_live_barrier": true,
+    "journal_a_matches_status": true,
+    "journal_b_matches_status": true,
+    "journal_a_http_matches_disk": true,
+    "journal_b_http_matches_disk": true,
+    "fork_a_witness_unreachable": true,
+    "fork_b_witness_unreachable": true,
+    "fork_a_status_stable": true,
+    "fork_b_status_stable": true,
+    "witness_quiet_after_forks": true
+  },
+  "check_exit_code": 0,
+  "check_stderr": "",
+  "check": {
+    "schema": "twin-consistent-cut-check-v1",
+    "consistent": true,
+    "fail_closed": false,
+    "violations": [],
+    "counters": {
+      "a_sent_to_b": 12,
+      "a_recv_from_b": 12,
+      "b_sent_to_a": 12,
+      "b_recv_from_a": 12
+    },
+    "in_flight": {
+      "a_to_b": 0,
+      "b_to_a": 0
+    },
+    "witness_messages": {
+      "a_to_b": 12,
+      "b_to_a": 12
+    },
+    "rule": "consistent iff b_recv_from_a <= a_sent_to_b and a_recv_from_b <= b_sent_to_a, with contiguous witness coverage"
+  },
+  "verdict": "consistent",
+  "consistent": true,
+  "fail_closed": false,
+  "violations": [],
+  "in_flight": {
+    "a_to_b": 0,
+    "b_to_a": 0
+  },
+  "teardown": {
+    "errors": []
+  },
+  "finished_utc": "2026-12-30T14:17:49Z",
+  "timings_ms": {
+    "apps_start_ms": 973,
+    "warmup_ms": 2241,
+    "pause_a_ms": 144,
+    "pause_b_ms": 19,
+    "points_ready_ms": 214,
+    "capture_a_ms": 7,
+    "capture_b_ms": 12,
+    "forks_ready_ms": 3499
+  },
+  "wall_ms": 24279
+}

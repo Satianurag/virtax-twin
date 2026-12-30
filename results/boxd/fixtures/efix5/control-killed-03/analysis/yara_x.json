@@ -1,0 +1,21 @@
+{
+  "version": "1.25.0",
+  "matches": [
+    {
+      "rule": "Twin_Sentinel_Nonces",
+      "file": "/home/boxd/fixtures-lab/results/efix5/control-killed-03/acq/mem.lime",
+      "strings": [
+        {
+          "identifier": "$tmpfs",
+          "offset": 1291575379,
+          "match": "TWIN_SENTINEL_TMPFS_0deda098bbf222eae828b234c094bef1"
+        },
+        {
+          "identifier": "$file",
+          "offset": 1268027475,
+          "match": "TWIN_SENTINEL_FILE_0e3f36b05af97b4deec21809597e849c"
+        }
+      ]
+    }
+  ]
+}

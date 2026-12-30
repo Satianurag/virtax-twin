@@ -1,0 +1,10 @@
+FIXTURE sentinel-3003-8e4e20af VERDICT=INCONCLUSIVE pass=3 fail=0 inconclusive=0 optional=1
+  [PASS] file-tmpfs (string_in_memory, required): sentinel nonce in YARA match
+  [INCONCLUSIVE] file-disk (file_hash, optional): files channel missing
+  [PASS] decoy-absent (absent, required): decoy nonce absent from findings
+  [PASS] malfind-empty (empty, required): malfind empty as expected
+  reason: observer_truth_incomplete
+  reason: sentinel_cmdline_missing pid=22270 nonce=TWIN_SENTINEL_CMDLINE_abb964bb3f813363ba94a6ff77636c92
+  reason: sentinel_env_missing pid=22271 var=TWIN_SENTINEL_ENV nonce=TWIN_SENTINEL_ENV_e3f9956e0f43e78091c8cfb6447ca4a2
+  reason: expected_socket_missing pid=22288 remote=0.0.0.0:0
+SUMMARY fixtures=1 pass=0 fail=0 inconclusive=1

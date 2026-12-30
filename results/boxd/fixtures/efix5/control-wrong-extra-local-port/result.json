@@ -1,0 +1,10 @@
+{
+  "probe": "wrong_local_port_expectation",
+  "expected_by_strict_checker": "fail",
+  "source_run": "run-01",
+  "original_local": "0.0.0.0:20022",
+  "wrong_local": "0.0.0.0:21047",
+  "score_py_verdict": "pass",
+  "score_py_exit_code": 0,
+  "score_py_catches_local_port": false
+}

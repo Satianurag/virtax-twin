@@ -1,0 +1,58 @@
+{
+  "control": "wrong_env_nonce",
+  "description": "wrong sentinel env name/nonce in expected truth",
+  "source_run": "run-03",
+  "expectation_kind": "process_env",
+  "field": "nonce",
+  "original_value": "TWIN_SENTINEL_ENV_740f60c98a0cb201725c53387690be1e",
+  "wrong_value": "TWIN_SENTINEL_ENV_00000000000000000000000000000000",
+  "expected": "fail",
+  "verdict": "fail",
+  "score_exit_code": 1,
+  "caught": true,
+  "reasons": [],
+  "expectations": [
+    {
+      "id": "cmdline-22270",
+      "kind": "process_cmdline",
+      "verdict": "pass",
+      "detail": "process_cmdline pid=22270"
+    },
+    {
+      "id": "env-22271",
+      "kind": "process_env",
+      "verdict": "fail",
+      "detail": "process_env pid=22271"
+    },
+    {
+      "id": "file-tmpfs",
+      "kind": "string_in_memory",
+      "verdict": "pass",
+      "detail": "sentinel nonce in YARA match"
+    },
+    {
+      "id": "file-disk",
+      "kind": "file_hash",
+      "verdict": "inconclusive",
+      "detail": "files channel missing"
+    },
+    {
+      "id": "socket-22288-0.0.0.0:0-LISTEN",
+      "kind": "socket",
+      "verdict": "pass",
+      "detail": "socket pid=22288 remote=0.0.0.0:0 state=LISTEN"
+    },
+    {
+      "id": "decoy-absent",
+      "kind": "absent",
+      "verdict": "pass",
+      "detail": "decoy nonce absent from findings"
+    },
+    {
+      "id": "malfind-empty",
+      "kind": "empty",
+      "verdict": "pass",
+      "detail": "malfind empty as expected"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "twin-score-batch-v1",
+  "fixtures": 1,
+  "pass": 0,
+  "fail": 0,
+  "inconclusive": 1,
+  "results": [
+    {
+      "schema": "twin-score-v1",
+      "fixture_id": "sentinel-3003-8e4e20af",
+      "verdict": "inconclusive",
+      "counts": {
+        "pass": 3,
+        "fail": 0,
+        "inconclusive": 0
+      },
+      "optional": [
+        {
+          "id": "file-disk",
+          "kind": "file_hash",
+          "channel": "files",
+          "required": false,
+          "verdict": "inconclusive",
+          "detail": "files channel missing",
+          "checks": [
+            {
+              "name": "files",
+              "channel": "files",
+              "status": "inconclusive",
+              "detail": "files channel missing"
+            }
+          ]
+        }
+      ],
+      "expectations": [
+        {
+          "id": "file-tmpfs",
+          "kind": "string_in_memory",
+          "channel": "yara",
+          "required": true,
+          "verdict": "pass",
+          "detail": "sentinel nonce in YARA match",
+          "checks": [
+            {
+              "name": "yara",
+              "channel": "yara",
+              "status": "pass",
+              "detail": "sentinel nonce in YARA match"
+            }
+          ]
+        },
+        {
+          "id": "file-disk",
+          "kind": "file_hash",
+          "channel": "files",
+          "required": false,
+          "verdict": "inconclusive",
+          "detail": "files channel missing",
+          "checks": [
+            {
+              "name": "files",
+              "channel": "files",
+              "status": "inconclusive",
+              "detail": "files channel missing"
+            }
+          ]
+        },
+        {
+          "id": "decoy-absent",
+          "kind": "absent",
+          "channel": "yara",
+          "required": true,
+          "verdict": "pass",
+          "detail": "decoy nonce absent from findings",
+          "checks": [
+            {
+              "name": "decoy",
+              "channel": "yara",
+              "status": "pass",
+              "detail": "decoy nonce absent from findings"
+            }
+          ]
+        },
+        {
+          "id": "malfind-empty",
+          "kind": "empty",
+          "channel": "malfind",
+          "required": true,
+          "verdict": "pass",
+          "detail": "malfind empty as expected",
+          "checks": [
+            {
+              "name": "malfind",
+              "channel": "malfind",
+              "status": "pass",
+              "detail": "malfind empty"
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        "observer_truth_incomplete",
+        "sentinel_cmdline_missing pid=22270 nonce=TWIN_SENTINEL_CMDLINE_abb964bb3f813363ba94a6ff77636c92",
+        "sentinel_env_missing pid=22271 var=TWIN_SENTINEL_ENV nonce=TWIN_SENTINEL_ENV_e3f9956e0f43e78091c8cfb6447ca4a2",
+        "expected_socket_missing pid=22288 remote=0.0.0.0:0"
+      ]
+    }
+  ]
+}

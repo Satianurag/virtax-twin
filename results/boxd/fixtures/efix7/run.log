@@ -1,0 +1,50 @@
+[2026-12-30T13:48:47Z] === E-FIX-7 consistent-cut start (coordinated=1 uncoordinated=1 fresh=True) ===
+[2026-12-30T13:48:53Z] preflight: victim=10.64.0.3 http=200 beacon=13461 host_probe={'host_gateway': '10.64.0.1', 'host_eth0': '10.44.85.84', 'port': 18999, 'gateway_http_code': '000000', 'host_eth0_http_code': '000000', 'host_witness_reachable_from_guest': False} pool={}
+[2026-12-30T13:49:25Z] guest B efix7-b ip=10.64.0.4: Python 3.13.5 | twin-efi | 127.0.0.1/8 | 10.64.0.4/10
+[2026-12-30T13:49:25Z] guest W efix7-witness ip=10.64.0.5: Python 3.13.5 | twin-efi | 127.0.0.1/8 | 10.64.0.5/10
+[2026-12-30T13:49:26Z] witness ready on 10.64.0.5 (efix7-witness)
+[2026-12-30T13:49:26Z] guest A -> witness HTTP 200
+[2026-12-30T13:49:27Z] guest B -> witness HTTP 200
+[2026-12-30T13:49:50Z] coordinated/run-01 seed=7001 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T13:50:12Z] uncoordinated/run-01 seed=7101 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T13:50:12Z] checker control missing_counter: exit=1 violations=['missing_counter:b_recv_from_a'] caught=True
+[2026-12-30T13:50:12Z] checker control orphan_receive: exit=1 violations=['orphan_receive_a_to_b:b_recv=13>a_sent=12', 'witness_does_not_cover_receives:A->B:claimed=13>witness=12'] caught=True
+[2026-12-30T13:50:12Z] checker control witness_gap: exit=1 violations=['witness_gap:A->B:[1, 2, 4, 5, 6, 7, 8, 9, 10, 11]'] caught=True
+[2026-12-30T13:50:12Z] checker control witness_coverage_shortfall: exit=1 violations=['witness_does_not_cover_receives:A->B:claimed=12>witness=1', 'witness_does_not_cover_receives:B->A:claimed=12>witness=1'] caught=True
+[2026-12-30T13:50:12Z] checker control witness_missing_direction: exit=1 violations=['witness_missing_direction:A->B'] caught=True
+[2026-12-30T13:50:13Z] score fix recheck: main={'pass': 20, 'fail': 0, 'inconclusive': 0} wrong_local_port=fail
+[2026-12-30T13:50:19Z] === E-FIX-7 done: coordinated consistent=1/1, uncoordinated inconsistent=1/1, checker controls=5/5 ===
+[2026-12-30T14:13:09Z] === E-FIX-7 consistent-cut start (coordinated=10 uncoordinated=10 fresh=True) ===
+[2026-12-30T14:13:15Z] preflight: victim=10.64.0.3 http=200 beacon=13461 host_probe={'host_gateway': '10.64.0.1', 'host_eth0': '10.44.85.84', 'port': 18999, 'gateway_http_code': '000', 'host_eth0_http_code': '000', 'host_witness_reachable_from_guest': False} pool={'size_gib': 97.87, 'used_gib': 32.2, 'free_est_gib': 60.66}
+[2026-12-30T14:13:46Z] guest B efix7-b ip=10.64.0.4: Python 3.13.5 | twin-efi | 127.0.0.1/8 | 10.64.0.4/10
+[2026-12-30T14:13:47Z] guest W efix7-witness ip=10.64.0.5: Python 3.13.5 | twin-efi | 127.0.0.1/8 | 10.64.0.5/10
+[2026-12-30T14:13:48Z] witness ready on 10.64.0.5 (efix7-witness)
+[2026-12-30T14:13:48Z] guest A -> witness HTTP 200
+[2026-12-30T14:13:48Z] guest B -> witness HTTP 200
+[2026-12-30T14:14:11Z] coordinated/run-01 seed=7001 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:14:35Z] coordinated/run-02 seed=7002 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:14:56Z] coordinated/run-03 seed=7003 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:15:23Z] coordinated/run-04 seed=7004 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:15:45Z] coordinated/run-05 seed=7005 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:16:11Z] coordinated/run-06 seed=7006 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=1
+[2026-12-30T14:16:34Z] coordinated/run-07 seed=7007 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:17:02Z] coordinated/run-08 seed=7008 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:17:25Z] coordinated/run-09 seed=7009 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:17:49Z] coordinated/run-10 seed=7010 verdict=consistent consistent=True violations=[] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 12, 'b_recv_from_a': 12} gap_ms=0
+[2026-12-30T14:18:11Z] uncoordinated/run-01 seed=7101 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:18:35Z] uncoordinated/run-02 seed=7102 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:18:59Z] uncoordinated/run-03 seed=7103 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:19:24Z] uncoordinated/run-04 seed=7104 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:19:47Z] uncoordinated/run-05 seed=7105 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:20:12Z] uncoordinated/run-06 seed=7106 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:20:35Z] uncoordinated/run-07 seed=7107 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:20:59Z] uncoordinated/run-08 seed=7108 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:21:23Z] uncoordinated/run-09 seed=7109 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:21:47Z] uncoordinated/run-10 seed=7110 verdict=inconsistent consistent=False violations=['orphan_receive_a_to_b:b_recv=19>a_sent=12'] counters={'a_sent_to_b': 12, 'a_recv_from_b': 12, 'b_sent_to_a': 19, 'b_recv_from_a': 19} gap_ms=1500
+[2026-12-30T14:21:47Z] checker control missing_counter: exit=1 violations=['missing_counter:b_recv_from_a'] caught=True
+[2026-12-30T14:21:48Z] checker control orphan_receive: exit=1 violations=['orphan_receive_a_to_b:b_recv=13>a_sent=12', 'witness_does_not_cover_receives:A->B:claimed=13>witness=12'] caught=True
+[2026-12-30T14:21:48Z] checker control witness_gap: exit=1 violations=['witness_gap:A->B:[1, 2, 4, 5, 6, 7, 8, 9, 10, 11]'] caught=True
+[2026-12-30T14:21:48Z] checker control witness_coverage_shortfall: exit=1 violations=['witness_does_not_cover_receives:A->B:claimed=12>witness=1', 'witness_does_not_cover_receives:B->A:claimed=12>witness=1'] caught=True
+[2026-12-30T14:21:48Z] checker control witness_missing_direction: exit=1 violations=['witness_missing_direction:A->B'] caught=True
+[2026-12-30T14:21:48Z] score fix recheck: main={'pass': 20, 'fail': 0, 'inconclusive': 0} wrong_local_port=fail
+[2026-12-30T14:21:57Z] === E-FIX-7 done: coordinated consistent=10/10, uncoordinated inconsistent=10/10, checker controls=5/5 ===

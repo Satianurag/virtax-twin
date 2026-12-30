@@ -1,0 +1,50 @@
+{
+  "schema": "twin-efix5-cleanup-v1",
+  "generated_utc": "2026-12-30T12:40:41Z",
+  "per_run_created": {
+    "machines": 1,
+    "disks": 2,
+    "networks": 1,
+    "points": 1
+  },
+  "per_run_removed": {
+    "machines": 1,
+    "disks": 2,
+    "networks": 1,
+    "points": 1
+  },
+  "final_cleanup": {
+    "machines_removed": 0,
+    "points_removed": 1,
+    "disks_removed": 0,
+    "networks_removed": 0,
+    "errors": []
+  },
+  "remaining_efix5": {
+    "machines": [],
+    "points": [],
+    "disks": [],
+    "networks": []
+  },
+  "preserved": {
+    "p1_victim_running": true,
+    "p1_c2_running": true,
+    "p1_open_exists": true,
+    "victim_http": "200",
+    "beacon_pid": "13461",
+    "victim_marker_cleaned": {
+      "removed": true,
+      "pid": 22382,
+      "file": "/dev/shm/twin-provenance-TWINPROV_7ab30d3f85c9fc0aa8baf1d9f4bfa183"
+    }
+  },
+  "pool_after": {
+    "path": "/var/lib/virtax/pool.img",
+    "logical_bytes": 51539607552,
+    "allocated_bytes": 14645243904,
+    "free_est_gib": 34.36
+  },
+  "host_after": {
+    "free_gib": 60.64
+  }
+}

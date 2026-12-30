@@ -1,0 +1,1259 @@
+{
+  "markers": {
+    "mch_f2803f3e902f7cb7a5de": {
+      "machine": "mch_f2803f3e902f7cb7a5de",
+      "token": "TWINPROV_7ab30d3f85c9fc0aa8baf1d9f4bfa183",
+      "planted_at": "2026-12-30T12:37:57Z",
+      "pid": 22382,
+      "file": "/dev/shm/twin-provenance-TWINPROV_7ab30d3f85c9fc0aa8baf1d9f4bfa183",
+      "readback_ok": true
+    }
+  },
+  "points": {
+    "pnt_20b30c1626b1ef9bd4b5": {
+      "point_id": "pnt_20b30c1626b1ef9bd4b5",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-victim",
+      "marker_token": "TWINPROV_7ab30d3f85c9fc0aa8baf1d9f4bfa183",
+      "made": "2026-12-30T12:37:57.363483233Z",
+      "ready": true,
+      "disks": [
+        "dsk_1a9b0d963f7424780e9a",
+        "dsk_3d3874fb28c35c5533ed"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_1a0ef973e5e2e5919c37",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_6552d45c9d1e6b5c2fcc",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_ac8aa2ccad3936ac84b9"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-30T12:38:03Z",
+      "capture_pause_ms": 9,
+      "point_ready_ms": 126,
+      "event_anchor": {
+        "events_seen": 8,
+        "first_at": 16766,
+        "last_at": 16778,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      }
+    },
+    "pnt_d993dbdb1dc9b734d5ce": {
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-victim",
+      "marker_token": "TWINPROV_e1dd32d3979bfd90e7bf78e2fa599752",
+      "made": "2026-12-30T11:17:12.105877556Z",
+      "ready": true,
+      "disks": [
+        "dsk_2b7d58166dbea6055f14",
+        "dsk_93b3695196416ccd128f"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_1a0ef973e5e2e5919c37",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_6552d45c9d1e6b5c2fcc",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_ac8aa2ccad3936ac84b9"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-30T11:17:13Z",
+      "capture_pause_ms": 9,
+      "point_ready_ms": 79,
+      "event_anchor": {
+        "events_seen": 8,
+        "first_at": 15233,
+        "last_at": 15243,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      }
+    }
+  },
+  "forks": {
+    "mch_343b0931921faea40668": {
+      "fork_id": "mch_343b0931921faea40668",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-control-killed-03",
+      "network_id": "net_d26f0160f1fe498d35f5",
+      "network_name": "efix5-net-control-killed-03",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 210,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16622,
+        "last_at": 16628,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:17:39Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_35a8fc6f515123d92de3": {
+      "fork_id": "mch_35a8fc6f515123d92de3",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-04",
+      "network_id": "net_6e69162347b6601f4a2e",
+      "network_name": "efix5-net-run-04",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 209,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15433,
+        "last_at": 15439,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:25:40Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_39762b225e0373b71b98": {
+      "fork_id": "mch_39762b225e0373b71b98",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-17",
+      "network_id": "net_d1335d4bbd7cc54085b9",
+      "network_name": "efix5-net-run-17",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 204,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 16247,
+        "last_at": 16253,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:01:05Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_40d1d489a7dbd14d2072": {
+      "fork_id": "mch_40d1d489a7dbd14d2072",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-14",
+      "network_id": "net_2c376b328a763ed70ac2",
+      "network_name": "efix5-net-run-14",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 214,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16060,
+        "last_at": 16065,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:52:51Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_52902f827af843782d96": {
+      "fork_id": "mch_52902f827af843782d96",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-18",
+      "network_id": "net_fb14575782a6a06ee00c",
+      "network_name": "efix5-net-run-18",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 211,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16311,
+        "last_at": 16316,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:03:52Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_6a014b6f8661a4dcedef": {
+      "fork_id": "mch_6a014b6f8661a4dcedef",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-control-nosentinel",
+      "network_id": "net_fd7d58386aa7fecea776",
+      "network_name": "efix5-net-control-nosentinel",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 209,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16684,
+        "last_at": 16689,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:20:21Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_6cc0cc0707b616ff84c5": {
+      "fork_id": "mch_6cc0cc0707b616ff84c5",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-16",
+      "network_id": "net_6f89467426ab8193b458",
+      "network_name": "efix5-net-run-16",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 204,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 16183,
+        "last_at": 16189,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:58:17Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_7448fdd02a31479ea1fa": {
+      "fork_id": "mch_7448fdd02a31479ea1fa",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-12",
+      "network_id": "net_5235e3918b599769381f",
+      "network_name": "efix5-net-run-12",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 212,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15933,
+        "last_at": 15938,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:47:22Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_75f3c31e73804b3ad789": {
+      "fork_id": "mch_75f3c31e73804b3ad789",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-09",
+      "network_id": "net_7a2671d3e32c7fa971c0",
+      "network_name": "efix5-net-run-09",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 239,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15747,
+        "last_at": 15752,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:39:12Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_797eb6c915e95871ed1b": {
+      "fork_id": "mch_797eb6c915e95871ed1b",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-01",
+      "network_id": "net_e2a447d8e5aa5e8a6901",
+      "network_name": "efix5-net-run-01",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 265,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15248,
+        "last_at": 15253,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:17:28Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_8701d2ef8475f665db14": {
+      "fork_id": "mch_8701d2ef8475f665db14",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-19",
+      "network_id": "net_ea8030f58ea69c1cd6f9",
+      "network_name": "efix5-net-run-19",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 212,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16373,
+        "last_at": 16378,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:06:42Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_8abe56f334586c5db959": {
+      "fork_id": "mch_8abe56f334586c5db959",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-03",
+      "network_id": "net_9c567924a095a840412f",
+      "network_name": "efix5-net-run-03",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 219,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 15371,
+        "last_at": 15377,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:22:56Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_a277cfaa88f59dd0b9a5": {
+      "fork_id": "mch_a277cfaa88f59dd0b9a5",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-07",
+      "network_id": "net_ef7ac68eb0f7e81f2754",
+      "network_name": "efix5-net-run-07",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 212,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 15620,
+        "last_at": 15626,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:33:47Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_a4ba391ecb7231aaa4c4": {
+      "fork_id": "mch_a4ba391ecb7231aaa4c4",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-control-killed-01",
+      "network_id": "net_828d810b26c472f22239",
+      "network_name": "efix5-net-control-killed-01",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 215,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16498,
+        "last_at": 16503,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:12:09Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_acaa36e2d515b265109d": {
+      "fork_id": "mch_acaa36e2d515b265109d",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-15",
+      "network_id": "net_1556a69af58cc154acee",
+      "network_name": "efix5-net-run-15",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 204,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 16121,
+        "last_at": 16126,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:55:34Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_aea8e985dfcdae9af908": {
+      "fork_id": "mch_aea8e985dfcdae9af908",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-20",
+      "network_id": "net_b9e78ce56a628a699541",
+      "network_name": "efix5-net-run-20",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 200,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 16435,
+        "last_at": 16441,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:09:26Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_c393868d2cae915d6088": {
+      "fork_id": "mch_c393868d2cae915d6088",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-control-killed-02",
+      "network_id": "net_b4426b9f63dce8ee62e4",
+      "network_name": "efix5-net-control-killed-02",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 205,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 16559,
+        "last_at": 16565,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:14:54Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_c59be2fbe7cbd91ce59f": {
+      "fork_id": "mch_c59be2fbe7cbd91ce59f",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-08",
+      "network_id": "net_6ac372d48a49335b7f57",
+      "network_name": "efix5-net-run-08",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 226,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15685,
+        "last_at": 15690,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:36:30Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_ce181a169c214edb4de5": {
+      "fork_id": "mch_ce181a169c214edb4de5",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-11",
+      "network_id": "net_e7d408727c3d93a8815b",
+      "network_name": "efix5-net-run-11",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 212,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 15870,
+        "last_at": 15876,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:44:37Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_d12533a0291b161e9ef4": {
+      "fork_id": "mch_d12533a0291b161e9ef4",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-05",
+      "network_id": "net_5f69cc29a5a68ddd6bd6",
+      "network_name": "efix5-net-run-05",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 212,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15495,
+        "last_at": 15500,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:28:23Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_dfc92250116f41763233": {
+      "fork_id": "mch_dfc92250116f41763233",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-10",
+      "network_id": "net_534c0937d3207b63c347",
+      "network_name": "efix5-net-run-10",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 221,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 15807,
+        "last_at": 15813,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:41:55Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_e311fd6324156a18ccd3": {
+      "fork_id": "mch_e311fd6324156a18ccd3",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-06",
+      "network_id": "net_14eaae248367dbb1cdba",
+      "network_name": "efix5-net-run-06",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 231,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 6,
+        "first_at": 15557,
+        "last_at": 15563,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:31:07Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_e51ae4c2947589ec446e": {
+      "fork_id": "mch_e51ae4c2947589ec446e",
+      "point_id": "pnt_20b30c1626b1ef9bd4b5",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-control-nosentinel",
+      "network_id": "net_065c79390c07546fe7ac",
+      "network_name": "efix5-net-control-nosentinel",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_1a9b0d963f7424780e9a",
+      "start_latency_ms": 254,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 4,
+        "first_at": 16781,
+        "last_at": 16784,
+        "last_what": "machine-phase",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T12:38:18Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_f73c3d05445ca54985e8": {
+      "fork_id": "mch_f73c3d05445ca54985e8",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-13",
+      "network_id": "net_bf28e8168749c2e79a5a",
+      "network_name": "efix5-net-run-13",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 203,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15996,
+        "last_at": 16001,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:50:06Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    },
+    "mch_fabcd86d15c9b4e45cc9": {
+      "fork_id": "mch_fabcd86d15c9b4e45cc9",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "efix5-acq-run-02",
+      "network_id": "net_ca4d0fe9f64e8b88e75c",
+      "network_name": "efix5-net-run-02",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+      "start_latency_ms": 260,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "SKIPPED",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 5,
+        "first_at": 15309,
+        "last_at": 15314,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T11:20:11Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    }
+  },
+  "acquisitions": {
+    "mch_343b0931921faea40668": {
+      "fork_id": "mch_343b0931921faea40668",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/control-killed-03/acq/mem.lime",
+      "sha256": "7a37a6477e76c300ce8abc3e70583d51ea63431fc95585611f7aaa2290475dd4",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:18:46Z"
+    },
+    "mch_35a8fc6f515123d92de3": {
+      "fork_id": "mch_35a8fc6f515123d92de3",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-04/acq/mem.lime",
+      "sha256": "7673f49f44c9e3890b4eeb98ff0663c2439bbd6dcc942d9c04cb031c6969c4e6",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:26:46Z"
+    },
+    "mch_39762b225e0373b71b98": {
+      "fork_id": "mch_39762b225e0373b71b98",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-17/acq/mem.lime",
+      "sha256": "9921ff59223c19dd5bb90cfc19fbfa04e92204f6ee9d8f6bb5665fad9d410981",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:02:11Z"
+    },
+    "mch_40d1d489a7dbd14d2072": {
+      "fork_id": "mch_40d1d489a7dbd14d2072",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-14/acq/mem.lime",
+      "sha256": "48bb19ab9427a91bf351657178a7b203b29f73bcbc5e44887086c80281d7cc72",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:53:56Z"
+    },
+    "mch_52902f827af843782d96": {
+      "fork_id": "mch_52902f827af843782d96",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-18/acq/mem.lime",
+      "sha256": "1e3ef9371badfa61cf1c9769315eef5d71fe4631b90959f0c7b39ab4319532e9",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:05:01Z"
+    },
+    "mch_6a014b6f8661a4dcedef": {
+      "fork_id": "mch_6a014b6f8661a4dcedef",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/control-nosentinel/acq/mem.lime",
+      "sha256": "e616f285c795f589789a90d2ffdff2fca9a41cb3771354914d28f5b4d80bc657",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:21:23Z"
+    },
+    "mch_6cc0cc0707b616ff84c5": {
+      "fork_id": "mch_6cc0cc0707b616ff84c5",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-16/acq/mem.lime",
+      "sha256": "347b253b139ba1cb6b2f82de8cb3994f47e433855b5ecf47acf83e636baa33cc",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:59:24Z"
+    },
+    "mch_7448fdd02a31479ea1fa": {
+      "fork_id": "mch_7448fdd02a31479ea1fa",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-12/acq/mem.lime",
+      "sha256": "1b43394cdb76e57822641f460ab421286811f8c82fa15e1c0dafa20c4b5c68d1",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:48:29Z"
+    },
+    "mch_75f3c31e73804b3ad789": {
+      "fork_id": "mch_75f3c31e73804b3ad789",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-09/acq/mem.lime",
+      "sha256": "91536484168dfcb8209bc916a0b8909346d92dd08cfd04c59ca502426a7bdda1",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:40:17Z"
+    },
+    "mch_797eb6c915e95871ed1b": {
+      "fork_id": "mch_797eb6c915e95871ed1b",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-01/acq/mem.lime",
+      "sha256": "767388c122aeb0e8e6e1f0022d9b202ed6fc622802a5b8511a9bf5b56fc2595a",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:18:35Z"
+    },
+    "mch_8701d2ef8475f665db14": {
+      "fork_id": "mch_8701d2ef8475f665db14",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-19/acq/mem.lime",
+      "sha256": "ec0aab4ae3696914bcafa5846337468a43a2d5d3642a29c50fa67a32f48aae84",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:07:47Z"
+    },
+    "mch_8abe56f334586c5db959": {
+      "fork_id": "mch_8abe56f334586c5db959",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-03/acq/mem.lime",
+      "sha256": "090bf1d64021caf602c1ee635e556f1999a2a750cc9c7d28a00beed5ce34c727",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:24:02Z"
+    },
+    "mch_a277cfaa88f59dd0b9a5": {
+      "fork_id": "mch_a277cfaa88f59dd0b9a5",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-07/acq/mem.lime",
+      "sha256": "6e5ae2bdd355b02dbc01ad7a7f85cddd312777762eec7ca533e7432008887eed",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:34:53Z"
+    },
+    "mch_a4ba391ecb7231aaa4c4": {
+      "fork_id": "mch_a4ba391ecb7231aaa4c4",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/control-killed-01/acq/mem.lime",
+      "sha256": "534457c07b8478e1cef9ab8dcaeffffa5bb8f2c07ad674408539f2b584d21931",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:13:17Z"
+    },
+    "mch_acaa36e2d515b265109d": {
+      "fork_id": "mch_acaa36e2d515b265109d",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-15/acq/mem.lime",
+      "sha256": "77b1f831912f46fca263a3dc7b75a21b0d9e66f933791e13ff18da577a6133e7",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:56:39Z"
+    },
+    "mch_aea8e985dfcdae9af908": {
+      "fork_id": "mch_aea8e985dfcdae9af908",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-20/acq/mem.lime",
+      "sha256": "5f2b3ebc2e545eb16a47c41cd38f628746ec37f071476bf5653255254009090f",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 6,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:10:32Z"
+    },
+    "mch_c393868d2cae915d6088": {
+      "fork_id": "mch_c393868d2cae915d6088",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/control-killed-02/acq/mem.lime",
+      "sha256": "49812c055890a5f0a4bc0bbc6e7a753504b2a3c256b52c6535bd7646e9bfeae4",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:16:01Z"
+    },
+    "mch_c59be2fbe7cbd91ce59f": {
+      "fork_id": "mch_c59be2fbe7cbd91ce59f",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-08/acq/mem.lime",
+      "sha256": "ca02caff793c12fb170496c6b96c6b4e671709362e4c41beed313369da8f4dbe",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:37:35Z"
+    },
+    "mch_ce181a169c214edb4de5": {
+      "fork_id": "mch_ce181a169c214edb4de5",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-11/acq/mem.lime",
+      "sha256": "791dc3da21314f802d74324f10ef9735eb2434bae9d70553138f4ee0d6fb54b9",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:45:42Z"
+    },
+    "mch_d12533a0291b161e9ef4": {
+      "fork_id": "mch_d12533a0291b161e9ef4",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-05/acq/mem.lime",
+      "sha256": "b15cd9900883c118c7134d6b29e6895ab8b45eddb85f26576147477c7b73109c",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:29:30Z"
+    },
+    "mch_dfc92250116f41763233": {
+      "fork_id": "mch_dfc92250116f41763233",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-10/acq/mem.lime",
+      "sha256": "d9b9307e80f96c7e15f523179f30dcc9ce24f68e69cb78ae50999b36c345752a",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:43:00Z"
+    },
+    "mch_e311fd6324156a18ccd3": {
+      "fork_id": "mch_e311fd6324156a18ccd3",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-06/acq/mem.lime",
+      "sha256": "1530fd5bf521eea7b6a3e0797f52022f8e2e9fed75c042b003e863f02bc0db8a",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:32:12Z"
+    },
+    "mch_e51ae4c2947589ec446e": {
+      "fork_id": "mch_e51ae4c2947589ec446e",
+      "point_id": "pnt_20b30c1626b1ef9bd4b5",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/control-nosentinel/acq/mem.lime",
+      "sha256": "3d15bd58592401131bdd499b480d0f91d6d75218262b8fb75096219f645188c8",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T12:39:22Z"
+    },
+    "mch_f73c3d05445ca54985e8": {
+      "fork_id": "mch_f73c3d05445ca54985e8",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-13/acq/mem.lime",
+      "sha256": "a54463027939b780d101f89ed9e35ab967cbc9849c952808345285a6e736c088",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:51:14Z"
+    },
+    "mch_fabcd86d15c9b4e45cc9": {
+      "fork_id": "mch_fabcd86d15c9b4e45cc9",
+      "point_id": "pnt_d993dbdb1dc9b734d5ce",
+      "dump_path": "/home/boxd/fixtures-lab/results/efix5/run-02/acq/mem.lime",
+      "sha256": "1c785d95db791e7e1b16bdd7e9f032f777706a78b552ef993ff42ecd90455792",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T11:21:18Z"
+    }
+  },
+  "analyses": {},
+  "last_analysis": null
+}

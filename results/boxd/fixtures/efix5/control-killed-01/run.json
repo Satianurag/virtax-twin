@@ -1,0 +1,578 @@
+{
+  "schema": "twin-efix5-run-v1",
+  "label": "control-killed-01",
+  "kind": "killed",
+  "seed": 3001,
+  "started_utc": "2026-12-30T12:11:54Z",
+  "status": "control_ok",
+  "error": null,
+  "timings_ms": {
+    "fork": 15385,
+    "ssh_ready": 15589,
+    "plant": 572,
+    "listener": 689,
+    "snapshot_before": 1985,
+    "acquire": 62538,
+    "snapshot_after": 1888,
+    "compare": 37,
+    "analyze": 79612,
+    "convert": 41,
+    "score": 34,
+    "total": 164580
+  },
+  "capacity_before": {
+    "context": "before control-killed-01",
+    "pool": {
+      "path": "/var/lib/virtax/pool.img",
+      "logical_bytes": 51539607552,
+      "allocated_bytes": 14620041216,
+      "free_est_gib": 34.38
+    },
+    "host": {
+      "free_gib": 60.54
+    }
+  },
+  "fork": {
+    "address": "10.64.0.4",
+    "allow_non_none": false,
+    "boot_disk_id": "dsk_2b7d58166dbea6055f14",
+    "control_plane_eth0_egress": false,
+    "disk_copy_id": "dsk_cff639099214b0247ad2",
+    "disk_copy_ids": {
+      "boot": "dsk_cff639099214b0247ad2",
+      "seed": "dsk_c5edccc2fa32a7cc0c58"
+    },
+    "disk_copy_ms": 14,
+    "egress": "eth0=none",
+    "event_anchor": {
+      "events_seen": 5,
+      "first_at": 16498,
+      "last_at": 16503,
+      "last_what": "changed",
+      "source": "vx cluster events --json"
+    },
+    "guest_ready_ms": 1515,
+    "guest_transport": "ssh",
+    "isolation_checks": {
+      "dns_example_com": "FAIL",
+      "gateway": "10.64.0.1",
+      "gateway_ping": "FAIL",
+      "gateway_tcp_22": "FAIL",
+      "gateway_tcp_443": "FAIL",
+      "gateway_tcp_80": "FAIL",
+      "local_service": "SKIPPED",
+      "tcp_1.1.1.1:443": "FAIL",
+      "tcp_1.1.1.1:80": "FAIL"
+    },
+    "network_created": true,
+    "network_fresh": true,
+    "network_id": "net_828d810b26c472f22239",
+    "network_member_ids": [
+      "mch_a4ba391ecb7231aaa4c4"
+    ],
+    "network_members": 1,
+    "network_name": "efix5-net-control-killed-01",
+    "point_id": "pnt_d993dbdb1dc9b734d5ce",
+    "public_port_count": 0,
+    "public_ports": [],
+    "start_latency_ms": 215,
+    "twin_id": "mch_a4ba391ecb7231aaa4c4",
+    "worker": "worker-0",
+    "wall_ms": 15360,
+    "isolation_ok": true
+  },
+  "sentinels": {
+    "fixture_id": "sentinel-3001-4a977809",
+    "seed": 3001,
+    "manifest_sha256": "3b2adccbc837195804e0ac62aae95f425dccfed5a33ce22d79e0f17ccd65c1aa",
+    "yara_sha256": "6c34b317bc1623d1e86abe67ee491a599fff91a2016e2673247c0e935298de06",
+    "cmdline_pid": 22270,
+    "env_pid": 22271,
+    "tmpfs_path": "/dev/shm/twin-sentinel-sentinel-3001-4a977809-tmpfs.txt",
+    "file_path": "/var/tmp/twin-sentinels-3001/files/twin-sentinel-sentinel-3001-4a977809-file.txt",
+    "nonces": {
+      "cmdline": "TWIN_SENTINEL_CMDLINE_5a0f82122552a32e71b1e6f6b2f0edc3",
+      "env": "TWIN_SENTINEL_ENV_48713311f948b4a63e29250ecd318d18",
+      "tmpfs": "TWIN_SENTINEL_TMPFS_ed8ee188e9388e2fad3a28bd5bb719d8",
+      "file": "TWIN_SENTINEL_FILE_f30685b3488f274a79d0a7a855128c25",
+      "decoy": "TWIN_SENTINEL_DECOY_9a54909dcf0dafe9e906e115627e5af4"
+    }
+  },
+  "listener": {
+    "name": "TWINSENT_ad4976",
+    "port": 27946,
+    "pid": 22288,
+    "comm_guest": "TWINSENT_ad4976",
+    "ready_line": "LISTEN_READY name=TWINSENT_ad4976 port=27946 pid=22288",
+    "ss_line": "LISTEN 0      8            0.0.0.0:27946 0.0.0.0:* users:((\"TWINSENT_ad4976\",pid=22288,fd=3))                                                                                                                               ",
+    "ps_line": "  22288 TWINSENT_ad4976 python3 /tmp/twinsent_listen.py TWINSENT_ad4976 27946 1800"
+  },
+  "before_observed": {
+    "cmdline": true,
+    "env": true,
+    "tmpfs": true,
+    "socket_listen": true,
+    "all": true,
+    "processes": 117,
+    "env_rows": 4,
+    "sockets": 16,
+    "collected_utc": "2026-12-30T12:12:13Z",
+    "probe_sha256": "02eb9602baebf67884eeef35bd8d4d4cdb632c58c83ad45e77efea4117bc7100"
+  },
+  "kill": {
+    "killed_pids": [
+      22270,
+      22271,
+      22288
+    ],
+    "dead": [
+      22270,
+      22271,
+      22288
+    ],
+    "alive": [],
+    "listener_ss_after": "",
+    "ok": true
+  },
+  "acquire": {
+    "tool": "twin-memcap",
+    "tool_version": "1.0.0",
+    "tool_sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+    "full_zero": true,
+    "hash_match": true,
+    "sha256_in_fork": "534457c07b8478e1cef9ab8dcaeffffa5bb8f2c07ad674408539f2b584d21931",
+    "sha256_out_of_fork": "534457c07b8478e1cef9ab8dcaeffffa5bb8f2c07ad674408539f2b584d21931",
+    "size_bytes": 2143334496,
+    "provenance_marker_ok": true,
+    "marker_token": "TWINPROV_e1dd32d3979bfd90e7bf78e2fa599752",
+    "marker_occurrences": 4,
+    "other_markers_checked": 0,
+    "other_marker_occurrences": 0,
+    "refused": null,
+    "coverage_ok": true,
+    "coverage_sha256": "5db6e704c2d3880542cf055128dba60fc59a66bf89ce376f33cc85f2f48d903e",
+    "coverage": {
+      "bytes_emitted": 2143334400,
+      "coverage": "every_byte_of_system_ram_including_zero_pages",
+      "headers_bytes": 96,
+      "kcore_segments": [
+        [
+          4096,
+          655359
+        ],
+        [
+          1048576,
+          2131685375
+        ],
+        [
+          260046848,
+          306380799
+        ],
+        [
+          2134896640,
+          2146942975
+        ]
+      ],
+      "omitted_nonzero": false,
+      "omitted_ranges_count": 0,
+      "record_count": 3,
+      "system_ram_bytes": 2143334400,
+      "system_ram_ranges": [
+        [
+          4096,
+          655359
+        ],
+        [
+          1048576,
+          2131685375
+        ],
+        [
+          2134896640,
+          2146942975
+        ]
+      ],
+      "zero_chunks_elided_count": 0
+    },
+    "wall_ms": 46267,
+    "copyout_ms": 9755,
+    "upload_ms": 486,
+    "guest_ready_ms": 217,
+    "guest_transport": "ssh",
+    "proc_version": "Linux version 6.12.122+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15)",
+    "la57_lines": 0
+  },
+  "acquire_ok": true,
+  "after_observed": {
+    "cmdline": false,
+    "env": false,
+    "tmpfs": true,
+    "socket_listen": false,
+    "all": false,
+    "processes": 113,
+    "env_rows": 0,
+    "sockets": 16,
+    "collected_utc": "2026-12-30T12:13:19Z",
+    "probe_sha256": "02eb9602baebf67884eeef35bd8d4d4cdb632c58c83ad45e77efea4117bc7100"
+  },
+  "truth": {
+    "complete": false,
+    "errors": [
+      "sentinel_cmdline_missing pid=22270 nonce=TWIN_SENTINEL_CMDLINE_5a0f82122552a32e71b1e6f6b2f0edc3",
+      "sentinel_env_missing pid=22271 var=TWIN_SENTINEL_ENV nonce=TWIN_SENTINEL_ENV_48713311f948b4a63e29250ecd318d18",
+      "expected_socket_missing pid=22288 remote=0.0.0.0:0"
+    ],
+    "expectations": 4,
+    "compare_rc": 2,
+    "compare_out": "mplete: sentinel_cmdline_missing pid=22270 nonce=TWIN_SENTINEL_CMDLINE_5a0f82122552a32e71b1e6f6b2f0edc3\ntruth-incomplete: sentinel_env_missing pid=22271 var=TWIN_SENTINEL_ENV nonce=TWIN_SENTINEL_ENV_48713311f948b4a63e29250ecd318d18\ntruth-incomplete: expected_socket_missing pid=22288 remote=0.0.0.0:0",
+    "sha256": "cf3ef5f0c5d978c92c5644bc9fb5f349425eb3dd8100bbd0de2be9295279238f",
+    "manifest_sha256": "3b2adccbc837195804e0ac62aae95f425dccfed5a33ce22d79e0f17ccd65c1aa",
+    "observer": {
+      "tool": "scenario/fixtures/sentinels/collect.py",
+      "transport": "ssh",
+      "independent_of": [
+        "volatility3",
+        "yara"
+      ],
+      "no_volatility": true,
+      "no_yara": true,
+      "forbidden_tools_called": []
+    }
+  },
+  "rules": {
+    "path": "/home/boxd/fixtures-lab/results/efix5/control-killed-01/sentinels.yar",
+    "sha256": "6c34b317bc1623d1e86abe67ee491a599fff91a2016e2673247c0e935298de06",
+    "kind": "sentinel"
+  },
+  "analyze_rc": 1,
+  "analyze_error": null,
+  "analyze": {
+    "banner_match": true,
+    "banner": "0x65cac38\tLinux version 6.12.122+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15)",
+    "pslist_match": false,
+    "pslist_rows": 113,
+    "bash_match": true,
+    "bash_rows": 8,
+    "sockstat_match": false,
+    "sockstat_rows": 231,
+    "malfind_expected": "empty",
+    "malfind_match": true,
+    "malfind_rows": 0,
+    "yara_rule_expect": "Twin_Sentinel_Nonces",
+    "yara_rules_matched": [
+      "Twin_Sentinel_Nonces"
+    ],
+    "yara_rule_hits": 1,
+    "yara_string_hits": 1,
+    "yara_match": true,
+    "yara_x_rules_matched": [
+      "Twin_Sentinel_Nonces"
+    ],
+    "yara_x_rule_hits": 1,
+    "yara_x_string_hits": 1,
+    "yara_x_match": true,
+    "yara_agreement": true,
+    "header_only_guard": true,
+    "ground_truth_evaluated": true,
+    "ground_truth_match": false,
+    "volatility_version": "2.28.2",
+    "isf_file": "6.12.122+deb13-cloud-amd64.json",
+    "isf_sha256": "a4c9265a256f2c3b2da6f3b443ecd408c66d4146b0642c3c65315ca6a64054e7",
+    "rules_file": "sentinels.yar",
+    "rules_sha256": "6c34b317bc1623d1e86abe67ee491a599fff91a2016e2673247c0e935298de06",
+    "dump_sha256": "534457c07b8478e1cef9ab8dcaeffffa5bb8f2c07ad674408539f2b584d21931",
+    "dump_size_bytes": 2143334496,
+    "path": "efi-stock",
+    "plugins": [
+      "banners",
+      "linux.pslist",
+      "linux.psaux",
+      "linux.envars",
+      "linux.bash",
+      "linux.sockstat",
+      "linux.malfind"
+    ],
+    "wall_ms": 78174,
+    "peak_rss_kb": 2114408,
+    "plugin_results": [
+      {
+        "max_rss_kb": 326072,
+        "output_bytes": 1198,
+        "output_file": "banners.txt",
+        "output_sha256": "1087295dc63105a33fbca06b7916c15a4b75f3145cc00d21b1b7bea39af3c6f0",
+        "plugin": "banners",
+        "rc": 0,
+        "rows": 5,
+        "wall_ms": 13263
+      },
+      {
+        "max_rss_kb": 512400,
+        "output_bytes": 9864,
+        "output_file": "pslist.txt",
+        "output_sha256": "53a84e617b966f25e7ae759a8f11e4e1f7948caa2d72494dc02c8c74bef98423",
+        "plugin": "linux.pslist",
+        "rc": 0,
+        "rows": 113,
+        "wall_ms": 5121
+      },
+      {
+        "max_rss_kb": 512316,
+        "output_bytes": 5107,
+        "output_file": "psaux.txt",
+        "output_sha256": "8dd5737ee92db5f8253a3761e6e51a749d242b2cad19b1140ee74875788f044b",
+        "plugin": "linux.psaux",
+        "rc": 0,
+        "rows": 113,
+        "wall_ms": 4985
+      },
+      {
+        "max_rss_kb": 512992,
+        "output_bytes": 27025,
+        "output_file": "envars.txt",
+        "output_sha256": "e507f8a34b01e2b4d80a160f7eab0947664c74edcff16e160a5ca2c9953bb615",
+        "plugin": "linux.envars",
+        "rc": 0,
+        "rows": 617,
+        "wall_ms": 5152
+      },
+      {
+        "max_rss_kb": 512764,
+        "output_bytes": 790,
+        "output_file": "bash.txt",
+        "output_sha256": "baa99fb879f4266464c9312fbc1cb28efc5f5a05fbe9455954e0bfbc4bb9f270",
+        "plugin": "linux.bash",
+        "rc": 0,
+        "rows": 8,
+        "wall_ms": 4823
+      },
+      {
+        "max_rss_kb": 775512,
+        "output_bytes": 26595,
+        "output_file": "sockstat.txt",
+        "output_sha256": "caa45718c1f5257312986f73bf7da666dd127f45a784c695e3cfaffac7f077a5",
+        "plugin": "linux.sockstat",
+        "rc": 0,
+        "rows": 231,
+        "wall_ms": 13658
+      },
+      {
+        "max_rss_kb": 840036,
+        "output_bytes": 97,
+        "output_file": "malfind.txt",
+        "output_sha256": "d131e9a444c41ed21dc83831ce93411eb6ce22582fa47a29a34f07b17e996b72",
+        "plugin": "linux.malfind",
+        "rc": 0,
+        "rows": 0,
+        "wall_ms": 28131
+      }
+    ],
+    "yara": {
+      "binary": "/home/boxd/bin/yara",
+      "binary_sha256": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+      "max_rss_kb": 2107248,
+      "output_file": "yara.txt",
+      "output_sha256": "77062e01895816c1910e41cbc43c87542cd4444a379b91533d14247c0d0027ee",
+      "rc": 0,
+      "rule_hits": 1,
+      "rules_matched": [
+        "Twin_Sentinel_Nonces"
+      ],
+      "rules_sha256": "6c34b317bc1623d1e86abe67ee491a599fff91a2016e2673247c0e935298de06",
+      "string_hits": 1,
+      "version": "4.6.0",
+      "wall_ms": 2723
+    },
+    "yara_x": {
+      "agreement": true,
+      "binary": "/home/boxd/bin/yr",
+      "binary_sha256": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+      "max_rss_kb": 2114408,
+      "output_bytes": 369,
+      "output_file": "yara_x.json",
+      "output_sha256": "eb1773817a24c5d22e768f402168a7f91ed7ddcde1da02cda6c9eafeaf66988d",
+      "rc": 0,
+      "rule_hits": 1,
+      "rules_matched": [
+        "Twin_Sentinel_Nonces"
+      ],
+      "rules_sha256": "6c34b317bc1623d1e86abe67ee491a599fff91a2016e2673247c0e935298de06",
+      "string_hits": 1,
+      "version": "1.25.0",
+      "wall_ms": 277
+    }
+  },
+  "findings_checks": {
+    "pslist_pid": false,
+    "psaux_nonce": false,
+    "envars_nonce": false,
+    "yara_tmpfs": true,
+    "yara_any_sentinel": {
+      "cmdline": false,
+      "env": false,
+      "tmpfs": true,
+      "file": false
+    },
+    "sockstat_listen_pid": false,
+    "sockstat_listen_port": false,
+    "sockstat_listen_row": null,
+    "sentinel_all": false
+  },
+  "sentinel_process": {
+    "cmdline_pid": 22270,
+    "env_pid": 22271,
+    "pslist_pid": false,
+    "psaux_nonce": false,
+    "envars_nonce": false
+  },
+  "sentinel_port": {
+    "pid": 22288,
+    "port": 27946,
+    "name": "TWINSENT_ad4976",
+    "sockstat_listen_pid": false,
+    "sockstat_listen_port": false,
+    "sockstat_row": null
+  },
+  "score": {
+    "exit_code": 2,
+    "verdict": "inconclusive",
+    "counts": {
+      "pass": 3,
+      "fail": 0,
+      "inconclusive": 0
+    },
+    "reasons": [
+      "observer_truth_incomplete",
+      "sentinel_cmdline_missing pid=22270 nonce=TWIN_SENTINEL_CMDLINE_5a0f82122552a32e71b1e6f6b2f0edc3",
+      "sentinel_env_missing pid=22271 var=TWIN_SENTINEL_ENV nonce=TWIN_SENTINEL_ENV_48713311f948b4a63e29250ecd318d18",
+      "expected_socket_missing pid=22288 remote=0.0.0.0:0"
+    ],
+    "expectations": [
+      {
+        "id": "file-tmpfs",
+        "kind": "string_in_memory",
+        "channel": "yara",
+        "required": true,
+        "verdict": "pass",
+        "detail": "sentinel nonce in YARA match"
+      },
+      {
+        "id": "file-disk",
+        "kind": "file_hash",
+        "channel": "files",
+        "required": false,
+        "verdict": "inconclusive",
+        "detail": "files channel missing"
+      },
+      {
+        "id": "decoy-absent",
+        "kind": "absent",
+        "channel": "yara",
+        "required": true,
+        "verdict": "pass",
+        "detail": "decoy nonce absent from findings"
+      },
+      {
+        "id": "malfind-empty",
+        "kind": "empty",
+        "channel": "malfind",
+        "required": true,
+        "verdict": "pass",
+        "detail": "malfind empty as expected"
+      }
+    ]
+  },
+  "score_expected_present": {
+    "exit_code": 1,
+    "verdict": "fail",
+    "counts": {
+      "pass": 3,
+      "fail": 3,
+      "inconclusive": 0
+    },
+    "reasons": [],
+    "expectations": [
+      {
+        "id": "cmdline-22270",
+        "kind": "process_cmdline",
+        "channel": "cmdline",
+        "required": true,
+        "verdict": "fail",
+        "detail": "process_cmdline pid=22270"
+      },
+      {
+        "id": "env-22271",
+        "kind": "process_env",
+        "channel": "envars",
+        "required": true,
+        "verdict": "fail",
+        "detail": "process_env pid=22271"
+      },
+      {
+        "id": "file-tmpfs",
+        "kind": "string_in_memory",
+        "channel": "yara",
+        "required": true,
+        "verdict": "pass",
+        "detail": "sentinel nonce in YARA match"
+      },
+      {
+        "id": "file-disk",
+        "kind": "file_hash",
+        "channel": "files",
+        "required": false,
+        "verdict": "inconclusive",
+        "detail": "files channel missing"
+      },
+      {
+        "id": "socket-22288-0.0.0.0:0-LISTEN",
+        "kind": "socket",
+        "channel": "sockstat",
+        "required": true,
+        "verdict": "fail",
+        "detail": "expected pid=22288 remote=0.0.0.0:0 state=LISTEN; observed: no rows for pid/remote"
+      },
+      {
+        "id": "decoy-absent",
+        "kind": "absent",
+        "channel": "yara",
+        "required": true,
+        "verdict": "pass",
+        "detail": "decoy nonce absent from findings"
+      },
+      {
+        "id": "malfind-empty",
+        "kind": "empty",
+        "channel": "malfind",
+        "required": true,
+        "verdict": "pass",
+        "detail": "malfind empty as expected"
+      }
+    ]
+  },
+  "truth_expected_present": {
+    "complete": true,
+    "compare_rc": 0,
+    "sha256": "62778ff4eabfb122f8312736ee5818ef2aaf4bc8f210418bde6e12f349fdabc4"
+  },
+  "vol3_sentinel_absent": true,
+  "kill_ok": true,
+  "before_observed_all": true,
+  "after_observed_all": false,
+  "strict_match": false,
+  "between_match": false,
+  "ended_utc": "2026-12-30T12:14:38Z",
+  "dump_deleted_bytes": 2143334496,
+  "teardown": {
+    "errors": []
+  },
+  "capacity_after": {
+    "pool": {
+      "path": "/var/lib/virtax/pool.img",
+      "logical_bytes": 51539607552,
+      "allocated_bytes": 14621016064,
+      "free_est_gib": 34.38
+    },
+    "host": {
+      "free_gib": 60.53
+    }
+  }
+}
