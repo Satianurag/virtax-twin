@@ -1,0 +1,39 @@
+{
+  "containment": {
+    "containment": {
+      "n": 20,
+      "net_devices_before_unplug_values": [
+        "1"
+      ],
+      "pass": true,
+      "pass_count": 20,
+      "restore_network_leftovers": [],
+      "stats": {
+        "duration_ms": {
+          "median": 24297.5,
+          "min": 24082.0,
+          "n": 20,
+          "p95": 24533.4,
+          "worst": 24579.0
+        },
+        "flip_ms": {
+          "median": 5.5,
+          "min": 5.0,
+          "n": 20,
+          "p95": 7.0,
+          "worst": 7.0
+        },
+        "unplug_ms": {
+          "median": 5.0,
+          "min": 4.0,
+          "n": 20,
+          "p95": 7.0,
+          "worst": 7.0
+        }
+      },
+      "verdict": "PASS"
+    },
+    "pass": true,
+    "verdict": "PASS"
+  }
+}

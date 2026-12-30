@@ -1,0 +1,11 @@
+trial,rc,memory_resumed,cold_fallback,cold_fallback_authorized,marker_sha256,boot_id,fork_ms,proof_fork_removed,disk_copies_removed,network_removed,ok
+1,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,155,true,true,true,true
+2,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,165,true,true,true,true
+3,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,173,true,true,true,true
+4,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,152,true,true,true,true
+5,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,153,true,true,true,true
+6,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,166,true,true,true,true
+7,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,166,true,true,true,true
+8,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,151,true,true,true,true
+9,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,155,true,true,true,true
+10,0,true,false,false,07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33,b5635b35-eeb9-4e86-921c-5e3f561ede95,163,true,true,true,true

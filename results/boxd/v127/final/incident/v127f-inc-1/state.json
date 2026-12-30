@@ -1,0 +1,182 @@
+{
+  "markers": {
+    "mch_e631b5e5404d71b384a3": {
+      "machine": "mch_e631b5e5404d71b384a3",
+      "token": "TWINPROV_aa3d61df79e2255d6325161054d67466",
+      "planted_at": "2026-12-30T14:29:11Z",
+      "pid": 28085,
+      "file": "/dev/shm/twin-provenance-TWINPROV_aa3d61df79e2255d6325161054d67466",
+      "readback_ok": true
+    }
+  },
+  "points": {
+    "pnt_b862d68a043ea5e89531": {
+      "point_id": "pnt_b862d68a043ea5e89531",
+      "of_machine": "mch_e631b5e5404d71b384a3",
+      "name": "incident-1798640950",
+      "marker_token": "TWINPROV_aa3d61df79e2255d6325161054d67466",
+      "made": "2026-12-30T14:29:11.942291628Z",
+      "ready": true,
+      "disks": [
+        "dsk_144af0194cf8e5a0f3a0",
+        "dsk_60dc63a99aee2ea64715"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_ba4eb175ed11a3aa6cc3",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dbc97790a0eb9ac93f9e",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-30T14:29:23Z",
+      "capture_pause_ms": 5,
+      "point_ready_ms": 119,
+      "event_anchor": {
+        "events_seen": 8,
+        "first_at": 6065,
+        "last_at": 6078,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "pre_marker_token": "TWINPRE_94503737b383dfe64208edb5a110a8e5b4dbf494eedccdabf7325363253f25eb",
+      "post_marker_token": "TWINPOST_f99e7b4a8dfec24b031eacc9bcdd76c51925b047ba0f545c27adef509b15af43",
+      "pre_marker_sha256": "5834e193108cc4522b84fe93875e058da25b606442430d2578fab5d553f44fd4",
+      "post_marker_sha256": "86975556e45c2cc091132386f1e0ea293aa35d226a9e142b9245620f21cd6ba7",
+      "post_marker_written_at": "2026-12-30T14:29:12Z",
+      "boot_id": "b5635b35-eeb9-4e86-921c-5e3f561ede95",
+      "uptime_s": 14949
+    }
+  },
+  "forks": {
+    "mch_63006abc17b4b94a58e3": {
+      "fork_id": "mch_63006abc17b4b94a58e3",
+      "point_id": "pnt_b862d68a043ea5e89531",
+      "of_machine": "mch_e631b5e5404d71b384a3",
+      "name": "twin-acq-1798640950",
+      "network_id": "net_b967b199b978652e240f",
+      "network_name": "twin-acq-iso-1798640950",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_144af0194cf8e5a0f3a0",
+      "start_latency_ms": 185,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "OK HTTP/1.1 200 OK",
+        "peer_10.64.0.2:4444": "FAIL",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 4,
+        "first_at": 6099,
+        "last_at": 6102,
+        "last_what": "machine-phase",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T14:30:05Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1,
+      "point_proof_ok": true,
+      "cold_fallback_authorized": false,
+      "branch_token_sha256": "1f97aaedae33f7bea7917e56c613e31ddf19b3f621de14e495f5d94c66f4c58a",
+      "branch_token_unique": true,
+      "sibling_discovery_ok": true
+    }
+  },
+  "acquisitions": {
+    "mch_63006abc17b4b94a58e3": {
+      "fork_id": "mch_63006abc17b4b94a58e3",
+      "point_id": "pnt_b862d68a043ea5e89531",
+      "dump_path": "/home/boxd/cases/v127f-inc-1/evidence/mem.lime",
+      "sha256": "64e69dce4a3beb6aff64f691153a9cf7c53b6d7016c7284ecf96e4674c164445",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 5,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T14:31:03Z",
+      "pre_marker_ok": true,
+      "post_marker_absent": true,
+      "point_in_time_ok": true
+    }
+  },
+  "analyses": {
+    "64e69dce4a3beb6aff64f691153a9cf7c53b6d7016c7284ecf96e4674c164445": {
+      "dump_sha256": "64e69dce4a3beb6aff64f691153a9cf7c53b6d7016c7284ecf96e4674c164445",
+      "dump_size_bytes": 2143334496,
+      "path": "efi-stock",
+      "volatility_version": "2.28.2",
+      "isf_sha256": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+      "rules_sha256": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+      "pslist_rows": 163,
+      "bash_rows": 8,
+      "sockstat_rows": 233,
+      "malfind_rows": 0,
+      "yara_rule_hits": 1,
+      "yara_string_hits": 16247,
+      "yara_rules_matched": [
+        "Twin_Benign_Beacon_Strings"
+      ],
+      "ground_truth_match": true,
+      "ground_truth_evaluated": true,
+      "banner_match": true,
+      "wall_ms": 86703,
+      "peak_rss_kb": 2117156,
+      "analyst_machine_id": "twin-a",
+      "summary_path": "/home/boxd/cases/v127f-inc-1/analysis/summary.json",
+      "analyzed_at": "2026-12-30T14:32:32Z"
+    }
+  },
+  "proofs": {
+    "pnt_b862d68a043ea5e89531": {
+      "point_id": "pnt_b862d68a043ea5e89531",
+      "proof_fork_id": "mch_c8764a8ee4bc1ce85ef6",
+      "memory_resumed": true,
+      "cold_fallback": false,
+      "cold_fallback_authorized": false,
+      "marker_sha256": "2e5974c84387c490d7bc1df655409ed46a50c214180af0dbed97ff96826ba53c",
+      "boot_id": "b5635b35-eeb9-4e86-921c-5e3f561ede95",
+      "fork_ms": 170,
+      "proven_at": "2026-12-30T14:29:43Z",
+      "proof_fork_removed": true,
+      "disk_copies_removed": true,
+      "network_removed": true,
+      "teardown_ok": true,
+      "proof_ok": true
+    }
+  },
+  "last_analysis": "64e69dce4a3beb6aff64f691153a9cf7c53b6d7016c7284ecf96e4674c164445"
+}

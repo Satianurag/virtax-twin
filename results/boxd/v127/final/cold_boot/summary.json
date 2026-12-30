@@ -1,0 +1,94 @@
+{
+  "checks": {
+    "boot_id_changed": 20,
+    "boot_id_changed_note_present": 20,
+    "cold_pslist_beacon_zero": 20,
+    "cold_yara_x_zero": 20,
+    "cold_yara_zero": 20,
+    "create_request_present_no_point": 20,
+    "hash_match": 20,
+    "marker_zero": 20,
+    "network_members_one": 20,
+    "original_untouched": 20,
+    "probe_differential_ok": 20,
+    "public_ports_zero": 20,
+    "rollback_ok": 20,
+    "yara_proof_ok": 20
+  },
+  "distinct_cold_dump_sha256": 20,
+  "expected_n": 20,
+  "fail_count": 0,
+  "n": 20,
+  "notes": [
+    "Cold-boot proof uses AVML 0.22.0 (zero-page elision): remediate cold_boot JSON carries no coverage manifest; full-zero coverage is proven for twin-memcap acquisitions in Item B.",
+    "F-10: cold_boot.create_request records the actual vx machine create argv; created_with_point/boot_kind/memory_backing/network_fresh/egress are derived from it; boot_id_changed is supporting evidence only (boot_id_changed_note)."
+  ],
+  "pass": true,
+  "pass_count": 20,
+  "stats": {
+    "cold_avml_wall_ms": {
+      "median": 43256.5,
+      "min": 39715.0,
+      "n": 20,
+      "p95": 46232.05,
+      "worst": 46423.0
+    },
+    "cold_copyout_ms": {
+      "median": 6207.0,
+      "min": 5591.0,
+      "n": 20,
+      "p95": 7737.8,
+      "worst": 7772.0
+    },
+    "cold_create_ms": {
+      "median": 105.5,
+      "min": 85.0,
+      "n": 20,
+      "p95": 137.20000000000002,
+      "worst": 160.0
+    },
+    "cold_disk_copy_ms": {
+      "median": 19.0,
+      "min": 17.0,
+      "n": 20,
+      "p95": 25.05,
+      "worst": 26.0
+    },
+    "cold_guest_ready_ms": {
+      "median": 12953.0,
+      "min": 12206.0,
+      "n": 20,
+      "p95": 13697.75,
+      "worst": 13769.0
+    },
+    "cold_probe_ms": {
+      "median": 1604.0,
+      "min": 340.0,
+      "n": 20,
+      "p95": 1736.8000000000002,
+      "worst": 1828.0
+    },
+    "cold_pslist_rows": {
+      "median": 106.0,
+      "min": 99.0,
+      "n": 20,
+      "p95": 108.0,
+      "worst": 108.0
+    },
+    "duration_s": {
+      "median": 110.5,
+      "min": 103.0,
+      "n": 20,
+      "p95": 115.05,
+      "worst": 116.0
+    },
+    "marker_stop_ms": {
+      "median": 4364.0,
+      "min": 3669.0,
+      "n": 20,
+      "p95": 5118.4,
+      "worst": 5202.0
+    }
+  },
+  "verdict": "PASS"
+}

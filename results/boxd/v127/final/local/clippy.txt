@@ -1,0 +1,2 @@
+    Checking virtax-twin v0.1.0 (/home/boxd/v127-final/twin-src)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s

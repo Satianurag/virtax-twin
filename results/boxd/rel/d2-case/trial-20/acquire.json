@@ -1,0 +1,100 @@
+{
+  "copyout_ms": 8889,
+  "coverage": {
+    "bytes_emitted": 2143334400,
+    "coverage": "every_byte_of_system_ram_including_zero_pages",
+    "headers_bytes": 96,
+    "kcore_segments": [
+      [
+        4096,
+        655359
+      ],
+      [
+        1048576,
+        2131685375
+      ],
+      [
+        1795162112,
+        1841496063
+      ],
+      [
+        2134896640,
+        2146942975
+      ]
+    ],
+    "omitted_nonzero": false,
+    "omitted_ranges_count": 0,
+    "record_count": 3,
+    "system_ram_bytes": 2143334400,
+    "system_ram_ranges": [
+      [
+        4096,
+        655359
+      ],
+      [
+        1048576,
+        2131685375
+      ],
+      [
+        2134896640,
+        2146942975
+      ]
+    ],
+    "zero_chunks_elided_count": 0
+  },
+  "coverage_bytes": 1128,
+  "coverage_ok": true,
+  "coverage_path": "/home/boxd/cases/v127f-lab-d2/trial-20/out/coverage.json",
+  "coverage_sha256": "4410c5bfcad2b26d8efe606ed19de51de47109f2d82fedb69d2cc3589a2cc70e",
+  "dump_path": "/home/boxd/cases/v127f-lab-d2/trial-20/out/mem.lime",
+  "ended_at": "2026-12-30T16:52:40Z",
+  "fork_id": "mch_2115cb39688b58c33b74",
+  "full_zero": true,
+  "guest_ready_ms": 198,
+  "guest_transport": "ssh",
+  "hash_match": true,
+  "in_fork_path": "/var/tmp/mem-twin.lime",
+  "inspect_path": "/home/boxd/cases/v127f-lab-d2/trial-20/out/inspect.json",
+  "inspect_sha256": "12dda6cbefe70ac705fb5b55c66fe1b4ec398b50923599bf0625d1643d58d487",
+  "la57_flag": false,
+  "la57_lines": 0,
+  "ledger": {
+    "entry_hash": "9ec0a1392ab709ee52ba539a70905bdeb02bdb017474b27c3757943844f2a6b2",
+    "kind": "acquisition",
+    "payload_hash": "8625926a0779ff41bda5f7d163bcf223a3b7579b874e54b306aca4e9604a3c81",
+    "seq": 80
+  },
+  "marker_counts": {
+    "TWINPROV_1049eb047c8dc92f2209ae36b46500e6": 5
+  },
+  "marker_occurrences": 5,
+  "marker_token": "TWINPROV_1049eb047c8dc92f2209ae36b46500e6",
+  "memcap_sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+  "other_marker_occurrences": 0,
+  "other_markers_checked": 0,
+  "other_markers_found": [],
+  "point_id": "pnt_8c76ddf568344acb408a",
+  "point_in_time_ok": true,
+  "post_marker_absent": true,
+  "post_marker_occurrences": 0,
+  "post_marker_sha256": "e086cb950f89ee55a924cbfa826c0b07f172a5313d206e569b2e2de801c76beb",
+  "post_marker_written_at": "2026-12-30T16:51:09Z",
+  "pre_marker_occurrences": 5,
+  "pre_marker_ok": true,
+  "pre_marker_sha256": "16fed2d96a8653c1a724abd84bd860a0a4520947f4791813faedecf6bb216fdd",
+  "proc_version": "Linux version 6.12.122+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15)",
+  "provenance_marker_ok": true,
+  "sha256_in_fork": "21677f7a2296f82955a7433cbf2a73212153e7f037298f8648a1f2f141d73e5c",
+  "sha256_out_of_fork": "21677f7a2296f82955a7433cbf2a73212153e7f037298f8648a1f2f141d73e5c",
+  "size_bytes": 2143334496,
+  "size_in_fork_bytes": 2143334496,
+  "source": "/proc/kcore",
+  "started_at": "2026-12-30T16:51:59Z",
+  "tool": "twin-memcap",
+  "tool_sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+  "tool_size_bytes": 929160,
+  "tool_version": "1.0.0",
+  "upload_ms": 488,
+  "wall_ms": 40647,
+  "worker": "worker-0"
+}

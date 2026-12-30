@@ -1,0 +1,68 @@
+{
+  "address": "10.64.0.4",
+  "allow_cold_fallback": false,
+  "allow_non_none": false,
+  "boot_disk_id": "dsk_761cdb68148dbc489e5c",
+  "branch_check_ms": 5292,
+  "branch_token_found_in_fork": true,
+  "branch_token_found_in_original": false,
+  "branch_token_planted": true,
+  "branch_token_sha256": "4dfcf88043f346f65e32337ab9d35f289f47357d72bdd8b6decf4aaa12e91763",
+  "branch_token_unique": true,
+  "cold_fallback_authorized": false,
+  "control_plane_eth0_egress": false,
+  "disk_copy_id": "dsk_5391771581f1c972f7de",
+  "disk_copy_ids": {
+    "boot": "dsk_5391771581f1c972f7de",
+    "seed": "dsk_ebb5d57d9dc1999ac6ae"
+  },
+  "disk_copy_ms": 17,
+  "egress": "eth0=none",
+  "event_anchor": {
+    "events_seen": 4,
+    "first_at": 10925,
+    "last_at": 10928,
+    "last_what": "machine-phase",
+    "source": "vx cluster events --json"
+  },
+  "guest_ready_ms": 1496,
+  "guest_transport": "ssh",
+  "isolation_checks": {
+    "dns_example_com": "FAIL",
+    "gateway": "10.64.0.1",
+    "gateway_ping": "FAIL",
+    "gateway_tcp_22": "FAIL",
+    "gateway_tcp_443": "FAIL",
+    "gateway_tcp_80": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "ledger": {
+    "entry_hash": "f0e4395e6e7ff6b6e121bc73ae7a44a453470976df8c43b046bbcb076e95b7d7",
+    "kind": "fork.created",
+    "payload_hash": "47b220239befdb6cdd2d50c07f35ae97dcafa93b9f886bb29ef184f7f68f53dc",
+    "seq": 5
+  },
+  "network_created": true,
+  "network_fresh": true,
+  "network_id": "net_d33225ae6f949ea791cd",
+  "network_member_ids": [
+    "mch_2fc11cda311fadf40903"
+  ],
+  "network_members": 1,
+  "network_name": "rel-iso-fork-20261230T171507Z-3",
+  "original_checked": true,
+  "point_id": "pnt_253b89dd3bcbed842222",
+  "point_proof_checked": true,
+  "point_proof_memory_resumed": true,
+  "point_proof_ok": true,
+  "public_port_count": 0,
+  "public_ports": [],
+  "sibling_discovery_ok": true,
+  "siblings_checked": 0,
+  "siblings_with_token": [],
+  "start_latency_ms": 195,
+  "twin_id": "mch_2fc11cda311fadf40903",
+  "worker": "worker-0"
+}

@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "anchored": true,
+  "entries": 8,
+  "case": "dvwa-beacon-1798619110",
+  "head_hash": "f929c25f27128116c351b1d64533d3e8a2d5fda75395b58bb7f93ad611ebf037",
+  "merkle_root": "c8583f22bc7c34f90f3b47510547b24db4173b47e3e98a54e47c869657bebaec",
+  "exit_code": 0
+}

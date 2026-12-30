@@ -1,0 +1,5 @@
+[2026-12-30T17:15:07Z] lab-rel start mode=matched host=twin-a twin=/home/boxd/v127-final/twin-src/target/release/twin vx=/home/boxd/.local/bin/vx point=<capture>
+The cluster runs build c4473dc9b62ba4b2.
+It applies changes by rules 15.
+[2026-12-30T17:15:07Z] init case /home/boxd/cases/v127f-lab-matched
+[2026-12-30T17:15:07Z] capture point from p1-victim (provenance + pre/post witness markers + boot identity)

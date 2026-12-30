@@ -1,0 +1,6 @@
+trial,mode,ready_ms,app_http_ms,ok
+1,fork,1698,270,true
+1,cold,12328,354,false
+2,fork,1723,275,true
+2,cold,12336,300,false
+3,fork,1708,246,true

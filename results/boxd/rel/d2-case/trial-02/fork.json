@@ -1,0 +1,68 @@
+{
+  "address": "10.64.0.4",
+  "allow_cold_fallback": false,
+  "allow_non_none": false,
+  "boot_disk_id": "dsk_a1c433d4fe10606b9764",
+  "branch_check_ms": 3869,
+  "branch_token_found_in_fork": true,
+  "branch_token_found_in_original": false,
+  "branch_token_planted": true,
+  "branch_token_sha256": "175961040982bec2258776cc801483123622aefc34a13f2123d969fd39ac5c8d",
+  "branch_token_unique": true,
+  "cold_fallback_authorized": false,
+  "control_plane_eth0_egress": false,
+  "disk_copy_id": "dsk_b5337998546aa4c122d4",
+  "disk_copy_ids": {
+    "boot": "dsk_b5337998546aa4c122d4",
+    "seed": "dsk_eeb111751bb4881627d8"
+  },
+  "disk_copy_ms": 20,
+  "egress": "eth0=none",
+  "event_anchor": {
+    "events_seen": 4,
+    "first_at": 9069,
+    "last_at": 9072,
+    "last_what": "machine-phase",
+    "source": "vx cluster events --json"
+  },
+  "guest_ready_ms": 1436,
+  "guest_transport": "ssh",
+  "isolation_checks": {
+    "dns_example_com": "FAIL",
+    "gateway": "10.64.0.1",
+    "gateway_ping": "FAIL",
+    "gateway_tcp_22": "FAIL",
+    "gateway_tcp_443": "FAIL",
+    "gateway_tcp_80": "FAIL",
+    "local_service": "SKIPPED",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "ledger": {
+    "entry_hash": "f60893e4e9ca20f9d6b31dd330ef3af7417a7e505b6929a3956f753a2689dbac",
+    "kind": "fork.created",
+    "payload_hash": "76d664cec595b824c9fd9a572d5c3534b30e4bb9e37782ad80d68026169e3af4",
+    "seq": 7
+  },
+  "network_created": true,
+  "network_fresh": true,
+  "network_id": "net_a5c4b9c5cfb7666d6b1f",
+  "network_member_ids": [
+    "mch_5ceec28ff8fec9220c80"
+  ],
+  "network_members": 1,
+  "network_name": "v127f-d2-iso-2",
+  "original_checked": true,
+  "point_id": "pnt_57cbcab54e81a6d83a41",
+  "point_proof_checked": true,
+  "point_proof_memory_resumed": true,
+  "point_proof_ok": true,
+  "public_port_count": 0,
+  "public_ports": [],
+  "sibling_discovery_ok": true,
+  "siblings_checked": 0,
+  "siblings_with_token": [],
+  "start_latency_ms": 194,
+  "twin_id": "mch_5ceec28ff8fec9220c80",
+  "worker": "worker-0"
+}

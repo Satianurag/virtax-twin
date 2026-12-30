@@ -1,0 +1,26 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/rel.rs (target/debug/build/virtax-twin/9afaf7ab93266b9f/out/rel-9afaf7ab93266b9f)
+
+running 19 tests
+test marker_check_requires_both_witness_tokens ... ok
+test legacy_state_points_must_be_recaptured ... ok
+test fork_requires_point_capture_for_cold_fallback_authorization ... ok
+test marker_check_witness_negative_controls ... ok
+test fork_and_acquire_refuse_wrong_point_proof ... ok
+test fork_refuses_when_branch_token_leaks_to_original ... ok
+test point_proof_ledger_payload_schema ... ok
+test point_proof_requires_fresh_network_and_tears_down_on_public_port ... ok
+test point_proof_resumed_writes_proof_json_and_ledger ... ok
+test point_proof_teardown_failure_is_non_authorizing ... ok
+test point_proof_wrong_marker_fails_even_with_flag ... ok
+test analyze_gate_binds_dump_path_and_point ... ok
+test capture_plants_witness_markers_in_order_and_requires_tmpfs ... ok
+test fork_refuses_without_proof_and_flag_allows_with_branch_token_checks ... ok
+test acquire_witness_markers_pass_and_refuse_post_marker ... ok
+test point_proof_cold_fallback_refused_without_flag_then_authorized ... ok
+test point_proof_requires_ledger_capture_binding_and_verified_ledger ... ok
+test fork_refuses_sibling_leak_and_machine_list_failure ... ok
+test point_proof_isolation_failures_tear_down_and_do_not_seal ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+

@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "case": "rel-20261230T154231Z",
+  "tree_size": 12,
+  "head_seq": 11,
+  "head_hash": "baa4ee19aaaf7efcec68d8b5876e98aeba620c5102819b5a7d02b2c6c9252202",
+  "root": "e41faf07f0d176ebd513f525acee23ac091cefd662d957fd71b3e5364c31439f",
+  "time": "2026-12-30T15:46:23Z",
+  "checkpoint_hash": "2aa0968972c389f68e350db48822e08673745381097b6311dabf70c3f9d5cd81",
+  "sig": "71405bc7be803471fc97d115651abd9bfe8fc38a0c3eda6709ab313b3009d8a672fb5c104fe40e3d317ca3bc57353544af782b1423d02bfbc33e64d1874c7707"
+}

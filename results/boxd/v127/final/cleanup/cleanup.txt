@@ -1,0 +1,4 @@
+cleanup_at=2026-12-30T17:51:49Z
+points_removed=pnt_396ede0f514a62639ae8,pnt_e03b71e7b5ae53c60e2a
+dumps_removed=cold-01.lime + any *.lime under ~/v127-final and ~/cases/v127f-*
+left_running=p1-victim,p1-c2; network=p1-open; disks=6; points=0; ports=0; victim_http=200

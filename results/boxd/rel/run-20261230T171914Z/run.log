@@ -1,0 +1,70 @@
+[2026-12-30T17:19:14Z] lab-rel start mode=matched host=twin-a twin=/home/boxd/v127-final/twin-src/target/release/twin vx=/home/boxd/.local/bin/vx point=<capture>
+The cluster runs build c4473dc9b62ba4b2.
+It applies changes by rules 15.
+[2026-12-30T17:19:14Z] init case /home/boxd/cases/v127f-lab-matched
+[2026-12-30T17:19:14Z] capture point from p1-victim (provenance + pre/post witness markers + boot identity)
+[2026-12-30T17:19:23Z] point=pnt_e03b71e7b5ae53c60e2a
+[2026-12-30T17:19:23Z] point-proof pnt_e03b71e7b5ae53c60e2a on fresh network rel-proof-base-20261230T171914Z (no valid point.proof in ledger yet)
+[2026-12-30T17:19:46Z] point-proof ok: memory_resumed=true cold_fallback_authorized=false
+[2026-12-30T17:20:07Z] matched fork trial 1 rc=0 ready_ms=1660 app_http_ms=281 ok=true
+[2026-12-30T17:20:25Z] matched cold trial 1 app_wait_ms=1174 attempts=2
+[2026-12-30T17:20:25Z] matched cold trial 1 rc=0 ready_ms=11813 app_http_ms=332 ok=true
+[2026-12-30T17:20:49Z] matched fork trial 2 rc=0 ready_ms=1678 app_http_ms=264 ok=true
+[2026-12-30T17:21:08Z] matched cold trial 2 app_wait_ms=2037 attempts=3
+[2026-12-30T17:21:08Z] matched cold trial 2 rc=0 ready_ms=11763 app_http_ms=370 ok=true
+[2026-12-30T17:21:31Z] matched fork trial 3 rc=0 ready_ms=1652 app_http_ms=250 ok=true
+[2026-12-30T17:21:49Z] matched cold trial 3 app_wait_ms=2012 attempts=3
+[2026-12-30T17:21:49Z] matched cold trial 3 rc=0 ready_ms=11803 app_http_ms=363 ok=true
+[2026-12-30T17:22:12Z] matched fork trial 4 rc=0 ready_ms=1671 app_http_ms=233 ok=true
+[2026-12-30T17:22:30Z] matched cold trial 4 app_wait_ms=1184 attempts=2
+[2026-12-30T17:22:30Z] matched cold trial 4 rc=0 ready_ms=11676 app_http_ms=331 ok=true
+[2026-12-30T17:22:54Z] matched fork trial 5 rc=0 ready_ms=1676 app_http_ms=247 ok=true
+[2026-12-30T17:23:12Z] matched cold trial 5 app_wait_ms=1934 attempts=3
+[2026-12-30T17:23:12Z] matched cold trial 5 rc=0 ready_ms=11844 app_http_ms=276 ok=true
+[2026-12-30T17:23:35Z] matched fork trial 6 rc=0 ready_ms=1730 app_http_ms=268 ok=true
+[2026-12-30T17:23:53Z] matched cold trial 6 app_wait_ms=1183 attempts=2
+[2026-12-30T17:23:53Z] matched cold trial 6 rc=0 ready_ms=11708 app_http_ms=328 ok=true
+[2026-12-30T17:24:17Z] matched fork trial 7 rc=0 ready_ms=1664 app_http_ms=261 ok=true
+[2026-12-30T17:24:35Z] matched cold trial 7 app_wait_ms=1239 attempts=2
+[2026-12-30T17:24:35Z] matched cold trial 7 rc=0 ready_ms=11614 app_http_ms=396 ok=true
+[2026-12-30T17:24:59Z] matched fork trial 8 rc=0 ready_ms=1718 app_http_ms=241 ok=true
+[2026-12-30T17:25:17Z] matched cold trial 8 app_wait_ms=1820 attempts=3
+[2026-12-30T17:25:17Z] matched cold trial 8 rc=0 ready_ms=11777 app_http_ms=237 ok=true
+[2026-12-30T17:25:39Z] matched fork trial 9 rc=0 ready_ms=1728 app_http_ms=245 ok=true
+[2026-12-30T17:25:59Z] matched cold trial 9 app_wait_ms=2055 attempts=3
+[2026-12-30T17:25:59Z] matched cold trial 9 rc=0 ready_ms=11826 app_http_ms=428 ok=true
+[2026-12-30T17:26:21Z] matched fork trial 10 rc=0 ready_ms=1658 app_http_ms=271 ok=true
+[2026-12-30T17:26:41Z] matched cold trial 10 app_wait_ms=2674 attempts=4
+[2026-12-30T17:26:41Z] matched cold trial 10 rc=0 ready_ms=11619 app_http_ms=266 ok=true
+[2026-12-30T17:27:05Z] matched fork trial 11 rc=0 ready_ms=1674 app_http_ms=247 ok=true
+[2026-12-30T17:27:24Z] matched cold trial 11 app_wait_ms=1895 attempts=3
+[2026-12-30T17:27:24Z] matched cold trial 11 rc=0 ready_ms=11394 app_http_ms=260 ok=true
+[2026-12-30T17:27:47Z] matched fork trial 12 rc=0 ready_ms=1705 app_http_ms=291 ok=true
+[2026-12-30T17:28:06Z] matched cold trial 12 app_wait_ms=1966 attempts=3
+[2026-12-30T17:28:06Z] matched cold trial 12 rc=0 ready_ms=11839 app_http_ms=298 ok=true
+[2026-12-30T17:28:29Z] matched fork trial 13 rc=0 ready_ms=1648 app_http_ms=253 ok=true
+[2026-12-30T17:28:47Z] matched cold trial 13 app_wait_ms=1934 attempts=3
+[2026-12-30T17:28:47Z] matched cold trial 13 rc=0 ready_ms=11773 app_http_ms=252 ok=true
+[2026-12-30T17:29:10Z] matched fork trial 14 rc=0 ready_ms=1644 app_http_ms=263 ok=true
+[2026-12-30T17:29:28Z] matched cold trial 14 app_wait_ms=1171 attempts=2
+[2026-12-30T17:29:28Z] matched cold trial 14 rc=0 ready_ms=11714 app_http_ms=342 ok=true
+[2026-12-30T17:29:51Z] matched fork trial 15 rc=0 ready_ms=1669 app_http_ms=269 ok=true
+[2026-12-30T17:30:09Z] matched cold trial 15 app_wait_ms=1226 attempts=2
+[2026-12-30T17:30:09Z] matched cold trial 15 rc=0 ready_ms=11722 app_http_ms=366 ok=true
+[2026-12-30T17:30:33Z] matched fork trial 16 rc=0 ready_ms=1686 app_http_ms=281 ok=true
+[2026-12-30T17:30:52Z] matched cold trial 16 app_wait_ms=1916 attempts=3
+[2026-12-30T17:30:52Z] matched cold trial 16 rc=0 ready_ms=11821 app_http_ms=230 ok=true
+[2026-12-30T17:31:14Z] matched fork trial 17 rc=0 ready_ms=1694 app_http_ms=272 ok=true
+[2026-12-30T17:31:33Z] matched cold trial 17 app_wait_ms=1387 attempts=2
+[2026-12-30T17:31:33Z] matched cold trial 17 rc=0 ready_ms=11623 app_http_ms=544 ok=true
+[2026-12-30T17:31:56Z] matched fork trial 18 rc=0 ready_ms=1659 app_http_ms=342 ok=true
+[2026-12-30T17:32:14Z] matched cold trial 18 app_wait_ms=1166 attempts=2
+[2026-12-30T17:32:14Z] matched cold trial 18 rc=0 ready_ms=11615 app_http_ms=346 ok=true
+[2026-12-30T17:32:38Z] matched fork trial 19 rc=0 ready_ms=1734 app_http_ms=268 ok=true
+[2026-12-30T17:32:56Z] matched cold trial 19 app_wait_ms=1906 attempts=3
+[2026-12-30T17:32:56Z] matched cold trial 19 rc=0 ready_ms=11806 app_http_ms=272 ok=true
+[2026-12-30T17:33:19Z] matched fork trial 20 rc=0 ready_ms=1678 app_http_ms=269 ok=true
+[2026-12-30T17:33:37Z] matched cold trial 20 app_wait_ms=1456 attempts=2
+[2026-12-30T17:33:37Z] matched cold trial 20 rc=0 ready_ms=11586 app_http_ms=571 ok=true
+[2026-12-30T17:33:39Z] wrote /home/boxd/v127-final/rel/fork_vs_cold.csv (40 rows)
+[2026-12-30T17:33:39Z] lab-rel done mode=matched
