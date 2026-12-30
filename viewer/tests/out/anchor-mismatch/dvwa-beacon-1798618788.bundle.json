@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "dvwa-beacon-1798618788",
-  "generated_at": "2026-12-30T09:16:52Z",
+  "generated_at": "2026-12-30T10:04:58Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/anchor-mismatch",
-      "commit": "353bbcd"
+      "commit": "b3f94b4"
     }
   },
   "case": {
@@ -4653,6 +4653,12 @@
           "detail": "checkpoint.json"
         },
         {
+          "id": "pubkey_pin",
+          "label": "Out-of-band public key pin",
+          "status": "pass",
+          "detail": "bundle key f352be966b367945… matches out-of-band pin"
+        },
+        {
           "id": "artifact_hashes",
           "label": "Embedded artifact hashes",
           "status": "pass",
@@ -4809,6 +4815,11 @@
         "token_sha256": "e8dee3241c494ffc60ac3c4169db5c06c1acc3b0601f66bb64a2ba86b72870f9",
         "reason_code": "anchor_manifest_mismatch"
       },
+      "pins": {
+        "pubkey": "f352be966b367945a004cf80bf687b8f519c7095b6e803f988c85bb70f2e51ac",
+        "pubkey_fingerprint": "9c9b786f1f584d45",
+        "tsa_roots": []
+      },
       "openssl_command": null,
       "entries": 8,
       "case": "dvwa-beacon-1798618788",
@@ -4848,7 +4859,7 @@
       "sha256": "fa4d550052709516bdef9c97041304b38176efcd229a98b5fa981f83cdee539a",
       "pinned": "f352be966b367945a004cf80bf687b8f519c7095b6e803f988c85bb70f2e51ac",
       "fingerprint": "9c9b786f1f584d45",
-      "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin."
+      "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin."
     },
     "anchor": {
       "present": true,
@@ -5609,7 +5620,7 @@
     },
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head e4e6fdbac30bd55b679d0ed2bcdd866833421afc53c8713ac536cf50e26e4383, Merkle root a1fdc87224aa8546649db135705d7c1126717baa8765b8e15bfba89bf0e18ea5, pinned key f352be966b367945a004cf80bf687b8f519c7095b6e803f988c85bb70f2e51ac fp 9c9b786f1f584d45) yields state INVALID (anchor_manifest_mismatch): anchor manifest disagrees with token: checkpoint_hash. Anchor: present — rfc3161 genTime 2026-12-30T08:25:08Z.",
+      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head e4e6fdbac30bd55b679d0ed2bcdd866833421afc53c8713ac536cf50e26e4383, Merkle root a1fdc87224aa8546649db135705d7c1126717baa8765b8e15bfba89bf0e18ea5, out-of-band pinned key f352be966b367945a004cf80bf687b8f519c7095b6e803f988c85bb70f2e51ac fp 9c9b786f1f584d45) yields state INVALID (anchor_manifest_mismatch): anchor manifest disagrees with token: [REDACTED:secret-assignment] Anchor: present — rfc3161 genTime 2026-12-30T08:25:08Z.",
       "status": "fail",
       "evidence_ids": [
         "ev:ledger:seq:0",
@@ -5702,17 +5713,22 @@
     "applied": true,
     "rules": [
       "private-key",
+      "pgp-private-key",
       "aws-access-key-id",
       "github-token",
       "slack-token",
       "openai-style-key",
       "stripe-key",
       "jwt",
+      "webhook-url",
+      "authorization-basic",
       "bearer-token",
+      "uri-userinfo",
+      "cookie-header",
       "secret-assignment",
       "token-assignment"
     ],
-    "redactions": 0,
+    "redactions": 1,
     "skipped_files": [],
     "sealed_fields_preserved": [
       "verification.ledger.content",
@@ -5722,7 +5738,9 @@
       "verification.anchor.pinned_roots"
     ],
     "warnings": [],
-    "counts": {}
+    "counts": {
+      "secret-assignment": 1
+    }
   },
   "source": {
     "kind": "case_dir",

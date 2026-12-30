@@ -23,21 +23,38 @@ and does the evidence still verify without a cluster, login, network or package 
 2. **Everything shown is reconstructed from recorded artifacts.** Missing values render as
    `missing / not recorded`; absent stages render as `NOT RUN`; the mock-C2 scenario renders
    as `SIMULATED`. No event, timing, hash or artifact is invented or back-filled.
-3. **Verification is never trusted from the bundle.** Both `viewer/verify.py` and
-   `viewer/verify.js` ignore `verification.state` / `verification.result` and recompute TCJ,
-   payload/entry hashes, Ed25519 signatures, checkpoint hash/signature, Merkle root/inclusion,
-   RFC 3161 messageImprint and CMS signature/certificate chain from the embedded sealed
-   artifacts. The build-time Python result is shown as **RECORDED**; the in-browser
-   JavaScript recomputation is shown as **LIVE** and compared side by side.
+3. **Verification is never trusted from the bundle, and neither are its anchors.** Both
+   `viewer/verify.py` and `viewer/verify.js` ignore `verification.state` / `verification.result`
+   and recompute TCJ, payload/entry hashes, Ed25519 signatures, checkpoint hash/signature,
+   Merkle root/inclusion, RFC 3161 messageImprint and CMS signature/certificate chain from the
+   embedded sealed artifacts. Trust anchors are out-of-band and required: the caller supplies
+   the pinned case public key (`--pubkey <hex|file>`, e.g. `case.pub`; `options.pubkey` in JS)
+   and the pinned TSA root PEMs (`--tsa-root <pem>` repeatable, replacing any bundle roots;
+   `options.tsa_root_pem` / `options.tsa_roots` in JS). Bundle-embedded `verification.pubkey.pinned`
+   and `verification.anchor.pinned_roots` are sealed provenance only: a bundle whose embedded key
+   differs from the pin is rejected (`pubkey_pin_mismatch`), embedded root claims must intersect
+   the pin set (`anchor_chain_untrusted`), and embedded roots are never used as a trust store.
+   The build-time Python result is shown as **RECORDED**; the in-browser JavaScript
+   recomputation is shown as **LIVE** and compared side by side, using the page pin config
+   (`window.__VIRTAX_PINS__`) emitted by `build.py` from `case.pub`/`--pubkey` and
+   `tsa-root.pem`/`certs/tsa/*.pem`/`--tsa-root` — never read from the bundle JSON.
 4. **No green badge when not anchored.** A cryptographically valid ledger without an
    RFC 3161 external timestamp is `UNANCHORED`, never `VALID`. An anchor whose CMS signature
-   cannot be verified against a pinned TSA root is `UNANCHORED` (`anchor_signature_unverified`),
-   never green.
-5. **Secrets never ship.** Private keys (`*.key`, `*.seed`, PEM private-key blocks), raw
-   memory dumps (`*.lime`, `*.raw`, `*.dmp`, `*.mem`, `*.vmem`, `*.core`) and binary artifacts
-   are excluded; secret-looking values are redacted; sealed cryptographic fields are preserved
-   byte-exact and never redacted. The build fails closed if a private-key block is found in
-   the ledger.
+   cannot be verified against an out-of-band pinned TSA root is `UNANCHORED`
+   (`anchor_signature_unverified`), never green. A valid PEM root outside the pins, or a
+   bundle-embedded root/manifest root outside the pins, is `INVALID` (`anchor_chain_untrusted`);
+   a `--tsa-root` input with no PEM certificate/unparseable PEM is `INVALID` (`anchor_invalid`).
+5. **Secrets never ship, except sealed bytes that cannot be altered.** Private keys (`*.key`,
+   `*.seed`, PEM private-key blocks, PGP private-key blocks), raw memory dumps (`*.lime`,
+   `*.raw`, `*.dmp`, `*.mem`, `*.vmem`, `*.core`) and binary artifacts are excluded or
+   redacted; secret-looking values are redacted (see §6). Sealed cryptographic fields
+   (`verification.ledger.content`, `verification.checkpoint.content`,
+   `verification.pubkey.pinned`, `verification.anchor.tsr_base64`,
+   `verification.anchor.pinned_roots[*].pem`) are preserved byte-exact and never redacted
+   because altering them would break hashes/signatures; a secret written into sealed ledger
+   content therefore ships verbatim. The build fails closed if a PEM or PGP private-key block
+   is found in the ledger, and reports other secret-like matches inside sealed content in
+   `redaction.warnings`.
 6. **Untrusted text is text, never markup.** `viewer/ui/app.js` builds every DOM node with
    `document.createElement` / `textContent` / `setAttribute`; no `innerHTML` is used anywhere.
    The embedded bundle JSON escapes `<`, `>`, `&`, U+2028/2029 and bidi control characters.
@@ -63,11 +80,11 @@ as `RECORDED`. The mock-C2 node/edges are `SIMULATED`; absent stages are `NOT RU
 
 | State | CLI exit | Meaning |
 |---|---|---|
-| `valid` | 0 | Ledger chain, Ed25519 signatures, checkpoint signature, Merkle root + RFC 6962 inclusion proofs and the RFC 3161 anchor all verify offline, including CMS signature + certificate chain to a pinned TSA root and manifest cross-check. |
-| `invalid` | 1 | A cryptographic or structural check failed: tampered payload/body/signature, wrong key, tail truncation, rewritten history, bad Merkle root, bad anchor token/imprint/manifest/signature/chain. `reason_code` names the exact failure. |
-| `unanchored` | 3 | Ledger + checkpoint + Merkle verify, but external timestamping is missing or unverified: `anchor_absent` (no token/manifest), `no_checkpoint` (no signed checkpoint, tail truncation undetectable), or `anchor_signature_unverified` (token imprint matches, but no pinned TSA root was supplied to verify the CMS signature). Never reported as valid. |
+| `valid` | 0 | Out-of-band key/TSA pins supplied; bundle key matches the pin; ledger chain, Ed25519 signatures, checkpoint signature, Merkle root + RFC 6962 inclusion proofs and the RFC 3161 anchor all verify offline, including CMS signature + certificate chain to an out-of-band pinned TSA root and manifest cross-check (including `policy_oid`). |
+| `invalid` | 1 | A cryptographic or structural check failed: tampered payload/body/signature, wrong key, bundle key pin mismatch (`pubkey_pin_mismatch`), tail truncation, rewritten history, bad Merkle root, bad anchor token/imprint/manifest/signature/chain, or an embedded/manifest TSA root outside the pins (`anchor_chain_untrusted`). `reason_code` names the exact failure. |
+| `unanchored` | 3 | Ledger + checkpoint + Merkle verify, but external timestamping is missing or unverified: `anchor_absent` (no token/manifest), `no_checkpoint` (no signed checkpoint, tail truncation undetectable), or `anchor_signature_unverified` (token imprint matches, but no out-of-band pinned TSA root was supplied to verify the CMS signature). Never reported as valid. |
 | `incomplete` | 4 | A required artifact is missing from the bundle: `missing_ledger`, `missing_pubkey`, `missing_checkpoint` (present flag with no content), `missing_anchor_token`. |
-| `unknown` | 5 | Malformed or unsupported input: not a JSON object, wrong `schema` / `schema_version`, or no `verification` block (`malformed_bundle`, `unsupported_schema`). |
+| `unknown` | 5 | Malformed/unsupported input or missing pin: not a JSON object, wrong `schema` / `schema_version`, no `verification` block (`malformed_bundle`, `unsupported_schema`), or no out-of-band public-key pin / malformed pin (`missing_pubkey_pin`, `invalid_pubkey_pin`). |
 
 `verify.py` also accepts `--expect-state <state>` and exits 6 on mismatch; CLI usage / unreadable
 file exits 2.
@@ -82,11 +99,14 @@ Ledger/checkpoint failures mirror `docs/ledger.md`: `empty_ledger`, `invalid_jso
 `checkpoint_invalid`, `checkpoint_case_mismatch`, `tail_truncation`,
 `ledger_longer_than_checkpoint`, `history_rewritten`, `merkle_root_mismatch`.
 
-Bundle/anchor failures: `artifact_sha256_mismatch`, `anchor_parse`, `anchor_invalid`,
-`anchor_unsupported`, `anchor_time_invalid`, `anchor_message_imprint_mismatch`,
-`anchor_manifest_mismatch`, `anchor_pinned_root`, `anchor_signature_invalid`,
-`anchor_chain_untrusted`, `anchor_signature_unverified`, `anchor_absent`, `no_checkpoint`,
-`missing_ledger`, `missing_pubkey`, `missing_checkpoint`, `missing_anchor_token`,
+Bundle/anchor failures: `artifact_sha256_mismatch`, `anchor_parse`, `anchor_invalid`
+(non-PEM/unparseable pinned root or malformed token), `anchor_unsupported`,
+`anchor_time_invalid`, `anchor_message_imprint_mismatch`, `anchor_manifest_mismatch`,
+`anchor_pinned_root` (check id), `anchor_signature_invalid`, `anchor_chain_untrusted`
+(valid unpinned PEM / token chain does not terminate at an out-of-band pinned root / embedded
+or manifest root outside the pin set), `anchor_signature_unverified`, `anchor_absent`,
+`no_checkpoint`, `missing_ledger`, `missing_pubkey`, `missing_checkpoint`,
+`missing_anchor_token`, `missing_pubkey_pin`, `invalid_pubkey_pin`, `pubkey_pin_mismatch`,
 `malformed_bundle`, `unsupported_schema`.
 
 ---
@@ -200,11 +220,11 @@ control self-checks (tamper, truncation, marker guard) and the case caveats.
 | Field | Description |
 |---|---|
 | `state`, `reason_code`, `reason` | Build-time Python verifier outcome (recomputed by the in-page verifier; never trusted by verifiers). |
-| `result` | Full recorded `verify_bundle` result: `verifier`, `verifier_version`, `schema`, `state`, `reason_code`, `reason`, `checks[]`, `ledger`, `checkpoint`, `pubkey`, `anchor`, `openssl_command`, `entries`, `case`, `head_hash`, `head_seq`, `merkle_root`, `tsa_signature_verified`, `missing`. |
+| `result` | Full recorded `verify_bundle` result: `verifier`, `verifier_version`, `schema`, `state`, `reason_code`, `reason`, `checks[]`, `ledger`, `checkpoint`, `pubkey`, `anchor`, `pins` (out-of-band pins used: `{pubkey, pubkey_fingerprint, tsa_roots:[sha256...]}`), `openssl_command`, `entries`, `case`, `head_hash`, `head_seq`, `merkle_root`, `tsa_signature_verified`, `missing`. |
 | `ledger` | `{present, path, sha256, bytes, content}` — **sealed** `content` is the exact ledger text. |
 | `checkpoint` | `{present, path, sha256, content_sha256, bytes, content}` — **sealed** checkpoint object. |
-| `pubkey` | `{present, path, sha256, pinned, fingerprint, note}` — **sealed** pinned Ed25519 public key hex (fingerprint = first 16 hex of SHA-256 of the 32 raw key bytes). |
-| `anchor` | Optional RFC 3161 anchor: `{present, state, kind, tsr_path, tsr_base64, tsr_sha256, manifest_path, manifest, pinned_roots[{name, pem, sha256}], openssl_command, signature_verified?, manifest_checked?, gen_time?, gen_time_unix?, policy_oid?, imprint_alg?, imprint_hex?, tsa_signer_cn?, tsa_signer_sha256?, tsa_root_sha256?}`. `tsr_base64` and `pinned_roots[*].pem` are **sealed**. `state` is `absent`, `valid`, `invalid`, or `unanchored`. |
+| `pubkey` | `{present, path, sha256, pinned, fingerprint, note}` — **sealed** case public key claim (fingerprint = first 16 hex of SHA-256 of the 32 raw key bytes). Verifiers require the same key out-of-band and reject a bundle whose `pinned` differs from the pin (`pubkey_pin_mismatch`). |
+| `anchor` | Optional RFC 3161 anchor: `{present, state, kind, tsr_path, tsr_base64, tsr_sha256, manifest_path, manifest, pinned_roots[{name, pem, sha256}], openssl_command, signature_verified?, manifest_checked?, gen_time?, gen_time_unix?, policy_oid?, imprint_alg?, imprint_hex?, tsa_signer_cn?, tsa_signer_sha256?, tsa_root_sha256?}`. `tsr_base64` and `pinned_roots[*].pem` are **sealed**. `pinned_roots` is embedded provenance only, never a trust store: verifiers trust only out-of-band pinned root PEMs (`--tsa-root` / page pins) and reject embedded roots or manifest `tsa_root_sha256` outside the pin set (`anchor_chain_untrusted`). `state` is `absent`, `valid`, `invalid`, or `unanchored`. |
 | `artifacts` | Inventory `{role, path, sha256, bytes, present}` for ledger entries, checkpoint, pubkey, receipts, analysis outputs, artifacts, logs, evidence files, tamper fixtures, anchor token/manifest. |
 | `missing` | Explicit missing artifact list. |
 | `tamper_self_checks` | Recorded negative-control results: tamper detected/code/line/seq/artifact, truncation detected/code/seq/artifact, optional marker negative control. |
@@ -236,9 +256,15 @@ the build; neither reads `verification.result` to decide the state.
 
 1. **Bundle schema gate.** JSON object, `schema == "virtax-twin.case-bundle/v1"`,
    `schema_version == 1`, `verification` object present → else `unknown`.
-2. **Artifact presence.** Ledger content, pinned pubkey, checkpoint content (if
+1b. **Out-of-band public-key pin gate.** `verify_bundle(bundle, pubkey, tsa_roots=...)` /
+   `verifyBundle(bundle, {pubkey, tsa_root_pem|tsa_roots})` requires a 64-hex pinned public key;
+   missing → `unknown` (`missing_pubkey_pin`), malformed → `unknown` (`invalid_pubkey_pin`).
+   The bundle-embedded key is never used as a pin.
+2. **Artifact presence.** Ledger content, bundle public key claim, checkpoint content (if
    `checkpoint.present`), anchor token (if `anchor.present`) → else `incomplete`
    (`missing_*`).
+2b. **Public-key pin match.** Bundle `verification.pubkey.pinned` must equal the out-of-band
+   pin → else `invalid` (`pubkey_pin_mismatch`, check `pubkey_pin`).
 3. **Embedded artifact hashes.** `sha256(ledger text) == ledger.sha256`;
    `sha256(TCJ(checkpoint)) == checkpoint.content_sha256`; `sha256(TSR bytes) ==
    anchor.tsr_sha256` → else `invalid` (`artifact_sha256_mismatch`).
@@ -273,16 +299,24 @@ the build; neither reads `verification.result` to decide the state.
      `token_sha256`, `token_bytes`, `gen_time`, `gen_time_unix`, `policy_oid`, `hash_alg`,
      `tsa_root_sha256`, and `tsa_subject` containing the signer CN → else `invalid`
      (`anchor_manifest_mismatch`);
-   - pinned TSA roots come from `verification.anchor.pinned_roots` (public certs) or
-     `--tsa-root`; if none: `unanchored` (`anchor_signature_unverified`) with the printed
-     `openssl ts -verify` command — never green;
+   - pinned TSA roots come **only** from caller-supplied out-of-band PEMs (`--tsa-root`
+     repeatable, replacing any bundle roots; `options.tsa_root_pem`/`options.tsa_roots` in
+     JS); if none: `unanchored` (`anchor_signature_unverified`) with the printed
+     `openssl ts -verify` command — never green. A supplied PEM with no certificate /
+     unparseable PEM is `invalid` (`anchor_invalid`);
+   - bundle-embedded root claims (`pinned_roots`, `pinned_root_pem`/`pinned_root_sha256`,
+     manifest `tsa_root_sha256`) are checked against the out-of-band pin set: an embedded
+     root PEM/declared sha mismatch or a declared root/manifest root outside the pin set is
+     `invalid` (`anchor_chain_untrusted`, check `anchor_pinned_root`). Embedded roots are
+     never added to the trust store;
    - CMS `SignedData` verification: `SignerInfo` signed attributes (`contentType ==
      id-ct-TSTInfo`, `messageDigest == H(TSTInfo)`), signature over the DER `SET OF`
      signed attributes (tag `0x31`) using RSA PKCS#1 v1.5 (SHA-256/384/512, SHA-1 legacy) or
      ECDSA P-256/P-384 (SHA-256/384/512), with SHA-256/384/512 digests;
-   - certificate chain backtracking from the signer certificate to a pinned root
-     (signature + validity at `genTime` + issuer/subject chaining; critical `timeStamping`
-     EKU `1.3.6.1.5.5.7.3.8` on the signer);
+   - certificate chain backtracking from the signer certificate to an out-of-band pinned
+     root (signature + validity at `genTime` + issuer/subject chaining; critical
+     `timeStamping` EKU `1.3.6.1.5.5.7.3.8` on the signer). A token chain that does not
+     terminate at a pinned root is `invalid` (`anchor_chain_untrusted`);
    - on success → `valid` (`ok`), with `openssl_command` shown for an independent check:
      `openssl ts -verify -in checkpoint.tsr -digest <checkpoint_hash> -CAfile
      <pinned-tsa-root.pem> -attime <gen_time_unix>`.
@@ -310,8 +344,9 @@ Ed25519 test vector 1 from RFC 8032 (empty message) verifies in both languages.
 
 ## 6. Redaction and sealed fields
 
-Rules (`redaction.rules`): `private-key`, `aws-access-key-id`, `github-token`, `slack-token`,
-`openai-style-key`, `stripe-key`, `jwt`, `bearer-token`, `secret-assignment`,
+Rules (`redaction.rules`): `private-key`, `pgp-private-key`, `aws-access-key-id`,
+`github-token`, `slack-token`, `openai-style-key`, `stripe-key`, `jwt`, `webhook-url`,
+`authorization-basic`, `bearer-token`, `uri-userinfo`, `cookie-header`, `secret-assignment`,
 `token-assignment`.
 
 - **Excluded files** (never read into the bundle; listed in `redaction.skipped_files` and
@@ -322,15 +357,26 @@ Rules (`redaction.rules`): `private-key`, `aws-access-key-id`, `github-token`, `
   `__pycache__`.
 - **Redaction pass** over the assembled bundle: secret-looking values become
   `[REDACTED:<rule>]`; counters are reported in `redaction.counts` / `redaction.redactions`.
-  Benign provenance tokens (`TWINPROV_<hex>`, `TWIN_BENIGN…`, `TWIN-BENIGN…`) and 32–64 hex
-  values are preserved.
-- **Sealed fields preserved byte-exact** (never redacted):
+  `secret-assignment` matches quoted or bare keys ending in password/passwd/pwd/passphrase/
+  secret/token/api_key/access_key/secret_key/private_key/credential(s)/cookie/session_id,
+  including underscore env prefixes (`DB_PASSWORD`, `AWS_SECRET_ACCESS_KEY`,
+  `MYSQL_PASSWORD`, `MY_TOKEN`, `AWS_SESSION_TOKEN`) and JSON-quoted keys; `token-assignment`
+  matches JSON `"token"`; `authorization-basic` matches `Authorization: Basic ...`;
+  `uri-userinfo` redacts `scheme://user:pass@`; `cookie-header` redacts `Cookie:` values;
+  `webhook-url` redacts Slack/Discord/webhook.site/Zapier/Outlook/Telegram webhook URLs;
+  `pgp-private-key` redacts PGP private-key blocks. Benign provenance tokens
+  (`TWINPROV_<hex>`, `TWIN_BENIGN…`, `TWIN-BENIGN…`) and 32–64 hex values are preserved.
+- **Sealed fields preserved byte-exact** (never redacted, explicit exception):
   `verification.ledger.content`, `verification.checkpoint.content`,
   `verification.pubkey.pinned`, `verification.anchor.tsr_base64`,
-  `verification.anchor.pinned_roots[*].pem`.
-- **Fail closed:** if the ledger text contains a private-key block, `build.py` raises and
-  writes nothing. If the bundle JSON is built from an existing bundle, the same sealed fields
-  are preserved and verification is recomputed.
+  `verification.anchor.pinned_roots[*].pem`. Altering sealed content would break hashes and
+  signatures, so a secret written into sealed ledger/checkpoint content ships verbatim;
+  `redaction.warnings` reports any secret-like pattern found in sealed content (rule names,
+  not values).
+- **Fail closed:** if the ledger text contains a PEM or PGP private-key block, `build.py`
+  raises and writes nothing. If the bundle JSON is built from an existing bundle, the same
+  sealed fields are preserved and verification is recomputed with the caller's out-of-band
+  pins.
 - `build.py` emits a warning/`missing_evidence` note when private key material was excluded
   by design.
 
@@ -342,48 +388,63 @@ Rules (`redaction.rules`): `private-key`, `aws-access-key-id`, `github-token`, `
 
 ```
 python3 viewer/build.py <case-dir | <id>.bundle.json> [--out-dir viewer/dist]
-                        [--tsa-root <pem>] [--anchor-dir <dir>] [--commit <sha>] [--quiet]
+                        [--pubkey <hex|file>] [--tsa-root <pem>]... [--anchor-dir <dir>]
+                        [--commit <sha>] [--quiet]
 ```
 
 - Case directory input: reads files, skips excluded material, extracts ledger/checkpoint/
   receipts/analysis/state, builds DAG/stages/timeline/evidence/records/outcomes/claims,
-  runs `verify.py`, applies redaction, writes `<id>.bundle.json` + `case-<id>.html`.
-- Bundle JSON input: validates schema, recomputes verification, re-applies redaction, writes
-  outputs (`generator.source` keeps the original provenance).
+  runs `verify.py` with out-of-band pins, applies redaction, writes `<id>.bundle.json` +
+  `case-<id>.html` (with the pin config `window.__VIRTAX_PINS__` in the HTML, separate from
+  the bundle JSON).
+- Bundle JSON input: requires `--pubkey`; validates schema, recomputes verification with the
+  supplied pins, re-applies redaction, writes outputs (`generator.source` keeps the original
+  provenance).
+- Pins: for a case dir, default `--pubkey` is `case.pub`; default TSA pins are the case's
+  `tsa-root.pem` (if present) plus `certs/tsa/*.pem`. `--pubkey <hex|file>` overrides the key
+  pin; `--tsa-root <pem>` (repeatable) replaces the TSA pins. For bundle JSON input, TSA pins
+  come from `--tsa-root` or `certs/tsa/*.pem`. Bundle-embedded roots are recorded as sealed
+  provenance only.
 - `--anchor-dir <dir>` attaches `checkpoint.tsr` / `checkpoint.anchor.json` / `tsa-root.pem`
   from another directory (e.g. P0's anchor from `results/boxd/hardening/anchors/p0`) without
   modifying the case directory; the path is recorded as `generator.source.anchor_dir`.
-- Pinned TSA roots come from `--tsa-root`, `tsa-root.pem` in the case directory, and (if
-  present in a repo checkout) `certs/tsa/*.pem` public certs. No network is used.
-- Exit 0 success; 1 build refusal / invalid input; 2 usage / unreadable file.
+- Exit 0 success; 1 build refusal / invalid input; 2 usage / unreadable file / missing
+  required `--pubkey` for bundle input.
 
 ### `viewer/verify.py`
 
 ```
-python3 viewer/verify.py <id>.bundle.json [--json] [--tsa-root <pem>]
-                         [--expect-state valid|invalid|incomplete|unanchored|unknown]
+python3 viewer/verify.py <id>.bundle.json --pubkey <hex|file> [--tsa-root <pem>]...
+                         [--json] [--expect-state valid|invalid|incomplete|unanchored|unknown]
 ```
 
-`--json` prints the full result. Exit codes: 0 valid, 1 invalid, 2 usage/IO, 3 unanchored,
-4 incomplete, 5 unknown, 6 `--expect-state` mismatch.
+`--pubkey` is required (64 hex or a file such as `case.pub`); `--tsa-root` is repeatable and
+replaces any roots embedded in the bundle. `--json` prints the full result. Exit codes:
+0 valid, 1 invalid, 2 usage/IO (including missing `--pubkey`), 3 unanchored, 4 incomplete,
+5 unknown, 6 `--expect-state` mismatch.
 
 ### `viewer/verify.js`
 
 Global `VirtaxVerify` in the browser or `require('./viewer/verify.js')` in Node:
-`verifyBundle(bundle, tsaRootPem?)` → result object with `state`, `reason_code`, `reason`,
-`checks[]`, `anchor`, `openssl_command`, etc.; `stateExit(state)`; `STATE_LABEL`;
-`_internals` for unit tests (TCJ, SHA-1/256/384/512, Ed25519 strict, Merkle root/inclusion,
-DER/CMS/TSR parsers, base64).
+`verifyBundle(bundle, {pubkey, tsa_root_pem?, tsa_roots?})` → result object with `state`,
+`reason_code`, `reason`, `checks[]`, `anchor`, `pins`, `openssl_command`, etc.; missing or
+invalid `options.pubkey` returns `unknown` (`missing_pubkey_pin` / `invalid_pubkey_pin`);
+`stateExit(state)`; `STATE_LABEL`; `_internals` for unit tests (TCJ, SHA-1/256/384/512,
+Ed25519 strict, Merkle root/inclusion, DER/CMS/TSR parsers, base64). The browser page passes
+`window.__VIRTAX_PINS__` (emitted by `build.py`), never values from the bundle.
 
 ### `viewer/tests/test.sh`
 
-Runs `test_viewer.py` (builds all 10 fixtures into `viewer/tests/out/`, cross-checks Python
+Runs `test_viewer.py` (builds all 12 fixtures into `viewer/tests/out/`, cross-checks Python
 vs JavaScript states/checks on every fixture, TCJ/Merkle/Ed25519 vectors, schema validation,
-clean anchor + openssl cross-check, redaction canaries, hostile-XSS/offline HTML checks, CLI
-exit codes, bundle roundtrip, committed `viewer/dist/` outputs for all 5 cases, `--anchor-dir`
-build of P0, hardening field assertions on inc-4/inc-5, real anchored tamper fixtures, fixture
-hygiene), then `node --check`, then an optional headless-Chrome smoke test
-(`browser_smoke.mjs`, 7 pages) when a Chrome/Chromium binary is available.
+clean anchor + openssl cross-check, forged-bundle negative fixtures + missing/wrong pins +
+`policy_oid` manifest tamper, redaction canaries (24 canaries, 20 redactions, 12 rules) +
+sealed-content warnings, hostile-XSS/offline HTML checks, CLI exit codes + pin enforcement,
+bundle roundtrip with pins, committed `viewer/dist/` outputs for all 5 cases with page pin
+checks, `--anchor-dir` build of P0, hardening field assertions on inc-4/inc-5, real anchored
+tamper fixtures, fixture hygiene), then `node --check`, then an optional headless-Chrome smoke
+test (`browser_smoke.mjs`, 8 pages including `forged-tsa`) when a Chrome/Chromium binary is
+available. Current result: 712/712 checks passed, node --check OK, browser smoke OK (8 pages).
 
 ---
 
@@ -444,8 +505,10 @@ real anchored inc-4 case (`dvwa-beacon-1798618788`, 8 entries) with the anchor t
 | `missing-artifact` | p0 with `ledger.jsonl` removed | `incomplete` / `missing_ledger` | Missing list + HTML NOT RUN |
 | `anchor-mismatch` | real inc-4; `checkpoint.anchor.json` `checkpoint_hash` edited | `invalid` / `anchor_manifest_mismatch` | Token imprint matches checkpoint and CMS verifies, but manifest disagrees with token on `checkpoint_hash`; anchor stage `fail`, `anchor_manifest` check fail |
 | `anchor-token-mismatch` | real inc-4; `checkpoint.tsr` replaced with P0's real Sectigo token | `invalid` / `anchor_message_imprint_mismatch` | Token parses/CMS valid but imprint `c7cd6af1…499f90` ≠ inc-4 checkpoint hash `65f25ef6…77a6`; anchor stage `fail`, `anchor_imprint` check fail |
+| `forged-key` | p0 + test anchor re-signed with an attacker Ed25519 key (ledger entries + checkpoint; `case.pub` attacker key); built/verified with genuine P0 key pin `clean/case.pub` | `invalid` / `pubkey_pin_mismatch` | Self-consistent under attacker key, but bundle key ≠ out-of-band pin; page pins stay genuine; `pubkey_pin` check fail; forged bundle without pins → `unknown`/`missing_pubkey_pin` |
+| `forged-tsa` | p0 ledger/checkpoint + attacker self-signed TSA root/signer and a valid RFC 3161 token over the real p0 checkpoint hash; manifest claims attacker root; built/verified with test-root pin only | `invalid` / `anchor_chain_untrusted` | Token parses/CMS valid under attacker root, but embedded/manifest root is outside the out-of-band pin set; `anchor_pinned_root` check fail; page pins stay test root |
 | `hostile-XSS` | anchored, payloads (`<script>`, `<img onerror>`, `<svg onload>`, `<iframe srcdoc>`, `javascript:`, bidi controls, 600-char string) injected into state fork names, stage receipt, `logs/operator-notes.log`, mock-C2 sample, `analysis/bash.txt` | `valid` / `ok` | Raw payloads absent/escaped in HTML; exactly 3 inline scripts, 0 img/iframe/onerror/onload; no `window.__xss` in headless Chrome; literal payload rendered as text |
-| `redaction-canary` | anchored, fake secrets (password, JSON token, GitHub/AWS/OpenAI-style/JWT/Bearer canaries) in `logs/operator-notes.log` + `stage-capture.json`; fake `case.key`, fake PEM block in `logs/leaked-notes.log`, fake `mem.lime` | `valid` / `ok` | All canaries absent from HTML + JSON; `[REDACTED:*]` present; 7 redactions; 3 files skipped; sealed fields byte-exact; benign TWINPROV/TWIN_BENIGN tokens preserved |
+| `redaction-canary` | anchored, fake secrets (password, JSON token, GitHub/AWS/OpenAI-style/JWT/Bearer canaries in `logs/operator-notes.log`; underscore env keys, bare token, JSON-quoted keys, Basic auth, URI userinfo, Cookie, Slack webhook, PGP private-key block in `logs/redaction-canaries.log`); fake `case.key`, fake PEM block in `logs/leaked-notes.log`, fake `mem.lime` | `valid` / `ok` | All 24 canaries absent from HTML + JSON; `[REDACTED:*]` present; 20 redactions across 12 rules; 3 files skipped; sealed fields byte-exact; benign TWINPROV/TWIN_BENIGN tokens preserved; sealed-content secret matches warned in `redaction.warnings` |
 
 Real cases in `viewer/dist/` (built after merging main `7dd6228`):
 
@@ -457,38 +520,52 @@ Real cases in `viewer/dist/` (built after merging main `7dd6228`):
 | `dvwa-beacon-1798592155` (`results/boxd/incident/inc-2`) | 8 | `unanchored` / `anchor_absent` | Pre-hardening, no anchor; replay/containment/remediation recorded; warm-reboot YARA caveat; coverage/cold-boot/anchor NOT RUN |
 | `dvwa-beacon-1798592588` (`results/boxd/incident/inc-3`) | 8 | `unanchored` / `anchor_absent` | Pre-hardening, no anchor; `--no-reboot-proof`: cold-boot NOT RUN; replay/containment/remediation recorded |
 
-Anchored cases pin the public TSA roots from `certs/tsa/*.pem` (the Sectigo root
+Anchored cases pin the public TSA roots out-of-band from `certs/tsa/*.pem` (the Sectigo root
 `e793c9b0…` matches each manifest's `tsa_root_sha256`); the `openssl ts -verify` command shown
-in the Verify tab reproduces the anchor check independently.
+in the Verify tab reproduces the anchor check independently. Each case's public key pin is its
+`case.pub`; the HTML page config pins that key plus the four `certs/tsa/*.pem` roots, while
+the bundle embeds the same key/roots only as sealed provenance. CLI verification requires
+`--pubkey <case.pub>` and `--tsa-root <pinned-root.pem>`.
 
 ---
 
 ## 10. Limits and non-goals
 
 - **Tamper-evident, not tamper-proof.** The ledger is signed by the case key; verification
-  requires the public key pinned out-of-band and a signed checkpoint. Key compromise and
-  checkpoint-store compromise are out of scope; an attacker who holds the case key and
-  rewrites the checkpoint can forge history (the RFC 3161 anchor raises the bar by binding
-  the checkpoint hash to an external timestamp, but only when the TSA root is pinned).
+  requires the public key pinned out-of-band (`--pubkey` / page pins) and a signed checkpoint.
+  Key compromise and checkpoint-store compromise are out of scope; an attacker who holds the
+  case key and rewrites the checkpoint can forge history (the RFC 3161 anchor raises the bar
+  by binding the checkpoint hash to an external timestamp, but only when the TSA root is
+  pinned out-of-band). Forged bundles signed with an attacker key or an attacker self-signed
+  TSA root fail closed against genuine pins (`pubkey_pin_mismatch` / `anchor_chain_untrusted`).
 - **Unanchored is not failure and not success.** inc-2 and inc-3 (pre-hardening, `681652b`)
   have no RFC 3161 anchor: the viewer shows `UNANCHORED` and says the checkpoint is signed but
   not externally timestamped. P0 (with the hardening anchor attached via `--anchor-dir`),
-  inc-4 and inc-5 are `VALID` because their Sectigo tokens verify offline against the pinned
-  TSA root; the `clean` fixture uses a test-only anchor for the same path.
-- **TSA root pinning is explicit.** The bundle embeds public TSA root certificates (or
-  `--tsa-root` adds them); without a pinned root the verifier returns
-  `unanchored`/`anchor_signature_unverified` and prints the `openssl ts -verify` command.
+  inc-4 and inc-5 are `VALID` because their Sectigo tokens verify offline against the
+  out-of-band pinned TSA root; the `clean` fixture uses a test-only anchor for the same path.
+- **TSA root pinning is explicit and out-of-band.** Bundle-embedded `pinned_roots` are sealed
+  provenance only and never a trust store. Verifiers trust only caller-supplied PEMs
+  (`--tsa-root`, repeatable/replacing; `options.tsa_root_pem`/`tsa_roots`; page pins from
+  `build.py`); a valid PEM root outside the pin set or a token chain not terminating at a
+  pinned root is `invalid`/`anchor_chain_untrusted`; a non-PEM/unparseable `--tsa-root` is
+  `invalid`/`anchor_invalid`; without any pinned root the result is
+  `unanchored`/`anchor_signature_unverified` with the printed `openssl ts -verify` command.
   Revocation/OCSP/CRL and public TSA trust lists are not checked offline.
 - **Controlled scenario only.** All five cases are the benign beacon / mock-C2 / DVWA
   scenario; SIMULATED labels and the caveats must stay attached. No real malware, no real C2.
 - **Analysis ran on the boxd host** (`analyst_location: boxd-host`), not an isolated analyst
   OCI machine; acquisition dumps are AVML/LiME images of non-zero physical ranges, not
   bit-exact RAM images; the point is retained as primary evidence.
-- **Raw dumps and private keys never ship.** The viewer shows hashes/sizes only.
-- **Browser verification is the same algorithm, not a second opinion on trust.** The
-  JavaScript verifier is an independent implementation and agrees with Python on every
-  fixture, but both rely on the bundle's embedded sealed artifacts and pinned public key /
-  TSA root. Use `openssl ts -verify` for an independent third check of the anchor.
+- **Raw dumps and private keys never ship.** The viewer shows hashes/sizes only. Sealed
+  ledger/checkpoint bytes are preserved byte-exact and cannot be redacted; a secret written
+  into sealed content ships verbatim (warned in `redaction.warnings`; PEM/PGP private-key
+  blocks fail closed).
+- **Browser verification is the same algorithm, with build-time page pins.** The JavaScript
+  verifier is an independent implementation and agrees with Python on every fixture, and it
+  reads its pins from `window.__VIRTAX_PINS__` embedded in the HTML page config at build time
+  (never from the bundle JSON). Trusting the HTML therefore means trusting the pins in that
+  file; for an independent trust check run `verify.py`/`verify.js` with your own
+  `--pubkey`/`--tsa-root` pins and use `openssl ts -verify` for a third check of the anchor.
 - **Test TSA is not a public TSA.** The `test-tsa` fixture has a self-signed test root and a
   test signer; its private key is not committed and it must never be presented as production
   timestamping.

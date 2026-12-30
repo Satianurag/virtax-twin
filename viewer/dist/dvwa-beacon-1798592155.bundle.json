@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "dvwa-beacon-1798592155",
-  "generated_at": "2026-12-30T09:16:08Z",
+  "generated_at": "2026-12-30T10:00:43Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "results/boxd/incident/inc-2",
-      "commit": "353bbcd"
+      "commit": "b3f94b4"
     }
   },
   "case": {
@@ -3268,6 +3268,12 @@
           "detail": "checkpoint.json"
         },
         {
+          "id": "pubkey_pin",
+          "label": "Out-of-band public key pin",
+          "status": "pass",
+          "detail": "bundle key ec23fcac01d559a1… matches out-of-band pin"
+        },
+        {
           "id": "artifact_hashes",
           "label": "Embedded artifact hashes",
           "status": "pass",
@@ -3405,6 +3411,11 @@
         "manifest_path": null,
         "reason_code": "anchor_absent"
       },
+      "pins": {
+        "pubkey": "ec23fcac01d559a196fe06d44bc2c4e465f98a3469fd0811db7af70e81202cbb",
+        "pubkey_fingerprint": "ec397a6b30e4c65f",
+        "tsa_roots": []
+      },
       "openssl_command": null,
       "entries": 8,
       "case": "dvwa-beacon-1798592155",
@@ -3444,7 +3455,7 @@
       "sha256": "9254e70985a97d9936e5b8d857c2506cd9947a3eeb4f9fe42837e59d1ae0909e",
       "pinned": "ec23fcac01d559a196fe06d44bc2c4e465f98a3469fd0811db7af70e81202cbb",
       "fingerprint": "ec397a6b30e4c65f",
-      "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin."
+      "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin."
     },
     "anchor": {
       "present": false,
@@ -3878,7 +3889,7 @@
     },
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head 9b1c05f739ad88939718035669de4d3fb53c404c33406790cb3577b239707d58, Merkle root e6ab5adeb4f2722e49dc5fc97c4fd6d441d43869c1b09fe03b42250d89556953, pinned key ec23fcac01d559a196fe06d44bc2c4e465f98a3469fd0811db7af70e81202cbb fp ec397a6b30e4c65f) yields state UNANCHORED (anchor_absent): ledger chain, checkpoint signature and Merkle root verify, but no RFC 3161 external anchor is present (checkpoint is signed but not externally timestamped). Anchor: ABSENT — no checkpoint.tsr / checkpoint.anchor.json (unanchored).",
+      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head 9b1c05f739ad88939718035669de4d3fb53c404c33406790cb3577b239707d58, Merkle root e6ab5adeb4f2722e49dc5fc97c4fd6d441d43869c1b09fe03b42250d89556953, out-of-band pinned key ec23fcac01d559a196fe06d44bc2c4e465f98a3469fd0811db7af70e81202cbb fp ec397a6b30e4c65f) yields state UNANCHORED (anchor_absent): ledger chain, checkpoint signature and Merkle root verify, but no RFC 3161 external anchor is present (checkpoint is signed but not externally timestamped). Anchor: ABSENT — no checkpoint.tsr / checkpoint.anchor.json (unanchored).",
       "status": "inconclusive",
       "evidence_ids": [
         "ev:ledger:seq:0",
@@ -3966,13 +3977,18 @@
     "applied": true,
     "rules": [
       "private-key",
+      "pgp-private-key",
       "aws-access-key-id",
       "github-token",
       "slack-token",
       "openai-style-key",
       "stripe-key",
       "jwt",
+      "webhook-url",
+      "authorization-basic",
       "bearer-token",
+      "uri-userinfo",
+      "cookie-header",
       "secret-assignment",
       "token-assignment"
     ],

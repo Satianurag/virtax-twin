@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "p0-1229215503-279870",
-  "generated_at": "2026-12-30T09:16:53Z",
+  "generated_at": "2026-12-30T10:05:00Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/redaction-canary",
-      "commit": "353bbcd"
+      "commit": "b3f94b4"
     }
   },
   "case": {
@@ -2082,7 +2082,7 @@
           "id": "anchor_pinned_root",
           "label": "Pinned TSA root",
           "status": "pass",
-          "detail": "5 pinned root(s): 4eed6a6e4d33…, 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
+          "detail": "5 out-of-band pinned root(s): 4eed6a6e4d33…, 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
         },
         {
           "id": "anchor_time",
@@ -3238,6 +3238,22 @@
       "file_sha256": null
     },
     {
+      "id": "ev:file:logs/redaction-canaries.log",
+      "kind": "log",
+      "label": "Log — logs/redaction-canaries.log",
+      "path": "logs/redaction-canaries.log",
+      "sha256": "a9e7c648c42751e036abe260b6570d6ef6a2880b93685b78e6f88eabf4a4e060",
+      "hash_kind": "file_sha256",
+      "bytes": 803,
+      "present": true,
+      "stage_id": null,
+      "time": null,
+      "note": null,
+      "excerpt": "# broadened redaction canaries (fake values only)\nDB_PASSWORD=[REDACTED:secret-assignment]\nAWS_SECRET_ACCESS_KEY=[REDACTED:secret-assignment]\nAWS_SESSION_TOKEN=[REDACTED:secret-assignment]\nMYSQL_PASSWORD=[REDACTED:secret-assignment]\nMY_TOKEN=[REDACTED:secret-assignment]\ntoken: [REDACTED:secret-assignment]\n[REDACTED:authorization-basic]\npostgres://[REDACTED:uri-userinfo]@db.internal/app\nCookie: [REDACTED:cookie-header]\n{\"password\": \"[REDACTED:secret-assignment]\", \"api_key\": \"[REDACTED:secret-assignment]\"}\n[REDACTED:webhook-url]\n[REDACTED:pgp-private-key]\n",
+      "match": null,
+      "file_sha256": null
+    },
+    {
       "id": "ev:file:logs/steal.log",
       "kind": "log",
       "label": "Log — logs/steal.log",
@@ -3971,6 +3987,12 @@
           "detail": "checkpoint.json"
         },
         {
+          "id": "pubkey_pin",
+          "label": "Out-of-band public key pin",
+          "status": "pass",
+          "detail": "bundle key 2935a335587eaa59… matches out-of-band pin"
+        },
+        {
           "id": "artifact_hashes",
           "label": "Embedded artifact hashes",
           "status": "pass",
@@ -4088,7 +4110,7 @@
           "id": "anchor_pinned_root",
           "label": "Pinned TSA root",
           "status": "pass",
-          "detail": "5 pinned root(s): 4eed6a6e4d33…, 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
+          "detail": "5 out-of-band pinned root(s): 4eed6a6e4d33…, 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
         },
         {
           "id": "anchor_time",
@@ -4156,6 +4178,17 @@
         "tsa_signer_sha256": "fe54c3f7e2d10d869e821a961547d175fd5490149c1ce2fcffd85e36dc58377d",
         "openssl_command": "openssl ts -verify -in checkpoint.tsr -digest c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90 -CAfile <pinned-tsa-root.pem> -attime 1798620251   # then compare: openssl ts -reply -in checkpoint.tsr -text"
       },
+      "pins": {
+        "pubkey": "2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20",
+        "pubkey_fingerprint": "fa5f329524d6e455",
+        "tsa_roots": [
+          "3e9099b5015e8f486c00bcea9d111ee721faba355a89bcf1df69561e3dc6325c",
+          "4eed6a6e4d33e5fdd269d0f07c371614c671c4692ae879dd7aae4d572fe58720",
+          "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+          "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+          "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2"
+        ]
+      },
       "openssl_command": "openssl ts -verify -in checkpoint.tsr -digest c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90 -CAfile <pinned-tsa-root.pem> -attime 1798620251   # then compare: openssl ts -reply -in checkpoint.tsr -text",
       "entries": 7,
       "case": "p0-1229215503-279870",
@@ -4195,7 +4228,7 @@
       "sha256": "4699e0d1ec0375181fe9356e2706f03d3cecd81784a6b61ee56e486a757c9eee",
       "pinned": "2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20",
       "fingerprint": "fa5f329524d6e455",
-      "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin."
+      "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin."
     },
     "anchor": {
       "present": true,
@@ -4627,6 +4660,13 @@
       },
       {
         "role": "log",
+        "path": "logs/redaction-canaries.log",
+        "sha256": "a9e7c648c42751e036abe260b6570d6ef6a2880b93685b78e6f88eabf4a4e060",
+        "bytes": 803,
+        "present": true
+      },
+      {
+        "role": "log",
         "path": "logs/steal.log",
         "sha256": "c1c17f0b2eff509413a9c9d993816d251dce554d886c739b71c6fdeaf6aabc0f",
         "bytes": 263,
@@ -4928,7 +4968,7 @@
     },
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 7-entry ledger (checkpoint tree_size 7, head 8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f, Merkle root f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c, pinned key 2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20 fp fa5f329524d6e455) yields state VALID (ok): ledger chain, checkpoint signature, Merkle root/inclusion and RFC 3161 anchor all verify offline. Anchor: present — rfc3161 genTime 2026-12-30T08:44:11Z.",
+      "text": "Independent offline verification of the 7-entry ledger (checkpoint tree_size 7, head 8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f, Merkle root f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c, out-of-band pinned key 2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20 fp fa5f329524d6e455) yields state VALID (ok): ledger chain, checkpoint signature, Merkle root/inclusion and RFC 3161 anchor all verify offline. Anchor: present — rfc3161 genTime 2026-12-30T08:44:11Z.",
       "status": "pass",
       "evidence_ids": [
         "ev:ledger:seq:0",
@@ -5068,17 +5108,22 @@
     "applied": true,
     "rules": [
       "private-key",
+      "pgp-private-key",
       "aws-access-key-id",
       "github-token",
       "slack-token",
       "openai-style-key",
       "stripe-key",
       "jwt",
+      "webhook-url",
+      "authorization-basic",
       "bearer-token",
+      "uri-userinfo",
+      "cookie-header",
       "secret-assignment",
       "token-assignment"
     ],
-    "redactions": 7,
+    "redactions": 20,
     "skipped_files": [
       {
         "path": "case.key",
@@ -5107,8 +5152,13 @@
       "openai-style-key": 1,
       "jwt": 1,
       "bearer-token": 1,
-      "secret-assignment": 1,
-      "token-assignment": 1
+      "token-assignment": 1,
+      "secret-assignment": 9,
+      "pgp-private-key": 1,
+      "webhook-url": 1,
+      "authorization-basic": 1,
+      "uri-userinfo": 1,
+      "cookie-header": 1
     }
   },
   "source": {
@@ -5309,6 +5359,11 @@
         "path": "logs/pool-after-cleanup.txt",
         "sha256": "90990b19df17deb77ce6b0293124bc37b9cfa4ecb673680c2092adc28bb95661",
         "bytes": 154
+      },
+      {
+        "path": "logs/redaction-canaries.log",
+        "sha256": "a9e7c648c42751e036abe260b6570d6ef6a2880b93685b78e6f88eabf4a4e060",
+        "bytes": 803
       },
       {
         "path": "logs/steal.log",

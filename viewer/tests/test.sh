@@ -33,6 +33,7 @@ if [ -n "$CHROME_BIN" ] && [ -x "$CHROME_BIN" ] && command -v node >/dev/null 2>
     "viewer/tests/out/clean/case-p0-1229215503-279870.html:valid" \
     "viewer/tests/out/hostile-XSS/case-p0-1229215503-279870.html:valid" \
     "viewer/tests/out/anchor-token-mismatch/case-dvwa-beacon-1798618788.html:invalid" \
+    "viewer/tests/out/forged-tsa/case-p0-1229215503-279870.html:invalid" \
     "viewer/dist/case-dvwa-beacon-1798618788.html:valid" \
     "viewer/dist/case-dvwa-beacon-1798619110.html:valid" \
     "viewer/dist/case-p0-1229215503-279870.html:valid" \

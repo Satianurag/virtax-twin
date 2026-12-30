@@ -1,0 +1,5 @@
+key=/home/boxd/twin-cases/p0-1229215503-279870/case.key
+pub=/home/boxd/twin-cases/p0-1229215503-279870/case.pub
+pubkey=2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20
+fingerprint=fa5f329524d6e455
+reminder: pin the public key out-of-band (not from the ledger folder) and never commit /home/boxd/twin-cases/p0-1229215503-279870/case.key

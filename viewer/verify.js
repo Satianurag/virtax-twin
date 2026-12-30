@@ -9,6 +9,13 @@
  * cross-check, CMS SignedData RSA/ECDSA signature + certificate chain to a
  * pinned TSA root).
  *
+ * Trust anchors are out-of-band and required: options.pubkey must be the
+ * pinned Ed25519 key (64 hex) and options.tsa_root_pem / options.tsa_roots
+ * must carry the pinned TSA root PEM(s). Nothing carried inside the bundle is
+ * trusted as an anchor; a bundle whose embedded key differs from the pin is
+ * invalid/pubkey_pin_mismatch, and embedded roots are only checked for
+ * consistency with the caller-supplied pins (never used as a trust store).
+ *
  * States: valid | invalid(reason) | incomplete(missing artifact) |
  *         unanchored(no anchor / anchor signature unverified) | unknown.
  */
@@ -1242,29 +1249,72 @@ const H384 = [
     }
     return out;
   }
-  function loadPinnedRoots(anchor, extraPem) {
+  function loadPinnedRoots(pems) {
     const roots = [];
-    const entries = [];
-    for (const r of (anchor.pinned_roots || [])) {
-      if (r && typeof r === 'object' && typeof r.pem === 'string') entries.push(r);
-    }
-    if (typeof anchor.pinned_root_pem === 'string') entries.push({ name: 'pinned-root', pem: anchor.pinned_root_pem, sha256: anchor.pinned_root_sha256 });
-    if (extraPem) entries.push({ name: 'cli-tsa-root', pem: extraPem, sha256: null });
-    for (const entry of entries) {
+    for (let idx = 0; idx < pems.length; idx++) {
+      const pem = pems[idx];
+      if (typeof pem !== 'string' || !pem.trim()) continue;
       let ders;
-      try { ders = parsePemCertificates(entry.pem); } catch (e) { if (e instanceof AnchorFailure) throw e; throw new AnchorFailure('anchor_invalid', 'cannot parse pinned root certificate: ' + e.message, 'anchor_pinned_root'); }
+      try { ders = parsePemCertificates(pem); } catch (e) { if (e instanceof AnchorFailure) throw e; throw new AnchorFailure('anchor_invalid', 'cannot parse pinned root certificate: ' + e.message, 'anchor_pinned_root'); }
+      if (!ders.length) throw new AnchorFailure('anchor_invalid', 'pinned TSA root #' + (idx + 1) + ': no PEM certificate found', 'anchor_pinned_root');
       for (const der of ders) {
         const fp = toHex(sha256(der));
-        if (entry.sha256 !== null && entry.sha256 !== undefined && entry.sha256 !== fp) {
-          throw new AnchorFailure('anchor_chain_untrusted', 'pinned root ' + (entry.name || '?') + ' sha256 ' + fp + ' does not match declared pin ' + entry.sha256, 'anchor_pinned_root');
-        }
         let cert;
         try { cert = parseCertificate(der); } catch (e) { throw new AnchorFailure('anchor_invalid', 'cannot parse pinned root certificate: ' + e.message, 'anchor_pinned_root'); }
-        roots.push({ name: entry.name || 'pinned-root', sha256: fp, cert: cert });
+        roots.push({ name: 'pin-' + (idx + 1), sha256: fp, cert: cert });
       }
     }
     const seen = new Set();
     return roots.filter(r => { if (seen.has(r.sha256)) return false; seen.add(r.sha256); return true; });
+  }
+  function embeddedRootFps(entry, idx) {
+    const declared = entry.sha256;
+    const pem = entry.pem;
+    const fps = new Set();
+    if (typeof pem === 'string') {
+      let ders;
+      try { ders = parsePemCertificates(pem); } catch (e) {
+        if (e instanceof AnchorFailure) throw new AnchorFailure('anchor_chain_untrusted', 'bundle-embedded pinned root #' + (idx + 1) + ' is not parseable: ' + e.message, 'anchor_pinned_root');
+        throw e;
+      }
+      for (const der of ders) fps.add(toHex(sha256(der)));
+      if (!fps.size) throw new AnchorFailure('anchor_chain_untrusted', 'bundle-embedded pinned root #' + (idx + 1) + ' contains no certificate', 'anchor_pinned_root');
+      if (typeof declared === 'string' && !fps.has(declared)) {
+        throw new AnchorFailure('anchor_chain_untrusted', 'bundle-embedded pinned root #' + (idx + 1) + ' sha256 ' + declared + ' does not match its PEM (' + Array.from(fps).sort().join(', ') + ')', 'anchor_pinned_root');
+      }
+    } else if (typeof declared === 'string') {
+      fps.add(declared);
+    }
+    return fps;
+  }
+  function validateEmbeddedRootClaims(anchor, manifest, allowedFps) {
+    const declared = new Set();
+    const roots = Array.isArray(anchor.pinned_roots) ? anchor.pinned_roots : [];
+    for (let i = 0; i < roots.length; i++) {
+      if (roots[i] && typeof roots[i] === 'object') {
+        for (const fp of embeddedRootFps(roots[i], i)) declared.add(fp);
+      }
+    }
+    if (typeof anchor.pinned_root_pem === 'string') {
+      for (const fp of embeddedRootFps({ pem: anchor.pinned_root_pem, sha256: anchor.pinned_root_sha256 }, roots.length)) declared.add(fp);
+    } else if (typeof anchor.pinned_root_sha256 === 'string') {
+      declared.add(anchor.pinned_root_sha256);
+    }
+    const pinList = Array.from(allowedFps).sort().map(x => x.slice(0, 16) + '…').join(', ');
+    if (declared.size) {
+      let any = false;
+      for (const x of declared) if (allowedFps.has(x)) any = true;
+      if (!any) {
+        const decList = Array.from(declared).sort().map(x => x.slice(0, 16) + '…').join(', ');
+        throw new AnchorFailure('anchor_chain_untrusted', 'bundle-embedded TSA root(s) ' + decList + ' do not match any out-of-band pinned root (' + pinList + ')', 'anchor_pinned_root');
+      }
+    }
+    if (manifest && typeof manifest.tsa_root_sha256 === 'string') {
+      const mroot = manifest.tsa_root_sha256;
+      if (!allowedFps.has(mroot)) {
+        throw new AnchorFailure('anchor_chain_untrusted', 'manifest tsa_root_sha256 ' + mroot.slice(0, 16) + '… is not an out-of-band pinned TSA root (' + pinList + ')', 'anchor_pinned_root');
+      }
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -1275,6 +1325,7 @@ const H384 = [
     artifact_hashes: 'Embedded artifact hashes',
     ledger_present: 'Ledger present',
     pubkey_present: 'Pinned public key present',
+    pubkey_pin: 'Out-of-band public key pin',
     ledger_parse: 'Ledger JSON / schema',
     payload_canonical: 'TCJ payload canonical',
     payload_hash: 'Payload hashes',
@@ -1311,9 +1362,17 @@ const H384 = [
       verifier: 'viewer/verify.js', verifier_version: 1, schema: SCHEMA,
       state: 'unknown', reason_code: 'malformed_bundle', reason: '', checks: checks,
       ledger: { present: false }, checkpoint: { present: false }, pubkey: { present: false },
-      anchor: { present: false, state: 'absent' }, openssl_command: null,
+      anchor: { present: false, state: 'absent' },
+      pins: { pubkey: null, pubkey_fingerprint: null, tsa_roots: [] },
+      openssl_command: null,
       entries: 0, case: null, head_hash: null, merkle_root: null, tsa_signature_verified: false,
     };
+    const pinPubkey = typeof options.pubkey === 'string' ? options.pubkey.trim().toLowerCase() : null;
+    const pinPems = [];
+    if (typeof options.tsa_root_pem === 'string' && options.tsa_root_pem.trim()) pinPems.push(options.tsa_root_pem);
+    if (Array.isArray(options.tsa_roots)) {
+      for (const p of options.tsa_roots) if (typeof p === 'string' && p.trim()) pinPems.push(p);
+    }
     function addCheck(cid, status, detail, code) {
       const c = { id: cid, label: CHECK_LABELS[cid] || cid, status: status };
       if (detail) c.detail = detail;
@@ -1332,6 +1391,14 @@ const H384 = [
       return finish('unknown', 'unsupported_schema', 'unsupported bundle schema ' + JSON.stringify(bundle.schema) + ' v' + JSON.stringify(bundle.schema_version) + '; expected ' + SCHEMA + ' v' + SCHEMA_VERSION, 'bundle_schema');
     }
     addCheck('bundle_schema', 'pass', SCHEMA + ' v' + SCHEMA_VERSION);
+    if (!pinPubkey || !/^[0-9a-f]{64}$/.test(pinPubkey)) {
+      if (!pinPubkey) {
+        return finish('unknown', 'missing_pubkey_pin', 'out-of-band public-key pin is required (options.pubkey, e.g. case.pub); the bundle-embedded key is never trusted as a pin', 'pubkey_pin');
+      }
+      return finish('unknown', 'invalid_pubkey_pin', 'out-of-band public-key pin must be 64 lowercase hex characters (options.pubkey)', 'pubkey_pin');
+    }
+    result.pins.pubkey = pinPubkey;
+    result.pins.pubkey_fingerprint = keyFingerprint(pinPubkey);
     const ver = bundle.verification;
     if (!ver || typeof ver !== 'object' || Array.isArray(ver)) {
       return finish('unknown', 'malformed_bundle', 'bundle has no verification block', 'bundle_schema');
@@ -1346,13 +1413,13 @@ const H384 = [
     result.anchor = { present: !!anBlk.present, state: 'absent', kind: anBlk.kind || null, tsr_path: anBlk.tsr_path || null, tsr_sha256: anBlk.tsr_sha256 || null, manifest_path: anBlk.manifest_path || null };
     const ledgerText = typeof ledBlk.content === 'string' ? ledBlk.content : null;
     const checkpoint = (cpBlk.content && typeof cpBlk.content === 'object' && !Array.isArray(cpBlk.content)) ? cpBlk.content : null;
-    const pinnedPubkey = typeof pkBlk.pinned === 'string' ? pkBlk.pinned : null;
+    const bundlePubkey = typeof pkBlk.pinned === 'string' ? pkBlk.pinned : null;
     const tsrB64 = typeof anBlk.tsr_base64 === 'string' ? anBlk.tsr_base64 : null;
     const manifest = (anBlk.manifest && typeof anBlk.manifest === 'object' && !Array.isArray(anBlk.manifest)) ? anBlk.manifest : null;
 
     const missing = [];
     if (ledgerText === null || ledgerText === '') missing.push('ledger');
-    if (!pinnedPubkey) missing.push('pubkey');
+    if (!bundlePubkey) missing.push('pubkey');
     if (cpBlk.present && checkpoint === null) missing.push('checkpoint');
     if (anBlk.present && !tsrB64) missing.push('anchor_token');
     if (anBlk.present && checkpoint === null && missing.indexOf('checkpoint') < 0) missing.push('checkpoint');
@@ -1363,9 +1430,17 @@ const H384 = [
       return finish('incomplete', 'missing_' + missing[0], 'required artifact missing from bundle: ' + missing.join(', '));
     }
     addCheck('ledger_present', 'pass', ledgerText.replace(/\n$/, '').split(/\r?\n/).length + ' lines');
-    addCheck('pubkey_present', 'pass', pinnedPubkey);
+    addCheck('pubkey_present', 'pass', bundlePubkey);
     if (checkpoint !== null) addCheck('checkpoint_present', 'pass', cpBlk.path || 'checkpoint.json');
     else addCheck('checkpoint_present', 'absent', 'no checkpoint supplied; tail truncation is not detectable', 'no_checkpoint');
+
+    // out-of-band public key pin
+    if (bundlePubkey !== pinPubkey) {
+      addCheck('pubkey_pin', 'fail', 'bundle public key ' + bundlePubkey + ' does not match out-of-band pin ' + pinPubkey, 'pubkey_pin_mismatch');
+      return finish('invalid', 'pubkey_pin_mismatch', 'bundle public key ' + bundlePubkey + ' does not match the out-of-band pinned key ' + pinPubkey);
+    }
+    addCheck('pubkey_pin', 'pass', 'bundle key ' + pinPubkey.slice(0, 16) + '… matches out-of-band pin');
+    const pinnedPubkey = pinPubkey;
 
     // artifact hashes
     const hashProblems = [];
@@ -1499,9 +1574,11 @@ const H384 = [
     } else {
       addCheck('anchor_manifest', 'absent', 'no anchor manifest in bundle (token fields verified directly)');
     }
+    // Out-of-band pinned TSA roots: only caller-supplied PEMs are trusted.
+    // Bundle-embedded roots are untrusted provenance and never a trust store.
     let pinnedRoots;
     try {
-      pinnedRoots = loadPinnedRoots(anBlk, options.tsa_root_pem || null);
+      pinnedRoots = loadPinnedRoots(pinPems);
     } catch (e) {
       if (e instanceof AnchorFailure) {
         addCheck('anchor_pinned_root', 'fail', e.message, e.code);
@@ -1511,15 +1588,27 @@ const H384 = [
       throw e;
     }
     if (!pinnedRoots.length) {
-      addCheck('anchor_pinned_root', 'unverified', 'no pinned TSA root in bundle or --tsa-root; CMS signature cannot be verified offline', 'anchor_signature_unverified');
+      addCheck('anchor_pinned_root', 'unverified', 'no out-of-band pinned TSA root supplied (--tsa-root); CMS signature cannot be verified offline', 'anchor_signature_unverified');
       addCheck('anchor_signature', 'unverified', 'TSA CMS signature NOT verified by this offline verifier; run: ' + opensslCommand(cpHash || '', parsed.gen_time_unix), 'anchor_signature_unverified');
       result.openssl_command = opensslCommand(cpHash || '', parsed.gen_time_unix);
       result.anchor.state = 'unanchored'; result.anchor.reason_code = 'anchor_signature_unverified';
       result.anchor.signature_verified = false; result.anchor.manifest_checked = manifestChecked;
       result.anchor.openssl_command = result.openssl_command;
-      return finish('unanchored', 'anchor_signature_unverified', 'token messageImprint matches checkpoint_hash, but the TSA CMS signature was not verified (no pinned TSA root in bundle): run ' + result.openssl_command);
+      return finish('unanchored', 'anchor_signature_unverified', 'token messageImprint matches checkpoint_hash, but the TSA CMS signature was not verified (no out-of-band pinned TSA root supplied via --tsa-root): run ' + result.openssl_command);
     }
-    addCheck('anchor_pinned_root', 'pass', pinnedRoots.length + ' pinned root(s): ' + pinnedRoots.map(r => r.sha256.slice(0, 12) + '…').join(', '));
+    const allowedFps = new Set(pinnedRoots.map(r => r.sha256));
+    result.pins.tsa_roots = Array.from(allowedFps).sort();
+    try {
+      validateEmbeddedRootClaims(anBlk, manifest, allowedFps);
+    } catch (e) {
+      if (e instanceof AnchorFailure) {
+        addCheck('anchor_pinned_root', 'fail', e.message, e.code);
+        result.anchor.state = 'invalid'; result.anchor.reason_code = e.code;
+        return finish('invalid', e.code, e.message);
+      }
+      throw e;
+    }
+    addCheck('anchor_pinned_root', 'pass', pinnedRoots.length + ' out-of-band pinned root(s): ' + pinnedRoots.map(r => r.sha256.slice(0, 12) + '…').join(', '));
     let sigInfo;
     try {
       sigInfo = verifyTsaSignature(parsed, pinnedRoots);

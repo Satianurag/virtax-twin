@@ -6,8 +6,17 @@ Most case fixtures are derived from the real P0 case (`evidence/p0`, 7 ledger en
 fixtures (`anchor-mismatch`, `anchor-token-mismatch`) are copies of the real anchored inc-4
 case (`results/boxd/incident/inc-4`, 8 entries, case id `dvwa-beacon-1798618788`, checkpoint
 hash `65f25ef6629ac23764997f4fc809273da47df31873ca9d09abd62e322bfe77a6`) with the anchor
-tampered. They are committed as complete case directories so `viewer/tests/test_viewer.py`
-can rebuild them offline with `viewer/build.py` into `viewer/tests/out/<fixture>/`.
+tampered. The two forged-bundle fixtures (`forged-key`, `forged-tsa`) are P0-based negative
+fixtures: `forged-key` re-signs the ledger + checkpoint with an attacker Ed25519 key (its
+`case.pub` is the attacker public key; no attacker private key is committed), and `forged-tsa`
+replaces the test anchor with an attacker self-signed TSA root/signer + valid RFC 3161 token
+over the real p0 checkpoint hash (manifest claims the attacker root; no attacker private key is
+committed). Tests build/verify them against genuine out-of-band pins (`clean/case.pub` for
+`forged-key`; `test-tsa/test-tsa-root.pem` only for `forged-tsa`) so they must be `invalid`
+(`pubkey_pin_mismatch` / `anchor_chain_untrusted`), while their HTML page pins carry the
+genuine pins rather than the forged bundle claims. They are committed as complete case
+directories so `viewer/tests/test_viewer.py` can rebuild them offline with `viewer/build.py`
+into `viewer/tests/out/<fixture>/`.
 
 The anchored fixtures add the public test-only RFC 3161 material from `test-tsa/`:
 `checkpoint.tsr` (DER TimeStampResp), `checkpoint.anchor.json` (manifest) and `tsa-root.pem`
@@ -23,8 +32,10 @@ The anchored fixtures add the public test-only RFC 3161 material from `test-tsa/
 | `missing-artifact` | p0 | `ledger.jsonl` removed | `incomplete` / `missing_ledger` |
 | `anchor-mismatch` | inc-4 (real anchored case) | `checkpoint.anchor.json` `checkpoint_hash` edited (first hex digit changed) | `invalid` / `anchor_manifest_mismatch` — token imprint still matches the checkpoint, CMS valid, but manifest disagrees with the token on `checkpoint_hash`; anchor stage `fail`, `anchor_manifest` check fail |
 | `anchor-token-mismatch` | inc-4 (real anchored case) | `checkpoint.tsr` replaced with P0's real Sectigo token (imprint `c7cd6af1…499f90`) | `invalid` / `anchor_message_imprint_mismatch` — token parses and CMS is valid, but imprint ≠ inc-4 checkpoint hash `65f25ef6…77a6`; anchor stage `fail`, `anchor_imprint` check fail |
+| `forged-key` | p0 + test anchor | ledger entries + checkpoint re-signed with attacker Ed25519 key; `case.pub` = attacker key (`23b225a7…4295`); built/verified with genuine P0 key pin `clean/case.pub` | `invalid` / `pubkey_pin_mismatch` — bundle self-consistent under attacker key, but bundle key ≠ out-of-band pin; `pubkey_pin` check fail; page pins stay genuine; no pins → `unknown` / `missing_pubkey_pin` |
+| `forged-tsa` | p0 + attacker TSA anchor | attacker self-signed root + timeStamping signer, valid RFC 3161 token over real p0 checkpoint hash, manifest claims attacker root `d36c50f9…36cc`; built/verified with test-root pin only | `invalid` / `anchor_chain_untrusted` — token parses/CMS valid under attacker root, but embedded/manifest root is outside the out-of-band pin set; `anchor_pinned_root` check fail; page pins stay test root |
 | `hostile-XSS` | p0 + test anchor | XSS/bidi/long-string payloads in `state.json` fork names, `stage-capture.json` `operator_note`, `logs/operator-notes.log`, appended mock-C2 sample line, appended `analysis/bash.txt` line | `valid` / `ok` (crypto unaffected); HTML escapes every payload, 3 inline scripts, 0 img/iframe/onerror/onload, no script execution in headless Chrome |
-| `redaction-canary` | p0 + test anchor | fake canary secrets in `logs/operator-notes.log` + `stage-capture.json`; fake `case.key`; fake PEM block in `logs/leaked-notes.log`; fake `mem.lime` | `valid` / `ok`; all 10 canaries absent from HTML + bundle JSON, 7 `[REDACTED:*]` markers, 3 skipped files, sealed fields byte-exact, benign `TWINPROV_*` / `TWIN_BENIGN_*` markers preserved |
+| `redaction-canary` | p0 + test anchor | fake canary secrets in `logs/operator-notes.log` (password/token/GitHub/AWS/OpenAI-style/JWT/Bearer) and `logs/redaction-canaries.log` (underscore env keys, bare `token:`, JSON-quoted keys, `Authorization: Basic`, URI userinfo, `Cookie:`, Slack webhook URL, PGP private-key block); fake `case.key`; fake PEM block in `logs/leaked-notes.log`; fake `mem.lime` | `valid` / `ok`; all 24 canaries absent from HTML + bundle JSON, 20 redactions across 12 rules, 3 skipped files, sealed fields byte-exact, benign `TWINPROV_*` / `TWIN_BENIGN_*` markers preserved; sealed-content secret matches warned |
 
 `test-tsa/` holds the public test TSA material (see its own README):
 `test-tsa-root.pem`, `test-tsa-signer.pem`, `checkpoint.tsr`, `checkpoint.anchor.json`.

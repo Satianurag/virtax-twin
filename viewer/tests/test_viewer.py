@@ -28,6 +28,7 @@ OUT = HERE / "out"
 DIST = VIEWER / "dist"
 sys.path.insert(0, str(VIEWER))
 import verify as V  # noqa: E402
+import build as B  # noqa: E402
 
 BUILD = VIEWER / "build.py"
 VERIFY_PY = VIEWER / "verify.py"
@@ -51,8 +52,22 @@ FIXTURES: dict[str, dict[str, Any]] = {
         "state": "invalid", "reason_code": "anchor_message_imprint_mismatch",
         "reason_has": ["messageImprint", "checkpoint_hash"], "case_id": "dvwa-beacon-1798618788",
     },
+    "forged-key": {
+        "state": "invalid", "reason_code": "pubkey_pin_mismatch",
+        "reason_has": ["out-of-band pinned key"],
+    },
+    "forged-tsa": {
+        "state": "invalid", "reason_code": "anchor_chain_untrusted",
+        "reason_has": ["out-of-band pinned root"],
+    },
     "hostile-XSS": {"state": "valid", "reason_code": "ok", "reason_has": []},
     "redaction-canary": {"state": "valid", "reason_code": "ok", "reason_has": []},
+}
+
+# Forged fixtures are verified against genuine out-of-band pins, never their own forged key/root.
+FIXTURE_BUILD_ARGS: dict[str, list[str]] = {
+    "forged-key": ["--pubkey", str(FIX / "clean" / "case.pub")],
+    "forged-tsa": ["--tsa-root", str(FIX / "test-tsa" / "test-tsa-root.pem")],
 }
 
 REAL_CASES: dict[str, dict[str, Any]] = {
@@ -136,7 +151,8 @@ def build_fixture(name: str) -> tuple[Path, Path]:
     out_dir = OUT / name
     if out_dir.exists():
         shutil.rmtree(out_dir)
-    r = run([sys.executable, str(BUILD), str(FIX / name), "--out-dir", str(out_dir), "--quiet"])
+    extra = FIXTURE_BUILD_ARGS.get(name, [])
+    r = run([sys.executable, str(BUILD), str(FIX / name), "--out-dir", str(out_dir), "--quiet", *extra])
     if r.returncode != 0:
         raise AssertionError(f"build {name} failed: {r.stdout}\n{r.stderr}")
     bundles = sorted(out_dir.glob("*.bundle.json"))
@@ -145,20 +161,68 @@ def build_fixture(name: str) -> tuple[Path, Path]:
     return bundles[0], htmls[0]
 
 
-def js_verify(bundle_path: Path) -> dict[str, Any]:
-    js = (
-        "const v=require(process.argv[1]);"
-        "const b=require(process.argv[2]);"
-        "console.log(JSON.stringify(v.verifyBundle(b)));"
-    )
-    r = run(["node", "-e", js, str(VERIFY_JS), str(bundle_path)])
-    if r.returncode != 0:
-        raise AssertionError(f"node verify failed for {bundle_path}: {r.stderr}")
-    return json.loads(r.stdout)
+def repo_tsa_root_pems() -> list[str]:
+    return [p.read_text(encoding="utf-8") for p in sorted((ROOT / "certs" / "tsa").glob("*.pem"))]
 
 
-def py_verify(bundle_path: Path) -> dict[str, Any]:
-    return V.verify_bundle(json.loads(bundle_path.read_text(encoding="utf-8")))
+def fixture_pin_files(name: str) -> tuple[str, list[Path]]:
+    if name == "forged-key":
+        pub = FIX / "clean" / "case.pub"
+        roots = [FIX / name / "tsa-root.pem"] + sorted((ROOT / "certs" / "tsa").glob("*.pem"))
+    elif name == "forged-tsa":
+        pub = FIX / name / "case.pub"
+        roots = [FIX / "test-tsa" / "test-tsa-root.pem"]
+    else:
+        pub = FIX / name / "case.pub"
+        roots = []
+        if (FIX / name / "tsa-root.pem").is_file():
+            roots.append(FIX / name / "tsa-root.pem")
+        roots += sorted((ROOT / "certs" / "tsa").glob("*.pem"))
+    return str(pub), roots
+
+
+def fixture_pins(name: str) -> dict[str, Any]:
+    pub_path, root_paths = fixture_pin_files(name)
+    return {"pubkey": Path(pub_path).read_text(encoding="utf-8").strip(), "tsa_roots": [p.read_text(encoding="utf-8") for p in root_paths]}
+
+
+def fixture_pin_cli_args(name: str) -> list[str]:
+    pub_path, root_paths = fixture_pin_files(name)
+    args = ["--pubkey", pub_path]
+    for p in root_paths:
+        args += ["--tsa-root", str(p)]
+    return args
+
+
+def js_verify(bundle_path: Path, pins: dict[str, Any]) -> dict[str, Any]:
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
+        json.dump(pins, fh)
+        pin_path = fh.name
+    try:
+        js = (
+            "const v=require(process.argv[1]);"
+            "const b=require(process.argv[2]);"
+            "const p=require(process.argv[3]);"
+            "console.log(JSON.stringify(v.verifyBundle(b, p)));"
+        )
+        r = run(["node", "-e", js, str(VERIFY_JS), str(bundle_path), pin_path])
+        if r.returncode != 0:
+            raise AssertionError(f"node verify failed for {bundle_path}: {r.stderr}")
+        return json.loads(r.stdout)
+    finally:
+        try:
+            os.unlink(pin_path)
+        except OSError:
+            pass
+
+
+def py_verify(bundle_path: Path, pins: dict[str, Any]) -> dict[str, Any]:
+    return V.verify_bundle(json.loads(bundle_path.read_text(encoding="utf-8")), pubkey=pins.get("pubkey"), tsa_roots=pins.get("tsa_roots"))
+
+
+def html_pins(html: str) -> dict[str, Any]:
+    m = re.search(r"window\.__VIRTAX_PINS__ = (\{.*?\});", html, re.S)
+    return json.loads(m.group(1)) if m else {}
 
 
 # ---------------------------------------------------------------------------
@@ -289,8 +353,9 @@ def main() -> int:
         built[name] = (bundle_path, html_path)
         bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
         exp = FIXTURES[name]
-        py_res = py_verify(bundle_path)
-        js_res = js_verify(bundle_path)
+        pins = fixture_pins(name)
+        py_res = py_verify(bundle_path, pins)
+        js_res = js_verify(bundle_path, pins)
         for label, res in (("python", py_res), ("javascript", js_res)):
             check(res["state"] == exp["state"], f"{name}/{label}: state {res['state']} != {exp['state']}")
             check(res["reason_code"] == exp["reason_code"], f"{name}/{label}: reason_code {res['reason_code']} != {exp['reason_code']}")
@@ -325,6 +390,48 @@ def main() -> int:
     check("messageImprint" in at_b["verification"]["reason"] and "checkpoint_hash" in at_b["verification"]["reason"], f"anchor-token-mismatch: reason {at_b['verification']['reason']}")
     check(at_b["verification"]["anchor"]["tsr_sha256"] == "b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc", "anchor-token-mismatch: expected p0 token sha256")
     print("  anchor-mismatch / anchor-token-mismatch: real anchored inc-4 tampered -> invalid, anchor stage fail")
+
+    # forged-bundle fixtures: attacker key and attacker self-signed TSA root must be invalid
+    clean_pins = fixture_pins("clean")
+    clean_pub = clean_pins["pubkey"]
+    clean_bundle = json.loads(built["clean"][0].read_text(encoding="utf-8"))
+    fk_b = json.loads(built["forged-key"][0].read_text(encoding="utf-8"))
+    fk_pins = html_pins(built["forged-key"][1].read_text(encoding="utf-8"))
+    attacker_pub = (FIX / "forged-key" / "case.pub").read_text(encoding="utf-8").strip()
+    check(fk_b["verification"]["pubkey"]["pinned"] == attacker_pub, "forged-key: bundle should claim attacker key")
+    check(fk_pins.get("pubkey") == clean_pub and attacker_pub != clean_pub, f"forged-key: page pins should be genuine key, got {str(fk_pins.get('pubkey'))[:16]}")
+    check(any(c["id"] == "pubkey_pin" and c["status"] == "fail" for c in fk_b["verification"]["result"]["checks"]), "forged-key: pubkey_pin check should fail")
+    ft_b = json.loads(built["forged-tsa"][0].read_text(encoding="utf-8"))
+    ft_html = built["forged-tsa"][1].read_text(encoding="utf-8")
+    ft_pins = html_pins(ft_html)
+    test_root_fp = hashlib.sha256(V.parse_pem_certificates((FIX / "test-tsa" / "test-tsa-root.pem").read_text(encoding="utf-8"))[0]).hexdigest()
+    attacker_root_fp = hashlib.sha256(V.parse_pem_certificates((FIX / "forged-tsa" / "tsa-root.pem").read_text(encoding="utf-8"))[0]).hexdigest()
+    ft_pin_fps = [hashlib.sha256(der).hexdigest() for pem in ft_pins.get("tsa_roots", []) for der in V.parse_pem_certificates(pem)]
+    check(ft_b["verification"]["anchor"]["manifest"]["tsa_root_sha256"] == attacker_root_fp, "forged-tsa: manifest should claim attacker root")
+    check(ft_pins.get("pubkey") == clean_pub, "forged-tsa: page pins should carry genuine case key")
+    check(ft_pin_fps == [test_root_fp] and attacker_root_fp not in ft_pin_fps, f"forged-tsa: page pins should be test root only, got {ft_pin_fps}")
+    check(any(c["id"] == "anchor_pinned_root" and c["status"] == "fail" for c in ft_b["verification"]["result"]["checks"]), "forged-tsa: anchor_pinned_root check should fail")
+    # no out-of-band pins at all: never valid
+    no_pin_py = V.verify_bundle(clean_bundle)
+    no_pin_js = js_verify(built["clean"][0], {})
+    check(no_pin_py["state"] == "unknown" and no_pin_py["reason_code"] == "missing_pubkey_pin", f"missing pin py: {no_pin_py['state']}/{no_pin_py['reason_code']}")
+    check(no_pin_js["state"] == "unknown" and no_pin_js["reason_code"] == "missing_pubkey_pin", f"missing pin js: {no_pin_js['state']}/{no_pin_js['reason_code']}")
+    forged_no_pin = V.verify_bundle(fk_b)
+    check(forged_no_pin["state"] == "unknown" and forged_no_pin["reason_code"] == "missing_pubkey_pin", f"forged bundle without pin: {forged_no_pin['state']}/{forged_no_pin['reason_code']}")
+    wrong_pin_py = V.verify_bundle(clean_bundle, pubkey=attacker_pub, tsa_roots=clean_pins["tsa_roots"])
+    check(wrong_pin_py["state"] == "invalid" and wrong_pin_py["reason_code"] == "pubkey_pin_mismatch", f"wrong pubkey pin py: {wrong_pin_py['state']}/{wrong_pin_py['reason_code']}")
+    # manifest policy_oid is cross-checked (F-05 sync)
+    with tempfile.TemporaryDirectory() as td:
+        mut = json.loads(json.dumps(clean_bundle))
+        mut["verification"]["anchor"]["manifest"]["policy_oid"] = "1.2.3.4.5.6.7"
+        mp = Path(td) / "policy.bundle.json"
+        mp.write_text(json.dumps(mut), encoding="utf-8")
+        pp = py_verify(mp, clean_pins)
+        pj = js_verify(mp, clean_pins)
+        for label, res in (("python", pp), ("javascript", pj)):
+            check(res["state"] == "invalid" and res["reason_code"] == "anchor_manifest_mismatch", f"policy_oid tamper {label}: {res['state']}/{res['reason_code']}")
+            check("policy_oid" in res["reason"], f"policy_oid tamper {label}: reason {res['reason']}")
+    print("  forged-key / forged-tsa / missing-pin / wrong-pin / policy_oid tamper rejected in Python + JavaScript")
 
     # ------------------------------------------------------------------
     section("2. schema validation")
@@ -442,7 +549,7 @@ def main() -> int:
     manifest = json.loads((TEST_TSA / "checkpoint.anchor.json").read_text(encoding="utf-8"))
     check(manifest["checkpoint_hash"] == "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90", "manifest checkpoint hash mismatch")
     check(manifest["token_sha256"] == anchor["tsr_sha256"], "manifest token_sha256 mismatch")
-    js_clean = js_verify(built["clean"][0])
+    js_clean = js_verify(built["clean"][0], fixture_pins("clean"))
     check(js_clean["state"] == "valid" and js_clean["anchor"]["signature_verified"] is True, "js clean anchor verify failed")
     openssl = shutil.which("openssl")
     if openssl:
@@ -486,6 +593,20 @@ def main() -> int:
         "CANARY_RAW_DUMP_DO_NOT_INCLUDE_5e10",
         "CANARYREDACT7a2b3c4d5e6f",
         "CANARYREDACTsig123456",
+        "CANARY_REDACT_ENV_PASSWORD_2a41",
+        "CANARY_REDACT_AWS_SECRET_3b52",
+        "CANARY_REDACT_SESSION_TOKEN_4c63",
+        "CANARY_REDACT_MYSQL_PASSWORD_5d74",
+        "CANARY_REDACT_MY_TOKEN_6e85",
+        "CANARY_REDACT_BARE_TOKEN_7f96",
+        "Q0FOQVJZX1JFREFDVF9CQVNJQ184YTk3",
+        "CANARY_REDACT_URI_PASSWORD_9b08",
+        "CANARY_REDACT_COOKIE_SESSION_0c19",
+        "CANARY_REDACT_JSON_PASSWORD_1d2a",
+        "CANARY_REDACT_JSON_APIKEY_2e3b",
+        "CANARY_REDACT_WEBHOOK_3f4c",
+        "CANARY_REDACT_PGP_BLOCK_405d",
+        "CANARY_REDACT_PGP_BODY_516e",
     ]
     for c in canaries:
         check(c not in rc_raw, f"canary leaked into bundle JSON: {c}")
@@ -493,8 +614,12 @@ def main() -> int:
     check("[REDACTED:" in rc_raw and "[REDACTED:" in rc_html, "redaction markers missing")
     red = rc["redaction"]
     check(red["applied"] is True, "redaction.applied false")
-    check(red["redactions"] == sum(red["counts"].values()) and red["redactions"] >= 7, f"redaction counts inconsistent: {red['redactions']} {red['counts']}")
-    for rule in ("aws-access-key-id", "github-token", "openai-style-key", "jwt", "bearer-token", "secret-assignment", "token-assignment"):
+    check(red["redactions"] == sum(red["counts"].values()) and red["redactions"] >= 20, f"redaction counts inconsistent: {red['redactions']} {red['counts']}")
+    for rule in (
+        "aws-access-key-id", "github-token", "openai-style-key", "jwt", "bearer-token",
+        "secret-assignment", "token-assignment", "pgp-private-key", "webhook-url",
+        "authorization-basic", "uri-userinfo", "cookie-header",
+    ):
         check(red["counts"].get(rule, 0) >= 1, f"expected redaction rule hit: {rule}")
     skipped_paths = {s["path"] for s in red["skipped_files"]}
     check({"case.key", "logs/leaked-notes.log", "mem.lime"} <= skipped_paths, f"skipped files missing entries: {skipped_paths}")
@@ -511,7 +636,17 @@ def main() -> int:
     check(rc["verification"]["state"] == "valid", "redaction-canary fixture no longer verifies valid")
     op_excerpt = next((e.get("excerpt", "") for e in rc["evidence"] if e["id"] == "ev:file:logs/operator-notes.log"), "")
     check("[REDACTED:secret-assignment]" in op_excerpt and "[REDACTED:github-token]" in op_excerpt, "operator-notes excerpt not redacted")
-    print(f"  {len(canaries)} canaries absent; {red['redactions']} redactions; {len(skipped_paths)} files skipped; sealed fields byte-exact")
+    broad_excerpt = next((e.get("excerpt", "") for e in rc["evidence"] if e["id"] == "ev:file:logs/redaction-canaries.log"), "")
+    for marker in ("[REDACTED:secret-assignment]", "[REDACTED:authorization-basic]", "[REDACTED:uri-userinfo]", "[REDACTED:cookie-header]", "[REDACTED:webhook-url]", "[REDACTED:pgp-private-key]"):
+        check(marker in broad_excerpt, f"redaction-canaries excerpt missing {marker}")
+    # sealed fields are preserved byte-exact even if they contain secret-like text; warnings report it
+    sealed_bundle = {"verification": {"ledger": {"content": "DB_PASSWORD=SEALED_CANARY_1234\n"}, "checkpoint": {"content": None}}}
+    sc: dict[str, int] = {}
+    sealed_red = B.redact_value(sealed_bundle, sc)
+    check(sealed_red["verification"]["ledger"]["content"] == "DB_PASSWORD=SEALED_CANARY_1234\n" and sc == {}, "sealed ledger content must be preserved byte-exact")
+    warnings = B.sealed_secret_warnings(sealed_bundle)
+    check(any("sealed field verification.ledger.content" in w and "secret-assignment" in w for w in warnings), f"sealed secret warning missing: {warnings}")
+    print(f"  {len(canaries)} canaries absent; {red['redactions']} redactions; {len(skipped_paths)} files skipped; sealed fields byte-exact + warnings")
 
     # ------------------------------------------------------------------
     section("7. hostile-XSS escaping and zero-network HTML checks")
@@ -560,42 +695,68 @@ def main() -> int:
         ("altered-entry", 1, "invalid"),
         ("unanchored", 3, "unanchored"),
         ("missing-artifact", 4, "incomplete"),
+        ("forged-key", 1, "invalid"),
+        ("forged-tsa", 1, "invalid"),
     ]
     for name, code, state in cli_cases:
-        r = run([sys.executable, str(VERIFY_PY), str(built[name][0]), "--json"])
+        r = run([sys.executable, str(VERIFY_PY), str(built[name][0]), "--json", *fixture_pin_cli_args(name)])
         check(r.returncode == code, f"verify.py {name}: exit {r.returncode} != {code} (stderr {r.stderr[:120]})")
         try:
             res = json.loads(r.stdout)
             check(res["state"] == state, f"verify.py {name}: JSON state {res.get('state')} != {state}")
+            if name == "forged-key":
+                check(res["reason_code"] == "pubkey_pin_mismatch", f"verify.py forged-key code {res['reason_code']}")
+            if name == "forged-tsa":
+                check(res["reason_code"] == "anchor_chain_untrusted", f"verify.py forged-tsa code {res['reason_code']}")
         except Exception as exc:  # noqa: BLE001
             check(False, f"verify.py {name}: invalid JSON output: {exc}")
+    # --pubkey accepts hex directly; --tsa-root is required for anchored VALID; wrong/non-PEM roots fail closed
+    r_hex = run([sys.executable, str(VERIFY_PY), str(built["clean"][0]), "--json", "--pubkey", clean_pub, "--tsa-root", str(FIX / "test-tsa" / "test-tsa-root.pem")])
+    check(r_hex.returncode == 0 and json.loads(r_hex.stdout)["state"] == "valid", f"verify.py --pubkey hex failed: rc={r_hex.returncode}")
+    r_nopk = run([sys.executable, str(VERIFY_PY), str(built["clean"][0]), "--json"])
+    check(r_nopk.returncode == 2, f"verify.py missing --pubkey exit {r_nopk.returncode} != 2")
+    r_noroot = run([sys.executable, str(VERIFY_PY), str(built["clean"][0]), "--json", "--pubkey", clean_pub])
+    check(r_noroot.returncode == 3 and json.loads(r_noroot.stdout)["reason_code"] == "anchor_signature_unverified", f"verify.py no tsa-root: rc={r_noroot.returncode} {r_noroot.stdout[:120]}")
+    r_wrongroot = run([sys.executable, str(VERIFY_PY), str(built["clean"][0]), "--json", "--pubkey", clean_pub, "--tsa-root", str(ROOT / "certs" / "tsa" / "sectigo-usertrust-rsa.pem")])
+    check(r_wrongroot.returncode == 1 and json.loads(r_wrongroot.stdout)["reason_code"] == "anchor_chain_untrusted", f"verify.py unpinned root: rc={r_wrongroot.returncode} {r_wrongroot.stdout[:160]}")
     with tempfile.TemporaryDirectory() as td:
         unknown_path = Path(td) / "unknown.bundle.json"
         unknown_path.write_text(json.dumps({"foo": 1}), encoding="utf-8")
-        r = run([sys.executable, str(VERIFY_PY), str(unknown_path), "--json"])
+        r = run([sys.executable, str(VERIFY_PY), str(unknown_path), "--json", "--pubkey", clean_pub])
         check(r.returncode == 5, f"verify.py unknown exit {r.returncode} != 5")
         if r.stdout.strip():
             check(json.loads(r.stdout)["state"] == "unknown", "verify.py unknown state mismatch")
-        r2 = run([sys.executable, str(VERIFY_PY), str(Path(td) / "nope.json")])
+        r2 = run([sys.executable, str(VERIFY_PY), str(Path(td) / "nope.json"), "--pubkey", clean_pub])
         check(r2.returncode == 2, f"verify.py missing file exit {r2.returncode} != 2")
-    print("  exit codes: valid=0 invalid=1 usage=2 unanchored=3 incomplete=4 unknown=5")
+        nonpem = Path(td) / "not-a-pem.txt"
+        nonpem.write_text("this is not a certificate\n", encoding="utf-8")
+        r3 = run([sys.executable, str(VERIFY_PY), str(built["clean"][0]), "--json", "--pubkey", clean_pub, "--tsa-root", str(nonpem)])
+        check(r3.returncode == 1 and json.loads(r3.stdout)["reason_code"] == "anchor_invalid", f"verify.py non-PEM root: rc={r3.returncode} {r3.stdout[:160]}")
+    print("  exit codes: valid=0 invalid=1 usage=2 unanchored=3 incomplete=4 unknown=5; pins enforced (hex|file, restrictive --tsa-root)")
 
     # ------------------------------------------------------------------
     section("9. bundle.json -> build.py roundtrip")
     # ------------------------------------------------------------------
     with tempfile.TemporaryDirectory() as td:
-        r = run([sys.executable, str(BUILD), str(built["clean"][0]), "--out-dir", td, "--quiet"])
+        clean_root_file = str(FIX / "test-tsa" / "test-tsa-root.pem")
+        clean_pub_file = str(FIX / "clean" / "case.pub")
+        r_nopub = run([sys.executable, str(BUILD), str(built["clean"][0]), "--out-dir", td, "--quiet", "--tsa-root", clean_root_file])
+        check(r_nopub.returncode == 2, f"build from bundle.json without --pubkey exit {r_nopub.returncode} != 2")
+        r = run([sys.executable, str(BUILD), str(built["clean"][0]), "--out-dir", td, "--quiet", "--pubkey", clean_pub_file, "--tsa-root", clean_root_file])
         check(r.returncode == 0, f"build from bundle.json failed: {r.stderr[:200]}")
         rb = Path(td) / f"{CASE_ID}.bundle.json"
         rh = Path(td) / f"case-{CASE_ID}.html"
         check(rb.is_file() and rh.is_file(), "roundtrip outputs missing")
         if rb.is_file():
-            res = py_verify(rb)
-            jres = js_verify(rb)
+            rt_pins = {"pubkey": clean_pub, "tsa_roots": [(FIX / "test-tsa" / "test-tsa-root.pem").read_text(encoding="utf-8")]}
+            res = py_verify(rb, rt_pins)
+            jres = js_verify(rb, rt_pins)
             check(res["state"] == "valid" and jres["state"] == "valid", "roundtrip bundle no longer valid")
             check(not schema_errors(json.loads(rb.read_text(encoding="utf-8")), schema), "roundtrip bundle fails schema")
-            check(not html_safety_errors(rh.read_text(encoding="utf-8")), "roundtrip HTML safety failure")
-    print("  build.py accepted <id>.bundle.json and re-emitted a valid bundle + safe HTML")
+            rh_text = rh.read_text(encoding="utf-8")
+            check(not html_safety_errors(rh_text), "roundtrip HTML safety failure")
+            check(html_pins(rh_text).get("pubkey") == clean_pub, "roundtrip HTML page pins missing pubkey")
+    print("  build.py accepted <id>.bundle.json with out-of-band pins and re-emitted a valid bundle + safe HTML")
 
     # ------------------------------------------------------------------
     section("10. committed real-case outputs in viewer/dist/")
@@ -609,14 +770,21 @@ def main() -> int:
             continue
         b = json.loads(bundle_path.read_text(encoding="utf-8"))
         html_text = html_path.read_text(encoding="utf-8")
-        py_res = py_verify(bundle_path)
-        js_res = js_verify(bundle_path)
+        src_pub = (meta["source"] / "case.pub").read_text(encoding="utf-8").strip()
+        dist_pins = {"pubkey": src_pub, "tsa_roots": repo_tsa_root_pems()}
+        py_res = py_verify(bundle_path, dist_pins)
+        js_res = js_verify(bundle_path, dist_pins)
         check(py_res["state"] == meta["state"] and py_res["reason_code"] == meta["reason_code"], f"dist {cid}: {py_res['state']}/{py_res['reason_code']}")
         check(js_res["state"] == meta["state"] and js_res["reason_code"] == meta["reason_code"], f"dist {cid}: js {js_res['state']}/{js_res['reason_code']}")
         check(py_res["entries"] == meta["entries"], f"dist {cid}: entries {py_res['entries']} != {meta['entries']}")
         check(py_res["case"] == cid, f"dist {cid}: case mismatch {py_res['case']}")
         check(not schema_errors(b, schema), f"dist {cid}: schema errors {schema_errors(b, schema)[:3]}")
         check(not html_safety_errors(html_text), f"dist {cid}: HTML safety errors")
+        dp = html_pins(html_text)
+        check(dp.get("pubkey") == src_pub, f"dist {cid}: page pins pubkey mismatch")
+        dp_fps = sorted(hashlib.sha256(der).hexdigest() for pem in dp.get("tsa_roots", []) for der in V.parse_pem_certificates(pem))
+        rp_fps = sorted(hashlib.sha256(der).hexdigest() for pem in dist_pins["tsa_roots"] for der in V.parse_pem_certificates(pem))
+        check(dp_fps == rp_fps and len(dp_fps) == 4, f"dist {cid}: page pins tsa roots mismatch ({len(dp_fps)} vs {len(rp_fps)})")
         stages = {s["id"]: s for s in b["stages"]}
         if meta["anchored"]:
             av = b["verification"]["anchor"]
@@ -704,14 +872,17 @@ def main() -> int:
         hpath = Path(td) / "case-p0-1229215503-279870.html"
         check(bpath.is_file() and hpath.is_file(), "--anchor-dir build outputs missing")
         if bpath.is_file():
-            res = py_verify(bpath)
-            jres = js_verify(bpath)
+            p0_pins = {"pubkey": (ROOT / "evidence" / "p0" / "case.pub").read_text(encoding="utf-8").strip(), "tsa_roots": repo_tsa_root_pems()}
+            res = py_verify(bpath, p0_pins)
+            jres = js_verify(bpath, p0_pins)
             check(res["state"] == "valid" and jres["state"] == "valid", f"--anchor-dir p0 state {res['state']}/{jres['state']}")
             b = json.loads(bpath.read_text(encoding="utf-8"))
             check(b["generator"]["source"].get("anchor_dir") == "results/boxd/hardening/anchors/p0", f"--anchor-dir source metadata: {b['generator']['source']}")
             check(b["verification"]["anchor"]["gen_time"] == "2026-12-30T07:42:56Z", "--anchor-dir p0 genTime mismatch")
             check(not schema_errors(b, schema), f"--anchor-dir bundle schema errors: {schema_errors(b, schema)[:3]}")
-            check(not html_safety_errors(hpath.read_text(encoding="utf-8")), "--anchor-dir HTML safety errors")
+            htext = hpath.read_text(encoding="utf-8")
+            check(not html_safety_errors(htext), "--anchor-dir HTML safety errors")
+            check(html_pins(htext).get("pubkey") == p0_pins["pubkey"], "--anchor-dir HTML pins pubkey mismatch")
             check(not (ROOT / "evidence" / "p0" / "checkpoint.tsr").exists(), "--anchor-dir must not copy files into evidence/p0")
     print("  --anchor-dir: p0 + results/boxd/hardening/anchors/p0 -> valid; case dir untouched")
 
@@ -719,20 +890,23 @@ def main() -> int:
     # ------------------------------------------------------------------
     for p in TEST_TSA.iterdir():
         check(p.suffix != ".key", f"private key committed in test-tsa: {p.name}")
-    for name in ("clean", "unanchored", "hostile-XSS", "tail-truncated", "altered-entry", "wrong-key", "missing-artifact", "anchor-mismatch", "anchor-token-mismatch"):
+    for name in ("clean", "unanchored", "hostile-XSS", "tail-truncated", "altered-entry", "wrong-key", "missing-artifact", "anchor-mismatch", "anchor-token-mismatch", "forged-key", "forged-tsa"):
         d = FIX / name
         check(not (d / "case.key").exists(), f"{name} fixture must not contain case.key")
+        check(not any(d.glob("*.key")), f"{name} fixture contains *.key")
     check(not any((FIX / "clean").glob("*.key")), "clean fixture contains *.key")
     for out_dir in (DIST, OUT):
         for html_file in out_dir.rglob("*.html"):
             text = html_file.read_text(encoding="utf-8")
             check("BEGIN PRIVATE KEY" not in text, f"private key block in {html_file}")
             check("BEGIN RSA PRIVATE KEY" not in text, f"private key block in {html_file}")
+            check("BEGIN PGP PRIVATE KEY BLOCK" not in text, f"PGP private key block in {html_file}")
         for json_file in out_dir.rglob("*.json"):
             if json_file.name == "checkpoint.anchor.json":
                 continue
             text = json_file.read_text(encoding="utf-8")
             check("BEGIN PRIVATE KEY" not in text, f"private key block in {json_file}")
+            check("BEGIN PGP PRIVATE KEY BLOCK" not in text, f"PGP private key block in {json_file}")
     check((FIX / "redaction-canary" / "case.key").read_text(encoding="utf-8").startswith("FAKE FIXTURE KEY FILE"), "canary case.key must be clearly fake")
     print("  no private keys in fixtures outputs; canary files are clearly fake")
 

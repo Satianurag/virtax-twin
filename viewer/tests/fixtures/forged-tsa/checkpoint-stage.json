@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "case": "p0-1229215503-279870",
+  "tree_size": 7,
+  "head_seq": 6,
+  "head_hash": "8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f",
+  "root": "f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c",
+  "time": "2026-12-29T22:00:50Z",
+  "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+  "sig": "786cdbfd5d7af0a7e8f95d20a07a3205415bc1f3075f62b349f5dc5cc91a0bd4735500add1e8129bd0196d2f4480629ab11329be4893744c9fc367412918f908"
+}

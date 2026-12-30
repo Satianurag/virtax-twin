@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "p0-1229215503-279870",
-  "generated_at": "2026-12-30T09:16:52Z",
+  "generated_at": "2026-12-30T10:04:58Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/missing-artifact",
-      "commit": "353bbcd"
+      "commit": "b3f94b4"
     }
   },
   "case": {
@@ -2237,6 +2237,11 @@
         "tsr_sha256": null,
         "manifest_path": null
       },
+      "pins": {
+        "pubkey": "2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20",
+        "pubkey_fingerprint": "fa5f329524d6e455",
+        "tsa_roots": []
+      },
       "openssl_command": null,
       "entries": 0,
       "case": null,
@@ -2279,7 +2284,7 @@
       "sha256": "4699e0d1ec0375181fe9356e2706f03d3cecd81784a6b61ee56e486a757c9eee",
       "pinned": "2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20",
       "fingerprint": "fa5f329524d6e455",
-      "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin."
+      "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin."
     },
     "anchor": {
       "present": false,
@@ -2692,7 +2697,7 @@
   "claims": [
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 0-entry ledger (checkpoint tree_size 7, head 8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f, Merkle root f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c, pinned key 2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20 fp fa5f329524d6e455) yields state INCOMPLETE (missing_ledger): required artifact missing from bundle: ledger. Anchor: ABSENT — no checkpoint.tsr / checkpoint.anchor.json (unanchored).",
+      "text": "Independent offline verification of the 0-entry ledger (checkpoint tree_size 7, head 8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f, Merkle root f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c, out-of-band pinned key 2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20 fp fa5f329524d6e455) yields state INCOMPLETE (missing_ledger): required artifact missing from bundle: ledger. Anchor: ABSENT — no checkpoint.tsr / checkpoint.anchor.json (unanchored).",
       "status": "fail",
       "evidence_ids": [
         "ev:checkpoint",
@@ -2809,13 +2814,18 @@
     "applied": true,
     "rules": [
       "private-key",
+      "pgp-private-key",
       "aws-access-key-id",
       "github-token",
       "slack-token",
       "openai-style-key",
       "stripe-key",
       "jwt",
+      "webhook-url",
+      "authorization-basic",
       "bearer-token",
+      "uri-userinfo",
+      "cookie-header",
       "secret-assignment",
       "token-assignment"
     ],

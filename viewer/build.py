@@ -13,12 +13,14 @@ The emitted HTML is ONE self-contained file: all CSS, JavaScript, the bundle
 JSON and the independent in-page verifier (viewer/verify.js) are inlined, and
 a CSP meta tag blocks every network fetch.
 
-Redaction: private keys (*.key, *.seed, PEM PRIVATE KEY blocks) and
-secret-looking values are excluded/redacted before anything is written. Sealed
-cryptographic fields (ledger text, checkpoint object, pinned public key, RFC
-3161 token, public TSA root certificates) are preserved byte-exact so that the
-independent verifier can check them; the ledger is scanned for private-key
-blocks and the build fails closed if one is found.
+Redaction: private keys (*.key, *.seed, PEM/PGP private-key blocks), raw memory
+dumps and secret-looking values are excluded/redacted before anything is
+written. Sealed cryptographic fields (ledger text, checkpoint object, pinned
+public key, RFC 3161 token, public TSA root certificates) are preserved
+byte-exact so that the independent verifier can check them; they cannot be
+redacted without breaking hashes/signatures. The ledger is scanned for PEM/PGP
+private-key blocks and the build fails closed if one is found; other secret-like
+patterns inside sealed content are reported in redaction.warnings.
 """
 
 from __future__ import annotations
@@ -52,6 +54,7 @@ EXCERPT_LIMIT = 1400
 
 REDACTION_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("private-key", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----")),
+    ("pgp-private-key", re.compile(r"-----BEGIN PGP PRIVATE KEY BLOCK-----[\s\S]*?-----END PGP PRIVATE KEY BLOCK-----")),
     ("aws-access-key-id", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
     (
         "github-token",
@@ -61,13 +64,19 @@ REDACTION_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("openai-style-key", re.compile(r"\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{16,}\b")),
     ("stripe-key", re.compile(r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b")),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b")),
+    ("webhook-url", re.compile(r"(?i)\bhttps?://(?:hooks\.slack\.com/services|discord(?:app)?\.com/api/webhooks|webhook\.site|hooks\.zapier\.com|outlook\.office\.com/webhook|api\.telegram\.org/bot)[^\s\"'<>]+")),
+    ("authorization-basic", re.compile(r"(?i)\bAuthorization\s*:\s*Basic\s+[A-Za-z0-9+/=]{6,}")),
     ("bearer-token", re.compile(r"(?i)\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._~+/=-]{8,}")),
+    ("uri-userinfo", re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([^\s/@:]+):([^\s/@]+)@")),
+    ("cookie-header", re.compile(r"(?i)\b((?:set-)?cookie\s*:\s*)([^\r\n]+)")),
 ]
 SECRET_ASSIGN_RE = re.compile(
-    r"(?i)\b(password|passwd|pwd|secret|client[_-]?secret|api[_-]?key|access[_-]?key|auth[_-]?token|access[_-]?token|refresh[_-]?token)\b"
-    r"(\s*[:=]\s*)(\"[^\"]{4,}\"|'[^']{4,}'|[^\s,;\]}]{4,})"
+    r"(?i)([\"']?(?:[A-Za-z0-9_.-]*[_.-])?"
+    r"(?:password|passwd|pwd|passphrase|secret|token|api[_-]?key|access[_-]?key|secret[_-]?key|private[_-]?key|credential|credentials|cookie|session[_-]?id)[\"']?)"
+    r"(\s*[:=]\s*)"
+    r"(\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^\s,;\]}]{4,})"
 )
-TOKEN_ASSIGN_RE = re.compile(r"(?i)(\"token\"\s*:\s*)(\"[^\"]{6,}\")")
+TOKEN_ASSIGN_RE = re.compile(r"(?i)([\"']?token[\"']?\s*:\s*)(\"[^\"\r\n]{6,}\"|'[^'\r\n]{6,}')")
 
 REDACTION_RULE_NAMES = [name for name, _ in REDACTION_RULES] + ["secret-assignment", "token-assignment"]
 
@@ -86,6 +95,8 @@ class BuildError(Exception):
 
 def _is_benign_token_value(value: str) -> bool:
     inner = value.strip('"').strip("'")
+    if "[REDACTED:" in inner:
+        return True
     if "TWINPROV_" in inner or "TWIN_BENIGN" in inner or "TWIN-BENIGN" in inner:
         return True
     if re.fullmatch(r"[0-9a-f]{32,64}", inner):
@@ -100,26 +111,69 @@ def redact_string(s: str, counters: dict[str, int]) -> str:
     for name, rx in REDACTION_RULES:
         def _sub(m: re.Match[str], _name: str = name) -> str:
             counters[_name] = counters.get(_name, 0) + 1
+            if _name == "uri-userinfo":
+                return f"{m.group(1)}[REDACTED:uri-userinfo]@"
+            if _name == "cookie-header":
+                return f"{m.group(1)}[REDACTED:cookie-header]"
             return f"[REDACTED:{_name}]"
         out = rx.sub(_sub, out)
+
+    def _token_assign(m: re.Match[str]) -> str:
+        val = m.group(2)
+        if _is_benign_token_value(val):
+            return m.group(0)
+        counters["token-assignment"] = counters.get("token-assignment", 0) + 1
+        q = val[0] if val[0] in "\"'" else '"'
+        return f"{m.group(1)}{q}[REDACTED:token-assignment]{q}"
+
+    out = TOKEN_ASSIGN_RE.sub(_token_assign, out)
 
     def _assign(m: re.Match[str]) -> str:
         val = m.group(3)
         if _is_benign_token_value(val):
             return m.group(0)
+        key = m.group(1)
+        inner = val.strip('"').strip("'")
+        if (
+            not key.startswith(('"', "'"))
+            and not re.search(r"[_.-]", key)
+            and re.fullmatch(r"[a-z][a-z0-9]*(?:[_-][a-z0-9]+)+", inner)
+        ):
+            return m.group(0)
         counters["secret-assignment"] = counters.get("secret-assignment", 0) + 1
-        return f"{m.group(1)}{m.group(2)}[REDACTED:secret-assignment]"
+        marker = "[REDACTED:secret-assignment]"
+        if val.startswith('"') and val.endswith('"'):
+            rep = f'"{marker}"'
+        elif val.startswith("'") and val.endswith("'"):
+            rep = f"'{marker}'"
+        else:
+            rep = marker
+        return f"{m.group(1)}{m.group(2)}{rep}"
 
     out = SECRET_ASSIGN_RE.sub(_assign, out)
-
-    def _token_assign(m: re.Match[str]) -> str:
-        if _is_benign_token_value(m.group(2)):
-            return m.group(0)
-        counters["token-assignment"] = counters.get("token-assignment", 0) + 1
-        return f"{m.group(1)}\"[REDACTED:token-assignment]\""
-
-    out = TOKEN_ASSIGN_RE.sub(_token_assign, out)
     return out
+
+
+def sealed_secret_warnings(bundle: dict[str, Any]) -> list[str]:
+    """Warn when sealed fields match secret-like patterns (preserved byte-exact)."""
+    ver = bundle.get("verification") if isinstance(bundle.get("verification"), dict) else {}
+    targets: list[tuple[str, str]] = []
+    led = ver.get("ledger")
+    if isinstance(led, dict) and isinstance(led.get("content"), str):
+        targets.append(("verification.ledger.content", led["content"]))
+    cp = ver.get("checkpoint")
+    if isinstance(cp, dict) and cp.get("content") is not None:
+        targets.append(("verification.checkpoint.content", json.dumps(cp["content"], ensure_ascii=False, sort_keys=True)))
+    warnings: list[str] = []
+    for path, text in targets:
+        tmp: dict[str, int] = {}
+        redact_string(text, tmp)
+        if tmp:
+            rules = ", ".join(sorted(tmp))
+            warnings.append(
+                f"sealed field {path} matches secret-like pattern(s) ({rules}); preserved byte-exact and not redacted because altering sealed content would break hashes/signatures"
+            )
+    return warnings
 
 
 def redact_value(value: Any, counters: dict[str, int], path: tuple[str, ...] = ()) -> Any:
@@ -204,6 +258,7 @@ SKIP_SUFFIXES = {
 }
 SKIP_NAMES = {"case.key", "tsa.key", "ca.key"}
 PRIVATE_KEY_MARKERS = ("-----BEGIN PRIVATE KEY-----", "-----BEGIN RSA PRIVATE KEY-----", "-----BEGIN EC PRIVATE KEY-----", "-----BEGIN OPENSSH PRIVATE KEY-----")
+PGP_PRIVATE_KEY_MARKER = "-----BEGIN PGP PRIVATE KEY BLOCK-----"
 
 
 def collect_files(case_dir: Path) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
@@ -429,7 +484,9 @@ def build_from_case_dir(
     tsa_root_pem: str | None = None,
     commit: str | None = None,
     anchor_dir: Path | None = None,
-) -> dict[str, Any]:
+    pubkey_pin: str | None = None,
+    tsa_root_pems: list[str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     if not case_dir.is_dir():
         raise BuildError(f"not a directory: {case_dir}")
     files, skipped = collect_files(case_dir)
@@ -467,7 +524,7 @@ def build_from_case_dir(
 
     ledger_file = by_path.get("ledger.jsonl")
     ledger_text = ledger_file["text"] if ledger_file else None
-    if ledger_text and any(marker in ledger_text for marker in PRIVATE_KEY_MARKERS):
+    if ledger_text and (any(marker in ledger_text for marker in PRIVATE_KEY_MARKERS) or PGP_PRIVATE_KEY_MARKER in ledger_text):
         raise BuildError("refusing to build: ledger text contains a private key block")
     entries, raw_lines = parse_ledger_text(ledger_text)
     valid_entries = [e for e in entries if isinstance(e, dict)]
@@ -499,6 +556,8 @@ def build_from_case_dir(
     pinned_pubkey = pub_file["text"].strip() if pub_file else None
     if pinned_pubkey and not re.fullmatch(r"[0-9a-f]{64}", pinned_pubkey):
         pinned_pubkey = None
+    pin_pubkey = pubkey_pin.strip().lower() if isinstance(pubkey_pin, str) and pubkey_pin.strip() else pinned_pubkey
+    pin_pubkey_source = "--pubkey" if isinstance(pubkey_pin, str) and pubkey_pin.strip() else "case:case.pub"
 
     # receipts
     receipts: dict[str, dict[str, Any]] = {}
@@ -818,26 +877,45 @@ def build_from_case_dir(
             excerpt=text_excerpt(manifest_file["text"], 900),
         )
 
-    pinned_roots: list[dict[str, str]] = []
-    root_sources: list[tuple[str, str]] = []
-    if tsa_root_pem:
-        root_sources.append(("cli-tsa-root", tsa_root_pem))
+    embedded_sources: list[tuple[str, str]] = []
     if "tsa-root.pem" in by_path:
-        root_sources.append(("case-tsa-root", by_path["tsa-root.pem"]["text"]))
+        embedded_sources.append(("case-tsa-root", by_path["tsa-root.pem"]["text"]))
     repo_certs = REPO_ROOT / "certs" / "tsa"
+    repo_cert_pems: list[str] = []
     if repo_certs.is_dir():
         for pem in sorted(repo_certs.glob("*.pem")):
             try:
-                root_sources.append((pem.stem, pem.read_text(encoding="utf-8")))
+                txt = pem.read_text(encoding="utf-8")
             except OSError:
-                pass
-    for name, pem in root_sources:
+                continue
+            repo_cert_pems.append(txt)
+            embedded_sources.append((pem.stem, txt))
+    pinned_roots: list[dict[str, str]] = []
+    for name, pem in embedded_sources:
         try:
             ders = V.parse_pem_certificates(pem)
         except Exception:  # noqa: BLE001
             continue
         for der in ders:
             pinned_roots.append({"name": name, "pem": pem, "sha256": sha256_bytes(der)})
+
+    # Out-of-band TSA pin roots: --tsa-root replaces all embedded/case/repo roots.
+    cli_root_pems = [p for p in (list(tsa_root_pems or []) + ([tsa_root_pem] if tsa_root_pem else [])) if isinstance(p, str) and p.strip()]
+    if cli_root_pems:
+        pin_root_pems = cli_root_pems
+        pin_roots_source = ["--tsa-root"]
+    else:
+        pin_root_pems = [pem for _, pem in embedded_sources]
+        pin_roots_source = []
+        if "tsa-root.pem" in by_path:
+            pin_roots_source.append("case:tsa-root.pem")
+        if repo_cert_pems:
+            pin_roots_source.append("repo:certs/tsa/*.pem")
+    pins = {
+        "pubkey": pin_pubkey,
+        "tsa_roots": pin_root_pems,
+        "source": {"pubkey": pin_pubkey_source, "tsa_roots": pin_roots_source},
+    }
 
     # ------------------------------------------------------------------
     # Case metadata
@@ -916,7 +994,7 @@ def build_from_case_dir(
             "sha256": pub_file["sha256"] if pub_file else None,
             "pinned": pinned_pubkey,
             "fingerprint": V.key_fingerprint(pinned_pubkey) if pinned_pubkey else None,
-            "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin.",
+            "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin.",
         },
         "anchor": anchor_block,
         "artifacts": [],
@@ -987,7 +1065,7 @@ def build_from_case_dir(
         "case": {"id": case_id},
         "verification": verification,
     }
-    pre_result = V.verify_bundle(pre_bundle)
+    pre_result = V.verify_bundle(pre_bundle, pubkey=pin_pubkey, tsa_roots=pin_root_pems)
     verification["state"] = pre_result["state"]
     verification["reason_code"] = pre_result["reason_code"]
     verification["reason"] = pre_result["reason"]
@@ -2529,7 +2607,7 @@ def build_from_case_dir(
     # verification claim
     claim(
         "C-verification",
-        f"Independent offline verification of the {len(valid_entries)}-entry ledger (checkpoint tree_size {dget(checkpoint, 'tree_size')}, head {dget(checkpoint, 'head_hash')}, Merkle root {dget(checkpoint, 'root')}, pinned key {pinned_pubkey} fp {dget(verification, 'pubkey', 'fingerprint')}) yields state {pre_result['state'].upper()} ({pre_result['reason_code']}): {pre_result['reason']}. Anchor: {'present — ' + str(dget(anchor_manifest, 'kind')) + ' genTime ' + str(dget(anchor_manifest, 'gen_time')) if anchor_present else 'ABSENT — no checkpoint.tsr / checkpoint.anchor.json (unanchored)'}.",
+        f"Independent offline verification of the {len(valid_entries)}-entry ledger (checkpoint tree_size {dget(checkpoint, 'tree_size')}, head {dget(checkpoint, 'head_hash')}, Merkle root {dget(checkpoint, 'root')}, out-of-band pinned key {pin_pubkey or 'missing'} fp {dget(pre_result, 'pubkey', 'fingerprint') or dget(verification, 'pubkey', 'fingerprint')}) yields state {pre_result['state'].upper()} ({pre_result['reason_code']}): {pre_result['reason']}. Anchor: {'present — ' + str(dget(anchor_manifest, 'kind')) + ' genTime ' + str(dget(anchor_manifest, 'gen_time')) if anchor_present else 'ABSENT — no checkpoint.tsr / checkpoint.anchor.json (unanchored)'}.",
         "pass" if pre_result["state"] == "valid" else ("inconclusive" if pre_result["state"] == "unanchored" else "fail"),
         ev_ids_for("ev:ledger:seq:0", f"ev:ledger:seq:{len(valid_entries) - 1}", "ev:checkpoint", "ev:pubkey", "ev:anchor-token", "ev:anchor-manifest"),
         ["ledger.jsonl", "checkpoint.json", "case.pub"] + (["checkpoint.tsr", "checkpoint.anchor.json"] if anchor_present else []),
@@ -2660,9 +2738,11 @@ def build_from_case_dir(
     redacted = redact_value(bundle, counters)
     redacted["redaction"]["redactions"] = sum(counters.values())
     redacted["redaction"]["counts"] = counters
-    if any(re.search(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----", redacted["verification"]["ledger"]["content"] or "") for _ in [0]):
+    ledger_sealed = redacted["verification"]["ledger"]["content"] or ""
+    if re.search(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----", ledger_sealed) or PGP_PRIVATE_KEY_MARKER in ledger_sealed:
         raise BuildError("refusing to emit: private key block in ledger content")
-    return redacted
+    redacted["redaction"]["warnings"] = sealed_secret_warnings(redacted)
+    return redacted, pins
 
 
 # ---------------------------------------------------------------------------
@@ -2670,15 +2750,42 @@ def build_from_case_dir(
 # ---------------------------------------------------------------------------
 
 
-def build_from_bundle(bundle: dict[str, Any], commit: str | None = None) -> dict[str, Any]:
+def build_from_bundle(
+    bundle: dict[str, Any],
+    commit: str | None = None,
+    pubkey_pin: str | None = None,
+    tsa_root_pems: list[str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     if not isinstance(bundle, dict) or bundle.get("schema") != SCHEMA:
         raise BuildError(f"input JSON is not a {SCHEMA} bundle")
     out = json.loads(json.dumps(bundle))
     out.setdefault("generator", {"name": "viewer/build.py", "version": BUILD_VERSION, "source": {"kind": "bundle_json", "path": None, "commit": commit or git_commit()}})
     if isinstance(out.get("generator"), dict):
         out["generator"].setdefault("source", {"kind": "bundle_json", "path": None, "commit": commit or git_commit()})
-    # Recompute build-time verification from content (never trust recorded result).
-    res = V.verify_bundle(out)
+    pin_pubkey = pubkey_pin.strip().lower() if isinstance(pubkey_pin, str) and pubkey_pin.strip() else None
+    cli_root_pems = [p for p in (tsa_root_pems or []) if isinstance(p, str) and p.strip()]
+    repo_cert_pems: list[str] = []
+    repo_certs = REPO_ROOT / "certs" / "tsa"
+    if repo_certs.is_dir():
+        for pem in sorted(repo_certs.glob("*.pem")):
+            try:
+                repo_cert_pems.append(pem.read_text(encoding="utf-8"))
+            except OSError:
+                continue
+    if cli_root_pems:
+        pin_root_pems = cli_root_pems
+        pin_roots_source = ["--tsa-root"]
+    else:
+        pin_root_pems = repo_cert_pems
+        pin_roots_source = ["repo:certs/tsa/*.pem"] if repo_cert_pems else []
+    pins = {
+        "pubkey": pin_pubkey,
+        "tsa_roots": pin_root_pems,
+        "source": {"pubkey": "--pubkey", "tsa_roots": pin_roots_source},
+    }
+    # Recompute build-time verification from content using out-of-band pins
+    # (never trust recorded results or bundle-embedded anchors).
+    res = V.verify_bundle(out, pubkey=pin_pubkey, tsa_roots=pin_root_pems)
     ver = out.setdefault("verification", {})
     ver["state"] = res["state"]
     ver["reason_code"] = res["reason_code"]
@@ -2698,7 +2805,17 @@ def build_from_bundle(bundle: dict[str, Any], commit: str | None = None) -> dict
     red["redaction"]["rules"] = REDACTION_RULE_NAMES
     red["redaction"]["redactions"] = int(red["redaction"].get("redactions") or 0) + sum(counters.values())
     red["redaction"]["counts"] = counters
-    return red
+    ver_red = red.get("verification") if isinstance(red.get("verification"), dict) else {}
+    led_red = ver_red.get("ledger") if isinstance(ver_red.get("ledger"), dict) else {}
+    ledger_sealed = led_red.get("content") or ""
+    if re.search(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----", ledger_sealed) or PGP_PRIVATE_KEY_MARKER in ledger_sealed:
+        raise BuildError("refusing to emit: private key block in ledger content")
+    warnings = list(red["redaction"].get("warnings") or [])
+    for w in sealed_secret_warnings(red):
+        if w not in warnings:
+            warnings.append(w)
+    red["redaction"]["warnings"] = warnings
+    return red, pins
 
 
 # ---------------------------------------------------------------------------
@@ -2720,18 +2837,20 @@ def embed_json(obj: Any) -> str:
     return text
 
 
-def emit_html(bundle: dict[str, Any], out_dir: Path) -> Path:
+def emit_html(bundle: dict[str, Any], out_dir: Path, pins: dict[str, Any] | None = None) -> Path:
     template = (HERE / "ui" / "template.html").read_text(encoding="utf-8")
     css = (HERE / "ui" / "app.css").read_text(encoding="utf-8")
     app_js = (HERE / "ui" / "app.js").read_text(encoding="utf-8")
     verify_js = (HERE / "verify.js").read_text(encoding="utf-8")
     case_id = bundle.get("case", {}).get("id") or bundle.get("bundle_id") or "case"
     safe_id = re.sub(r"[^A-Za-z0-9._-]+", "-", str(case_id))
+    pins_obj = pins if isinstance(pins, dict) else {"pubkey": None, "tsa_roots": [], "source": {}}
     html = template
     html = html.replace("__CSP__", CSP)
     html = html.replace("__TITLE__", f"Virtax Twin — Case {safe_id}")
     html = html.replace("/*__CSS__*/", css)
     html = html.replace("/*__VERIFY_JS__*/", verify_js)
+    html = html.replace("/*__PINS_JSON__*/", embed_json(pins_obj))
     html = html.replace("/*__APP_JS__*/", app_js)
     html = html.replace("__BUNDLE_JSON__", embed_json(bundle))
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2753,24 +2872,59 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Build a case bundle and self-contained offline viewer (case-bundle-v1)")
     ap.add_argument("input", help="case directory (evidence/p0, results/boxd/incident/<case>) or <id>.bundle.json")
     ap.add_argument("--out-dir", default=str(HERE / "dist"), help="output directory (default: viewer/dist)")
-    ap.add_argument("--tsa-root", help="PEM file with pinned public TSA root certificate(s) to embed for offline anchor signature verification")
+    ap.add_argument(
+        "--pubkey",
+        metavar="HEX|FILE",
+        help="out-of-band pinned Ed25519 public key (64 hex or a file such as case.pub); optional override for a case dir (default case.pub), required for bundle JSON input",
+    )
+    ap.add_argument(
+        "--tsa-root",
+        action="append",
+        default=[],
+        metavar="PEM",
+        help="PEM file with out-of-band pinned TSA root certificate(s); replaces case/repo roots (repeatable)",
+    )
     ap.add_argument("--anchor-dir", help="directory with checkpoint.tsr / checkpoint.anchor.json / tsa-root.pem to attach to a case dir that does not contain them")
     ap.add_argument("--commit", help="override recorded source commit")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
     in_path = Path(args.input)
-    tsa_pem = None
-    if args.tsa_root:
+    pubkey_pin = None
+    if args.pubkey:
         try:
-            tsa_pem = Path(args.tsa_root).read_text(encoding="utf-8")
+            pubkey_pin = V.load_pubkey_pin(args.pubkey)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+    tsa_pems: list[str] = []
+    for path in args.tsa_root:
+        try:
+            tsa_pems.append(Path(path).read_text(encoding="utf-8"))
         except OSError as exc:
-            print(f"error: cannot read --tsa-root: {exc}", file=sys.stderr)
+            print(f"error: cannot read --tsa-root {path}: {exc}", file=sys.stderr)
             return 2
     try:
         if in_path.is_dir():
-            bundle = build_from_case_dir(in_path, tsa_root_pem=tsa_pem, commit=args.commit, anchor_dir=Path(args.anchor_dir) if args.anchor_dir else None)
+            bundle, pins = build_from_case_dir(
+                in_path,
+                commit=args.commit,
+                anchor_dir=Path(args.anchor_dir) if args.anchor_dir else None,
+                pubkey_pin=pubkey_pin,
+                tsa_root_pems=tsa_pems,
+            )
         elif in_path.is_file() and in_path.suffix == ".json":
-            bundle = build_from_bundle(json.loads(in_path.read_text(encoding="utf-8")), commit=args.commit)
+            if not pubkey_pin:
+                print(
+                    "error: --pubkey is required when building from a bundle JSON (out-of-band pin; the bundle-embedded key is not trusted)",
+                    file=sys.stderr,
+                )
+                return 2
+            bundle, pins = build_from_bundle(
+                json.loads(in_path.read_text(encoding="utf-8")),
+                commit=args.commit,
+                pubkey_pin=pubkey_pin,
+                tsa_root_pems=tsa_pems,
+            )
         else:
             print(f"error: input must be a case directory or a .bundle.json file: {in_path}", file=sys.stderr)
             return 2
@@ -2782,12 +2936,13 @@ def main(argv: list[str]) -> int:
         return 2
     out_dir = Path(args.out_dir)
     bundle_path = write_bundle(bundle, out_dir)
-    html_path = emit_html(bundle, out_dir)
+    html_path = emit_html(bundle, out_dir, pins)
     if not args.quiet:
         ver = bundle["verification"]
         print(f"built {bundle_path}")
         print(f"built {html_path}")
         print(f"case={bundle['case']['id']} entries={ver.get('result', {}).get('entries') if isinstance(ver.get('result'), dict) else '?'} state={ver['state']} ({ver['reason_code']})")
+        print(f"pins=pubkey:{str(pins.get('pubkey'))[:16]}… tsa_roots:{len(pins.get('tsa_roots') or [])} ({','.join(pins.get('source', {}).get('tsa_roots', []))})")
         print(f"redactions={bundle['redaction']['redactions']} skipped_files={len(bundle['redaction']['skipped_files'])}")
     return 0
 

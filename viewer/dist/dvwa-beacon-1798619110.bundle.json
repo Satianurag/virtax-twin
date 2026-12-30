@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "dvwa-beacon-1798619110",
-  "generated_at": "2026-12-30T09:16:08Z",
+  "generated_at": "2026-12-30T10:00:43Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "results/boxd/incident/inc-5",
-      "commit": "353bbcd"
+      "commit": "b3f94b4"
     }
   },
   "case": {
@@ -3145,7 +3145,7 @@
           "id": "anchor_pinned_root",
           "label": "Pinned TSA root",
           "status": "pass",
-          "detail": "4 pinned root(s): 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
+          "detail": "4 out-of-band pinned root(s): 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
         },
         {
           "id": "anchor_time",
@@ -4829,6 +4829,12 @@
           "detail": "checkpoint.json"
         },
         {
+          "id": "pubkey_pin",
+          "label": "Out-of-band public key pin",
+          "status": "pass",
+          "detail": "bundle key 8a5cc4aba014111b… matches out-of-band pin"
+        },
+        {
           "id": "artifact_hashes",
           "label": "Embedded artifact hashes",
           "status": "pass",
@@ -4946,7 +4952,7 @@
           "id": "anchor_pinned_root",
           "label": "Pinned TSA root",
           "status": "pass",
-          "detail": "4 pinned root(s): 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
+          "detail": "4 out-of-band pinned root(s): 3e9099b5015e…, 552f7bdcf1a7…, a6379e7cecc0…, e793c9b02fd8…"
         },
         {
           "id": "anchor_time",
@@ -5014,6 +5020,16 @@
         "tsa_signer_sha256": "d14751ba71cd8883e560166406cf62cd229a5fe91e308d301976feb23ea90156",
         "openssl_command": "openssl ts -verify -in checkpoint.tsr -digest 92a4362d0ea1bb9945a125aaab0a5e0ab183a9c4c3a47dcc1c6f690ab35eb48b -CAfile <pinned-tsa-root.pem> -attime 1798619458   # then compare: openssl ts -reply -in checkpoint.tsr -text"
       },
+      "pins": {
+        "pubkey": "8a5cc4aba014111bd686392988e8dca86b550ce06b96db652c532254b84ea78b",
+        "pubkey_fingerprint": "723f6586daef3e4f",
+        "tsa_roots": [
+          "3e9099b5015e8f486c00bcea9d111ee721faba355a89bcf1df69561e3dc6325c",
+          "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+          "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+          "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2"
+        ]
+      },
       "openssl_command": "openssl ts -verify -in checkpoint.tsr -digest 92a4362d0ea1bb9945a125aaab0a5e0ab183a9c4c3a47dcc1c6f690ab35eb48b -CAfile <pinned-tsa-root.pem> -attime 1798619458   # then compare: openssl ts -reply -in checkpoint.tsr -text",
       "entries": 8,
       "case": "dvwa-beacon-1798619110",
@@ -5053,7 +5069,7 @@
       "sha256": "8b77a260194615a3add13f579ba79e57dc96d2ff4ac132679f32b75b764501c7",
       "pinned": "8a5cc4aba014111bd686392988e8dca86b550ce06b96db652c532254b84ea78b",
       "fingerprint": "723f6586daef3e4f",
-      "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin."
+      "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin."
     },
     "anchor": {
       "present": true,
@@ -5819,7 +5835,7 @@
     },
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head f929c25f27128116c351b1d64533d3e8a2d5fda75395b58bb7f93ad611ebf037, Merkle root c8583f22bc7c34f90f3b47510547b24db4173b47e3e98a54e47c869657bebaec, pinned key 8a5cc4aba014111bd686392988e8dca86b550ce06b96db652c532254b84ea78b fp 723f6586daef3e4f) yields state VALID (ok): ledger chain, checkpoint signature, Merkle root/inclusion and RFC 3161 anchor all verify offline. Anchor: present — rfc3161 genTime 2026-12-30T08:30:58Z.",
+      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head f929c25f27128116c351b1d64533d3e8a2d5fda75395b58bb7f93ad611ebf037, Merkle root c8583f22bc7c34f90f3b47510547b24db4173b47e3e98a54e47c869657bebaec, out-of-band pinned key 8a5cc4aba014111bd686392988e8dca86b550ce06b96db652c532254b84ea78b fp 723f6586daef3e4f) yields state VALID (ok): ledger chain, checkpoint signature, Merkle root/inclusion and RFC 3161 anchor all verify offline. Anchor: present — rfc3161 genTime 2026-12-30T08:30:58Z.",
       "status": "pass",
       "evidence_ids": [
         "ev:ledger:seq:0",
@@ -5912,13 +5928,18 @@
     "applied": true,
     "rules": [
       "private-key",
+      "pgp-private-key",
       "aws-access-key-id",
       "github-token",
       "slack-token",
       "openai-style-key",
       "stripe-key",
       "jwt",
+      "webhook-url",
+      "authorization-basic",
       "bearer-token",
+      "uri-userinfo",
+      "cookie-header",
       "secret-assignment",
       "token-assignment"
     ],

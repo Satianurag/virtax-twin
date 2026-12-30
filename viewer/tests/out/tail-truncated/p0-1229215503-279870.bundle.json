@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "p0-1229215503-279870",
-  "generated_at": "2026-12-30T09:16:51Z",
+  "generated_at": "2026-12-30T10:04:57Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/tail-truncated",
-      "commit": "353bbcd"
+      "commit": "b3f94b4"
     }
   },
   "case": {
@@ -3673,6 +3673,12 @@
           "detail": "checkpoint.json"
         },
         {
+          "id": "pubkey_pin",
+          "label": "Out-of-band public key pin",
+          "status": "pass",
+          "detail": "bundle key 2935a335587eaa59… matches out-of-band pin"
+        },
+        {
           "id": "artifact_hashes",
           "label": "Embedded artifact hashes",
           "status": "pass",
@@ -3752,6 +3758,11 @@
         "tsr_sha256": "15b3c639c8e0fe47a7431635ef7e61cc4e6dd8dbc677c302f784b56e096c0008",
         "manifest_path": "checkpoint.anchor.json"
       },
+      "pins": {
+        "pubkey": "2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20",
+        "pubkey_fingerprint": "fa5f329524d6e455",
+        "tsa_roots": []
+      },
       "openssl_command": null,
       "entries": 0,
       "case": null,
@@ -3790,7 +3801,7 @@
       "sha256": "4699e0d1ec0375181fe9356e2706f03d3cecd81784a6b61ee56e486a757c9eee",
       "pinned": "2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20",
       "fingerprint": "fa5f329524d6e455",
-      "note": "Pinned public key: pass out-of-band; a key stored next to the ledger is not pinned unless its fingerprint matches the trusted pin."
+      "note": "Case public key (sealed bundle claim): verifiers require this key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs from the pin."
     },
     "anchor": {
       "present": true,
@@ -4499,7 +4510,7 @@
     },
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 6-entry ledger (checkpoint tree_size 7, head 8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f, Merkle root f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c, pinned key 2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20 fp fa5f329524d6e455) yields state INVALID (tail_truncation): seq 6 — tail truncation: ledger has 6 entries (last seq 5), checkpoint commits to 7 entries (missing seq 6..6). Anchor: present — rfc3161 genTime 2026-12-30T08:44:11Z.",
+      "text": "Independent offline verification of the 6-entry ledger (checkpoint tree_size 7, head 8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f, Merkle root f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c, out-of-band pinned key 2935a335587eaa593c8655fdfe7ebfb5cffcd71427d82928294e1976be626e20 fp fa5f329524d6e455) yields state INVALID (tail_truncation): seq 6 — tail truncation: ledger has 6 entries (last seq 5), checkpoint commits to 7 entries (missing seq 6..6). Anchor: present — rfc3161 genTime 2026-12-30T08:44:11Z.",
       "status": "fail",
       "evidence_ids": [
         "ev:ledger:seq:0",
@@ -4638,13 +4649,18 @@
     "applied": true,
     "rules": [
       "private-key",
+      "pgp-private-key",
       "aws-access-key-id",
       "github-token",
       "slack-token",
       "openai-style-key",
       "stripe-key",
       "jwt",
+      "webhook-url",
+      "authorization-basic",
       "bearer-token",
+      "uri-userinfo",
+      "cookie-header",
       "secret-assignment",
       "token-assignment"
     ],

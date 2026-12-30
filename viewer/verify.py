@@ -9,22 +9,29 @@ messageImprint == SHA-256(checkpoint_hash), manifest cross-check, and CMS
 SignedData signature + certificate chain verification against a pinned TSA
 root using pure-Python RSA PKCS#1 v1.5).
 
-It never trusts a key, root or result carried inside the bundle as proof:
-  - the pinned case public key comes from verification.pubkey.pinned;
-  - the pinned TSA root comes from verification.anchor.pinned_roots (public
-    certificates only) or --tsa-root;
+Trust anchors are out-of-band and required; nothing carried inside the bundle
+is trusted as an anchor:
+  - the pinned case public key must be supplied by the caller (--pubkey <hex|file>,
+    e.g. case.pub); a bundle whose verification.pubkey.pinned differs from the
+    pin is rejected as invalid/pubkey_pin_mismatch;
+  - the pinned TSA root certificate(s) must be supplied by the caller
+    (--tsa-root <pem>, repeatable, replacing any roots in the bundle); bundle
+    embedded pinned_roots are only checked for consistency with the out-of-band
+    pins and are never used as a trust store;
   - verification.result (the build-time result recorded by build.py) is
     ignored for verification decisions.
 
 States:
   valid       ledger chain, entry signatures, checkpoint signature, Merkle
               root/tree size/inclusion and the RFC 3161 anchor (imprint,
-              manifest, CMS signature chain to a pinned TSA root) all verify.
+              manifest, CMS signature chain to an out-of-band pinned TSA root)
+              all verify.
   invalid     a verification rule failed; reason_code names the failure.
   incomplete  a required artifact is missing from the bundle.
   unanchored  the chain verifies but external anchoring is absent or its TSA
               signature could not be verified offline (never reported green).
-  unknown     the bundle is malformed or has an unsupported schema version.
+  unknown     the bundle is malformed, has an unsupported schema version, or no
+              out-of-band public-key pin was supplied (missing_pubkey_pin).
 
 Exit codes (CLI): 0 valid, 1 invalid, 2 usage/IO error, 3 unanchored,
 4 incomplete, 5 unknown.
@@ -1479,37 +1486,31 @@ def parse_pem_certificates(pem: str) -> list[bytes]:
     return out
 
 
-def load_pinned_roots(anchor: dict[str, Any], extra_pem: str | None = None) -> list[dict[str, Any]]:
+def load_pinned_roots(pems: list[str]) -> list[dict[str, Any]]:
+    """Load out-of-band pinned TSA root certificates from caller-supplied PEM strings.
+
+    Bundle-embedded roots are never passed here and are never used as a trust
+    store. A PEM with no certificate (non-PEM input) or unparseable content is
+    `anchor_invalid`; a valid PEM is always accepted as an out-of-band pin (the
+    caller chose it).
+    """
     roots: list[dict[str, Any]] = []
-    entries: list[dict[str, Any]] = []
-    for r in anchor.get("pinned_roots") or []:
-        if isinstance(r, dict) and isinstance(r.get("pem"), str):
-            entries.append(r)
-    if isinstance(anchor.get("pinned_root_pem"), str):
-        entries.append({"name": "pinned-root", "pem": anchor["pinned_root_pem"], "sha256": anchor.get("pinned_root_sha256")})
-    if extra_pem:
-        entries.append({"name": "cli-tsa-root", "pem": extra_pem, "sha256": None})
-    for entry in entries:
+    for idx, pem in enumerate(pems):
+        if not isinstance(pem, str) or not pem.strip():
+            continue
         try:
-            for der in parse_pem_certificates(entry["pem"]):
-                fp = sha256_hex(der)
-                declared = entry.get("sha256")
-                if declared is not None and declared != fp:
-                    raise AnchorFailure(
-                        "anchor_chain_untrusted",
-                        f"pinned root {entry.get('name', '?')} sha256 {fp} does not match declared pin {declared}",
-                        check="anchor_pinned_root",
-                    )
-                roots.append(
-                    {
-                        "name": entry.get("name", "pinned-root"),
-                        "sha256": fp,
-                        "cert": parse_certificate(der),
-                    }
-                )
-        except DerError as exc:
-            raise AnchorFailure("anchor_invalid", f"cannot parse pinned root certificate: {exc}", check="anchor_pinned_root")
-    # de-duplicate by fingerprint
+            ders = parse_pem_certificates(pem)
+        except AnchorFailure:
+            raise
+        if not ders:
+            raise AnchorFailure("anchor_invalid", f"pinned TSA root #{idx + 1}: no PEM certificate found", check="anchor_pinned_root")
+        for der in ders:
+            fp = sha256_hex(der)
+            try:
+                cert = parse_certificate(der)
+            except DerError as exc:
+                raise AnchorFailure("anchor_invalid", f"cannot parse pinned root certificate: {exc}", check="anchor_pinned_root")
+            roots.append({"name": f"pin-{idx + 1}", "sha256": fp, "cert": cert})
     seen = set()
     uniq = []
     for r in roots:
@@ -1517,6 +1518,70 @@ def load_pinned_roots(anchor: dict[str, Any], extra_pem: str | None = None) -> l
             seen.add(r["sha256"])
             uniq.append(r)
     return uniq
+
+
+def _embedded_root_fps(entry: dict[str, Any], idx: int) -> set[str]:
+    declared = entry.get("sha256")
+    pem = entry.get("pem")
+    fps: set[str] = set()
+    if isinstance(pem, str):
+        try:
+            ders = parse_pem_certificates(pem)
+        except AnchorFailure as exc:
+            raise AnchorFailure(
+                "anchor_chain_untrusted",
+                f"bundle-embedded pinned root #{idx + 1} is not parseable: {exc.message}",
+                check="anchor_pinned_root",
+            )
+        for der in ders:
+            fps.add(sha256_hex(der))
+        if not fps:
+            raise AnchorFailure("anchor_chain_untrusted", f"bundle-embedded pinned root #{idx + 1} contains no certificate", check="anchor_pinned_root")
+        if isinstance(declared, str) and declared not in fps:
+            raise AnchorFailure(
+                "anchor_chain_untrusted",
+                f"bundle-embedded pinned root #{idx + 1} sha256 {declared} does not match its PEM ({', '.join(sorted(fps))})",
+                check="anchor_pinned_root",
+            )
+    elif isinstance(declared, str):
+        fps.add(declared)
+    return fps
+
+
+def validate_embedded_root_claims(anchor: dict[str, Any], manifest: dict[str, Any] | None, allowed_fps: set[str]) -> None:
+    """Check bundle-embedded root claims against the out-of-band pin set.
+
+    Embedded roots are untrusted provenance, never a trust store. A bundle that
+    declares a root (or manifest tsa_root_sha256) outside the caller-supplied
+    pins is rejected as anchor_chain_untrusted.
+    """
+    declared: set[str] = set()
+    roots = anchor.get("pinned_roots") if isinstance(anchor.get("pinned_roots"), list) else []
+    for i, r in enumerate(roots):
+        if isinstance(r, dict):
+            declared |= _embedded_root_fps(r, i)
+    if isinstance(anchor.get("pinned_root_pem"), str):
+        declared |= _embedded_root_fps(
+            {"pem": anchor["pinned_root_pem"], "sha256": anchor.get("pinned_root_sha256")}, len(roots)
+        )
+    elif isinstance(anchor.get("pinned_root_sha256"), str):
+        declared.add(anchor["pinned_root_sha256"])
+    pin_list = ", ".join(sorted(x[:16] + "…" for x in allowed_fps))
+    if declared and not (declared & allowed_fps):
+        dec_list = ", ".join(sorted(x[:16] + "…" for x in declared))
+        raise AnchorFailure(
+            "anchor_chain_untrusted",
+            f"bundle-embedded TSA root(s) {dec_list} do not match any out-of-band pinned root ({pin_list})",
+            check="anchor_pinned_root",
+        )
+    if isinstance(manifest, dict) and isinstance(manifest.get("tsa_root_sha256"), str):
+        mroot = manifest["tsa_root_sha256"]
+        if mroot not in allowed_fps:
+            raise AnchorFailure(
+                "anchor_chain_untrusted",
+                f"manifest tsa_root_sha256 {mroot[:16]}… is not an out-of-band pinned TSA root ({pin_list})",
+                check="anchor_pinned_root",
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -1528,6 +1593,7 @@ CHECK_LABELS = {
     "artifact_hashes": "Embedded artifact hashes",
     "ledger_present": "Ledger present",
     "pubkey_present": "Pinned public key present",
+    "pubkey_pin": "Out-of-band public key pin",
     "ledger_parse": "Ledger JSON / schema",
     "payload_canonical": "TCJ payload canonical",
     "payload_hash": "Payload hashes",
@@ -1580,7 +1646,12 @@ def _anchor_openssl_command(checkpoint_hash: str, gen_time_unix: int | None = No
     )
 
 
-def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any]:
+def verify_bundle(
+    bundle: Any,
+    pubkey: str | None = None,
+    tsa_root_pem: str | None = None,
+    tsa_roots: list[str] | None = None,
+) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     result: dict[str, Any] = {
         "verifier": "viewer/verify.py",
@@ -1594,6 +1665,7 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
         "checkpoint": {"present": False},
         "pubkey": {"present": False},
         "anchor": {"present": False, "state": "absent"},
+        "pins": {"pubkey": None, "pubkey_fingerprint": None, "tsa_roots": []},
         "openssl_command": None,
         "entries": 0,
         "case": None,
@@ -1601,6 +1673,8 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
         "merkle_root": None,
         "tsa_signature_verified": False,
     }
+    pin_pubkey = pubkey.strip().lower() if isinstance(pubkey, str) else None
+    pin_pems = [p for p in ([tsa_root_pem] if isinstance(tsa_root_pem, str) else []) + list(tsa_roots or []) if isinstance(p, str) and p.strip()]
 
     def finish(state: str, code: str, reason: str, check_id: str | None = None, check_status: str = "fail") -> dict[str, Any]:
         result["state"] = state
@@ -1620,6 +1694,23 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
             "bundle_schema",
         )
     _check(checks, "bundle_schema", "pass", f"{SCHEMA} v{SCHEMA_VERSION}")
+
+    if not pin_pubkey or not HEX64.match(pin_pubkey):
+        if not pin_pubkey:
+            return finish(
+                "unknown",
+                "missing_pubkey_pin",
+                "out-of-band public-key pin is required (--pubkey <hex|file>, e.g. case.pub); the bundle-embedded key is never trusted as a pin",
+                "pubkey_pin",
+            )
+        return finish(
+            "unknown",
+            "invalid_pubkey_pin",
+            "out-of-band public-key pin must be 64 lowercase hex characters (--pubkey <hex|file>)",
+            "pubkey_pin",
+        )
+    result["pins"]["pubkey"] = pin_pubkey
+    result["pins"]["pubkey_fingerprint"] = key_fingerprint(pin_pubkey)
 
     ver = bundle.get("verification")
     if not isinstance(ver, dict):
@@ -1642,7 +1733,7 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
 
     ledger_text = led_blk.get("content") if isinstance(led_blk.get("content"), str) else None
     checkpoint = cp_blk.get("content") if isinstance(cp_blk.get("content"), dict) else None
-    pinned_pubkey = pk_blk.get("pinned") if isinstance(pk_blk.get("pinned"), str) else None
+    bundle_pubkey = pk_blk.get("pinned") if isinstance(pk_blk.get("pinned"), str) else None
     tsr_b64 = an_blk.get("tsr_base64") if isinstance(an_blk.get("tsr_base64"), str) else None
     manifest = an_blk.get("manifest") if isinstance(an_blk.get("manifest"), dict) else None
 
@@ -1653,7 +1744,7 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
             missing.append("ledger")
         else:
             missing.append("ledger")
-    if not pinned_pubkey:
+    if not bundle_pubkey:
         missing.append("pubkey")
     if cp_blk.get("present") and checkpoint is None:
         missing.append("checkpoint")
@@ -1668,11 +1759,28 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
         result["missing"] = missing
         return finish("incomplete", f"missing_{missing[0]}", f"required artifact missing from bundle: {', '.join(missing)}")
     _check(checks, "ledger_present", "pass", f"{len(ledger_text.splitlines())} lines")
-    _check(checks, "pubkey_present", "pass", pinned_pubkey)
+    _check(checks, "pubkey_present", "pass", bundle_pubkey)
     if checkpoint is not None:
         _check(checks, "checkpoint_present", "pass", cp_blk.get("path") or "checkpoint.json")
     else:
         _check(checks, "checkpoint_present", "absent", "no checkpoint supplied; tail truncation is not detectable", "no_checkpoint")
+
+    # ---- out-of-band public key pin ---------------------------------------
+    if bundle_pubkey != pin_pubkey:
+        _check(
+            checks,
+            "pubkey_pin",
+            "fail",
+            f"bundle public key {bundle_pubkey} does not match out-of-band pin {pin_pubkey}",
+            "pubkey_pin_mismatch",
+        )
+        return finish(
+            "invalid",
+            "pubkey_pin_mismatch",
+            f"bundle public key {bundle_pubkey} does not match the out-of-band pinned key {pin_pubkey}",
+        )
+    _check(checks, "pubkey_pin", "pass", f"bundle key {pin_pubkey[:16]}… matches out-of-band pin")
+    pinned_pubkey = pin_pubkey
 
     # ---- embedded artifact hash integrity ----------------------------------
     hash_problems: list[str] = []
@@ -1882,15 +1990,22 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
     else:
         _check(checks, "anchor_manifest", "absent", "no anchor manifest in bundle (token fields verified directly)")
 
-    # Pinned TSA roots.
+    # Out-of-band pinned TSA roots: only caller-supplied PEMs are trusted.
+    # Bundle-embedded roots are untrusted provenance and never a trust store.
     try:
-        pinned_roots = load_pinned_roots(an_blk, tsa_root_pem)
+        pinned_roots = load_pinned_roots(pin_pems)
     except AnchorFailure as exc:
         _check(checks, "anchor_pinned_root", "fail", exc.message, exc.code)
         result["anchor"].update({"state": "invalid", "reason_code": exc.code})
         return finish("invalid", exc.code, exc.message)
     if not pinned_roots:
-        _check(checks, "anchor_pinned_root", "unverified", "no pinned TSA root in bundle or --tsa-root; CMS signature cannot be verified offline", "anchor_signature_unverified")
+        _check(
+            checks,
+            "anchor_pinned_root",
+            "unverified",
+            "no out-of-band pinned TSA root supplied (--tsa-root); CMS signature cannot be verified offline",
+            "anchor_signature_unverified",
+        )
         _check(
             checks,
             "anchor_signature",
@@ -1911,11 +2026,19 @@ def verify_bundle(bundle: Any, tsa_root_pem: str | None = None) -> dict[str, Any
         return finish(
             "unanchored",
             "anchor_signature_unverified",
-            "token messageImprint matches checkpoint_hash, but the TSA CMS signature was not verified (no pinned TSA root in bundle): run "
+            "token messageImprint matches checkpoint_hash, but the TSA CMS signature was not verified (no out-of-band pinned TSA root supplied via --tsa-root): run "
             + result["openssl_command"],
         )
 
-    _check(checks, "anchor_pinned_root", "pass", f"{len(pinned_roots)} pinned root(s): " + ", ".join(f"{r['sha256'][:12]}…" for r in pinned_roots))
+    allowed_fps = {r["sha256"] for r in pinned_roots}
+    result["pins"]["tsa_roots"] = sorted(allowed_fps)
+    try:
+        validate_embedded_root_claims(an_blk, manifest, allowed_fps)
+    except AnchorFailure as exc:
+        _check(checks, "anchor_pinned_root", "fail", exc.message, exc.code)
+        result["anchor"].update({"state": "invalid", "reason_code": exc.code})
+        return finish("invalid", exc.code, exc.message)
+    _check(checks, "anchor_pinned_root", "pass", f"{len(pinned_roots)} out-of-band pinned root(s): " + ", ".join(f"{r['sha256'][:12]}…" for r in pinned_roots))
     try:
         sig_info = verify_tsa_signature(parsed, pinned_roots)
     except AnchorFailure as exc:
@@ -1975,11 +2098,38 @@ def _state_exit(state: str) -> int:
     return {"valid": 0, "invalid": 1, "unanchored": 3, "incomplete": 4, "unknown": 5}.get(state, 5)
 
 
+def load_pubkey_pin(value: str) -> str:
+    """Resolve an out-of-band Ed25519 public-key pin from hex or a file path."""
+    s = (value or "").strip()
+    if HEX64.match(s.lower()):
+        return s.lower()
+    try:
+        with open(s, "r", encoding="utf-8") as fh:
+            content = fh.read().strip().lower()
+    except OSError as exc:
+        raise ValueError(f"cannot read public-key pin file {value!r}: {exc}")
+    if not HEX64.match(content):
+        raise ValueError("public-key pin must be 64 hex characters or a file containing it (e.g. case.pub)")
+    return content
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Independent offline verifier for Virtax Twin case bundles (case-bundle-v1)")
     ap.add_argument("bundle", help="path to <id>.bundle.json")
     ap.add_argument("--json", action="store_true", help="print the full JSON result")
-    ap.add_argument("--tsa-root", help="PEM file with an additional pinned TSA root (public certificate)")
+    ap.add_argument(
+        "--pubkey",
+        required=True,
+        metavar="HEX|FILE",
+        help="out-of-band pinned Ed25519 public key: 64 hex characters or a path to a file containing it (e.g. case.pub)",
+    )
+    ap.add_argument(
+        "--tsa-root",
+        action="append",
+        default=[],
+        metavar="PEM",
+        help="PEM file with out-of-band pinned TSA root certificate(s); replaces any roots embedded in the bundle (repeatable)",
+    )
     ap.add_argument("--expect-state", choices=["valid", "invalid", "incomplete", "unanchored", "unknown"])
     args = ap.parse_args(argv)
     try:
@@ -1991,15 +2141,20 @@ def main(argv: list[str]) -> int:
     except json.JSONDecodeError as exc:
         print(f"error: invalid JSON in {args.bundle}: {exc}", file=sys.stderr)
         return 2
-    tsa_root_pem = None
-    if args.tsa_root:
+    try:
+        pubkey_pin = load_pubkey_pin(args.pubkey)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    tsa_root_pems: list[str] = []
+    for path in args.tsa_root:
         try:
-            with open(args.tsa_root, "r", encoding="utf-8") as fh:
-                tsa_root_pem = fh.read()
+            with open(path, "r", encoding="utf-8") as fh:
+                tsa_root_pems.append(fh.read())
         except OSError as exc:
-            print(f"error: cannot read --tsa-root: {exc}", file=sys.stderr)
+            print(f"error: cannot read --tsa-root {path}: {exc}", file=sys.stderr)
             return 2
-    res = verify_bundle(bundle, tsa_root_pem=tsa_root_pem)
+    res = verify_bundle(bundle, pubkey=pubkey_pin, tsa_roots=tsa_root_pems)
     if args.json:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     else:

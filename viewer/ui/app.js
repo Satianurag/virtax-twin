@@ -141,7 +141,7 @@
 
   function runInPageVerifier() {
     try {
-      state.liveResult = V.verifyBundle(bundle);
+      state.liveResult = V.verifyBundle(bundle, window.__VIRTAX_PINS__ || {});
     } catch (err) {
       state.liveResult = {
         verifier: 'viewer/verify.js', state: 'unknown', reason_code: 'internal_error',
@@ -972,7 +972,7 @@
 
     panel.appendChild(h('div', { class: 'panel-head' },
       h('div', { class: 'panel-head-left' }, h('h2', { text: 'Independent offline verification' }), stateBadge('LIVE'), stateBadge('RECORDED')),
-      h('span', { class: 'muted small', text: 'No login · no cluster credentials · no network · pinned key + pinned TSA root from the bundle' })
+      h('span', { class: 'muted small', text: 'No login · no cluster credentials · no network · out-of-band key + TSA root pins from page config (not the bundle)' })
     ));
 
     var banner = h('div', { class: 'verify-banner verify-state-' + st, id: 'verify-banner' },
@@ -1053,6 +1053,8 @@
     var cpContent = cp.content || {};
     var pk = ver.pubkey || {};
     var anchor = ver.anchor || {};
+    var pins = window.__VIRTAX_PINS__ || {};
+    var pinSource = pins.source || {};
     var factsCard = h('div', { class: 'card' },
       h('div', { class: 'card-head' }, h('h3', { text: 'Ledger, checkpoint, pinned key & anchor facts' }), stateBadge('RECORDED')),
       h('div', { class: 'verify-grid' },
@@ -1065,8 +1067,10 @@
           factRow('Head hash', live.head_hash || cpContent.head_hash),
           factRow('Head seq', live.head_seq !== undefined ? live.head_seq : cpContent.head_seq),
           factRow('Merkle root (recomputed)', live.merkle_root),
-          factRow('Pinned key', pk.pinned),
-          factRow('Key fingerprint', pk.fingerprint)
+          factRow('Pinned key (bundle claim)', pk.pinned),
+          factRow('Key fingerprint', pk.fingerprint),
+          factRow('Out-of-band key pin', pins.pubkey),
+          factRow('Key pin source', pinSource.pubkey)
         ),
         h('div', { class: 'anchor-box' },
           h('h4', { text: 'Signed Merkle checkpoint' }),
@@ -1093,6 +1097,8 @@
           factRow('messageImprint', (live.anchor && live.anchor.imprint_hex) || null),
           factRow('TSA signer', (live.anchor && live.anchor.tsa_signer_cn) || (anchor.manifest && anchor.manifest.tsa_subject)),
           factRow('Pinned TSA root sha256', (live.anchor && live.anchor.tsa_root_sha256) || (anchor.manifest && anchor.manifest.tsa_root_sha256)),
+          factRow('Out-of-band TSA root pins', live.pins && live.pins.tsa_roots && live.pins.tsa_roots.length ? live.pins.tsa_roots.join(', ') : null),
+          factRow('TSA pin source', pinSource.tsa_roots && pinSource.tsa_roots.length ? pinSource.tsa_roots.join(', ') : null),
           factRow('TSA signature', live.anchor && live.anchor.signature_verified ? 'verified offline (CMS + chain to pinned root)' : (anchor.present ? 'NOT VERIFIED — ' + (live.reason_code || 'unverified') : 'absent')),
           factRow('Manifest checked', live.anchor && live.anchor.manifest_checked !== undefined ? String(live.anchor.manifest_checked) : null),
           (live.openssl_command || anchor.openssl_command) ? h('div', null,
@@ -1137,9 +1143,9 @@
     var bundleName = (bundle.case && bundle.case.id ? bundle.case.id : 'case') + '.bundle.json';
     panel.appendChild(h('div', { class: 'card' },
       h('div', { class: 'card-head' }, h('h3', { text: 'Verify this bundle yourself offline' }), stateBadge('LIVE')),
-      h('p', { class: 'small muted', text: 'No pip installs, no network, no cluster credentials. The bundle embeds the ledger, checkpoint, pinned public key and (when present) the RFC 3161 token + pinned TSA root certificate(s).' }),
-      h('div', { class: 'cmd-block', text: 'python3 viewer/verify.py ' + bundleName + ' --json' }),
-      h('div', { class: 'cmd-block', text: 'node -e "const v=require(\'./viewer/verify.js\'); const b=require(\'./' + bundleName + '\'); console.log(v.verifyBundle(b).state, v.verifyBundle(b).reason_code)"' }),
+      h('p', { class: 'small muted', text: 'No pip installs, no network, no cluster credentials. Trust anchors are out-of-band: this page pins the case public key and TSA root certificate(s) in its page config (never read from the bundle). The bundle embeds the ledger, checkpoint, sealed public key and (when present) the RFC 3161 token + manifest for verification.' }),
+      h('div', { class: 'cmd-block', text: 'python3 viewer/verify.py ' + bundleName + ' --pubkey <out-of-band case.pub> --tsa-root <pinned-tsa-root.pem> --json' }),
+      h('div', { class: 'cmd-block', text: 'node -e "const v=require(\'./viewer/verify.js\'); const fs=require(\'fs\'); const b=require(\'./' + bundleName + '\'); console.log(v.verifyBundle(b,{pubkey:\'<out-of-band-case-pub-hex>\',tsa_roots:[fs.readFileSync(\'<pinned-tsa-root.pem>\',\'utf8\')]}).state)"' }),
       live.openssl_command ? h('div', { class: 'cmd-block', text: live.openssl_command }) : null
     ));
   }

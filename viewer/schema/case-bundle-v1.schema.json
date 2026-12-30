@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://virtax.local/schemas/virtax-twin.case-bundle/v1",
   "title": "Virtax Twin Case Bundle v1",
-  "description": "Typed offline case bundle emitted by viewer/build.py and consumed by viewer/verify.py, viewer/verify.js and the self-contained HTML viewer. Contains sealed cryptographic artifacts (ledger, checkpoint, pinned public key, optional RFC 3161 token and pinned public TSA root certificates) plus derived views. Verification results are never trusted from the bundle; both verifiers recompute them.",
+  "description": "Typed offline case bundle emitted by viewer/build.py and consumed by viewer/verify.py, viewer/verify.js and the self-contained HTML viewer. Contains sealed cryptographic artifacts (ledger, checkpoint, case public key claim, optional RFC 3161 token and embedded public TSA root provenance) plus derived views. Trust anchors are out-of-band: verifiers require the public key (--pubkey / page pins) and TSA root PEMs (--tsa-root / page pins), reject bundle-embedded key/root claims that differ from the pins, and never trust verification results from the bundle; both verifiers recompute them.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -457,7 +457,7 @@
             "present": { "type": "boolean" },
             "path": { "type": "string" },
             "sha256": { "$ref": "#/$defs/nullableString" },
-            "pinned": { "$ref": "#/$defs/nullableString" },
+            "pinned": { "$ref": "#/$defs/nullableString", "description": "Sealed case public key claim. Verifiers require the same key out-of-band (--pubkey / page pins) and reject a bundle whose embedded key differs (invalid/pubkey_pin_mismatch)." },
             "fingerprint": { "$ref": "#/$defs/nullableString" },
             "note": { "type": "string" }
           }
@@ -477,6 +477,7 @@
             "manifest": { "type": ["object", "null"] },
             "pinned_roots": {
               "type": "array",
+              "description": "Embedded public TSA root provenance (sealed). Never used as a trust store: verifiers trust only out-of-band pinned roots (--tsa-root / page pins) and reject embedded root claims that do not intersect the pin set (invalid/anchor_chain_untrusted).",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -647,6 +648,7 @@
         "checkpoint": { "type": "object" },
         "pubkey": { "type": "object" },
         "anchor": { "type": ["object", "null"] },
+        "pins": { "type": "object", "description": "Out-of-band trust pins used for this verification run: {pubkey, pubkey_fingerprint, tsa_roots:[sha256...]}." },
         "openssl_command": { "$ref": "#/$defs/nullableString" },
         "entries": { "type": "integer", "minimum": 0 },
         "case": { "$ref": "#/$defs/nullableString" },
