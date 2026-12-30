@@ -286,6 +286,14 @@ docker image prune -af 2>/dev/null || true
 rm -rf /tmp/virtax* /tmp/twin* /tmp/mem*.lime /tmp/p1-* /tmp/avml* /tmp/yara* /tmp/v127-* 2>/dev/null || true
 echo "wipe commands done"
 EOF
+    if [ "$APPLY" = 1 ]; then
+      # The local installer state holds the old cluster's operator API key; a fresh control node
+      # refuses it. Remove it so 'up' mints a new key for the fresh cluster.
+      printf '
+$ rm -rf %s/.virtax-state   # fresh operator API key for the fresh cluster
+' "$(shell_quote "$WORK_DIR")"
+      rm -rf "$WORK_DIR/.virtax-state"
+    fi
   else
     section "Phase 1 — verify $MACHINE is clean (no --wipe given; refuses if dirty)"
   fi
