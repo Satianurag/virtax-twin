@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "tool": "twin-memcap",
+  "tool_version": "1.0.0",
+  "source": "/proc/kcore",
+  "system_ram_ranges": [
+    [
+      4096,
+      655359
+    ],
+    [
+      1048576,
+      2131685375
+    ],
+    [
+      2134896640,
+      2146942975
+    ]
+  ],
+  "system_ram_bytes": 2143334400,
+  "kcore_segments": [
+    [
+      4096,
+      655359
+    ],
+    [
+      1048576,
+      2131685375
+    ],
+    [
+      1795162112,
+      1841496063
+    ],
+    [
+      2134896640,
+      2146942975
+    ]
+  ],
+  "lime_records": [
+    {
+      "start": 4096,
+      "end": 655359,
+      "bytes": 651264
+    },
+    {
+      "start": 1048576,
+      "end": 2131685375,
+      "bytes": 2130636800
+    },
+    {
+      "start": 2134896640,
+      "end": 2146942975,
+      "bytes": 12046336
+    }
+  ],
+  "record_count": 3,
+  "bytes_emitted": 2143334400,
+  "headers_bytes": 96,
+  "omitted_ranges": [],
+  "zero_chunks_elided": [],
+  "omitted_nonzero": false,
+  "dump_sha256": "03e35804d8b6eb5f4c609b9d18221318139015029ccb0897ddf4c654b92c945f",
+  "dump_size_bytes": 2143334496,
+  "coverage": "every_byte_of_system_ram_including_zero_pages",
+  "coverage_ok": true
+}
