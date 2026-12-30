@@ -1,0 +1,385 @@
+{
+  "schema": "twin-forkdiff-trace-diff-v1",
+  "verdict": "divergent",
+  "steps_left": 12,
+  "steps_right": 12,
+  "steps_compared": 12,
+  "first_divergence": {
+    "step_index": 1,
+    "step": 2,
+    "label": "op-0",
+    "field": "request",
+    "left": {
+      "method": "POST",
+      "path": "/op",
+      "body": {
+        "id": "op-0",
+        "key": "k-7-0",
+        "op": "reserve:1"
+      }
+    },
+    "right": {
+      "method": "POST",
+      "path": "/op",
+      "body": {
+        "id": "op-0",
+        "key": "k-8-0",
+        "op": "charge:25"
+      }
+    }
+  },
+  "journal_identical": false,
+  "held_identical": true,
+  "differences": [
+    {
+      "step_index": 1,
+      "step": 2,
+      "label": "op-0",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "key": "k-7-0",
+          "op": "reserve:1"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "key": "k-8-0",
+          "op": "charge:25"
+        }
+      }
+    },
+    {
+      "step_index": 2,
+      "step": 3,
+      "label": "op-1",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-1",
+          "key": "k-7-1",
+          "op": "charge:25"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-1",
+          "key": "k-8-1",
+          "op": "reserve:1"
+        }
+      }
+    },
+    {
+      "step_index": 3,
+      "step": 4,
+      "label": "op-2",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-2",
+          "key": "k-7-2",
+          "op": "reserve:3"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-2",
+          "key": "k-8-2",
+          "op": "reserve:3"
+        }
+      }
+    },
+    {
+      "step_index": 4,
+      "step": 5,
+      "label": "keyed-retry-op-2",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-2",
+          "key": "k-7-2",
+          "op": "reserve:3"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "key": "k-8-0",
+          "op": "charge:25"
+        }
+      }
+    },
+    {
+      "step_index": 5,
+      "step": 6,
+      "label": "blind-retry-op-0",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "op": "reserve:1"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "op": "charge:25"
+        }
+      }
+    },
+    {
+      "step_index": 6,
+      "step": 7,
+      "label": "hold-a",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-7-a"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-8-a"
+        }
+      }
+    },
+    {
+      "step_index": 7,
+      "step": 8,
+      "label": "hold-b",
+      "field": "request",
+      "left": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-7-b"
+        }
+      },
+      "right": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-8-b"
+        }
+      }
+    },
+    {
+      "step_index": 8,
+      "step": 9,
+      "label": "held-list",
+      "field": "response",
+      "left": {
+        "held": [
+          "hold-7-a",
+          "hold-7-b"
+        ]
+      },
+      "right": {
+        "held": [
+          "hold-8-a",
+          "hold-8-b"
+        ]
+      }
+    },
+    {
+      "step_index": 9,
+      "step": 10,
+      "label": "flush",
+      "field": "response",
+      "left": {
+        "flushed": 2,
+        "ids": [
+          "hold-7-a",
+          "hold-7-b"
+        ]
+      },
+      "right": {
+        "flushed": 2,
+        "ids": [
+          "hold-8-a",
+          "hold-8-b"
+        ]
+      }
+    },
+    {
+      "step_index": 11,
+      "step": 12,
+      "label": "journal-final",
+      "field": "response",
+      "left": {
+        "records": [
+          {
+            "seq": 1,
+            "id": "op-0",
+            "key": "k-7-0",
+            "op": "reserve:1",
+            "result": {
+              "kind": "reserve",
+              "qty": 1,
+              "receipt": "e2a61d13497a608d"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 2,
+            "id": "op-1",
+            "key": "k-7-1",
+            "op": "charge:25",
+            "result": {
+              "kind": "charge",
+              "amount": 25,
+              "receipt": "fa5686cbbc01872e"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 3,
+            "id": "op-2",
+            "key": "k-7-2",
+            "op": "reserve:3",
+            "result": {
+              "kind": "reserve",
+              "qty": 3,
+              "receipt": "c8ce391ba36f17e1"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 4,
+            "id": "op-0",
+            "key": null,
+            "op": "reserve:1",
+            "result": {
+              "kind": "reserve",
+              "qty": 1,
+              "receipt": "e2a61d13497a608d"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 5,
+            "id": "hold-7-a",
+            "key": null,
+            "op": "hold",
+            "result": {
+              "kind": "hold",
+              "token": "6f00316a72f85a2e"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 6,
+            "id": "hold-7-b",
+            "key": null,
+            "op": "hold",
+            "result": {
+              "kind": "hold",
+              "token": "3c932123557a0772"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      "right": {
+        "records": [
+          {
+            "seq": 1,
+            "id": "op-0",
+            "key": "k-8-0",
+            "op": "charge:25",
+            "result": {
+              "kind": "charge",
+              "amount": 25,
+              "receipt": "26bb103e736175a9"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 2,
+            "id": "op-1",
+            "key": "k-8-1",
+            "op": "reserve:1",
+            "result": {
+              "kind": "reserve",
+              "qty": 1,
+              "receipt": "dca96b53fba9d899"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 3,
+            "id": "op-2",
+            "key": "k-8-2",
+            "op": "reserve:3",
+            "result": {
+              "kind": "reserve",
+              "qty": 3,
+              "receipt": "c8ce391ba36f17e1"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 4,
+            "id": "op-0",
+            "key": null,
+            "op": "charge:25",
+            "result": {
+              "kind": "charge",
+              "amount": 25,
+              "receipt": "26bb103e736175a9"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 5,
+            "id": "hold-8-a",
+            "key": null,
+            "op": "hold",
+            "result": {
+              "kind": "hold",
+              "token": "58b4bed7d59ee8c0"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 6,
+            "id": "hold-8-b",
+            "key": null,
+            "op": "hold",
+            "result": {
+              "kind": "hold",
+              "token": "bb36a59760e52e66"
+            },
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  ]
+}

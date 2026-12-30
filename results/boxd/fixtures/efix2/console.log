@@ -1,0 +1,30 @@
+[2026-12-30T09:19:30Z] E-FIX-2 start seeds=10 start=1 controls=3
+[2026-12-30T09:19:32Z] victim mch_d3b8039a3a04fe7378c8 ip=10.64.0.4
+[2026-12-30T09:20:05Z] seed 1 verdict=pass failed=none
+seed 1: pass []
+[2026-12-30T09:20:38Z] seed 2 verdict=pass failed=none
+seed 2: pass []
+[2026-12-30T09:21:12Z] seed 3 verdict=pass failed=none
+seed 3: pass []
+[2026-12-30T09:21:45Z] seed 4 verdict=pass failed=none
+seed 4: pass []
+[2026-12-30T09:22:19Z] seed 5 verdict=pass failed=none
+seed 5: pass []
+[2026-12-30T09:22:52Z] seed 6 verdict=pass failed=none
+seed 6: pass []
+[2026-12-30T09:23:29Z] seed 7 verdict=pass failed=none
+seed 7: pass []
+[2026-12-30T09:24:03Z] seed 8 verdict=pass failed=none
+seed 8: pass []
+[2026-12-30T09:24:36Z] seed 9 verdict=pass failed=none
+seed 9: pass []
+[2026-12-30T09:25:10Z] seed 10 verdict=pass failed=none
+seed 10: pass []
+[2026-12-30T09:25:32Z] control 1 verdict=pass failed=none
+control 1: pass []
+[2026-12-30T09:25:56Z] control 2 verdict=pass failed=none
+control 2: pass []
+[2026-12-30T09:26:19Z] control 3 verdict=pass failed=none
+control 3: pass []
+[2026-12-30T09:26:19Z] E-FIX-2 done verdict=pass pass=10/10 controls_pass=3/3
+EXIT=0

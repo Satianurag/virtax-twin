@@ -1,0 +1,58 @@
+{
+  "schema": "twin-causal-reduction-v1",
+  "seed": 3,
+  "kind": "duplicate_id",
+  "n_events": 15,
+  "target_failure": {
+    "kind": "duplicate_id",
+    "id": "op-target-3"
+  },
+  "repeats": 2,
+  "budget_replays": 200,
+  "started_utc": "2026-12-30T09:36:15Z",
+  "candidate": [
+    "e07",
+    "e15"
+  ],
+  "candidate_events": [
+    {
+      "event_id": "e07",
+      "kind": "op",
+      "request": {
+        "id": "op-target-3",
+        "key": "k-target-3",
+        "op": "refund:5"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e15",
+      "kind": "op",
+      "request": {
+        "id": "op-target-3",
+        "op": "refund:5"
+      },
+      "deps": [
+        "e07"
+      ]
+    }
+  ],
+  "candidate_size": 2,
+  "candidate_failure": {
+    "kind": "duplicate_id",
+    "id": "op-target-3",
+    "count": 2
+  },
+  "candidate_signature": "sha256:d56fa0ab22c885b09c0d483271edfe9914e8eedcd2eb3835faf37a0ef90dc8af",
+  "proper_valid_subsets_total": 2,
+  "proper_valid_subsets_tested": 2,
+  "smaller_failing_candidates": [],
+  "greedy_removals_tested": 20,
+  "verdict": "1-minimal",
+  "uncertainty": null,
+  "replays_used": 40,
+  "budget_remaining": 160,
+  "candidates_evaluated": 20,
+  "finished_utc": "2026-12-30T09:36:20Z",
+  "elapsed_ms": 5742
+}

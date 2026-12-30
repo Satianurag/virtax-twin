@@ -1,0 +1,50 @@
+{
+  "schema": "twin-causal-reduction-v1",
+  "seed": 7,
+  "kind": "lost_held",
+  "n_events": 17,
+  "target_failure": {
+    "kind": "lost_held",
+    "id": "hold-target-7"
+  },
+  "repeats": 2,
+  "budget_replays": 200,
+  "started_utc": "2026-12-30T09:38:09Z",
+  "candidate": [
+    "e05",
+    "e06"
+  ],
+  "candidate_events": [
+    {
+      "event_id": "e05",
+      "kind": "hold",
+      "request": {
+        "id": "hold-target-7"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e06",
+      "kind": "restart",
+      "request": {},
+      "deps": []
+    }
+  ],
+  "candidate_size": 2,
+  "candidate_failure": {
+    "kind": "lost_held",
+    "id": "hold-target-7"
+  },
+  "candidate_signature": "sha256:96f527b7647b92cad2bcd2f010731482bc20093f5a3c54ababa9343038974882",
+  "proper_valid_subsets_total": 3,
+  "proper_valid_subsets_tested": 3,
+  "smaller_failing_candidates": [],
+  "greedy_removals_tested": 23,
+  "verdict": "1-minimal",
+  "uncertainty": null,
+  "replays_used": 50,
+  "budget_remaining": 150,
+  "candidates_evaluated": 25,
+  "finished_utc": "2026-12-30T09:38:23Z",
+  "elapsed_ms": 14713
+}

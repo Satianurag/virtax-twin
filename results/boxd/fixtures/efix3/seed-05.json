@@ -1,0 +1,115 @@
+{
+  "seed": 5,
+  "started_utc": "2026-12-30T09:53:19Z",
+  "point": {
+    "id": "pnt_d4ed12f6c9b3d0663fd6",
+    "capture_ms": 9,
+    "ready_ms": 81
+  },
+  "blind_step_index": 5,
+  "forks": {
+    "a": {
+      "machine": "mch_44af724f5c4081b9ea38",
+      "ip": "10.64.0.5",
+      "net": "net_bbdfd3c436de734f2d83"
+    },
+    "b": {
+      "machine": "mch_d27e70e9a5347d05e9c5",
+      "ip": "10.64.0.6",
+      "net": "net_612a52a49a674a5db9e7"
+    },
+    "c": {
+      "machine": "mch_e3ae7a2947be09fde43f",
+      "ip": "10.64.0.7",
+      "net": "net_a79372d0ee0fa15f2e3a"
+    },
+    "d": {
+      "machine": "mch_032527d733115d8164dc",
+      "ip": "10.64.0.8",
+      "net": "net_0bf8c556f7c416dfa495"
+    }
+  },
+  "trace_digests": {
+    "a": "2ec6e8f31009cdf931ae5c996e34f7474f660ce03519ce49994e0ed764069248",
+    "b": "2ec6e8f31009cdf931ae5c996e34f7474f660ce03519ce49994e0ed764069248",
+    "c": "4d4172466b3d59c617a1b548c4122a0619a0079378d362d19ae46d68ba154f10",
+    "d": "6a21f86b12ad4dd5f0319fbde0420cc116af582d1380f54eda708e30a0a13592"
+  },
+  "diffs": {
+    "a_vs_b": {
+      "rc": 0,
+      "verdict": "identical",
+      "first_divergence": null,
+      "journal_identical": true,
+      "held_identical": true
+    },
+    "a_vs_c_preseed": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 0,
+        "step": 1,
+        "label": "health",
+        "field": "journal_count_before",
+        "left": 0,
+        "right": 1
+      }
+    },
+    "a_vs_d_patched": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-2",
+        "field": "response",
+        "left": {
+          "id": "op-2",
+          "result": {
+            "kind": "note",
+            "text": "hello",
+            "receipt": "218c7285afefa408"
+          },
+          "duplicate": false
+        },
+        "right": {
+          "id": "op-2",
+          "result": {
+            "kind": "note",
+            "text": "hello",
+            "receipt": "218c7285afefa408"
+          },
+          "duplicate": true
+        }
+      }
+    }
+  },
+  "original": {
+    "journal_sha_before": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "journal_sha_after": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "http_status": 200
+  },
+  "teardown_errors": [],
+  "checks": {
+    "a_b_identical": true,
+    "preseed_ok": true,
+    "preseed_diverges_at_step0": true,
+    "patched_diverges_at_blind_retry": true,
+    "original_untouched": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 98,
+    "point_ready_ms": 81,
+    "forks_ready_ms": 3929
+  },
+  "finished_utc": "2026-12-30T09:53:40Z"
+}

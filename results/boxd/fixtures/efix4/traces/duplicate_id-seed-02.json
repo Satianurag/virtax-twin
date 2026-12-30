@@ -1,0 +1,128 @@
+{
+  "schema": "twin-causal-trace-v1",
+  "seed": 2,
+  "kind": "duplicate_id",
+  "n_events": 12,
+  "failure_predicate": {
+    "kind": "duplicate_id",
+    "id": "op-target-2"
+  },
+  "events": [
+    {
+      "event_id": "e01",
+      "kind": "hold",
+      "request": {
+        "id": "hold-f0-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e02",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e01"
+      ]
+    },
+    {
+      "event_id": "e03",
+      "kind": "op",
+      "request": {
+        "id": "op-target-2",
+        "key": "k-target-2",
+        "op": "charge:10"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e04",
+      "kind": "op",
+      "request": {
+        "id": "op-0",
+        "key": "k-0",
+        "op": "note:alpha"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e05",
+      "kind": "op",
+      "request": {
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:beta"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e06",
+      "kind": "op",
+      "request": {
+        "id": "op-2",
+        "key": "k-2",
+        "op": "refund:5"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e07",
+      "kind": "op",
+      "request": {
+        "id": "op-target-2",
+        "key": "k-target-2",
+        "op": "charge:10"
+      },
+      "deps": [
+        "e03"
+      ]
+    },
+    {
+      "event_id": "e08",
+      "kind": "hold",
+      "request": {
+        "id": "hold-f5-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e09",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e08"
+      ]
+    },
+    {
+      "event_id": "e10",
+      "kind": "hold",
+      "request": {
+        "id": "hold-f7-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e11",
+      "kind": "op",
+      "request": {
+        "id": "op-target-2",
+        "op": "charge:10"
+      },
+      "deps": [
+        "e03"
+      ]
+    },
+    {
+      "event_id": "e12",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e10"
+      ]
+    }
+  ],
+  "intended_minimal_event_ids": [
+    "e03",
+    "e11"
+  ],
+  "notes": "synthetic benign trace for journal_app; intended_minimal_event_ids is test metadata only"
+}

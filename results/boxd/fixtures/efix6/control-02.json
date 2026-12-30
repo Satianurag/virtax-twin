@@ -1,0 +1,116 @@
+{
+  "control_seed": 2,
+  "started_utc": "2026-12-30T10:15:32Z",
+  "a2": {
+    "machine": "mch_d1a24031ae54d4cdfac3",
+    "ip": "10.64.0.5",
+    "journal": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 3,
+        "id": "sib-same-op",
+        "key": "k-same-2",
+        "op": "charge:9",
+        "result": {
+          "kind": "charge",
+          "amount": 9,
+          "receipt": "e738fca0f927ce3d"
+        },
+        "status": "ok"
+      }
+    ],
+    "marker": true
+  },
+  "b2": {
+    "machine": "mch_f1d1ed93efe329e1421a",
+    "ip": "10.64.0.6",
+    "journal": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:5",
+        "result": {
+          "kind": "charge",
+          "amount": 5,
+          "receipt": "67c83f9020067bbc"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:base",
+        "result": {
+          "kind": "note",
+          "text": "base",
+          "receipt": "1cbd6282664e8fe3"
+        },
+        "status": "ok"
+      }
+    ],
+    "held": [],
+    "marker": false
+  },
+  "network": "net_5cfcc30efb685f95b6b0",
+  "b2_to_a2_http": 200,
+  "baseline_records": [
+    {
+      "seq": 1,
+      "id": "op-0",
+      "key": "k-0",
+      "op": "charge:5",
+      "result": {
+        "kind": "charge",
+        "amount": 5,
+        "receipt": "67c83f9020067bbc"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 2,
+      "id": "op-1",
+      "key": "k-1",
+      "op": "note:base",
+      "result": {
+        "kind": "note",
+        "text": "base",
+        "receipt": "1cbd6282664e8fe3"
+      },
+      "status": "ok"
+    }
+  ],
+  "teardown_errors": [],
+  "checks": {
+    "same_net_b2_reaches_a2": true,
+    "same_net_b2_state_unchanged": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "finished_utc": "2026-12-30T10:15:44Z"
+}

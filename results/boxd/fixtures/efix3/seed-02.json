@@ -1,0 +1,115 @@
+{
+  "seed": 2,
+  "started_utc": "2026-12-30T09:52:16Z",
+  "point": {
+    "id": "pnt_057dc4096077de685b6e",
+    "capture_ms": 9,
+    "ready_ms": 81
+  },
+  "blind_step_index": 5,
+  "forks": {
+    "a": {
+      "machine": "mch_2c02abe327de3a53eddc",
+      "ip": "10.64.0.5",
+      "net": "net_952db728b4b0e027eb85"
+    },
+    "b": {
+      "machine": "mch_d6daedee9209e38c35c3",
+      "ip": "10.64.0.6",
+      "net": "net_bb8baa2a4999d25f97ce"
+    },
+    "c": {
+      "machine": "mch_f089478cdd4c8eeccd70",
+      "ip": "10.64.0.7",
+      "net": "net_4f3ee9036fba3995fcfd"
+    },
+    "d": {
+      "machine": "mch_bfa0753578f3ddf8049b",
+      "ip": "10.64.0.8",
+      "net": "net_200660782afc677eb248"
+    }
+  },
+  "trace_digests": {
+    "a": "d9293ef9ab2b2d8e3544b0738596d67f8cf831324a5407cf4f23425cf13b4fd7",
+    "b": "d9293ef9ab2b2d8e3544b0738596d67f8cf831324a5407cf4f23425cf13b4fd7",
+    "c": "04e6578aa65483cdb0b61bc666513f8178c62f6725f853859ad687109992d2bd",
+    "d": "8042db72c24e29ec4334c3d7d2edefca3469b0f78c2e4a4d917771962bede761"
+  },
+  "diffs": {
+    "a_vs_b": {
+      "rc": 0,
+      "verdict": "identical",
+      "first_divergence": null,
+      "journal_identical": true,
+      "held_identical": true
+    },
+    "a_vs_c_preseed": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 0,
+        "step": 1,
+        "label": "health",
+        "field": "journal_count_before",
+        "left": 0,
+        "right": 1
+      }
+    },
+    "a_vs_d_patched": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-0",
+        "field": "response",
+        "left": {
+          "id": "op-0",
+          "result": {
+            "kind": "note",
+            "text": "audit",
+            "receipt": "00bfc33f62ecdd8a"
+          },
+          "duplicate": false
+        },
+        "right": {
+          "id": "op-0",
+          "result": {
+            "kind": "note",
+            "text": "audit",
+            "receipt": "00bfc33f62ecdd8a"
+          },
+          "duplicate": true
+        }
+      }
+    }
+  },
+  "original": {
+    "journal_sha_before": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "journal_sha_after": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "http_status": 200
+  },
+  "teardown_errors": [],
+  "checks": {
+    "a_b_identical": true,
+    "preseed_ok": true,
+    "preseed_diverges_at_step0": true,
+    "patched_diverges_at_blind_retry": true,
+    "original_untouched": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 102,
+    "point_ready_ms": 81,
+    "forks_ready_ms": 3503
+  },
+  "finished_utc": "2026-12-30T09:52:37Z"
+}

@@ -1,0 +1,182 @@
+{
+  "control_seed": 1,
+  "started_utc": "2026-12-30T09:25:10Z",
+  "hold_id": "hold-flush-1",
+  "flushed_journal": [
+    {
+      "seq": 1,
+      "id": "op-0",
+      "key": "k-0",
+      "op": "charge:10",
+      "result": {
+        "kind": "charge",
+        "amount": 10,
+        "receipt": "89e808c3c5378e25"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 2,
+      "id": "op-1",
+      "key": "k-1",
+      "op": "reserve:2",
+      "result": {
+        "kind": "reserve",
+        "qty": 2,
+        "receipt": "d5bad4ffdfd268f8"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 3,
+      "id": "op-2",
+      "key": "k-2",
+      "op": "note:hello",
+      "result": {
+        "kind": "note",
+        "text": "hello",
+        "receipt": "218c7285afefa408"
+      },
+      "status": "ok"
+    },
+    {
+      "seq": 4,
+      "id": "hold-flush-1",
+      "key": null,
+      "op": "hold",
+      "result": {
+        "kind": "hold",
+        "token": "6cc01bd009e4037a"
+      },
+      "status": "ok"
+    }
+  ],
+  "flushed_sha": {
+    "sha256": "31f35a1a00a25b4253ab25c1f20c9951092debf7e2e0cc30daace64092d568a0",
+    "bytes": 517
+  },
+  "warm": {
+    "machine": "mch_62b6d042e2f42a7856ef",
+    "ip": "10.64.0.5",
+    "held": [],
+    "records": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:10",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "89e808c3c5378e25"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "reserve:2",
+        "result": {
+          "kind": "reserve",
+          "qty": 2,
+          "receipt": "d5bad4ffdfd268f8"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 3,
+        "id": "op-2",
+        "key": "k-2",
+        "op": "note:hello",
+        "result": {
+          "kind": "note",
+          "text": "hello",
+          "receipt": "218c7285afefa408"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 4,
+        "id": "hold-flush-1",
+        "key": null,
+        "op": "hold",
+        "result": {
+          "kind": "hold",
+          "token": "6cc01bd009e4037a"
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "cold": {
+    "machine": "mch_3882a5b93964e82e65e4",
+    "ip": "10.64.0.6",
+    "held": [],
+    "records": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-0",
+        "op": "charge:10",
+        "result": {
+          "kind": "charge",
+          "amount": 10,
+          "receipt": "89e808c3c5378e25"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-1",
+        "op": "reserve:2",
+        "result": {
+          "kind": "reserve",
+          "qty": 2,
+          "receipt": "d5bad4ffdfd268f8"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 3,
+        "id": "op-2",
+        "key": "k-2",
+        "op": "note:hello",
+        "result": {
+          "kind": "note",
+          "text": "hello",
+          "receipt": "218c7285afefa408"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 4,
+        "id": "hold-flush-1",
+        "key": null,
+        "op": "hold",
+        "result": {
+          "kind": "hold",
+          "token": "6cc01bd009e4037a"
+        },
+        "status": "ok"
+      }
+    ],
+    "sha": {
+      "sha256": "31f35a1a00a25b4253ab25c1f20c9951092debf7e2e0cc30daace64092d568a0",
+      "bytes": 517
+    }
+  },
+  "teardown_errors": [],
+  "checks": {
+    "control_hold_flush_ok": true,
+    "control_warm_held_empty": true,
+    "control_cold_held_empty": true,
+    "control_hold_record_on_disk_both": true,
+    "control_cold_journal_byte_identical": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "finished_utc": "2026-12-30T09:25:32Z"
+}

@@ -1,0 +1,14 @@
+kind,seed,verdict,failed_checks,a_mutations,b_isolated,c_immutable,cross_net_unreachable,orig_untouched,hostnames_distinct
+triple,1,pass,,True,True,True,True,True,False
+triple,2,pass,,True,True,True,True,True,False
+triple,3,pass,,True,True,True,True,True,False
+triple,4,pass,,True,True,True,True,True,False
+triple,5,pass,,True,True,True,True,True,False
+triple,6,pass,,True,True,True,True,True,False
+triple,7,pass,,True,True,True,True,True,False
+triple,8,pass,,True,True,True,True,True,False
+triple,9,pass,,True,True,True,True,True,False
+triple,10,pass,,True,True,True,True,True,False
+control_same_network,1,pass,,,,,,,
+control_same_network,2,pass,,,,,,,
+control_same_network,3,pass,,,,,,,

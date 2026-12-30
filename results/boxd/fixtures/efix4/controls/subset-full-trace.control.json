@@ -1,0 +1,12 @@
+{
+  "control": "full_trace_subset",
+  "dependency_closed": true,
+  "failure": {
+    "kind": "duplicate_id",
+    "id": "op-target-42",
+    "count": 2
+  },
+  "journal_records": 9,
+  "expectation_ok": true,
+  "finished_utc": "2026-12-30T09:39:01Z"
+}

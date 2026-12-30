@@ -1,0 +1,39 @@
+{
+  "schema": "twin-uchron-oracle-v1",
+  "verdict": "fail",
+  "steps_reference": 12,
+  "steps_candidate": 12,
+  "steps_compared": 2,
+  "check_requests": true,
+  "first_divergence": {
+    "step_index": 1,
+    "step": 2,
+    "label": "op-0",
+    "field": "request",
+    "reference": {
+      "method": "POST",
+      "path": "/op",
+      "body": {
+        "id": "op-0",
+        "key": "k-3-0",
+        "op": "charge:25"
+      }
+    },
+    "candidate": {
+      "method": "POST",
+      "path": "/op",
+      "body": {
+        "id": "op-0",
+        "key": "k-tampered-3",
+        "op": "charge:25"
+      }
+    }
+  },
+  "journal_match": true,
+  "held_match": true,
+  "journal_divergence": null,
+  "reference_final_records": 6,
+  "candidate_final_records": 6,
+  "reference_final_held": [],
+  "candidate_final_held": []
+}

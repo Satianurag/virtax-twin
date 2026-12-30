@@ -1,0 +1,170 @@
+{
+  "schema": "twin-causal-reduction-v1",
+  "seed": 7,
+  "kind": "lost_held",
+  "n_events": 17,
+  "target_failure": {
+    "kind": "lost_held",
+    "id": "hold-target-7"
+  },
+  "repeats": 2,
+  "budget_replays": 4,
+  "started_utc": "2026-12-30T09:38:59Z",
+  "candidate": [
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e06",
+    "e07",
+    "e08",
+    "e10",
+    "e11",
+    "e12",
+    "e13",
+    "e14",
+    "e15",
+    "e16",
+    "e17"
+  ],
+  "candidate_events": [
+    {
+      "event_id": "e02",
+      "kind": "op",
+      "request": {
+        "id": "op-1",
+        "key": "k-1",
+        "op": "note:alpha"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e03",
+      "kind": "hold",
+      "request": {
+        "id": "hold-pre-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e04",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e03"
+      ]
+    },
+    {
+      "event_id": "e05",
+      "kind": "hold",
+      "request": {
+        "id": "hold-target-7"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e06",
+      "kind": "restart",
+      "request": {},
+      "deps": []
+    },
+    {
+      "event_id": "e07",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e08",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e07"
+      ]
+    },
+    {
+      "event_id": "e10",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post3-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e11",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e10"
+      ]
+    },
+    {
+      "event_id": "e12",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post5-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e13",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e12"
+      ]
+    },
+    {
+      "event_id": "e14",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post7-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e15",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e14"
+      ]
+    },
+    {
+      "event_id": "e16",
+      "kind": "op",
+      "request": {
+        "id": "op-2",
+        "key": "k-2",
+        "op": "charge:10"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e17",
+      "kind": "op",
+      "request": {
+        "id": "op-3",
+        "key": "k-3",
+        "op": "note:beta"
+      },
+      "deps": []
+    }
+  ],
+  "candidate_size": 15,
+  "candidate_failure": null,
+  "candidate_signature": null,
+  "proper_valid_subsets_total": 7775,
+  "proper_valid_subsets_tested": 0,
+  "smaller_failing_candidates": [],
+  "greedy_removals_tested": 2,
+  "verdict": "inconclusive",
+  "uncertainty": "budget_exhausted_during_greedy_shrink",
+  "replays_used": 4,
+  "budget_remaining": 0,
+  "candidates_evaluated": 2,
+  "finished_utc": "2026-12-30T09:39:00Z",
+  "elapsed_ms": 1171
+}

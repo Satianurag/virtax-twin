@@ -1,0 +1,115 @@
+{
+  "seed": 3,
+  "started_utc": "2026-12-30T09:52:37Z",
+  "point": {
+    "id": "pnt_a7e6cb157b58b3bcdd48",
+    "capture_ms": 8,
+    "ready_ms": 79
+  },
+  "blind_step_index": 5,
+  "forks": {
+    "a": {
+      "machine": "mch_5adbc34500a3a8998ad9",
+      "ip": "10.64.0.5",
+      "net": "net_5c5d5fbb4ad4718ad938"
+    },
+    "b": {
+      "machine": "mch_2efa8c914b479744f3a4",
+      "ip": "10.64.0.6",
+      "net": "net_02971fae7415beddd91c"
+    },
+    "c": {
+      "machine": "mch_59319ee5d6375896bce0",
+      "ip": "10.64.0.7",
+      "net": "net_a1caae558b4ee6e4e67f"
+    },
+    "d": {
+      "machine": "mch_1316d9bc70aee2025849",
+      "ip": "10.64.0.8",
+      "net": "net_6bd31e378a39c27f1d1a"
+    }
+  },
+  "trace_digests": {
+    "a": "32c7f4bd269ed18b6a98db8bde77f512a0da385cb3d3e45673448a41e2660d9d",
+    "b": "32c7f4bd269ed18b6a98db8bde77f512a0da385cb3d3e45673448a41e2660d9d",
+    "c": "c06d7cdd027054b07dc762c35c6a61afe014239654a8ce5ed4ff84255606a25e",
+    "d": "adae1662c7b4536c6c3e1cd8e63cf026cb14c63e962982fcd22f5f10e24b07bb"
+  },
+  "diffs": {
+    "a_vs_b": {
+      "rc": 0,
+      "verdict": "identical",
+      "first_divergence": null,
+      "journal_identical": true,
+      "held_identical": true
+    },
+    "a_vs_c_preseed": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 0,
+        "step": 1,
+        "label": "health",
+        "field": "journal_count_before",
+        "left": 0,
+        "right": 1
+      }
+    },
+    "a_vs_d_patched": {
+      "rc": 1,
+      "verdict": "divergent",
+      "first_divergence": {
+        "step_index": 5,
+        "step": 6,
+        "label": "blind-retry-op-1",
+        "field": "response",
+        "left": {
+          "id": "op-1",
+          "result": {
+            "kind": "refund",
+            "amount": 5,
+            "receipt": "b5680d56354a4080"
+          },
+          "duplicate": false
+        },
+        "right": {
+          "id": "op-1",
+          "result": {
+            "kind": "refund",
+            "amount": 5,
+            "receipt": "b5680d56354a4080"
+          },
+          "duplicate": true
+        }
+      }
+    }
+  },
+  "original": {
+    "journal_sha_before": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "journal_sha_after": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "http_status": 200
+  },
+  "teardown_errors": [],
+  "checks": {
+    "a_b_identical": true,
+    "preseed_ok": true,
+    "preseed_diverges_at_step0": true,
+    "patched_diverges_at_blind_retry": true,
+    "original_untouched": true,
+    "exception_free": true
+  },
+  "failed_checks": [],
+  "verdict": "pass",
+  "timings_ms": {
+    "capture_ms": 97,
+    "point_ready_ms": 79,
+    "forks_ready_ms": 3614
+  },
+  "finished_utc": "2026-12-30T09:52:58Z"
+}

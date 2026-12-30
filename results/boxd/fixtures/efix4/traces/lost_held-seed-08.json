@@ -1,0 +1,147 @@
+{
+  "schema": "twin-causal-trace-v1",
+  "seed": 8,
+  "kind": "lost_held",
+  "n_events": 15,
+  "failure_predicate": {
+    "kind": "lost_held",
+    "id": "hold-target-8"
+  },
+  "events": [
+    {
+      "event_id": "e01",
+      "kind": "op",
+      "request": {
+        "id": "op-0",
+        "key": "k-0",
+        "op": "reserve:3"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e02",
+      "kind": "op",
+      "request": {
+        "id": "op-1",
+        "key": "k-1",
+        "op": "charge:25"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e03",
+      "kind": "op",
+      "request": {
+        "id": "op-2",
+        "key": "k-2",
+        "op": "charge:25"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e04",
+      "kind": "hold",
+      "request": {
+        "id": "hold-pre-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e05",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e04"
+      ]
+    },
+    {
+      "event_id": "e06",
+      "kind": "hold",
+      "request": {
+        "id": "hold-target-8"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e07",
+      "kind": "restart",
+      "request": {},
+      "deps": []
+    },
+    {
+      "event_id": "e08",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e09",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e08"
+      ]
+    },
+    {
+      "event_id": "e10",
+      "kind": "op",
+      "request": {
+        "id": "op-0",
+        "key": "k-0",
+        "op": "reserve:3"
+      },
+      "deps": [
+        "e01"
+      ]
+    },
+    {
+      "event_id": "e11",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post3-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e12",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e11"
+      ]
+    },
+    {
+      "event_id": "e13",
+      "kind": "hold",
+      "request": {
+        "id": "hold-post5-0"
+      },
+      "deps": []
+    },
+    {
+      "event_id": "e14",
+      "kind": "flush",
+      "request": {},
+      "deps": [
+        "e13"
+      ]
+    },
+    {
+      "event_id": "e15",
+      "kind": "op",
+      "request": {
+        "id": "op-3",
+        "key": "k-3",
+        "op": "charge:10"
+      },
+      "deps": []
+    }
+  ],
+  "intended_minimal_event_ids": [
+    "e06",
+    "e07"
+  ],
+  "notes": "synthetic benign trace for journal_app; intended_minimal_event_ids is test metadata only"
+}

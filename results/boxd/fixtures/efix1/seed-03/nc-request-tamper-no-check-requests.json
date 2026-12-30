@@ -1,0 +1,16 @@
+{
+  "schema": "twin-uchron-oracle-v1",
+  "verdict": "pass",
+  "steps_reference": 12,
+  "steps_candidate": 12,
+  "steps_compared": 12,
+  "check_requests": false,
+  "first_divergence": null,
+  "journal_match": true,
+  "held_match": true,
+  "journal_divergence": null,
+  "reference_final_records": 6,
+  "candidate_final_records": 6,
+  "reference_final_held": [],
+  "candidate_final_held": []
+}

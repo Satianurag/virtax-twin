@@ -1,0 +1,14 @@
+kind,seed,verdict,failed_checks,warm_ready_ms,cold_ready_ms,capture_ms,point_ready_ms
+pair,1,pass,,1616,12180,86,67
+pair,2,pass,,1601,12199,102,85
+pair,3,pass,,1634,12131,99,80
+pair,4,pass,,1605,12379,104,86
+pair,5,pass,,1662,12340,99,80
+pair,6,pass,,1638,12276,137,104
+pair,7,pass,,1683,12193,101,81
+pair,8,pass,,1631,12476,100,85
+pair,9,pass,,1761,11744,204,188
+pair,10,pass,,1764,12841,109,90
+control_flush_before_capture,1,pass,,,,,
+control_flush_before_capture,2,pass,,,,,
+control_flush_before_capture,3,pass,,,,,

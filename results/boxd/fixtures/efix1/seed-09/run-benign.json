@@ -1,0 +1,903 @@
+{
+  "schema": "twin-journal-replay-v1",
+  "base_url": "http://10.64.0.6:8787",
+  "created_utc": "2026-12-30T09:38:39Z",
+  "steps": [
+    {
+      "step": 1,
+      "label": "health",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "body": null
+      },
+      "http_status": 200,
+      "response": {
+        "ok": true
+      },
+      "journal_count_before": 0,
+      "journal_count_after": 0,
+      "record_ids_before": [],
+      "record_ids_after": [],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 2,
+      "label": "op-0",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "key": "k-9-0",
+          "op": "reserve:3"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "op-0",
+        "result": {
+          "kind": "reserve",
+          "qty": 3,
+          "receipt": "36d0380997210a7d"
+        },
+        "duplicate": false
+      },
+      "journal_count_before": 0,
+      "journal_count_after": 1,
+      "record_ids_before": [],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        }
+      ],
+      "new_records": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0",
+          "op": "reserve:3",
+          "result": {
+            "kind": "reserve",
+            "qty": 3,
+            "receipt": "36d0380997210a7d"
+          },
+          "status": "ok"
+        }
+      ],
+      "new_record_ids": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "label": "op-1",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-1",
+          "key": "k-9-1",
+          "op": "refund:5"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "op-1",
+        "result": {
+          "kind": "refund",
+          "amount": 5,
+          "receipt": "b5680d56354a4080"
+        },
+        "duplicate": false
+      },
+      "journal_count_before": 1,
+      "journal_count_after": 2,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        }
+      ],
+      "new_records": [
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1",
+          "op": "refund:5",
+          "result": {
+            "kind": "refund",
+            "amount": 5,
+            "receipt": "b5680d56354a4080"
+          },
+          "status": "ok"
+        }
+      ],
+      "new_record_ids": [
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "label": "op-2",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-2",
+          "key": "k-9-2",
+          "op": "reserve:1"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "op-2",
+        "result": {
+          "kind": "reserve",
+          "qty": 1,
+          "receipt": "0edd8ad5ed2a7ab8"
+        },
+        "duplicate": false
+      },
+      "journal_count_before": 2,
+      "journal_count_after": 3,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "new_records": [
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2",
+          "op": "reserve:1",
+          "result": {
+            "kind": "reserve",
+            "qty": 1,
+            "receipt": "0edd8ad5ed2a7ab8"
+          },
+          "status": "ok"
+        }
+      ],
+      "new_record_ids": [
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "label": "keyed-retry-op-1",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-1",
+          "key": "k-9-1",
+          "op": "refund:5"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "op-1",
+        "result": {
+          "kind": "refund",
+          "amount": 5,
+          "receipt": "b5680d56354a4080"
+        },
+        "duplicate": true
+      },
+      "journal_count_before": 3,
+      "journal_count_after": 3,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 6,
+      "label": "blind-retry-op-0",
+      "request": {
+        "method": "POST",
+        "path": "/op",
+        "body": {
+          "id": "op-0",
+          "op": "reserve:3",
+          "key": "k-9-0"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "op-0",
+        "result": {
+          "kind": "reserve",
+          "qty": 3,
+          "receipt": "36d0380997210a7d"
+        },
+        "duplicate": true
+      },
+      "journal_count_before": 3,
+      "journal_count_after": 3,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 7,
+      "label": "hold-a",
+      "request": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-9-a"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "hold-9-a",
+        "result": {
+          "kind": "hold",
+          "token": "24e748b74f2147a7"
+        },
+        "queued": true
+      },
+      "journal_count_before": 3,
+      "journal_count_after": 3,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 8,
+      "label": "hold-b",
+      "request": {
+        "method": "POST",
+        "path": "/hold",
+        "body": {
+          "id": "hold-9-b"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "id": "hold-9-b",
+        "result": {
+          "kind": "hold",
+          "token": "949ee3c414d97e3f"
+        },
+        "queued": true
+      },
+      "journal_count_before": 3,
+      "journal_count_after": 3,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 9,
+      "label": "held-list",
+      "request": {
+        "method": "GET",
+        "path": "/held",
+        "body": null
+      },
+      "http_status": 200,
+      "response": {
+        "held": [
+          "hold-9-a",
+          "hold-9-b"
+        ]
+      },
+      "journal_count_before": 3,
+      "journal_count_after": 3,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 10,
+      "label": "flush",
+      "request": {
+        "method": "POST",
+        "path": "/flush",
+        "body": {}
+      },
+      "http_status": 200,
+      "response": {
+        "flushed": 2,
+        "ids": [
+          "hold-9-a",
+          "hold-9-b"
+        ]
+      },
+      "journal_count_before": 3,
+      "journal_count_after": 5,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        },
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null
+        }
+      ],
+      "new_records": [
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null,
+          "op": "hold",
+          "result": {
+            "kind": "hold",
+            "token": "24e748b74f2147a7"
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null,
+          "op": "hold",
+          "result": {
+            "kind": "hold",
+            "token": "949ee3c414d97e3f"
+          },
+          "status": "ok"
+        }
+      ],
+      "new_record_ids": [
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "label": "held-after-flush",
+      "request": {
+        "method": "GET",
+        "path": "/held",
+        "body": null
+      },
+      "http_status": 200,
+      "response": {
+        "held": []
+      },
+      "journal_count_before": 5,
+      "journal_count_after": 5,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        },
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        },
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    },
+    {
+      "step": 12,
+      "label": "journal-final",
+      "request": {
+        "method": "GET",
+        "path": "/journal",
+        "body": null
+      },
+      "http_status": 200,
+      "response": {
+        "records": [
+          {
+            "seq": 1,
+            "id": "op-0",
+            "key": "k-9-0",
+            "op": "reserve:3",
+            "result": {
+              "kind": "reserve",
+              "qty": 3,
+              "receipt": "36d0380997210a7d"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 2,
+            "id": "op-1",
+            "key": "k-9-1",
+            "op": "refund:5",
+            "result": {
+              "kind": "refund",
+              "amount": 5,
+              "receipt": "b5680d56354a4080"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 3,
+            "id": "op-2",
+            "key": "k-9-2",
+            "op": "reserve:1",
+            "result": {
+              "kind": "reserve",
+              "qty": 1,
+              "receipt": "0edd8ad5ed2a7ab8"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 4,
+            "id": "hold-9-a",
+            "key": null,
+            "op": "hold",
+            "result": {
+              "kind": "hold",
+              "token": "24e748b74f2147a7"
+            },
+            "status": "ok"
+          },
+          {
+            "seq": 5,
+            "id": "hold-9-b",
+            "key": null,
+            "op": "hold",
+            "result": {
+              "kind": "hold",
+              "token": "949ee3c414d97e3f"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      "journal_count_before": 5,
+      "journal_count_after": 5,
+      "record_ids_before": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        },
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null
+        }
+      ],
+      "record_ids_after": [
+        {
+          "seq": 1,
+          "id": "op-0",
+          "key": "k-9-0"
+        },
+        {
+          "seq": 2,
+          "id": "op-1",
+          "key": "k-9-1"
+        },
+        {
+          "seq": 3,
+          "id": "op-2",
+          "key": "k-9-2"
+        },
+        {
+          "seq": 4,
+          "id": "hold-9-a",
+          "key": null
+        },
+        {
+          "seq": 5,
+          "id": "hold-9-b",
+          "key": null
+        }
+      ],
+      "new_records": [],
+      "new_record_ids": []
+    }
+  ],
+  "final": {
+    "records": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-9-0",
+        "op": "reserve:3",
+        "result": {
+          "kind": "reserve",
+          "qty": 3,
+          "receipt": "36d0380997210a7d"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-9-1",
+        "op": "refund:5",
+        "result": {
+          "kind": "refund",
+          "amount": 5,
+          "receipt": "b5680d56354a4080"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 3,
+        "id": "op-2",
+        "key": "k-9-2",
+        "op": "reserve:1",
+        "result": {
+          "kind": "reserve",
+          "qty": 1,
+          "receipt": "0edd8ad5ed2a7ab8"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 4,
+        "id": "hold-9-a",
+        "key": null,
+        "op": "hold",
+        "result": {
+          "kind": "hold",
+          "token": "24e748b74f2147a7"
+        },
+        "status": "ok"
+      },
+      {
+        "seq": 5,
+        "id": "hold-9-b",
+        "key": null,
+        "op": "hold",
+        "result": {
+          "kind": "hold",
+          "token": "949ee3c414d97e3f"
+        },
+        "status": "ok"
+      }
+    ],
+    "held": [],
+    "record_ids": [
+      {
+        "seq": 1,
+        "id": "op-0",
+        "key": "k-9-0"
+      },
+      {
+        "seq": 2,
+        "id": "op-1",
+        "key": "k-9-1"
+      },
+      {
+        "seq": 3,
+        "id": "op-2",
+        "key": "k-9-2"
+      },
+      {
+        "seq": 4,
+        "id": "hold-9-a",
+        "key": null
+      },
+      {
+        "seq": 5,
+        "id": "hold-9-b",
+        "key": null
+      }
+    ]
+  },
+  "source_run": "/home/boxd/fixtures-lab/results/efix1/seed-09/run-benign-requests.json"
+}
