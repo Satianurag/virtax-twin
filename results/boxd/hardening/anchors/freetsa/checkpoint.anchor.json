@@ -10,6 +10,6 @@
   "token_sha256": "338fc5bb16cde17414d121520132f025d93b5d9c9a3e4b55700b77bf0ece2fe7",
   "token_bytes": 4662,
   "tsa_root_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
-  "tsa_subject": "O=Free TSA, OU=TSA, description=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN=www.freetsa.org, emailAddress=busilezas@mailbox.org, L=Wuerzburg, C=DE, ST=Bayern",
+  "tsa_subject": "O=Free TSA, OU=TSA, DESCRIPTION=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN=www.freetsa.org, EMAILADDRESS=busilezas@mailbox.org, L=Wuerzburg, C=DE, ST=Bayern",
   "query_sha256": "fd0cd031d47f5c1f13f0a22db767da27c3e249e0bc1fb6d0eb1a14071d1fe031"
 }

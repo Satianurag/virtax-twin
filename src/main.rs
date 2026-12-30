@@ -1252,7 +1252,7 @@ fn run_verify(args: &VerifyArgs) -> i32 {
         } else {
             EXIT_UNANCHORED
         }
-    } else if missing_anchor && anchored {
+    } else if missing_anchor {
         EXIT_UNANCHORED
     } else {
         EXIT_VERIFY_FAILED

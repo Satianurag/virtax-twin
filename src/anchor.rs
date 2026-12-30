@@ -121,6 +121,10 @@ pub struct AnchorReport {
     pub token_bytes: u64,
     pub tsa_root_sha256: String,
     pub manifest_checked: bool,
+    /// Nonce echoed by the token TSTInfo (hex); used to reconstruct the DER
+    /// TimeStampReq and bind manifest.query_sha256. Not serialized.
+    #[serde(skip_serializing)]
+    pub nonce_hex: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -263,6 +267,7 @@ struct ParsedToken {
     gen_time_unix: u64,
     policy_oid: String,
     tsa_subject: String,
+    nonce_hex: Option<String>,
 }
 
 fn parse_month(m: &str) -> Option<u32> {
@@ -323,13 +328,16 @@ fn parse_gen_time(value: &str) -> Option<(String, u64)> {
     ))
 }
 
-fn parse_ts_text(text: &str) -> Result<(String, String, String, u64, String), String> {
+type ParsedTsText = (String, String, String, u64, String, Option<String>);
+
+fn parse_ts_text(text: &str) -> Result<ParsedTsText, String> {
     let mut granted = false;
     let mut hash_alg = String::new();
     let mut policy_oid = String::new();
     let mut imprint = String::new();
     let mut gen_time = String::new();
     let mut gen_time_unix = 0u64;
+    let mut nonce_hex: Option<String> = None;
     let mut in_message = false;
     for line in text.lines() {
         let trimmed = line.trim_end();
@@ -340,6 +348,9 @@ fn parse_ts_text(text: &str) -> Result<(String, String, String, u64, String), St
         }
         if let Some(v) = trimmed.strip_prefix("Policy OID: ") {
             policy_oid = v.trim().to_string();
+        }
+        if let Some(v) = trimmed.strip_prefix("Nonce: 0x") {
+            nonce_hex = Some(v.trim().to_ascii_lowercase());
         }
         if let Some(v) = trimmed.strip_prefix("Hash Algorithm: ") {
             hash_alg = v.trim().to_ascii_lowercase();
@@ -392,7 +403,14 @@ fn parse_ts_text(text: &str) -> Result<(String, String, String, u64, String), St
     if gen_time.is_empty() {
         return Err("TSA response has no genTime".to_string());
     }
-    Ok((hash_alg, imprint, gen_time, gen_time_unix, policy_oid))
+    Ok((
+        hash_alg,
+        imprint,
+        gen_time,
+        gen_time_unix,
+        policy_oid,
+        nonce_hex,
+    ))
 }
 
 fn parse_tsr(tsr_path: &Path) -> Result<ParsedToken, AnchorFailure> {
@@ -405,7 +423,7 @@ fn parse_tsr(tsr_path: &Path) -> Result<ParsedToken, AnchorFailure> {
             format!("cannot parse RFC 3161 token: {}", stderr.trim()),
         ));
     }
-    let (hash_alg, imprint_hex, gen_time, gen_time_unix, policy_oid) =
+    let (hash_alg, imprint_hex, gen_time, gen_time_unix, policy_oid, nonce_hex) =
         parse_ts_text(&stdout).map_err(|e| af("anchor_invalid", e))?;
     // Signer subject comes from the token's first certificate (the TSA
     // signer); TSTInfo TSA is optional (DigiCert returns "unspecified").
@@ -429,7 +447,7 @@ fn parse_tsr(tsr_path: &Path) -> Result<ParsedToken, AnchorFailure> {
         if rc2 == 0 {
             for line in out2.lines() {
                 if let Some(s) = line.strip_prefix("subject=") {
-                    tsa_subject = s.trim().to_string();
+                    tsa_subject = canonical_dn(s.trim());
                     break;
                 }
             }
@@ -443,6 +461,7 @@ fn parse_tsr(tsr_path: &Path) -> Result<ParsedToken, AnchorFailure> {
         gen_time_unix,
         policy_oid,
         tsa_subject,
+        nonce_hex,
     })
 }
 
@@ -597,6 +616,169 @@ pub fn verify_tsr(
         token_bytes: bytes.len() as u64,
         tsa_root_sha256,
         manifest_checked: false,
+        nonce_hex: parsed.nonce_hex,
+    })
+}
+
+fn collapse_spaces(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn is_rdn_boundary(s: &str, from: usize) -> bool {
+    let trimmed = s[from..].trim_start();
+    let bytes = trimmed.as_bytes();
+    let mut end = 0usize;
+    let mut saw_type = false;
+    while end < bytes.len() {
+        let b = bytes[end];
+        if b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_') {
+            saw_type = true;
+            end += 1;
+        } else {
+            break;
+        }
+    }
+    saw_type && trimmed[end..].trim_start().starts_with('=')
+}
+
+/// Canonicalize a subject DN printed by OpenSSL (`C = GB, ST = ...` on 3.x,
+/// `C=GB, ST=...` on 4.x, or legacy `/C=GB/ST=...`): trim whitespace around
+/// `=` and `,`, uppercase attribute types, collapse whitespace in values.
+/// Commas inside a value (e.g. `O=DigiCert, Inc.`) are preserved.
+fn canonical_dn(input: &str) -> String {
+    let s = input.trim();
+    if s.is_empty() {
+        return String::new();
+    }
+    let raw_parts: Vec<String> = if let Some(rest) = s.strip_prefix('/') {
+        rest.split('/')
+            .filter(|p| !p.trim().is_empty())
+            .map(str::to_string)
+            .collect()
+    } else {
+        let bytes = s.as_bytes();
+        let mut parts = Vec::new();
+        let mut start = 0usize;
+        for i in 0..bytes.len() {
+            if bytes[i] == b',' && is_rdn_boundary(s, i + 1) {
+                parts.push(s[start..i].to_string());
+                start = i + 1;
+            }
+        }
+        parts.push(s[start..].to_string());
+        parts
+    };
+    let mut out = Vec::new();
+    for part in raw_parts {
+        let p = part.trim();
+        if p.is_empty() {
+            continue;
+        }
+        if let Some((ty, val)) = p.split_once('=') {
+            out.push(format!(
+                "{}={}",
+                ty.trim().to_ascii_uppercase(),
+                collapse_spaces(val.trim())
+            ));
+        } else {
+            out.push(collapse_spaces(p));
+        }
+    }
+    out.join(", ")
+}
+
+fn der_tlv(tag: u8, value: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(value.len() + 6);
+    out.push(tag);
+    let len = value.len();
+    if len < 128 {
+        out.push(len as u8);
+    } else {
+        let mut len_bytes = Vec::new();
+        let mut l = len;
+        while l > 0 {
+            len_bytes.push((l & 0xff) as u8);
+            l >>= 8;
+        }
+        len_bytes.reverse();
+        out.push(0x80 | len_bytes.len() as u8);
+        out.extend_from_slice(&len_bytes);
+    }
+    out.extend_from_slice(value);
+    out
+}
+
+fn der_integer_u128(value: u128) -> Vec<u8> {
+    let bytes = value.to_be_bytes();
+    let first = bytes
+        .iter()
+        .position(|b| *b != 0)
+        .unwrap_or(bytes.len() - 1);
+    let mut v = bytes[first..].to_vec();
+    if v[0] & 0x80 != 0 {
+        v.insert(0, 0);
+    }
+    der_tlv(0x02, &v)
+}
+
+fn der_integer_hex(hex: &str) -> Result<Vec<u8>, String> {
+    let cleaned: String = hex.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+    if cleaned.is_empty()
+        || !cleaned.len().is_multiple_of(2)
+        || !cleaned.chars().all(|c| c.is_ascii_hexdigit())
+    {
+        return Err(format!("nonce {hex:?} is not even-length hex"));
+    }
+    let mut bytes = Vec::with_capacity(cleaned.len() / 2);
+    for i in (0..cleaned.len()).step_by(2) {
+        let b = u8::from_str_radix(&cleaned[i..i + 2], 16)
+            .map_err(|e| format!("nonce {hex:?} is not hex: {e}"))?;
+        bytes.push(b);
+    }
+    let first = bytes
+        .iter()
+        .position(|b| *b != 0)
+        .unwrap_or(bytes.len() - 1);
+    let mut v = bytes[first..].to_vec();
+    if v[0] & 0x80 != 0 {
+        v.insert(0, 0);
+    }
+    Ok(der_tlv(0x02, &v))
+}
+
+/// Rebuild the DER TimeStampReq that `openssl ts -query -digest <hash> -sha256
+/// -cert` sent: version 1, sha256 messageImprint, nonce, certReq TRUE. The
+/// token TSTInfo echoes the nonce, so the manifest's query_sha256 can be
+/// recomputed from the token alone.
+fn timestamp_query_der(checkpoint_hash: &str, nonce_hex: &str) -> Result<Vec<u8>, String> {
+    let hash = crate::crypto::hex_decode_32(checkpoint_hash)?;
+    let sha256_oid: [u8; 9] = [0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
+    let mut alg_body = der_tlv(0x06, &sha256_oid);
+    alg_body.extend_from_slice(&der_tlv(0x05, &[]));
+    let mut mi_body = der_tlv(0x30, &alg_body);
+    mi_body.extend_from_slice(&der_tlv(0x04, &hash));
+    let mut body = der_integer_u128(1);
+    body.extend_from_slice(&der_tlv(0x30, &mi_body));
+    body.extend_from_slice(&der_integer_hex(nonce_hex)?);
+    body.extend_from_slice(&der_tlv(0x01, &[0xff]));
+    Ok(der_tlv(0x30, &body))
+}
+
+fn expected_query_sha256(checkpoint_hash: &str, nonce_hex: &str) -> Result<String, String> {
+    Ok(sha256_hex(&timestamp_query_der(
+        checkpoint_hash,
+        nonce_hex,
+    )?))
+}
+
+fn endpoint_root_matches(url: &str, root_sha256: &str) -> bool {
+    let Some(names) = root_for_endpoint(url) else {
+        return false;
+    };
+    names.iter().any(|name| {
+        PINNED_ROOTS
+            .iter()
+            .any(|r| r.name == *name && r.sha256 == root_sha256)
     })
 }
 
@@ -643,7 +825,10 @@ pub fn check_manifest(
     if m.gen_time_unix != report.gen_time_unix {
         diffs.push(format!("gen_time_unix={}", m.gen_time_unix));
     }
-    if m.tsa_subject != report.tsa_subject {
+    if m.policy_oid != report.policy_oid {
+        diffs.push(format!("policy_oid={:?}", m.policy_oid));
+    }
+    if canonical_dn(&m.tsa_subject) != canonical_dn(&report.tsa_subject) {
         diffs.push(format!("tsa_subject={:?}", m.tsa_subject));
     }
     if m.tsa_root_sha256 != report.tsa_root_sha256 {
@@ -651,6 +836,21 @@ pub fn check_manifest(
     }
     if m.hash_alg != report.hash_alg {
         diffs.push(format!("hash_alg={}", m.hash_alg));
+    }
+    if !endpoint_root_matches(&m.tsa_url, &report.tsa_root_sha256) {
+        diffs.push(format!("tsa_url={:?}", m.tsa_url));
+    }
+    match &report.nonce_hex {
+        Some(nonce_hex) => match expected_query_sha256(checkpoint_hash, nonce_hex) {
+            Ok(expected) => {
+                if m.query_sha256 != expected {
+                    diffs.push(format!("query_sha256={}", m.query_sha256));
+                }
+            }
+            Err(e) => diffs.push(format!("query_sha256 cannot be verified: {e}")),
+        },
+        None => diffs
+            .push("query_sha256 cannot be verified: token TSTInfo carries no nonce".to_string()),
     }
     if !diffs.is_empty() {
         return Err(af(
@@ -784,4 +984,47 @@ pub fn anchor_checkpoint(
     Err(format!(
         "no pinned TSA produced a verifiable RFC 3161 token over checkpoint_hash {hash}: {last_err}"
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn canonical_dn_normalizes_spacing_and_type_case() {
+        let spaced = "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37";
+        let compact = "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37";
+        let lower = "c=GB, st=Greater London, o=Sectigo Limited, cn=Sectigo Public Time Stamping Signer R37";
+        assert_eq!(canonical_dn(spaced), compact);
+        assert_eq!(canonical_dn(lower), compact);
+        assert_eq!(
+            canonical_dn(
+                "/C=GB/ST=Greater London/O=Sectigo Limited/CN=Sectigo Public Time Stamping Signer R37"
+            ),
+            compact
+        );
+        assert_eq!(
+            canonical_dn(
+                "C=US, O=DigiCert, Inc., CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1"
+            ),
+            "C=US, O=DigiCert, Inc., CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1"
+        );
+        assert_ne!(
+            canonical_dn(compact),
+            canonical_dn("C=GB, ST=Greater London, O=Sectigo Limited, CN=Other")
+        );
+    }
+
+    #[test]
+    fn timestamp_query_der_matches_fixture_query_sha256() {
+        let h = expected_query_sha256(
+            "2f18efd6f151b05bd3692ed7ac436c2ffaf1bd9ff0401f69875f0cd498037f2a",
+            "9f086287f2f96293",
+        )
+        .expect("query hash");
+        assert_eq!(
+            h,
+            "11fcaa02093c7b8442b66ddd323c8126aa949ec31860056cf5ab65f829a48964"
+        );
+    }
 }

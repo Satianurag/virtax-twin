@@ -1,4 +1,10 @@
+# Virtax Twin RFC 3161 anchor edge cases (regenerated 2026-12-30 on this device)
+# openssl version: OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+# host: Darwin arm64; binary: ./target/debug/twin (local build of this worktree)
+# ledger: evidence/p0/ledger.jsonl (7 entries, case p0-1229215503-279870, key fp fa5f329524d6e455)
+
 === checkpoint-only verify (expect ok=true exit 0, warning external_anchor_absent)
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --json
 {
   "anchor": null,
   "anchored": true,
@@ -17,7 +23,9 @@
   ]
 }
 rc=0
-=== --require-anchor with no anchor (expect exit 3 anchor_missing)
+
+=== --require-anchor with checkpoint and no anchor (expect exit 3 anchor_missing)
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --require-anchor --json
 {
   "anchor": null,
   "anchored": true,
@@ -39,7 +47,57 @@ rc=0
   "warnings": []
 }
 rc=3
-=== unpinned tsa-root rejection
+
+=== --require-anchor without checkpoint (expect exit 3 anchor_missing (needs --checkpoint))
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --require-anchor --json
+{
+  "anchor": null,
+  "anchored": false,
+  "case": "p0-1229215503-279870",
+  "checkpoint_tree_size": null,
+  "entries": 7,
+  "exit_code": 3,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_missing",
+    "line": null,
+    "message": "--anchor/--require-anchor needs --checkpoint (the anchor timestamps checkpoint_hash)",
+    "seq": null
+  },
+  "head_hash": "8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f",
+  "merkle_root": "f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c",
+  "ok": false,
+  "pinned_key_fingerprint": "fa5f329524d6e455",
+  "warnings": []
+}
+rc=3
+
+=== unpinned tsa-root rejection (valid unpinned PEM) (expect exit 1 anchor_chain_untrusted)
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --anchor results/boxd/hardening/anchors/p0/checkpoint.tsr --tsa-root tests/fixtures/anchor/unpinned-root.pem --json
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "p0-1229215503-279870",
+  "checkpoint_tree_size": 7,
+  "entries": 7,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_chain_untrusted",
+    "line": null,
+    "message": "TSA root tests/fixtures/anchor/unpinned-root.pem has sha256 eee9e15e87e037ac524c90b18f1cbcd7334deae16c336066d83dd4483844a1bb, which is not pinned (pinned: e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2, 552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988, 3e9099b5015e8f486c00bcea9d111ee721faba355a89bcf1df69561e3dc6325c, a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc)",
+    "seq": null
+  },
+  "head_hash": "8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f",
+  "merkle_root": "f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c",
+  "ok": false,
+  "pinned_key_fingerprint": "fa5f329524d6e455",
+  "warnings": []
+}
+rc=1
+
+=== malformed tsa-root rejection (non-PEM input: Cargo.toml) (expect exit 1 anchor_invalid)
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --anchor results/boxd/hardening/anchors/p0/checkpoint.tsr --tsa-root Cargo.toml --json
 {
   "anchor": null,
   "anchored": true,

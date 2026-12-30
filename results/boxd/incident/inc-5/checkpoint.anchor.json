@@ -10,6 +10,6 @@
   "token_sha256": "8dc09c9e9d37b74a8290c1078a4e59d1bcb4bce5d7b7ac5deedd64f92036c1b0",
   "token_bytes": 6636,
   "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
-  "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37",
+  "tsa_subject": "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37",
   "query_sha256": "097a22780f4f74faecf680ab0dbc5f53332857eb606463073320e01fe8468070"
 }

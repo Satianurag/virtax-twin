@@ -830,3 +830,173 @@ fn anchor_manifest_mismatch_fails() {
         stderr(&out)
     );
 }
+
+fn write_manifest_variant(tmp: &TempDir, name: &str, mutate: impl FnOnce(&mut Value)) -> PathBuf {
+    let dir = anchor_fixture_dir();
+    let text = fs::read_to_string(dir.join("checkpoint.anchor.json")).expect("manifest");
+    let mut manifest: Value = serde_json::from_str(&text).expect("manifest json");
+    mutate(&mut manifest);
+    let path = tmp.path().join(name);
+    fs::write(&path, serde_json::to_string(&manifest).unwrap()).expect("write manifest");
+    path
+}
+
+fn assert_manifest_mismatch(out: &Output) {
+    assert_eq!(
+        code(out),
+        1,
+        "stdout={} stderr={}",
+        stdout(out),
+        stderr(out)
+    );
+    let report: Value = serde_json::from_str(&stdout(out)).expect("json report");
+    assert_eq!(report["ok"], Value::Bool(false));
+    assert_eq!(report["exit_code"], json!(1));
+    assert_eq!(report["failure"]["code"], json!("anchor_manifest_mismatch"));
+}
+
+fn verify_anchor_with_manifest(manifest: &Path) -> Output {
+    let dir = anchor_fixture_dir();
+    verify_anchor_fixture(&[
+        "--anchor".into(),
+        dir.join("checkpoint.tsr").display().to_string(),
+        "--anchor-manifest".into(),
+        manifest.display().to_string(),
+        "--require-anchor".into(),
+        "--json".into(),
+    ])
+}
+
+#[test]
+fn anchor_manifest_accepts_both_dn_spacing_variants() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    for (name, subject) in [
+        (
+            "spaced.anchor.json",
+            "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37",
+        ),
+        (
+            "compact.anchor.json",
+            "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37",
+        ),
+        (
+            "lowercase.anchor.json",
+            "c=GB, st=Greater London, o=Sectigo Limited, cn=Sectigo Public Time Stamping Signer R37",
+        ),
+    ] {
+        let manifest = write_manifest_variant(&tmp, name, |m| {
+            m["tsa_subject"] = json!(subject);
+        });
+        let out = verify_anchor_with_manifest(&manifest);
+        assert_eq!(
+            code(&out),
+            0,
+            "manifest={name} stdout={} stderr={}",
+            stdout(&out),
+            stderr(&out)
+        );
+        let report: Value = serde_json::from_str(&stdout(&out)).expect("json report");
+        assert_eq!(report["ok"], Value::Bool(true));
+        assert_eq!(report["anchor"]["manifest_checked"], Value::Bool(true));
+        assert_eq!(report["externally_anchored"], Value::Bool(true));
+    }
+}
+
+#[test]
+fn anchor_manifest_tsa_subject_mismatch_fails() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let manifest = write_manifest_variant(&tmp, "subject.anchor.json", |m| {
+        m["tsa_subject"] = json!("C=GB, ST=Greater London, O=Sectigo Limited, CN=Evil TSA Signer");
+    });
+    let out = verify_anchor_with_manifest(&manifest);
+    assert_manifest_mismatch(&out);
+}
+
+#[test]
+fn anchor_manifest_policy_oid_mismatch_fails() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let manifest = write_manifest_variant(&tmp, "policy.anchor.json", |m| {
+        m["policy_oid"] = json!("1.2.3.4.5.6.7");
+    });
+    let out = verify_anchor_with_manifest(&manifest);
+    assert_manifest_mismatch(&out);
+}
+
+#[test]
+fn anchor_manifest_tsa_url_mismatch_fails() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let unknown = write_manifest_variant(&tmp, "url-unknown.anchor.json", |m| {
+        m["tsa_url"] = json!("http://evil.example/tsa");
+    });
+    let out = verify_anchor_with_manifest(&unknown);
+    assert_manifest_mismatch(&out);
+
+    // A known endpoint whose pinned root is not the one that validated the token
+    // is also rejected.
+    let wrong_root = write_manifest_variant(&tmp, "url-wrong-root.anchor.json", |m| {
+        m["tsa_url"] = json!("https://freetsa.org/tsr");
+    });
+    let out = verify_anchor_with_manifest(&wrong_root);
+    assert_manifest_mismatch(&out);
+}
+
+#[test]
+fn anchor_manifest_query_sha256_mismatch_fails() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let manifest = write_manifest_variant(&tmp, "query.anchor.json", |m| {
+        m["query_sha256"] = json!("0".repeat(64));
+    });
+    let out = verify_anchor_with_manifest(&manifest);
+    assert_manifest_mismatch(&out);
+}
+
+#[test]
+fn anchor_require_without_checkpoint_exits_3_anchor_missing() {
+    let dir = anchor_fixture_dir();
+    let pubkey = fs::read_to_string(dir.join("case.pub")).expect("fixture pubkey");
+    let out = run(&[
+        "verify".into(),
+        "--ledger".into(),
+        dir.join("ledger.jsonl").display().to_string(),
+        "--pubkey".into(),
+        pubkey.trim().to_string(),
+        "--require-anchor".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(
+        code(&out),
+        3,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    let report: Value = serde_json::from_str(&stdout(&out)).expect("json report");
+    assert_eq!(report["ok"], Value::Bool(false));
+    assert_eq!(report["anchored"], Value::Bool(false));
+    assert_eq!(report["externally_anchored"], Value::Bool(false));
+    assert_eq!(report["exit_code"], json!(3));
+    assert_eq!(report["failure"]["code"], json!("anchor_missing"));
+    assert!(
+        report["failure"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("--checkpoint"),
+        "{}",
+        report["failure"]["message"]
+    );
+
+    let out = run(&[
+        "verify".into(),
+        "--ledger".into(),
+        dir.join("ledger.jsonl").display().to_string(),
+        "--pubkey".into(),
+        pubkey.trim().to_string(),
+        "--require-anchor".into(),
+    ]);
+    assert_eq!(code(&out), 3, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("code=anchor_missing"),
+        "{}",
+        stderr(&out)
+    );
+}
