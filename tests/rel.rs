@@ -27,6 +27,11 @@ if [ "$1" = "point" ] && [ "$2" = "get" ]; then
   echo '{"id":"'"$3"'","of":"mch_victim","disks":[{"name":"boot","disk":"dsk_boot"},{"name":"seed","disk":"dsk_seed"}],"shape":{"kind":"oci","cpus":2,"memory":2147483648},"ready":true,"made":"2026-12-30T00:00:00Z","pinned":{"on":["worker-0"]}}'
   exit 0
 fi
+if [ "$1" = "point" ] && { [ "$2" = "wait" ] || [ "$2" = "pin" ]; }; then exit 0; fi
+if [ "$1" = "machine" ] && [ "$2" = "capture" ]; then
+  echo '{"id":"pnt_cap_1"}'
+  exit 0
+fi
 if [ "$1" = "network" ] && [ "$2" = "list" ]; then
   if [ "${FAKE_VX_HAS_EXISTING_NET:-0}" = "1" ]; then
     echo '{"networks":[{"id":"net_existing","name":"existing"}]}'
@@ -52,22 +57,52 @@ if [ "$1" = "disk" ] && [ "$2" = "copy" ]; then
 fi
 if [ "$1" = "disk" ] && { [ "$2" = "wait" ] || [ "$2" = "remove" ]; }; then exit 0; fi
 if [ "$1" = "machine" ] && [ "$2" = "create" ]; then
-  echo '{"id":"mch_fork_1"}'
+  if [ -n "${FAKE_VX_TAMPER_LEDGER_ON_CREATE:-}" ] && [ -f "$FAKE_VX_TAMPER_LEDGER_ON_CREATE" ]; then
+    sed 's/"memory_resumed":true/"memory_resumed":false/' "$FAKE_VX_TAMPER_LEDGER_ON_CREATE" > "$FAKE_VX_TAMPER_LEDGER_ON_CREATE.tmp" && mv "$FAKE_VX_TAMPER_LEDGER_ON_CREATE.tmp" "$FAKE_VX_TAMPER_LEDGER_ON_CREATE"
+  fi
+  echo '{"id":"'"${FAKE_VX_FORK_ID:-mch_fork_1}"'"}'
   exit 0
 fi
 if [ "$1" = "machine" ] && [ "$2" = "get" ]; then
   id="$3"
   phase="${FAKE_VX_PHASE:-running}"
   eg="${FAKE_VX_EGRESS_ALL:-false}"
+  case "$eg" in 1|true) eg=true ;; *) eg=false ;; esac
   addr="10.64.0.3"
   [ "$id" = "mch_fork_1" ] && addr="10.64.0.4"
+  if [ "${FAKE_VX_NO_DEVICES:-0}" = "1" ]; then
+    echo '{"id":"'"$id"'","phase":"'"$phase"'","on":"worker-0","shape":{"kind":"oci","cpus":2,"memory":2147483648}}'
+    exit 0
+  fi
+  if [ "${FAKE_VX_MISSING_EGRESS:-0}" = "1" ]; then
+    echo '{"id":"'"$id"'","phase":"'"$phase"'","on":"worker-0","shape":{"kind":"oci","cpus":2,"memory":2147483648,"devices":[{"kind":"net","name":"eth0","address":"'"$addr"'"}]}}'
+    exit 0
+  fi
+  if [ "${FAKE_VX_EXTRA_NET:-0}" = "1" ]; then
+    echo '{"id":"'"$id"'","phase":"'"$phase"'","on":"worker-0","shape":{"kind":"oci","cpus":2,"memory":2147483648,"devices":[{"kind":"net","name":"eth0","address":"'"$addr"'","egress":'"$eg"'},{"kind":"net","name":"eth1","address":"10.99.0.9","egress":false}]}}'
+    exit 0
+  fi
   echo '{"id":"'"$id"'","phase":"'"$phase"'","on":"worker-0","shape":{"kind":"oci","cpus":2,"memory":2147483648,"devices":[{"kind":"net","name":"eth0","address":"'"$addr"'","egress":'"$eg"'}]}}'
   exit 0
 fi
 if [ "$1" = "machine" ] && [ "$2" = "list" ]; then
   case "$*" in
-    *"--network"*) echo '{"machines":[{"id":"mch_fork_1"}]}' ;;
-    *"--phase running"*) echo '{"machines":[{"id":"mch_fork_1"},{"id":"mch_victim"}]}' ;;
+    *"--network"*)
+      if [ "${FAKE_VX_NET_MEMBERS:-1}" = "2" ]; then
+        echo '{"machines":[{"id":"mch_fork_1"},{"id":"mch_extra"}]}'
+      else
+        echo '{"machines":[{"id":"mch_fork_1"}]}'
+      fi ;;
+    *"--phase running"*)
+      if [ "${FAKE_VX_FAIL_LIST_PHASE:-0}" = "1" ]; then
+        echo "fake vx: machine list --phase running failed" >&2
+        exit 1
+      fi
+      if [ "${FAKE_VX_SIBLING_RUNNING:-0}" = "1" ]; then
+        echo '{"machines":[{"id":"mch_fork_1"},{"id":"mch_victim"},{"id":"mch_sib"}]}'
+      else
+        echo '{"machines":[{"id":"mch_fork_1"},{"id":"mch_victim"}]}'
+      fi ;;
     *) echo '{"machines":[{"id":"mch_victim"},{"id":"mch_fork_1"}]}' ;;
   esac
   exit 0
@@ -99,6 +134,10 @@ if [ "$1" = "machine" ] && [ "$2" = "exec" ]; then
   script="$3"
   case "$script" in
     *"MARKER_FILE="*"SCAN_OK=1"*)
+      if [ "${FAKE_VX_PROBE_FAIL:-0}" = "1" ]; then
+        echo "fake vx: probe failed" >&2
+        exit 1
+      fi
       echo "BOOT_ID=${FAKE_VX_BOOT_ID:-boot-point-1}"
       echo "UPTIME_S=${FAKE_VX_UPTIME_S:-500}"
       echo "MARKER_FILE=${FAKE_VX_MARKER_FILE:-1}"
@@ -106,7 +145,13 @@ if [ "$1" = "machine" ] && [ "$2" = "exec" ]; then
       echo "SCAN_OK=1"
       exit 0 ;;
     *"BRANCH_FOUND="*)
-      if [ "$id" = "mch_fork_1" ]; then found="${FAKE_VX_FORK_BRANCH_FOUND:-1}"; else found="${FAKE_VX_ORIGINAL_BRANCH_FOUND:-0}"; fi
+      if [ "$id" = "mch_fork_1" ]; then
+        found="${FAKE_VX_FORK_BRANCH_FOUND:-1}"
+      elif [ "$id" = "mch_sib" ]; then
+        found="${FAKE_VX_SIBLING_BRANCH_FOUND:-0}"
+      else
+        found="${FAKE_VX_ORIGINAL_BRANCH_FOUND:-0}"
+      fi
       echo "BRANCH_FOUND=$found"
       echo "SCAN_OK=1"
       exit 0 ;;
@@ -120,17 +165,30 @@ if [ "$1" = "machine" ] && [ "$2" = "exec" ]; then
       esac
       echo "PID=4242"
       echo "FILE=/dev/shm/twin-witness-$kind-$tok"
-      echo "FSTYPE=tmpfs"
+      echo "FSTYPE=${FAKE_VX_WITNESS_FSTYPE:-tmpfs}"
       echo "FILE_CONTENT=$tok"
       echo "CMDLINE=$tok"
       echo "ENVIRON=TWINWITNESS_TOKEN=$tok"
+      exit 0 ;;
+    *"twin-provenance-"*"nohup"*)
+      tok=$(printf '%s\n' "$script" | sed -n "s/^TOKEN='\([^']*\)'.*/\1/p" | head -1)
+      echo "PID=4241"
+      echo "FILE=/dev/shm/twin-provenance-$tok"
+      echo "FSTYPE=${FAKE_VX_PROV_FSTYPE:-tmpfs}"
+      echo "FILE_CONTENT=$tok"
+      echo "CMDLINE=$tok"
+      echo "ENVIRON=TWINPROV_TOKEN=$tok"
       exit 0 ;;
     *"BOOT_ID="*"UPTIME_S="*)
       echo "BOOT_ID=${FAKE_VX_BOOT_ID:-boot-point-1}"
       echo "UPTIME_S=${FAKE_VX_UPTIME_S:-500}"
       exit 0 ;;
     *"dns_example_com"*)
-      printf 'dns_example_com=FAIL\ntcp_1.1.1.1:80=FAIL\ntcp_1.1.1.1:443=FAIL\ngateway=\ngateway_ping=FAIL\ngateway_tcp_22=FAIL\ngateway_tcp_80=FAIL\ngateway_tcp_443=FAIL\nlocal_service=SKIPPED\n'
+      if [ "${FAKE_VX_EGRESS_PROBE_OK:-0}" = "1" ]; then
+        printf 'dns_example_com=OK 93.184.216.34\ntcp_1.1.1.1:80=OK\ntcp_1.1.1.1:443=OK\ngateway=\ngateway_ping=FAIL\ngateway_tcp_22=FAIL\ngateway_tcp_80=FAIL\ngateway_tcp_443=FAIL\nlocal_service=SKIPPED\n'
+      else
+        printf 'dns_example_com=FAIL\ntcp_1.1.1.1:80=FAIL\ntcp_1.1.1.1:443=FAIL\ngateway=\ngateway_ping=FAIL\ngateway_tcp_22=FAIL\ngateway_tcp_80=FAIL\ngateway_tcp_443=FAIL\nlocal_service=SKIPPED\n'
+      fi
       exit 0 ;;
     *"PROC_VERSION="*)
       echo "HASH=${FAKE_VX_DUMP_SHA:-}"
@@ -157,6 +215,10 @@ if [ "$1" = "machine" ] && [ "$2" = "exec" ]; then
       exit 0 ;;
   esac
 fi
+if [ "$1" = "machine" ] && [ "$2" = "remove" ] && [ "${FAKE_VX_FAIL_REMOVE:-0}" = "1" ]; then
+  echo "fake vx: machine remove failed" >&2
+  exit 1
+fi
 if [ "$1" = "machine" ] && { [ "$2" = "stop" ] || [ "$2" = "wait" ] || [ "$2" = "remove" ]; }; then exit 0; fi
 if [ "$1" = "cluster" ] && [ "$2" = "version" ]; then echo "virtax 0.1.26"; exit 0; fi
 if [ "$1" = "cluster" ] && [ "$2" = "events" ]; then exit 0; fi
@@ -165,6 +227,16 @@ exit 0
 
 fn run_with_env(args: &[String], envs: &[(&str, &str)]) -> Output {
     let mut cmd = Command::new(BIN);
+    cmd.args(args);
+    for (k, v) in envs {
+        cmd.env(k, v);
+    }
+    cmd.output().expect("run twin")
+}
+
+fn run_in_dir_with_env(dir: &Path, args: &[String], envs: &[(&str, &str)]) -> Output {
+    let mut cmd = Command::new(BIN);
+    cmd.current_dir(dir);
     cmd.args(args);
     for (k, v) in envs {
         cmd.env(k, v);
@@ -334,6 +406,37 @@ impl Harness {
         v
     }
 
+    fn update_state(&self, f: impl FnOnce(&mut Value)) {
+        let mut state: Value =
+            serde_json::from_str(&fs::read_to_string(&self.state).unwrap()).unwrap();
+        f(&mut state);
+        fs::write(&self.state, format!("{}\n", state)).unwrap();
+    }
+
+    fn add_sibling_fork(&self) {
+        self.update_state(|state| {
+            state["forks"]["mch_sib"] = json!({
+                "fork_id": "mch_sib",
+                "point_id": "pnt_1",
+                "of_machine": "mch_victim",
+                "name": "sib-1",
+                "network_id": "net_sib",
+                "network_name": "iso-sib",
+                "egress": "eth0=none",
+                "boot_disk_id": "dsk_boot",
+                "start_latency_ms": 12,
+                "isolation_checks": {},
+                "event_anchor": {},
+                "created_at": "2026-12-30T00:00:02Z",
+                "address": "10.64.0.5",
+                "worker": "worker-0",
+                "allow_non_none": false,
+                "network_fresh": true,
+                "network_members": 1
+            });
+        });
+    }
+
     fn point_proof(&self, network: &str, allow_cold: bool, extra: &[(&str, &str)]) -> Output {
         let mut args = vec![
             "point-proof".to_string(),
@@ -380,7 +483,7 @@ impl Harness {
             .unwrap_or_default()
     }
 
-    fn append_proof(&self, payload: &str) {
+    fn append_kind(&self, kind: &str, payload: &Value, time: &str) {
         let out = run_with_env(
             &[
                 "ledger".into(),
@@ -390,15 +493,113 @@ impl Harness {
                 "--key".into(),
                 self.key.display().to_string(),
                 "--kind".into(),
-                "point.proof".into(),
+                kind.into(),
                 "--payload".into(),
-                payload.into(),
+                serde_json::to_string(payload).unwrap(),
                 "--time".into(),
-                "2026-12-30T00:00:05Z".into(),
+                time.into(),
             ],
             &[],
         );
         assert_eq!(code(&out), 0, "stderr={}", stderr(&out));
+    }
+
+    fn append_captured(&self, point_id: &str, token: &str, boot_id: &str, uptime_s: u64) {
+        let payload = json!({
+            "point_id": point_id,
+            "of_machine": "mch_victim",
+            "marker_token": token,
+            "marker_sha256": token_sha256(token),
+            "boot_id": boot_id,
+            "uptime_s": uptime_s,
+        });
+        self.append_kind("point.captured", &payload, "2026-12-30T00:00:01Z");
+    }
+
+    fn append_point_captured(&self) {
+        self.append_captured("pnt_1", POINT_TOKEN, BOOT_ID, 100);
+    }
+
+    fn append_valid_proof(
+        &self,
+        point_id: &str,
+        token: &str,
+        boot_id: &str,
+        resumed: bool,
+        authorized: bool,
+    ) {
+        let payload = json!({
+            "point_id": point_id,
+            "of_machine": "mch_victim",
+            "proof_fork_id": "mch_proof_1",
+            "marker_sha256": token_sha256(token),
+            "point_boot_id": boot_id,
+            "memory_resumed": resumed,
+            "cold_fallback": authorized,
+            "cold_fallback_authorized": authorized,
+            "proof_fork_removed": true,
+            "disk_copies_removed": true,
+            "network_removed": true,
+            "failure_reason": if resumed { "" } else if authorized { "boot_id_changed" } else { "proof_failed" },
+        });
+        self.append_kind("point.proof", &payload, "2026-12-30T00:00:05Z");
+    }
+
+    fn fork(&self, network: &str, allow_cold: bool, extra: &[(&str, &str)]) -> Output {
+        let mut args = vec![
+            "fork".to_string(),
+            "--point".into(),
+            "pnt_1".into(),
+            "--name".into(),
+            "acq-1".into(),
+            "--network".into(),
+            network.into(),
+            "--egress".into(),
+            "eth0=none".into(),
+            "--state".into(),
+            self.state.display().to_string(),
+            "--ledger".into(),
+            self.ledger.display().to_string(),
+            "--key".into(),
+            self.key.display().to_string(),
+            "--vx".into(),
+            self.vx.display().to_string(),
+            "--transport".into(),
+            "vx".into(),
+            "--json".into(),
+        ];
+        if allow_cold {
+            args.push("--allow-cold-fallback".into());
+        }
+        run_with_env(&args, &self.envs(extra))
+    }
+
+    fn acquire_args(&self, out_dir: &Path, avml: Option<&Path>) -> Vec<String> {
+        let mut args = vec![
+            "acquire".to_string(),
+            "--fork".into(),
+            "mch_fork_1".into(),
+            "--tool".into(),
+            "avml".into(),
+            "--out".into(),
+            out_dir.display().to_string(),
+            "--state".into(),
+            self.state.display().to_string(),
+            "--ledger".into(),
+            self.ledger.display().to_string(),
+            "--key".into(),
+            self.key.display().to_string(),
+            "--vx".into(),
+            self.vx.display().to_string(),
+            "--transport".into(),
+            "vx".into(),
+            "--json".into(),
+        ];
+        if let Some(avml) = avml {
+            args.push("--avml".into());
+            args.push(avml.display().to_string());
+        }
+        args
     }
 }
 
@@ -420,6 +621,7 @@ fn point_proof_resumed_writes_proof_json_and_ledger() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
 
     let out = h.point_proof(
         "net-proof-fresh",
@@ -508,6 +710,7 @@ fn point_proof_cold_fallback_refused_without_flag_then_authorized() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state("boot-capture-1", 100, &pre, &post, true);
+    h.append_captured("pnt_1", POINT_TOKEN, "boot-capture-1", 100);
 
     let cold_env = [
         ("FAKE_VX_BOOT_ID", "boot-cold-9"),
@@ -585,31 +788,7 @@ fn point_proof_cold_fallback_refused_without_flag_then_authorized() {
     assert!(entries.iter().all(|e| e["kind"] != "acquisition"));
 
     // The authorized proof unlocks fork without repeating the flag.
-    let fork = run_with_env(
-        &[
-            "fork".into(),
-            "--point".into(),
-            "pnt_1".into(),
-            "--name".into(),
-            "acq-1".into(),
-            "--network".into(),
-            "net-fork-authorized".into(),
-            "--egress".into(),
-            "eth0=none".into(),
-            "--state".into(),
-            h.state.display().to_string(),
-            "--ledger".into(),
-            h.ledger.display().to_string(),
-            "--key".into(),
-            h.key.display().to_string(),
-            "--vx".into(),
-            h.vx.display().to_string(),
-            "--transport".into(),
-            "vx".into(),
-            "--json".into(),
-        ],
-        &h.envs(&[]),
-    );
+    let fork = h.fork("net-fork-authorized", false, &[]);
     assert_eq!(
         code(&fork),
         0,
@@ -634,6 +813,7 @@ fn point_proof_wrong_marker_fails_even_with_flag() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
     let env = [
         ("FAKE_VX_BOOT_ID", BOOT_ID),
         ("FAKE_VX_UPTIME_S", "600"),
@@ -670,6 +850,7 @@ fn point_proof_requires_fresh_network_and_tears_down_on_public_port() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
 
     let existing = h.point_proof(
         "net_existing",
@@ -718,6 +899,7 @@ fn point_proof_ledger_payload_schema() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
     let out = h.point_proof(
         "net-proof-schema",
         false,
@@ -751,6 +933,11 @@ fn point_proof_ledger_payload_schema() {
         "cold_fallback",
         "cold_fallback_authorized",
         "failure_reason",
+        "proof_skipped",
+        "proof_ok",
+        "teardown_ok",
+        "egress_probe_ok",
+        "isolation_checks",
         "fork_ms",
         "disk_copy_ms",
         "guest_ready_ms",
@@ -791,37 +978,9 @@ fn fork_refuses_without_proof_and_flag_allows_with_branch_token_checks() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
 
-    let base_args = |allow_cold: bool| {
-        let mut args = vec![
-            "fork".to_string(),
-            "--point".into(),
-            "pnt_1".into(),
-            "--name".into(),
-            "acq-1".into(),
-            "--network".into(),
-            "net-fork-iso".into(),
-            "--egress".into(),
-            "eth0=none".into(),
-            "--state".into(),
-            h.state.display().to_string(),
-            "--ledger".into(),
-            h.ledger.display().to_string(),
-            "--key".into(),
-            h.key.display().to_string(),
-            "--vx".into(),
-            h.vx.display().to_string(),
-            "--transport".into(),
-            "vx".into(),
-            "--json".into(),
-        ];
-        if allow_cold {
-            args.push("--allow-cold-fallback".into());
-        }
-        args
-    };
-
-    let refused = run_with_env(&base_args(false), &h.envs(&[]));
+    let refused = h.fork("net-fork-iso", false, &[]);
     assert_eq!(code(&refused), 6, "stderr={}", stderr(&refused));
     assert!(
         stderr(&refused).contains("point.proof"),
@@ -832,7 +991,7 @@ fn fork_refuses_without_proof_and_flag_allows_with_branch_token_checks() {
     assert!(!log.contains("network create"), "{log}");
     assert!(!log.contains("machine create"), "{log}");
 
-    let allowed = run_with_env(&base_args(true), &h.envs(&[]));
+    let allowed = h.fork("net-fork-iso", true, &[]);
     assert_eq!(
         code(&allowed),
         0,
@@ -856,6 +1015,18 @@ fn fork_refuses_without_proof_and_flag_allows_with_branch_token_checks() {
         Value::Bool(true)
     );
     assert_eq!(last["payload"]["branch_token_unique"], Value::Bool(true));
+    let proof_entry = &entries[entries.len() - 2];
+    assert_eq!(proof_entry["kind"], "point.proof");
+    assert_eq!(proof_entry["payload"]["memory_resumed"], Value::Bool(false));
+    assert_eq!(
+        proof_entry["payload"]["cold_fallback_authorized"],
+        Value::Bool(true)
+    );
+    assert_eq!(
+        proof_entry["payload"]["failure_reason"],
+        "proof_skipped_by_flag"
+    );
+    assert_eq!(proof_entry["payload"]["proof_skipped"], Value::Bool(true));
     let parsed =
         virtax_twin::ledger::parse_entries(&fs::read_to_string(&h.ledger).unwrap()).unwrap();
     assert!(virtax_twin::stages::ledger_proof_allows(
@@ -870,31 +1041,11 @@ fn fork_refuses_when_branch_token_leaks_to_original() {
     let pre = generate_witness_token(PRE_MARKER_PREFIX);
     let post = generate_witness_token(POST_MARKER_PREFIX);
     h.write_state(BOOT_ID, 100, &pre, &post, false);
-    let out = run_with_env(
-        &[
-            "fork".into(),
-            "--point".into(),
-            "pnt_1".into(),
-            "--name".into(),
-            "acq-leak".into(),
-            "--network".into(),
-            "net-fork-leak".into(),
-            "--egress".into(),
-            "eth0=none".into(),
-            "--allow-cold-fallback".into(),
-            "--state".into(),
-            h.state.display().to_string(),
-            "--ledger".into(),
-            h.ledger.display().to_string(),
-            "--key".into(),
-            h.key.display().to_string(),
-            "--vx".into(),
-            h.vx.display().to_string(),
-            "--transport".into(),
-            "vx".into(),
-            "--json".into(),
-        ],
-        &h.envs(&[("FAKE_VX_ORIGINAL_BRANCH_FOUND", "1")]),
+    h.append_point_captured();
+    let out = h.fork(
+        "net-fork-leak",
+        true,
+        &[("FAKE_VX_ORIGINAL_BRANCH_FOUND", "1")],
     );
     assert_eq!(
         code(&out),
@@ -927,12 +1078,8 @@ fn acquire_witness_markers_pass_and_refuse_post_marker() {
     let run_acquire = |tag: &str, payload: &[u8]| -> (Harness, Output, PathBuf) {
         let h = Harness::new();
         h.write_state(BOOT_ID, 100, &pre, &post, true);
-        h.append_proof(
-            &format!(
-                "{{\"point_id\":\"pnt_1\",\"memory_resumed\":true,\"cold_fallback_authorized\":false,\"marker_sha256\":\"{}\"}}",
-                token_sha256(POINT_TOKEN)
-            ),
-        );
+        h.append_point_captured();
+        h.append_valid_proof("pnt_1", POINT_TOKEN, BOOT_ID, true, false);
         let dump = h.dir.path().join(format!("dump-{tag}.lime"));
         make_lime_dump(&dump, payload);
         let (dump_sha, dump_size) = sha256_file(&dump).unwrap();
@@ -1143,4 +1290,722 @@ fn marker_check_witness_negative_controls() {
     let p: Value = serde_json::from_str(&stdout(&out)).unwrap();
     assert_eq!(p["pre_marker_ok"], Value::Bool(false));
     assert_eq!(p["point_in_time_ok"], Value::Bool(false));
+}
+
+#[test]
+fn point_proof_teardown_failure_is_non_authorizing() {
+    let h = Harness::new();
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+    h.write_state(BOOT_ID, 100, &pre, &post, true);
+    h.append_point_captured();
+
+    let out = h.point_proof(
+        "net-proof-teardown",
+        false,
+        &[
+            ("FAKE_VX_BOOT_ID", BOOT_ID),
+            ("FAKE_VX_UPTIME_S", "500"),
+            ("FAKE_VX_MARKER_FILE", "1"),
+            ("FAKE_VX_MARKER_PROCESS", "1"),
+            ("FAKE_VX_FAIL_REMOVE", "1"),
+        ],
+    );
+    assert_eq!(
+        code(&out),
+        6,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    let p: Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert_eq!(p["memory_resumed"], Value::Bool(false));
+    assert_eq!(p["cold_fallback_authorized"], Value::Bool(false));
+    assert_eq!(p["proof_fork_removed"], Value::Bool(false));
+    assert_eq!(p["disk_copies_removed"], Value::Bool(true));
+    assert_eq!(p["network_removed"], Value::Bool(true));
+    assert_eq!(p["teardown_ok"], Value::Bool(false));
+    assert_eq!(p["proof_ok"], Value::Bool(false));
+    assert_eq!(p["failure_reason"], "teardown_failed");
+
+    let entries = h.ledger_entries();
+    let last = entries.last().unwrap();
+    assert_eq!(last["kind"], "point.proof");
+    assert_eq!(last["payload"]["memory_resumed"], Value::Bool(false));
+    assert_eq!(
+        last["payload"]["cold_fallback_authorized"],
+        Value::Bool(false)
+    );
+    assert_eq!(last["payload"]["proof_fork_removed"], Value::Bool(false));
+    assert_eq!(last["payload"]["teardown_ok"], Value::Bool(false));
+    assert_eq!(last["payload"]["proof_ok"], Value::Bool(false));
+    let parsed =
+        virtax_twin::ledger::parse_entries(&fs::read_to_string(&h.ledger).unwrap()).unwrap();
+    assert!(!virtax_twin::stages::ledger_proof_allows(
+        &parsed,
+        Some("pnt_1")
+    ));
+
+    let state: Value = serde_json::from_str(&fs::read_to_string(&h.state).unwrap()).unwrap();
+    assert_eq!(
+        state["proofs"]["pnt_1"]["memory_resumed"],
+        Value::Bool(false)
+    );
+    assert_eq!(state["proofs"]["pnt_1"]["teardown_ok"], Value::Bool(false));
+    assert_eq!(state["proofs"]["pnt_1"]["proof_ok"], Value::Bool(false));
+
+    // Subsequent standalone fork must be refused before creating resources.
+    fs::write(&h.log, "").unwrap();
+    let fork = h.fork("net-fork-after-teardown", false, &[]);
+    assert_eq!(code(&fork), 6, "stderr={}", stderr(&fork));
+    assert!(stderr(&fork).contains("point.proof"), "{}", stderr(&fork));
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(!log.contains("network create"), "{log}");
+    assert!(!log.contains("machine create"), "{log}");
+
+    // Subsequent acquire must be refused by the early ledger gate.
+    let out_dir = h.dir.path().join("out-after-teardown");
+    let acq = run_with_env(&h.acquire_args(&out_dir, None), &h.envs(&[]));
+    assert_eq!(code(&acq), 6, "stderr={}", stderr(&acq));
+    assert!(stderr(&acq).contains("point.proof"), "{}", stderr(&acq));
+}
+
+#[test]
+fn point_proof_requires_ledger_capture_binding_and_verified_ledger() {
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+
+    // No point.captured entry in the ledger.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    let out = h.point_proof(
+        "net-proof-no-capture",
+        false,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "500")],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("no point.captured entry"),
+        "{}",
+        stderr(&out)
+    );
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(!log.contains("network create"), "{log}");
+
+    // Marker token mismatch between state and point.captured.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    let other_token = "TWINPROV_cccccccccccccccccccccccccccccccc";
+    h.append_captured("pnt_1", other_token, BOOT_ID, 100);
+    let out = h.point_proof(
+        "net-proof-marker-mismatch",
+        false,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "500")],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(stderr(&out).contains("marker hash"), "{}", stderr(&out));
+    assert!(
+        !fs::read_to_string(&h.log)
+            .unwrap()
+            .contains("network create")
+    );
+
+    // boot_id mismatch between state and point.captured.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_captured("pnt_1", POINT_TOKEN, "boot-other", 100);
+    let out = h.point_proof(
+        "net-proof-boot-mismatch",
+        false,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "500")],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(stderr(&out).contains("boot_id"), "{}", stderr(&out));
+    assert!(
+        !fs::read_to_string(&h.log)
+            .unwrap()
+            .contains("network create")
+    );
+
+    // uptime mismatch between state and point.captured.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_captured("pnt_1", POINT_TOKEN, BOOT_ID, 99);
+    let out = h.point_proof(
+        "net-proof-uptime-mismatch",
+        false,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "500")],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(stderr(&out).contains("uptime"), "{}", stderr(&out));
+    assert!(
+        !fs::read_to_string(&h.log)
+            .unwrap()
+            .contains("network create")
+    );
+
+    // A ledger that fails verification is refused before any proof resource.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
+    let text = fs::read_to_string(&h.ledger).unwrap();
+    let tampered_capture = text.replacen(
+        &format!("\"marker_sha256\":\"{}\"", token_sha256(POINT_TOKEN)),
+        &format!("\"marker_sha256\":\"{}\"", "00".repeat(32)),
+        1,
+    );
+    assert_ne!(text, tampered_capture);
+    fs::write(&h.ledger, tampered_capture).unwrap();
+    let out = h.point_proof(
+        "net-proof-tampered-ledger",
+        false,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "500")],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("fails verification"),
+        "{}",
+        stderr(&out)
+    );
+    assert!(
+        !fs::read_to_string(&h.log)
+            .unwrap()
+            .contains("network create")
+    );
+
+    // Tampered ledger proof entry must be refused before any fork resource.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
+    h.append_valid_proof("pnt_1", POINT_TOKEN, BOOT_ID, true, false);
+    let text = fs::read_to_string(&h.ledger).unwrap();
+    let tampered = text.replacen("\"memory_resumed\":true", "\"memory_resumed\":false", 1);
+    assert_ne!(text, tampered);
+    fs::write(&h.ledger, tampered).unwrap();
+    fs::write(&h.log, "").unwrap();
+    let fork = h.fork("net-fork-tampered-ledger", false, &[]);
+    assert_eq!(code(&fork), 6, "stderr={}", stderr(&fork));
+    assert!(
+        stderr(&fork).contains("fails verification"),
+        "{}",
+        stderr(&fork)
+    );
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(!log.contains("network create"), "{log}");
+    assert!(!log.contains("machine create"), "{log}");
+
+    // Ledger tampered between the fork gate and fork.created sealing: the
+    // append fails and the created fork/disk/network are torn down.
+    let h = Harness::new();
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    h.append_point_captured();
+    h.append_valid_proof("pnt_1", POINT_TOKEN, BOOT_ID, true, false);
+    fs::write(&h.log, "").unwrap();
+    let ledger_path = h.ledger.to_str().unwrap().to_string();
+    let fork = h.fork(
+        "net-fork-tamper-on-create",
+        false,
+        &[("FAKE_VX_TAMPER_LEDGER_ON_CREATE", ledger_path.as_str())],
+    );
+    assert_eq!(code(&fork), 2, "stderr={}", stderr(&fork));
+    assert!(
+        stderr(&fork).contains("ledger append failed"),
+        "{}",
+        stderr(&fork)
+    );
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(log.contains("machine create"), "{log}");
+    assert!(log.contains("machine remove mch_fork_1"), "{log}");
+    assert!(log.contains("disk remove dsk_copy_dsk_boot"), "{log}");
+    assert!(log.contains("network remove net_created"), "{log}");
+    let raw = fs::read_to_string(&h.ledger).unwrap();
+    assert!(!raw.contains("\"kind\":\"fork.created\""), "{raw}");
+}
+
+#[test]
+fn point_proof_isolation_failures_tear_down_and_do_not_seal() {
+    let cases: &[(&str, &str, i32, &str)] = &[
+        ("FAKE_VX_NO_DEVICES", "1", 6, "shape.devices"),
+        ("FAKE_VX_MISSING_EGRESS", "1", 6, "explicit boolean egress"),
+        ("FAKE_VX_EXTRA_NET", "1", 6, "exactly one net device"),
+        (
+            "FAKE_VX_FORK_ID",
+            "mch_victim",
+            6,
+            "equals the original machine id",
+        ),
+        ("FAKE_VX_EGRESS_ALL", "1", 6, "reports eth0 egress all"),
+        ("FAKE_VX_EGRESS_PROBE_OK", "1", 6, "reports internet egress"),
+        ("FAKE_VX_NET_MEMBERS", "2", 6, "expected only proof fork"),
+        ("FAKE_VX_PROBE_FAIL", "1", 2, "fork memory probe failed"),
+    ];
+    for (key, val, want_code, want_msg) in cases {
+        let h = Harness::new();
+        let pre = generate_witness_token(PRE_MARKER_PREFIX);
+        let post = generate_witness_token(POST_MARKER_PREFIX);
+        h.write_state(BOOT_ID, 100, &pre, &post, false);
+        h.append_point_captured();
+        let out = h.point_proof(
+            "net-proof-iso",
+            false,
+            &[
+                ("FAKE_VX_BOOT_ID", BOOT_ID),
+                ("FAKE_VX_UPTIME_S", "500"),
+                ("FAKE_VX_MARKER_FILE", "1"),
+                ("FAKE_VX_MARKER_PROCESS", "1"),
+                (key, val),
+            ],
+        );
+        assert_eq!(
+            code(&out),
+            *want_code,
+            "{key}: stdout={} stderr={}",
+            stdout(&out),
+            stderr(&out)
+        );
+        assert!(
+            stderr(&out).contains(want_msg),
+            "{key}: expected {want_msg:?} in {}",
+            stderr(&out)
+        );
+        let log = fs::read_to_string(&h.log).unwrap();
+        assert!(log.contains("machine remove"), "{key}: {log}");
+        assert!(
+            log.contains("disk remove dsk_copy_dsk_boot"),
+            "{key}: {log}"
+        );
+        assert!(log.contains("network remove net_created"), "{key}: {log}");
+        assert!(
+            h.ledger_entries()
+                .iter()
+                .all(|e| e["kind"] != "point.proof"),
+            "{key}: must not seal point.proof"
+        );
+    }
+}
+
+#[test]
+fn fork_refuses_sibling_leak_and_machine_list_failure() {
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+    let setup = || {
+        let h = Harness::new();
+        h.write_state(BOOT_ID, 100, &pre, &post, false);
+        h.append_point_captured();
+        h.append_valid_proof("pnt_1", POINT_TOKEN, BOOT_ID, true, false);
+        h.add_sibling_fork();
+        h
+    };
+
+    let h = setup();
+    let fail_list = h.fork(
+        "net-fork-sibling-list-fail",
+        false,
+        &[
+            ("FAKE_VX_SIBLING_RUNNING", "1"),
+            ("FAKE_VX_FAIL_LIST_PHASE", "1"),
+        ],
+    );
+    assert_eq!(code(&fail_list), 6, "stderr={}", stderr(&fail_list));
+    assert!(
+        stderr(&fail_list).contains("cannot discover running siblings"),
+        "{}",
+        stderr(&fail_list)
+    );
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(log.contains("machine remove mch_fork_1"), "{log}");
+    assert!(log.contains("network remove net_created"), "{log}");
+    assert!(
+        h.ledger_entries()
+            .iter()
+            .all(|e| e["kind"] != "fork.created")
+    );
+
+    let h = setup();
+    let leak = h.fork(
+        "net-fork-sibling-leak",
+        false,
+        &[
+            ("FAKE_VX_SIBLING_RUNNING", "1"),
+            ("FAKE_VX_SIBLING_BRANCH_FOUND", "1"),
+        ],
+    );
+    assert_eq!(code(&leak), 6, "stderr={}", stderr(&leak));
+    assert!(
+        stderr(&leak).contains("leaked to sibling"),
+        "{}",
+        stderr(&leak)
+    );
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(log.contains("machine remove mch_fork_1"), "{log}");
+    assert!(log.contains("network remove net_created"), "{log}");
+    assert!(
+        h.ledger_entries()
+            .iter()
+            .all(|e| e["kind"] != "fork.created")
+    );
+
+    let h = setup();
+    let ok = h.fork(
+        "net-fork-sibling-clean",
+        false,
+        &[("FAKE_VX_SIBLING_RUNNING", "1")],
+    );
+    assert_eq!(
+        code(&ok),
+        0,
+        "stdout={} stderr={}",
+        stdout(&ok),
+        stderr(&ok)
+    );
+    let f: Value = serde_json::from_str(&stdout(&ok)).unwrap();
+    assert_eq!(f["siblings_checked"], 1);
+    assert_eq!(f["sibling_discovery_ok"], Value::Bool(true));
+    assert_eq!(f["siblings_with_token"].as_array().unwrap().len(), 0);
+    assert_eq!(f["branch_token_unique"], Value::Bool(true));
+}
+
+#[test]
+fn fork_requires_point_capture_for_cold_fallback_authorization() {
+    let h = Harness::new();
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    let out = h.fork("net-fork-no-capture", true, &[]);
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("no point.captured entry"),
+        "{}",
+        stderr(&out)
+    );
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(!log.contains("network create"), "{log}");
+    assert!(!log.contains("machine create"), "{log}");
+}
+
+#[test]
+fn fork_and_acquire_refuse_wrong_point_proof() {
+    let h = Harness::new();
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+    h.write_state(BOOT_ID, 100, &pre, &post, true);
+    let other_token = "TWINPROV_dddddddddddddddddddddddddddddddd";
+    h.append_captured("pnt_other", other_token, "boot-other", 100);
+    h.append_valid_proof("pnt_other", other_token, "boot-other", true, false);
+
+    fs::write(&h.log, "").unwrap();
+    let fork = h.fork("net-fork-wrong-point", false, &[]);
+    assert_eq!(code(&fork), 6, "stderr={}", stderr(&fork));
+    assert!(stderr(&fork).contains("pnt_1"), "{}", stderr(&fork));
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(!log.contains("network create"), "{log}");
+    assert!(!log.contains("machine create"), "{log}");
+
+    fs::write(&h.log, "").unwrap();
+    let out_dir = h.dir.path().join("out-wrong-point");
+    let acq = run_with_env(&h.acquire_args(&out_dir, None), &h.envs(&[]));
+    assert_eq!(code(&acq), 6, "stderr={}", stderr(&acq));
+    assert!(stderr(&acq).contains("pnt_1"), "{}", stderr(&acq));
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(
+        log.is_empty(),
+        "acquire gate must refuse before vx calls: {log}"
+    );
+}
+
+#[test]
+fn legacy_state_points_must_be_recaptured() {
+    let h = Harness::new();
+    h.write_state("", 0, "", "", true);
+    let out = h.point_proof(
+        "net-proof-legacy",
+        true,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "500")],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(stderr(&out).contains("re-capture"), "{}", stderr(&out));
+    let log = fs::read_to_string(&h.log).unwrap();
+    assert!(!log.contains("network create"), "{log}");
+
+    let out_dir = h.dir.path().join("out-legacy");
+    let acq = run_with_env(&h.acquire_args(&out_dir, None), &h.envs(&[]));
+    assert_eq!(code(&acq), 6, "stderr={}", stderr(&acq));
+    assert!(stderr(&acq).contains("re-capture"), "{}", stderr(&acq));
+    assert!(
+        h.ledger_entries()
+            .iter()
+            .all(|e| e["kind"] != "acquisition")
+    );
+}
+
+#[test]
+fn analyze_gate_binds_dump_path_and_point() {
+    let h = Harness::new();
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    let dump = h.dir.path().join("dump.lime");
+    make_lime_dump(&dump, b"Twin analyze gate fixture payload");
+    let (dump_sha, dump_size) = sha256_file(&dump).unwrap();
+    let rules = h.dir.path().join("rules.yar");
+    fs::write(&rules, "rule Twin_Test { condition: true }\n").unwrap();
+    let isf = h.dir.path().join("isf.json");
+    fs::write(&isf, "{}\n").unwrap();
+    h.update_state(|state| {
+        state["acquisitions"]["mch_fork_1"] = json!({
+            "fork_id": "mch_fork_1",
+            "point_id": "pnt_1",
+            "dump_path": dump.display().to_string(),
+            "sha256": dump_sha,
+            "size_bytes": dump_size,
+            "marker_occurrences": 1,
+            "provenance_marker_ok": true,
+            "acquired_at": "2026-12-30T00:00:03Z",
+            "pre_marker_ok": true,
+            "post_marker_absent": true,
+            "point_in_time_ok": true
+        });
+    });
+    let other_token = "TWINPROV_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+    h.append_captured("pnt_other", other_token, "boot-other", 100);
+    h.append_valid_proof("pnt_other", other_token, "boot-other", true, false);
+
+    let out_dir = h.dir.path().join("analysis");
+    let yara_x = h.dir.path().join("no-such-yr");
+    let analyze_args = |dump_arg: &str, state: bool, point: Option<&str>| -> Vec<String> {
+        let mut args = vec![
+            "analyze".to_string(),
+            "--dump".into(),
+            dump_arg.into(),
+            "--isf".into(),
+            isf.display().to_string(),
+            "--rules".into(),
+            rules.display().to_string(),
+            "--out".into(),
+            out_dir.display().to_string(),
+            "--yara-x".into(),
+            yara_x.display().to_string(),
+            "--ledger".into(),
+            h.ledger.display().to_string(),
+            "--key".into(),
+            h.key.display().to_string(),
+            "--json".into(),
+        ];
+        if state {
+            args.push("--state".into());
+            args.push(h.state.display().to_string());
+        }
+        if let Some(point) = point {
+            args.push("--point".into());
+            args.push(point.into());
+        }
+        args
+    };
+
+    // Absolute dump path + state -> resolves pnt_1 -> proof for pnt_other refused.
+    let abs = analyze_args(&dump.display().to_string(), true, None);
+    let out = run_with_env(&abs, &[]);
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("refusing to seal analysis for point pnt_1"),
+        "{}",
+        stderr(&out)
+    );
+
+    // Relative dump path + same state -> canonicalised and still refused.
+    let rel = analyze_args("dump.lime", true, None);
+    let out = run_in_dir_with_env(h.dir.path(), &rel, &[]);
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("refusing to seal analysis for point pnt_1"),
+        "{}",
+        stderr(&out)
+    );
+
+    // No state and no --point -> usage refusal before any analysis runs.
+    let no_state = analyze_args(&dump.display().to_string(), false, None);
+    let out = run_with_env(&no_state, &[]);
+    assert_eq!(code(&out), 2, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("requires --state"),
+        "{}",
+        stderr(&out)
+    );
+
+    // Explicit --point pnt_1 overrides the state mapping and is refused.
+    let wrong_point = analyze_args(&dump.display().to_string(), true, Some("pnt_1"));
+    let out = run_with_env(&wrong_point, &[]);
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("refusing to seal analysis for point pnt_1"),
+        "{}",
+        stderr(&out)
+    );
+
+    // Explicit --point with a matching proof passes the gate (then fails on the
+    // intentionally missing YARA-X binary, proving the gate was not the failure).
+    let other_point = analyze_args(&dump.display().to_string(), true, Some("pnt_other"));
+    let out = run_with_env(&other_point, &[]);
+    assert_eq!(code(&out), 2, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("YARA-X binary not found"),
+        "{}",
+        stderr(&out)
+    );
+
+    // Add the matching pnt_1 proof: relative path + state now passes the gate.
+    h.append_captured("pnt_1", POINT_TOKEN, BOOT_ID, 100);
+    h.append_valid_proof("pnt_1", POINT_TOKEN, BOOT_ID, true, false);
+    let out = run_in_dir_with_env(h.dir.path(), &rel, &[]);
+    assert_eq!(code(&out), 2, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("YARA-X binary not found"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn marker_check_requires_both_witness_tokens() {
+    let h = Harness::new();
+    let pre = generate_witness_token(PRE_MARKER_PREFIX);
+    let post = generate_witness_token(POST_MARKER_PREFIX);
+    h.write_state(BOOT_ID, 100, &pre, &post, false);
+    let dump = h.dir.path().join("good.bin");
+    fs::write(&dump, format!("xx{POINT_TOKEN}yy{pre}zz")).unwrap();
+    for (flag, token) in [("--pre-token", &pre), ("--post-token", &post)] {
+        let out = run_with_env(
+            &[
+                "marker-check".into(),
+                "--dump".into(),
+                dump.display().to_string(),
+                "--state".into(),
+                h.state.display().to_string(),
+                "--machine".into(),
+                "mch_victim".into(),
+                flag.into(),
+                token.clone(),
+                "--json".into(),
+            ],
+            &[],
+        );
+        assert_eq!(code(&out), 2, "{flag} stderr={}", stderr(&out));
+        assert!(
+            stderr(&out).contains("must be passed together"),
+            "{flag} stderr={}",
+            stderr(&out)
+        );
+    }
+}
+
+#[test]
+fn capture_plants_witness_markers_in_order_and_requires_tmpfs() {
+    let h = Harness::new();
+    let capture = |h: &Harness, extra: &[(&str, &str)]| -> Output {
+        run_with_env(
+            &[
+                "capture".into(),
+                "--machine".into(),
+                "mch_victim".into(),
+                "--name".into(),
+                "cap-1".into(),
+                "--state".into(),
+                h.state.display().to_string(),
+                "--ledger".into(),
+                h.ledger.display().to_string(),
+                "--key".into(),
+                h.key.display().to_string(),
+                "--vx".into(),
+                h.vx.display().to_string(),
+                "--transport".into(),
+                "vx".into(),
+                "--skip-held-guard".into(),
+                "--json".into(),
+            ],
+            &h.envs(extra),
+        )
+    };
+    let out = capture(
+        &h,
+        &[("FAKE_VX_BOOT_ID", BOOT_ID), ("FAKE_VX_UPTIME_S", "100")],
+    );
+    assert_eq!(
+        code(&out),
+        0,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    let p: Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert_eq!(p["point_id"], "pnt_cap_1");
+    assert_eq!(p["boot_id"], BOOT_ID);
+    assert_eq!(p["uptime_s"], 100);
+    assert_eq!(p["marker_fstype"], "tmpfs");
+    assert_eq!(p["marker_readback_ok"], Value::Bool(true));
+    assert_eq!(p["pre_marker_planted"], Value::Bool(true));
+    assert_eq!(p["post_marker_planted"], Value::Bool(true));
+    assert_eq!(p["marker_sha256"].as_str().unwrap().len(), 64);
+    assert_eq!(
+        p["marker_sha256"],
+        token_sha256(p["marker_token"].as_str().unwrap())
+    );
+    assert_eq!(p["pre_marker_sha256"].as_str().unwrap().len(), 64);
+    assert_eq!(p["post_marker_sha256"].as_str().unwrap().len(), 64);
+    assert_ne!(p["pre_marker_sha256"], p["marker_sha256"]);
+    assert_ne!(p["post_marker_sha256"], p["marker_sha256"]);
+    let entries = h.ledger_entries();
+    let last = entries.last().unwrap();
+    assert_eq!(last["kind"], "point.captured");
+    assert_eq!(last["payload"]["marker_sha256"], p["marker_sha256"]);
+    assert_eq!(last["payload"]["boot_id"], BOOT_ID);
+    assert_eq!(last["payload"]["pre_marker_sha256"], p["pre_marker_sha256"]);
+    assert_eq!(
+        last["payload"]["post_marker_sha256"],
+        p["post_marker_sha256"]
+    );
+
+    let log = fs::read_to_string(&h.log).unwrap();
+    let idx = |needle: &str| -> usize {
+        log.find(needle)
+            .unwrap_or_else(|| panic!("missing {needle:?} in log:\n{log}"))
+    };
+    let prov = idx("twin-provenance-");
+    let boot = idx("BOOT_ID=");
+    let pre_idx = idx("twin-witness-pre-");
+    let capture_idx = idx("machine capture ");
+    let wait_idx = idx("point wait ");
+    let post_idx = idx("twin-witness-post-");
+    let pin_idx = idx("point pin ");
+    assert!(
+        prov < boot
+            && boot < pre_idx
+            && pre_idx < capture_idx
+            && capture_idx < wait_idx
+            && wait_idx < post_idx
+            && post_idx < pin_idx,
+        "unexpected capture order prov={prov} boot={boot} pre={pre_idx} capture={capture_idx} wait={wait_idx} post={post_idx} pin={pin_idx}\n{log}"
+    );
+
+    // Disk-backed provenance marker directory must fail capture closed.
+    let h2 = Harness::new();
+    let out = capture(
+        &h2,
+        &[
+            ("FAKE_VX_BOOT_ID", BOOT_ID),
+            ("FAKE_VX_UPTIME_S", "100"),
+            ("FAKE_VX_PROV_FSTYPE", "ext4"),
+        ],
+    );
+    assert_eq!(code(&out), 6, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("marker read-back failed"),
+        "{}",
+        stderr(&out)
+    );
+    let log = fs::read_to_string(&h2.log).unwrap();
+    assert!(!log.contains("machine capture"), "{log}");
+    assert!(
+        !h2.state.exists(),
+        "state must not record a point on failed capture"
+    );
 }
