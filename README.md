@@ -23,6 +23,60 @@ OCI image packaging remains `TODO(evidence)`; the demo video is recorded — [do
 
 Wording that must stay attached to "agentless": **agentless on the original; acquisition runs inside the fork.** There is no hypervisor-level memory dump in the 0.1.26 API; the point is the primary evidence and the dump is a fork-acquired replica.
 
+## Open a real case offline — incident command center (`viewer/`)
+
+Five real cases are committed as **single self-contained HTML pages** under
+[`viewer/dist/`](viewer/dist/) — double-click one to open it in a browser, **offline**, with
+**no login, no credentials, no cluster and no installs** (the page makes zero network requests;
+CSP blocks fetches and the JS renders only with `textContent`):
+
+| Case | Self-contained page | Ledger | State shown |
+|---|---|---|---|
+| P0 `p0-1229215503-279870` | [`viewer/dist/case-p0-1229215503-279870.html`](viewer/dist/case-p0-1229215503-279870.html) | 7 entries | **VALID** — externally anchored (Sectigo R37, genTime `2026-12-30T07:42:56Z`) |
+| inc-4 `dvwa-beacon-1798618788` | [`viewer/dist/case-dvwa-beacon-1798618788.html`](viewer/dist/case-dvwa-beacon-1798618788.html) | 8 entries | **VALID** — externally anchored (`2026-12-30T08:25:08Z`); coverage, cold-boot proof, isolation, YARA-X |
+| inc-5 `dvwa-beacon-1798619110` | [`viewer/dist/case-dvwa-beacon-1798619110.html`](viewer/dist/case-dvwa-beacon-1798619110.html) | 8 entries | **VALID** — externally anchored (`2026-12-30T08:30:58Z`); coverage, cold-boot proof, isolation, YARA-X |
+| inc-2 `dvwa-beacon-1798592155` | [`viewer/dist/case-dvwa-beacon-1798592155.html`](viewer/dist/case-dvwa-beacon-1798592155.html) | 8 entries | **UNANCHORED** (`anchor_absent`) — pre-hardening, no RFC 3161 anchor |
+| inc-3 `dvwa-beacon-1798592588` | [`viewer/dist/case-dvwa-beacon-1798592588.html`](viewer/dist/case-dvwa-beacon-1798592588.html) | 8 entries | **UNANCHORED** (`anchor_absent`) — no RFC 3161 anchor; cold-boot proof NOT RUN (`--no-reboot-proof`) |
+
+Each page is the incident command center for that case: **Overview** (what happened), **DAG** of the
+original, point, forks, replay branches, patched/proof/cold-boot twins and mock C2, **Timeline**,
+**Evidence**, **Records** (matched records and the **first divergence**), **Outcomes** and **Verify**.
+Stage cards show the recorded **stage receipts**, checks, metrics and evidence IDs; every item is
+labelled **LIVE** (recomputed in the browser now), **RECORDED** (sealed case artifact), **SIMULATED**
+(controlled benign scenario) or **NOT RUN** (absent from this case). Verification states are
+`VALID` (exit 0), `INVALID` (1), `UNANCHORED` (3), `INCOMPLETE` (4) and `UNKNOWN` (5); an unanchored
+ledger is never shown as `VALID`. Click **Start 30-second tour** in the top bar for the guided
+five-step read (What happened → DAG → Timeline → Evidence → Verify).
+
+**Verify a bundle yourself (offline, out-of-band pins).** The page embeds its pins from `case.pub`
+and `certs/tsa/*.pem` at build time; the independent Python verifier (`viewer/verify.py`, stdlib
+only) and JavaScript verifier (`viewer/verify.js`, Node zero-dependency) **never read trust anchors
+from the bundle** — you pass the pinned public key and pinned TSA root out-of-band:
+
+```bash
+# anchored cases: VALID (exit 0)
+python3 viewer/verify.py viewer/dist/p0-1229215503-279870.bundle.json \
+  --pubkey evidence/p0/case.pub --tsa-root certs/tsa/sectigo-usertrust-rsa.pem
+python3 viewer/verify.py viewer/dist/dvwa-beacon-1798618788.bundle.json \
+  --pubkey results/boxd/incident/inc-4/case.pub --tsa-root certs/tsa/sectigo-usertrust-rsa.pem
+python3 viewer/verify.py viewer/dist/dvwa-beacon-1798619110.bundle.json \
+  --pubkey results/boxd/incident/inc-5/case.pub --tsa-root certs/tsa/sectigo-usertrust-rsa.pem
+# pre-hardening cases: UNANCHORED (exit 3) — chain/checkpoint verify, no external timestamp
+python3 viewer/verify.py viewer/dist/dvwa-beacon-1798592155.bundle.json \
+  --pubkey results/boxd/incident/inc-2/case.pub
+python3 viewer/verify.py viewer/dist/dvwa-beacon-1798592588.bundle.json \
+  --pubkey results/boxd/incident/inc-3/case.pub
+```
+
+A missing `--pubkey` is a usage error (exit 2); an anchored bundle with no `--tsa-root` returns
+`UNANCHORED` / `anchor_signature_unverified` (exit 3); a wrong pin or a forged bundle (attacker
+key or attacker self-signed TSA root) fails `INVALID` (`pubkey_pin_mismatch` /
+`anchor_chain_untrusted`). Viewer tests: [`viewer/README.md`](viewer/README.md)
+(`./viewer/tests/test.sh`, 712/712 checks + headless browser smoke OK on 8 pages; committed output
+[`results/local/viewer-tests.txt`](results/local/viewer-tests.txt)); bundle spec:
+[`docs/spec/case-bundle-v1.md`](docs/spec/case-bundle-v1.md). The 178 s demo video is
+[`docs/media/virtax-twin-demo.mp4`](docs/media/virtax-twin-demo.mp4).
+
 ## How to run (60 seconds, real today)
 
 ```bash
@@ -165,6 +219,7 @@ No virtax core or kernel source is copied into this repository. Third-party tool
 
 ```
 src/                 twin CLI + library (canonical JSON, crypto, Merkle, ledger, RFC 3161 anchor, verifier, vx wrapper, stages capture/fork/acquire/analyze, coverage, yara_x, p1 replay/contain/remediate, guest transport, scenario loader, incident loop, marker guard)
+viewer/              offline incident command center: build.py, verify.py + verify.js (independent verifiers), schema, ui, dist/ (5 self-contained case pages + bundles), tests/ (712 checks + browser smoke)
 tools/twin-memcap/   twin-memcap 1.0.0 source, build.sh, README, SHA256SUMS (full-zero LiME acquisition + coverage check)
 certs/tsa/           pinned RFC 3161 TSA root certificates (Sectigo, DigiCert, FreeTSA)
 tests/               tamper.rs (33 cases: 21 ledger/checkpoint + 12 RFC 3161 anchor), ledger_roundtrip.rs, merkle_vectors.rs
@@ -195,6 +250,8 @@ evidence/p0/         raw P0 run bundle from twin-a (ledger, checkpoints, stage J
 - [docs/isolation.md](docs/isolation.md) — fresh network, per-device egress, containment precision, fork deltas.
 - [docs/evidence-program.md](docs/evidence-program.md) — the Tier-1 evidence program and current status.
 - [docs/submission.md](docs/submission.md) — copy-paste hackathon submission sheet (pitch, what you built, evidence, limits).
+- [viewer/README.md](viewer/README.md) — offline incident command center: open a case page, verify a bundle with out-of-band pins, state labels, tests.
+- [docs/spec/case-bundle-v1.md](docs/spec/case-bundle-v1.md) — typed case-bundle v1 spec (viewer + verifiers).
 - [docs/demo-script.md](docs/demo-script.md) — ≤3:00 demo script.
 - [docs/scenario.md](docs/scenario.md) — controlled scenario design.
 - [docs/fresh-host-quickstart.md](docs/fresh-host-quickstart.md) — clean boxd machine → verified incident, from zero.

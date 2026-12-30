@@ -65,9 +65,41 @@ logs are in [results/boxd/](../results/boxd/); the generated table is
 | One-command `twin incident --scenario dvwa-beacon --case <dir>` — twin-b EFI, 2026-12-30, steal 0.02% | 2 | **2/2 PASS** (hardening): `inc-4` (capture→summary 5m16s): capture pause 4 ms, full-zero dump 2,143,334,496 B `sha256 51517f21…` in==out (45,827 ms), analysis YARA 4.6.0 + YARA-X 1.25.0 both 1 rule / 10,816 strings, replay 1/1, contain flip 8 ms, cold-boot dump 985,708,416 B with 0/0 YARA hits, pslist beacon 0, marker 0, hash match, boot_id changed; 8-entry ledger head `e4e6fdba…6e4383`, root `a1fdc872…f0e18ea5`, key fp `9c9b786f1f584d45`, RFC 3161 genTime `2026-12-30T08:25:08Z` token 6,635 B, anchored verify exit 0, tamper `payload_hash_mismatch`, truncation `tail_truncation`; cleanup 2 machines / 1 network / 1 point. `inc-5` (capture→summary 5m45s, `--replay-runs 2`): capture pause 6 ms, dump 2,143,334,496 B `sha256 a3abaeea…` in==out (46,463 ms), both engines 1 rule / 10,623 strings, replay 2/2 (R1 5/0, R2 10/16, R1b 12/14), contain flip 5 ms, cold-boot dump 1,019,262,912 B with 0/0 YARA hits, pslist beacon 0, marker 0, boot_id changed; 8-entry ledger head `f929c25f…bf037`, root `c8583f22…bebaec`, key fp `723f6586daef3e4f`, genTime `2026-12-30T08:30:58Z` token 6,636 B, anchored verify exit 0, tamper + truncation detected; cleanup 2 machines / 1 network / 1 point. Historical `inc-2`/`inc-3` (2026-12-29) in [inc-2](../results/boxd/incident/inc-2/summary.md), [inc-3](../results/boxd/incident/inc-3/summary.md) | [inc-4/summary.md](../results/boxd/incident/inc-4/summary.md), [inc-5/summary.md](../results/boxd/incident/inc-5/summary.md) |
 | Ledger verify + tamper + RFC 3161 anchor (local + boxd cases) | 33 tamper cases + 3 live TSAs + 19 demo checks + incident ledgers | **RFC 3161 anchors** on P0 checkpoint `c7cd6af1…99f90`: Sectigo genTime `2026-12-30T07:42:56Z` token 6,637 B sha256 `b3d1bfb4…`; DigiCert `07:43:01Z` 6,007 B; FreeTSA `07:43:02Z` 4,662 B; `openssl ts -verify` OK 3/3; `twin verify --require-anchor` anchored exit 0; checkpoint-only exit 0 with `external_anchor_absent`; `--require-anchor` no anchor or no checkpoint exit 3 `anchor_missing`; valid unpinned `--tsa-root` PEM `anchor_chain_untrusted` (non-PEM input `anchor_invalid`); manifest cross-check compares canonical DN `tsa_subject`, `policy_oid`, `tsa_url`, `query_sha256`; inc-4/inc-5 `--anchor-manifest` rc=0 on OpenSSL 4.1.1; tamper suite **33/33** (21 + 12 anchor); clean-shell demo 19/19; historical `inc-2` ledger anchored VERIFIED (head `9b1c05f7…707d58`, root `e6ab5ade…556953`), edit → `payload_hash_mismatch`, truncate → `tail_truncation`, wrong key → `key_mismatch`; hardening `inc-4` ledger anchored VERIFIED (head `e4e6fdba…6e4383`, root `a1fdc872…f0e18ea5`, key fp `9c9b786f1f584d45`, genTime `2026-12-30T08:25:08Z`, token 6,635 B) and `inc-5` anchored VERIFIED (head `f929c25f…bf037`, root `c8583f22…bebaec`, key fp `723f6586daef3e4f`, genTime `2026-12-30T08:30:58Z`, token 6,636 B), both tamper `payload_hash_mismatch` + `tail_truncation` | [tests/tamper.rs](../tests/tamper.rs), [anchors/](../results/boxd/hardening/anchors/), [results/local/](../results/local/) |
 
+## Offline incident command center (viewer/)
+
+Five real cases are committed as self-contained HTML pages under [`viewer/dist/`](../viewer/dist/):
+
+| Case | Self-contained page | Ledger | State shown |
+|---|---|---|---|
+| P0 `p0-1229215503-279870` | [`case-p0-1229215503-279870.html`](../viewer/dist/case-p0-1229215503-279870.html) | 7 entries | **VALID** — externally anchored (Sectigo R37, genTime `2026-12-30T07:42:56Z`) |
+| inc-4 `dvwa-beacon-1798618788` | [`case-dvwa-beacon-1798618788.html`](../viewer/dist/case-dvwa-beacon-1798618788.html) | 8 entries | **VALID** — externally anchored (`2026-12-30T08:25:08Z`); coverage, cold-boot proof, isolation, YARA-X |
+| inc-5 `dvwa-beacon-1798619110` | [`case-dvwa-beacon-1798619110.html`](../viewer/dist/case-dvwa-beacon-1798619110.html) | 8 entries | **VALID** — externally anchored (`2026-12-30T08:30:58Z`); coverage, cold-boot proof, isolation, YARA-X |
+| inc-2 `dvwa-beacon-1798592155` | [`case-dvwa-beacon-1798592155.html`](../viewer/dist/case-dvwa-beacon-1798592155.html) | 8 entries | **UNANCHORED** (`anchor_absent`) — pre-hardening, no RFC 3161 anchor |
+| inc-3 `dvwa-beacon-1798592588` | [`case-dvwa-beacon-1798592588.html`](../viewer/dist/case-dvwa-beacon-1798592588.html) | 8 entries | **UNANCHORED** (`anchor_absent`) — no RFC 3161 anchor; cold-boot proof NOT RUN (`--no-reboot-proof`) |
+
+- **How to open:** double-click any page — it is offline, makes zero network requests, and needs no
+  credentials, no cluster and no installs.
+- **What it shows:** Overview, DAG (original → point → forks → replay branches → patched/proof/cold-boot
+  twins → mock C2), Timeline, Evidence, Records (matched records and first divergence), Outcomes and
+  Verify; stage receipts, checks, metrics and evidence IDs; verification states `VALID` / `INVALID` /
+  `UNANCHORED` / `INCOMPLETE` / `UNKNOWN`; every item labelled `LIVE` / `RECORDED` / `SIMULATED` /
+  `NOT RUN`; a **Start 30-second tour** button for the five-step read.
+- **How to verify offline:** the page embeds pins from `case.pub` + `certs/tsa/*.pem` at build time,
+  out-of-band and never from the bundle; the independent verifiers `viewer/verify.py` (stdlib) and
+  `viewer/verify.js` (Node, zero deps) take the pins out-of-band:
+  `python3 viewer/verify.py viewer/dist/dvwa-beacon-1798618788.bundle.json --pubkey results/boxd/incident/inc-4/case.pub --tsa-root certs/tsa/sectigo-usertrust-rsa.pem`
+  → `VALID` (exit 0); `p0` uses `evidence/p0/case.pub`; `inc-5` uses `results/boxd/incident/inc-5/case.pub`;
+  `inc-2`/`inc-3` use their `case.pub` with no `--tsa-root` → `UNANCHORED` (exit 3). A missing
+  `--pubkey` exits 2; a wrong pin or forged bundle fails `INVALID` (`pubkey_pin_mismatch` /
+  `anchor_chain_untrusted`). Viewer tests: `./viewer/tests/test.sh` (712/712 checks + headless browser
+  smoke OK on 8 pages; [`results/local/viewer-tests.txt`](../results/local/viewer-tests.txt)); spec:
+  [`docs/spec/case-bundle-v1.md`](spec/case-bundle-v1.md); details: [`viewer/README.md`](../viewer/README.md).
+- **Demo video (178 s):** [`docs/media/virtax-twin-demo.mp4`](media/virtax-twin-demo.mp4).
+
 ## Links
 
 - **Repository URL:** [https://github.com/Satianurag/virtax-twin](https://github.com/Satianurag/virtax-twin) — public, branch `main`.
+- **Offline incident command center:** [`viewer/dist/`](../viewer/dist/) — double-click a case page (offline, no credentials, no cluster); verify with `viewer/verify.py --pubkey … --tsa-root …`; details in [viewer/README.md](../viewer/README.md).
 - **Video URL:** [https://github.com/Satianurag/virtax-twin/blob/main/docs/media/virtax-twin-demo.mp4](https://github.com/Satianurag/virtax-twin/blob/main/docs/media/virtax-twin-demo.mp4) — raw download: [https://raw.githubusercontent.com/Satianurag/virtax-twin/main/docs/media/virtax-twin-demo.mp4](https://raw.githubusercontent.com/Satianurag/virtax-twin/main/docs/media/virtax-twin-demo.mp4).
 - **Public CI run:** [https://github.com/Satianurag/virtax-twin/actions/runs/52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956) — workflow `ci`, job `fmt + clippy + tests + ledger tamper suite`, conclusion success.
 - **Video file (in repo):** [docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4) —
