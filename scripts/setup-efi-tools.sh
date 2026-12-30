@@ -45,19 +45,27 @@ if [ ! -f "$HOME/tf5/dbgsym/usr/lib/debug/boot/vmlinux-6.12.122+deb13-cloud-amd6
 fi
 
 ISF="$HOME/tf5/isf/6.12.122+deb13-cloud-amd64.json"
-if [ ! -f "$ISF" ] || [ "$(sha256sum "$ISF" | cut -d' ' -f1)" != "a4c9265a256f2c3b2da6f3b443ecd408c66d4146b0642c3c65315ca6a64054e7" ]; then
+if [ ! -f "$ISF" ]; then
   "$HOME/bin/dwarf2json" linux \
     --elf "$HOME/tf5/dbgsym/usr/lib/debug/boot/vmlinux-6.12.122+deb13-cloud-amd64" > "$ISF"
 fi
+python3 - "$ISF" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+meta = d["metadata"]["linux"]
+names = {s["name"] for s in meta["symbols"]}
+hashes = {s["hash_value"] for s in meta["symbols"]}
+want_name = "vmlinux-6.12.122+deb13-cloud-amd64"
+want_hash = "fb7304105e544b2f5512fbe5cb7c33b36f7fdfcdf088aaa9a0f94a2996123c4b"
+if want_name not in names or want_hash not in hashes:
+    raise SystemExit(f"setup-efi-tools: unexpected ISF metadata: names={names} hashes={hashes}")
+PY
 got=$(sha256sum "$ISF" | cut -d' ' -f1)
-if [ "$got" != "a4c9265a256f2c3b2da6f3b443ecd408c66d4146b0642c3c65315ca6a64054e7" ]; then
-  echo "setup-efi-tools: ISF sha256 mismatch: got $got" >&2
-  exit 1
-fi
+vol_ver=$("$HOME/tf5/venv/bin/pip" show volatility3 2>/dev/null | awk '/^Version:/{print $2}')
 
 echo "setup-efi-tools: ok"
 echo "  avml:       $("$HOME/bin/avml" --version | head -1) ($(sha256sum "$HOME/bin/avml" | cut -d' ' -f1))"
 echo "  dwarf2json: $("$HOME/bin/dwarf2json" --version | head -1) ($(sha256sum "$HOME/bin/dwarf2json" | cut -d' ' -f1))"
 echo "  yara:       $(yara --version)"
-echo "  vol:        $("$HOME/tf5/venv/bin/vol" --version 2>&1 | head -1)"
+echo "  vol:        volatility3 $vol_ver"
 echo "  isf:        $ISF ($got)"
