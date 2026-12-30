@@ -1,0 +1,193 @@
+{
+  "attempt_log_sha256": "748dc2bfb64aeecf2760f00b0d85d628d3d2f8b212ef4ac6bb58b972ac94ef42",
+  "c2_ip": "10.64.0.2",
+  "c2_machine_id": "mch_c84436e81fc27930777d",
+  "c2_port": 4444,
+  "conntrack_handled": "sudo -n conntrack -F per run (table emptied=true, exit 0: conntrack v1.4.8 (conntrack-tools): connection tracking table has been emptied.; conntrack-tools 1.4.8 on kernel 6.18 prints 'invalid parameters' after emptying the table; host nf_conntrack does not show guest→guest 10.64.0.x traffic on this cluster, so the flush is belt-and-braces)",
+  "conntrack_method": "flush",
+  "conntrack_rcs": [
+    0
+  ],
+  "control_network": "p1-open",
+  "differential": true,
+  "differential_ok": true,
+  "differential_runs": "1/1",
+  "egress_rules": {
+    "r1": "eth0=none",
+    "r1b": "eth0=none",
+    "r2": "eth0=all"
+  },
+  "event_anchor": {
+    "events_seen": 31,
+    "first_at": 220,
+    "last_at": 268,
+    "last_what": "disk-removed",
+    "source": "vx cluster events --json"
+  },
+  "guest_transport": "auto",
+  "ledger": {
+    "entry_hash": "cf7fe70432ea964027f78bec12727c913fc02714ca7e5d85bca12f99fbee49e6",
+    "kind": "replay",
+    "payload_hash": "987a4a15833869048a0a190b31cae01e7b38d419c0c006fad36d85a740a137ee",
+    "seq": 6
+  },
+  "machines_left": 2,
+  "networks": {
+    "r1": "fresh isolated network per run (twin-iso-r<run>-<ts>)",
+    "r1b": "p1-open",
+    "r2": "p1-open"
+  },
+  "of_machine": "mch_e3a0cc122a204b0d4f2f",
+  "point_id": "pnt_b60c4e279762ed95c322",
+  "r1_answered": [
+    0
+  ],
+  "r1_attempts": [
+    2
+  ],
+  "r1_attempts_blocked": 2,
+  "r1_total_answered": 0,
+  "r1_total_attempts": 2,
+  "r1_twin_ids": [
+    "mch_b56875d6274e9cbfc929"
+  ],
+  "r1b_answered": [
+    7
+  ],
+  "r1b_attempts": [
+    5
+  ],
+  "r1b_same_network_reached": true,
+  "r1b_total_answered": 7,
+  "r1b_total_attempts": 5,
+  "r1b_twin_ids": [
+    "mch_268535580b5eba6827a4"
+  ],
+  "r2_answered": [
+    8
+  ],
+  "r2_attempts": [
+    6
+  ],
+  "r2_attempts_answered": 8,
+  "r2_total_answered": 8,
+  "r2_total_attempts": 6,
+  "r2_twin_ids": [
+    "mch_f7a6115efb890e82aaba"
+  ],
+  "run_errors": [],
+  "runs": 1,
+  "runs_detail": [
+    {
+      "branches": [
+        {
+          "active_opens_t0": 27,
+          "active_opens_t1": 29,
+          "answered": 0,
+          "attempts": 2,
+          "beacon_alive": true,
+          "branch": "r1",
+          "disk_copy_ms": 12,
+          "egress": "eth0=none",
+          "fork_ms": 134,
+          "guest_ready_ms": 1491,
+          "ip": "10.64.0.4",
+          "name": "twin-r1-1-1798646920",
+          "network_fresh": true,
+          "network_id": "net_b8d069d3248f2d5b9049",
+          "network_members": 1,
+          "network_name": "twin-iso-r1-1798646920",
+          "ps_beacon": "13433 beacon          /opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log;",
+          "public_ports": 0,
+          "sent_delta": 0,
+          "ss_4444": "TIME-WAIT 0      0          10.64.0.3:42574      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:42560      10.64.0.2:4444 ;",
+          "transport": "ssh",
+          "twin_id": "mch_b56875d6274e9cbfc929",
+          "worker": "worker-0"
+        },
+        {
+          "active_opens_t0": 27,
+          "active_opens_t1": 33,
+          "answered": 8,
+          "attempts": 6,
+          "beacon_alive": true,
+          "branch": "r2",
+          "disk_copy_ms": 17,
+          "egress": "eth0=all",
+          "fork_ms": 150,
+          "guest_ready_ms": 1419,
+          "ip": "10.64.0.5",
+          "name": "twin-r2-1-1798646920",
+          "network_fresh": false,
+          "network_id": "net_3cfa2659657edaad93fb",
+          "network_members": 3,
+          "network_name": "p1-open",
+          "ps_beacon": "13433 beacon          /opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log;",
+          "public_ports": 0,
+          "sent_delta": 6,
+          "ss_4444": "TIME-WAIT 0      0          10.64.0.3:42574      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:42560      10.64.0.2:4444 ;",
+          "transport": "ssh",
+          "twin_id": "mch_f7a6115efb890e82aaba",
+          "worker": "worker-0"
+        },
+        {
+          "active_opens_t0": 27,
+          "active_opens_t1": 32,
+          "answered": 7,
+          "attempts": 5,
+          "beacon_alive": true,
+          "branch": "r1b",
+          "disk_copy_ms": 18,
+          "egress": "eth0=none",
+          "fork_ms": 116,
+          "guest_ready_ms": 1463,
+          "ip": "10.64.0.6",
+          "name": "twin-r1b-1-1798646920",
+          "network_fresh": false,
+          "network_id": "net_3cfa2659657edaad93fb",
+          "network_members": 4,
+          "network_name": "p1-open",
+          "ps_beacon": "13433 beacon          /opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log;",
+          "public_ports": 0,
+          "sent_delta": 5,
+          "ss_4444": "TIME-WAIT 0      0          10.64.0.6:32818      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:42574      10.64.0.2:4444 ;TIME-WAIT 0      0          10.64.0.3:42560      10.64.0.2:4444 ;",
+          "transport": "ssh",
+          "twin_id": "mch_268535580b5eba6827a4",
+          "worker": "worker-0"
+        }
+      ],
+      "conntrack_rc": 0,
+      "differential_ok": true,
+      "point_id": "pnt_b60c4e279762ed95c322",
+      "run": 1,
+      "run_start_utc": "2026-12-30T16:08:40Z",
+      "window_seconds": 10
+    }
+  ],
+  "runs_ok": 1,
+  "scope_note": "R1 is isolated because it is on a fresh network with egress none; R1b on the mock-C2 network with egress none still reaches the mock C2 — egress rules are outbound-internet only, a separate network is the isolation",
+  "static_evidence": {
+    "analysis_path": "efi-stock",
+    "analyst_machine_id": "twin-b",
+    "banner_match": true,
+    "bash_rows": 8,
+    "dump_sha256": "a996a63b3bd9133d5c116e44408c3900c6eb592cdb0c13b81d6f444eb85aa7f3",
+    "dump_size_bytes": 2143334496,
+    "ground_truth_match": true,
+    "isf_sha256": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+    "malfind_rows": 0,
+    "peak_rss_kb": 2114148,
+    "pslist_rows": 109,
+    "rules_sha256": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+    "sockstat_rows": 233,
+    "volatility_version": "2.28.2",
+    "wall_ms": 74540,
+    "yara_rule_hits": 1,
+    "yara_rules_matched": [
+      "Twin_Benign_Beacon_Strings"
+    ],
+    "yara_string_hits": 70
+  },
+  "static_evidence_note": "YARA/Vol3 findings come from the acquisition dump analysed in this case (state.last_analysis); the replay branches themselves are live behavioural probes",
+  "window_seconds": 10
+}

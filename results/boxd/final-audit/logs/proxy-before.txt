@@ -1,0 +1,24 @@
+2026-12-30T15:48:34Z
+[
+  {
+    "name": "",
+    "kind": "default",
+    "address": "twin-a.boxd.sh",
+    "port": "auto (80)",
+    "sign_in": "off (org default)"
+  },
+  {
+    "name": "",
+    "kind": "default",
+    "address": "twin-b.boxd.sh",
+    "port": "auto (8000)",
+    "sign_in": "off (org default)"
+  },
+  {
+    "name": "22",
+    "kind": "tcp",
+    "address": "twin-a.boxd.sh:53005",
+    "port": "22",
+    "sign_in": "-"
+  }
+]

@@ -1,0 +1,103 @@
+{
+ "date_utc": "2026-12-30",
+ "host": "twin-b.boxd",
+ "doc_cleanup": {
+  "log": "logs/cleanup-doc.log",
+  "start": "2026-12-30T16:37:32Z",
+  "end": "2026-12-30T16:37:39Z",
+  "duration_s": 7,
+  "counts_before": {
+   "machines": 2,
+   "points": 0,
+   "networks": 1,
+   "disks": 6
+  },
+  "counts_after": {
+   "machines": 0,
+   "points": 0,
+   "networks": 0,
+   "disks": 0
+  },
+  "notes": "docs/fresh-host-quickstart.md \u00a78 cleanup commands ran cleanly (rc 0 for every stop/remove); removed p1-victim, p1-c2, network p1-open and all 6 disks; removed ~/cases/inc-1, ~/p1/www/*.raw, ~/p1/www/seed.iso, ~/p1/dvwa-2.5.tar.gz"
+ },
+ "vx_objects_left": {
+  "machines": 0,
+  "points": 0,
+  "networks": 0,
+  "disks": 0
+ },
+ "boxd_proxies": {
+  "before": "logs/proxy-before.txt",
+  "after": "logs/proxy-after.txt",
+  "left": "default twin-b.boxd.sh:auto(8000) only; raw proxy for :18080 removed in lab phase 8d"
+ },
+ "files_left_on_host": [
+  "~/virtax-twin (built repo at 6f259c1 + target/release/twin)",
+  "~/bin/{avml,yara,yr,twin-memcap,dwarf2json}",
+  "~/p1 (scenario dirs/rules/beacon/mock_c2; raw image, seed.iso, dvwa tarball removed)",
+  "~/tf5 (venv + EFI ISF)",
+  "~/v127-preflight/",
+  "~/v127/incident/v127-inc-1/ (copied locally)",
+  "~/cases/v127-inc-1/ (case.key + case dir; kept on host only)",
+  "~/.ssh/twin_efi and ~/.ssh/twin_efi.pub",
+  "~/.virtax-api-key (0600), ~/virtax-one-v127-twinb local installer state"
+ ],
+ "secrets_not_committed": {
+  "case_key": false,
+  "lime_dumps": false,
+  "virtax_api_key": false,
+  "virtax_state": false,
+  "twin_efi_key": false,
+  "scan": "find results/boxd/final-audit -name case.key -o -name '*.lime*' -o -name .virtax-state -o -name twin_efi -> empty; grep for PRIVATE KEY/api key patterns -> no hits"
+ },
+ "boxd_usage": {
+  "before": "logs/usage-before.json",
+  "after": "logs/usage-after.json",
+  "before_values": {
+   "cost_micro": 3623383,
+   "running_seconds": 44696,
+   "vcpu_hours": 7.238888888888889,
+   "ram_gib_hours": 229.50747516208224,
+   "disk_gib_hours": 729.6858274618785,
+   "period_end": 1798645708
+  },
+  "after_values": {
+   "cost_micro": 3623383,
+   "running_seconds": 44696,
+   "vcpu_hours": 7.238888888888889,
+   "ram_gib_hours": 229.50747516208224,
+   "disk_gib_hours": 729.6858274618785,
+   "period_end": 1798648666
+  },
+  "delta": {
+   "cost_micro": 0,
+   "running_seconds": 0,
+   "vcpu_hours": 0.0,
+   "ram_gib_hours": 0.0,
+   "disk_gib_hours": 0.0
+  },
+  "rates_per_hour_micro": {
+   "vcpu": 47000,
+   "ram_gib": 14000,
+   "disk_gib": 96
+  },
+  "rate_usd_per_hour": 1.2096,
+  "session_estimate": {
+   "from": "2026-12-30T15:48:34Z (reboot)",
+   "to": "2026-12-30T16:37:39Z (doc cleanup)",
+   "seconds": 2945,
+   "hours": 0.8181,
+   "estimated_usd": 0.9898
+  },
+  "note": "boxd usage API is a shared incomplete window (complete=false); cost_micro/running_seconds did not advance between before (15:48Z) and after (16:37Z) even though period_end advanced 2958 s, so the API delta is 0 and the session spend is an estimate at the listed rates. Baseline before includes earlier HOME-135/HOME-339/HOME-144 usage; per-session split is not separable from the API."
+ },
+ "twin_b_left": {
+  "status": "running",
+  "hibernated": false,
+  "rebooted_to": "6.18.0-boxd7",
+  "note": "VM left running (not hibernated); vx objects all removed per quickstart \u00a78; twin-a untouched"
+ },
+ "audit_findings_side_effects": {
+  "viewer_tests_out": "restored with git restore viewer/tests/out (24 tracked files were rewritten by the test run)"
+ }
+}
