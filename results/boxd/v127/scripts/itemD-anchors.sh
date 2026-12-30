@@ -7,10 +7,11 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$DIR/common.sh"
 BASE="$HOME/v127/anchors"
 CASE="$BASE/case"
-TAMP="$BASE/tamper"
-mkdir -p "$BASE" "$TAMP" "$CASE"
+mkdir -p "$BASE" "$CASE"
 log() { echo "[$(date -u +%FT%TZ)] $*" >> "$BASE/run.log"; }
 cd "$CASE" || exit 1
+TAMP="$CASE/tamper"
+mkdir -p "$TAMP"
 log "anchor case init"
 "$TWIN" keygen --out case >/dev/null 2>&1
 "$TWIN" ledger init --ledger ledger.jsonl --case v127-anchor-case --key case.key --actor twin-cli \
