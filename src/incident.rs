@@ -84,6 +84,7 @@ pub struct IncidentOptions {
     pub window_seconds: Option<u64>,
     pub keep_dump: bool,
     pub reboot_proof: bool,
+    pub allow_cold_fallback: bool,
     pub avml: Option<PathBuf>,
     pub memcap: Option<PathBuf>,
     pub vol_bin: Option<PathBuf>,
@@ -160,14 +161,20 @@ fn stage_or_fail(
     res: Result<StageResult, StageFailure>,
     case_dir: &Path,
 ) -> Result<Value, StageFailure> {
-    let r = res.map_err(|e| fail(format!("stage {name} failed: {}", e.message)))?;
+    let r = res.map_err(|e| StageFailure {
+        code: e.code,
+        message: format!("stage {name} failed: {}", e.message),
+    })?;
     let _ = write_json(&case_dir.join(format!("stage-{name}.json")), &r.payload);
     if r.exit_code != 0 {
-        return Err(fail(format!(
-            "stage {name} exited {} (see {})",
-            r.exit_code,
-            case_dir.join(format!("stage-{name}.json")).display()
-        )));
+        return Err(StageFailure {
+            code: r.exit_code,
+            message: format!(
+                "stage {name} exited {} (see {})",
+                r.exit_code,
+                case_dir.join(format!("stage-{name}.json")).display()
+            ),
+        });
     }
     Ok(r.payload)
 }
@@ -440,6 +447,24 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
     let point = capture["point_id"].as_str().unwrap_or("").to_string();
     stages_map.insert("capture".into(), capture.clone());
 
+    // ---- 1b. point restore proof (LAB-C1) before any fork/acquire ----
+    let proof_net = format!("twin-proof-iso-{ts}");
+    let proof_opts = stages::PointProofOptions {
+        point: point.clone(),
+        network: proof_net,
+        case_dir: opts.case_dir.clone(),
+        state: Some(state_path.clone()),
+        vx_bin: opts.vx_bin.clone(),
+        guest: gopts.clone(),
+        allow_cold_fallback: opts.allow_cold_fallback,
+    };
+    let proof = stage_or_fail(
+        "point_proof",
+        stages::point_proof(&proof_opts, &seal),
+        &opts.case_dir,
+    )?;
+    stages_map.insert("point_proof".into(), proof.clone());
+
     // ---- 2. fork acquisition twin on a fresh network, egress none ----
     let acq_net = format!("twin-acq-iso-{ts}");
     let fork_opts = ForkOptions {
@@ -449,6 +474,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         egress: "eth0=none".to_string(),
         boot_disk: None,
         allow_non_none: false,
+        allow_cold_fallback: opts.allow_cold_fallback,
         reuse_network: false,
         probe_port: Some(sc.victim.service_port),
         probe_path: Some(health_path.clone()),
@@ -927,6 +953,7 @@ fn n(v: &Value, path: &[&str]) -> String {
 pub fn render_summary_md(summary: &Value) -> String {
     let st = &summary["stages"];
     let cap = &st["capture"];
+    let proof = &st["point_proof"];
     let fork = &st["fork_acquisition"];
     let acq = &st["acquire"];
     let ana = &st["analyze"];
@@ -966,7 +993,7 @@ pub fn render_summary_md(summary: &Value) -> String {
     out.push_str("## Stages\n\n");
     out.push_str("| Stage | Result | Key measured values |\n|---|---|---|\n");
     out.push_str(&format!(
-        "| capture | point `{}` | pause {} ms, point ready {} ms, marker `{}` (readback {}), marker occurrences in dump {} (other {}), held guard checked={} |\n",
+        "| capture | point `{}` | pause {} ms, point ready {} ms, marker `{}` (readback {}), marker occurrences in dump {} (other {}), pre marker sha `{}`, post marker sha `{}` written {} (pre ok {}, post absent {}, point-in-time {}), boot_id `{}` uptime {} s, held guard checked={} |\n",
         n(cap, &["point_id"]),
         n(cap, &["capture_pause_ms"]),
         n(cap, &["point_ready_ms"]),
@@ -974,10 +1001,37 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(cap, &["marker_readback_ok"]),
         n(acq, &["marker_occurrences"]),
         n(acq, &["other_marker_occurrences"]),
+        n(cap, &["pre_marker_sha256"]),
+        n(cap, &["post_marker_sha256"]),
+        n(cap, &["post_marker_written_at"]),
+        n(acq, &["pre_marker_ok"]),
+        n(acq, &["post_marker_absent"]),
+        n(acq, &["point_in_time_ok"]),
+        n(cap, &["boot_id"]),
+        n(cap, &["uptime_s"]),
         n(cap, &["guard", "held_guard", "checked"]),
     ));
     out.push_str(&format!(
-        "| fork (acquisition) | `{}` on `{}` {} | start {} ms, address {}, disk copies {}, guest ready {} ms, isolation checks {} |\n",
+        "| point-proof | point `{}` fork `{}` | memory_resumed={}, marker present {} (file {}, process {}), boot_id `{}` matches={}, uptime {} s ok={}, cold_fallback={}, cold_fallback_authorized={}, fork {} ms, teardown fork/disk/net {}/{}/{} |\n",
+        n(proof, &["point_id"]),
+        n(proof, &["proof_fork_id"]),
+        n(proof, &["memory_resumed"]),
+        n(proof, &["marker_present"]),
+        n(proof, &["marker_file"]),
+        n(proof, &["marker_process"]),
+        n(proof, &["boot_id"]),
+        n(proof, &["boot_id_matches"]),
+        n(proof, &["uptime_s"]),
+        n(proof, &["uptime_ok"]),
+        n(proof, &["cold_fallback"]),
+        n(proof, &["cold_fallback_authorized"]),
+        n(proof, &["fork_ms"]),
+        n(proof, &["proof_fork_removed"]),
+        n(proof, &["disk_copies_removed"]),
+        n(proof, &["network_removed"]),
+    ));
+    out.push_str(&format!(
+        "| fork (acquisition) | `{}` on `{}` {} | start {} ms, address {}, disk copies {}, guest ready {} ms, isolation checks {}, branch_token_unique={} (original checked={}, siblings checked {}, token leaked {}) |\n",
         n(fork, &["twin_id"]),
         n(fork, &["network_name"]),
         n(fork, &["egress"]),
@@ -986,9 +1040,13 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(fork, &["disk_copy_ids"]),
         n(fork, &["guest_ready_ms"]),
         n(fork, &["isolation_checks"]),
+        n(fork, &["branch_token_unique"]),
+        n(fork, &["original_checked"]),
+        n(fork, &["siblings_checked"]),
+        n(fork, &["siblings_with_token"]),
     ));
     out.push_str(&format!(
-        "| acquire | {} {} | dump {} B sha256 `{}` (in==out {}), wall {} ms, copy-out {} ms, coverage `{}` (ok={}, sha `{}`, omitted {}), marker occurrences {} (other {}), provenance_ok={} |\n",
+        "| acquire | {} {} | dump {} B sha256 `{}` (in==out {}), wall {} ms, copy-out {} ms, coverage `{}` (ok={}, sha `{}`, omitted {}), marker occurrences {} (other {}), provenance_ok={}, pre_marker_ok={}, post_marker_absent={}, point_in_time_ok={} |\n",
         n(acq, &["tool"]),
         n(acq, &["tool_version"]),
         n(acq, &["size_bytes"]),
@@ -1003,6 +1061,9 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(acq, &["marker_occurrences"]),
         n(acq, &["other_marker_occurrences"]),
         n(acq, &["provenance_marker_ok"]),
+        n(acq, &["pre_marker_ok"]),
+        n(acq, &["post_marker_absent"]),
+        n(acq, &["point_in_time_ok"]),
     ));
     out.push_str(&format!(
         "| analyze | Vol3 {} + YARA {} + YARA-X {} | wall {} ms, peak RSS {} KiB, banner={}, pslist rows {}, bash rows {}, sockstat rows {}, malfind rows {} (expected {}), YARA rule hits {} / string hits {}, YARA-X rule hits {} / string hits {}, agreement={}, ground_truth_match={} |\n",
@@ -1118,6 +1179,9 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(led, &["tamper_checks", "truncation_failure", "code"]),
     ));
     out.push_str("## Honest caveats\n\n");
+    if proof.get("memory_resumed").and_then(|v| v.as_bool()) == Some(false) {
+        out.push_str("- **Cold fallback authorized:** the point restore proof did not resume captured memory (`memory_resumed=false`, `cold_fallback=true`, `cold_fallback_authorized=true`); the memory evidence is a cold-boot fallback, not resumed captured memory.\n");
+    }
     out.push_str("- `vx machine egress <machine> eth0 --none` cuts outbound internet only (per net device); same-network peers stay reachable — a fresh dedicated network is the isolation, and `twin contain --isolate` unplugs `eth0` for full network isolation while the machine keeps running (N=20 on twin-a OCI).\n");
     out.push_str("- The remediation gate is the cold-boot clean-memory proof: the patched disk is booted as a cold twin without a point on a fresh network (fresh anonymous memory); YARA 4.6.0 and YARA-X 1.25.0 both find 0 hits, Vol3 pslist finds beacon 0, the planted marker is absent, hash matches and boot_id changed. Warm reboot is an opt-in diagnostic only: freed-page/slab copies of the beacon protocol line can survive a warm reboot (residual 0-1 rule hit observed).\n");
     out.push_str("- The default acquisition dump is `twin-memcap` full-zero: every byte of every System RAM range including zero pages (2,147,085,408 B = System RAM 2,147,085,312 + 96 header bytes on OCI), with a coverage manifest and `coverage_sha256` in the ledger; AVML 0.22.0 is used for cold-boot proof dumps (elides all-zero 16 MiB blocks). The dump is a fork-acquired replica; the point is primary evidence.\n");
@@ -1138,6 +1202,30 @@ mod tests {
         assert_eq!(url_path("http://127.0.0.1:8080/login.php"), "/login.php");
         assert_eq!(url_path("http://1.1.1.1/"), "/");
         assert_eq!(url_path("http://example.com"), "/");
+    }
+
+    #[test]
+    fn renders_point_proof_row_and_cold_fallback_caveat() {
+        let summary = json!({
+            "case": "c-cold", "scenario": "dvwa-beacon", "scenario_label": "lab",
+            "generated_at": "2026-12-30T00:00:00Z", "host": "twin-a", "pass": true,
+            "preflight": {"victim": {"name": "p1-victim", "ip": "10.64.0.3"}, "mock_c2": {"name": "p1-c2", "ip": "10.64.0.2"}},
+            "stages": {
+                "capture": {"point_id": "pnt_1", "guest_transport": "vx-exec", "pre_marker_sha256": "pre", "post_marker_sha256": "post"},
+                "point_proof": {"point_id": "pnt_1", "proof_fork_id": "mch_p", "memory_resumed": false, "marker_present": false, "marker_file": false, "marker_process": false, "boot_id": "boot-2", "boot_id_matches": false, "uptime_s": 2, "uptime_ok": false, "cold_fallback": true, "cold_fallback_authorized": true, "fork_ms": 90, "proof_fork_removed": true, "disk_copies_removed": true, "network_removed": true},
+                "fork_acquisition": {"twin_id": "mch_1", "network_name": "iso", "egress": "eth0=none", "branch_token_unique": true, "original_checked": true, "siblings_checked": 0, "siblings_with_token": []},
+                "acquire": {"pre_marker_ok": true, "post_marker_absent": true, "point_in_time_ok": true, "provenance_marker_ok": true},
+                "analyze": {}, "replay": {}, "contain": {},
+                "remediate": {"yara_proof": null}
+            },
+            "ledger": {"entries": 9, "checkpoint": {}, "verify": {}, "tamper_checks": {}}
+        });
+        let md = render_summary_md(&summary);
+        assert!(md.contains("| point-proof |"));
+        assert!(md.contains("memory_resumed=false"));
+        assert!(md.contains("cold_fallback_authorized=true"));
+        assert!(md.contains("**Cold fallback authorized:**"));
+        assert!(md.contains("point_in_time_ok=true"));
     }
 
     #[test]

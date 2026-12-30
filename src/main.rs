@@ -19,8 +19,8 @@ use virtax_twin::ledger::{
 use virtax_twin::merkle::{inclusion_proof, merkle_root, verify_inclusion};
 use virtax_twin::p1::{self, ContainOptions, RemediateOptions, ReplayOptions, YaraProofOptions};
 use virtax_twin::stages::{
-    self, AcquireOptions, AnalyzeOptions, CaptureOptions, ForkOptions, MarkerCheckOptions, Seal,
-    StageFailure, StageResult,
+    self, AcquireOptions, AnalyzeOptions, CaptureOptions, ForkOptions, MarkerCheckOptions,
+    PointProofOptions, Seal, StageFailure, StageResult,
 };
 use virtax_twin::verify::{VerifyOptions, verify_file, verify_str};
 
@@ -55,6 +55,8 @@ enum Commands {
     Capture(CaptureArgs),
     /// Fork a twin from a point on a fresh network with explicit --egress eth0=none
     Fork(ForkArgs),
+    /// Prove a fork from a point resumed captured memory; refuse cold fallback unless --allow-cold-fallback
+    PointProof(PointProofArgs),
     /// Acquire memory inside the fork (AVML), copy out, verify hashes and provenance marker
     Acquire(AcquireArgs),
     /// Analyse a dump with Volatility 3 (OCI LA57 via vol5.py, or EFI stock) + YARA
@@ -309,6 +311,9 @@ struct ForkArgs {
     /// Allow an egress rule other than eth0=none (labelled negative control only)
     #[arg(long)]
     allow_non_none: bool,
+    /// Proceed explicitly when the point has no valid restore proof (records cold_fallback_authorized=true)
+    #[arg(long)]
+    allow_cold_fallback: bool,
     /// Reuse an existing network with this name (not fresh; controls only)
     #[arg(long)]
     reuse_network: bool,
@@ -329,6 +334,47 @@ struct ForkArgs {
     actor: String,
     #[arg(long)]
     state: Option<PathBuf>,
+    #[arg(long)]
+    vx: Option<String>,
+    /// Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh
+    #[arg(long, default_value = "auto")]
+    transport: String,
+    /// SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+    #[arg(long)]
+    ssh_key: Option<PathBuf>,
+    /// SSH user for EFI guest control (default twin)
+    #[arg(long, default_value = "twin")]
+    ssh_user: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct PointProofArgs {
+    /// Point id to prove
+    #[arg(long)]
+    point: String,
+    /// Fresh network name for the proof fork (must not already exist)
+    #[arg(long)]
+    network: String,
+    /// Case directory for proof.json
+    #[arg(long)]
+    case: PathBuf,
+    /// Case ledger (JSONL) to append the point.proof entry to
+    #[arg(long)]
+    ledger: PathBuf,
+    /// Case signing key (never committed)
+    #[arg(long)]
+    key: PathBuf,
+    /// Authorise a cold fallback when fork memory did not resume (default: refuse, exit 6)
+    #[arg(long)]
+    allow_cold_fallback: bool,
+    #[arg(long, default_value = "twin-cli")]
+    actor: String,
+    /// Stage state file (markers/points/forks); default twin-state.json or $TWIN_STATE
+    #[arg(long)]
+    state: Option<PathBuf>,
+    /// vx CLI path; default $TWIN_VX, $HOME/bin/vx, then vx
     #[arg(long)]
     vx: Option<String>,
     /// Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh
@@ -479,6 +525,12 @@ struct MarkerCheckArgs {
     /// Explicit target marker token (alternative to --machine)
     #[arg(long)]
     token: Option<String>,
+    /// Optional LAB-D2 pre-capture witness token to scan for
+    #[arg(long)]
+    pre_token: Option<String>,
+    /// Optional LAB-D2 post-capture witness token that must be absent
+    #[arg(long)]
+    post_token: Option<String>,
     #[arg(long)]
     json: bool,
 }
@@ -704,6 +756,9 @@ struct IncidentArgs {
     /// Skip the YARA-after-reboot proof in remediate
     #[arg(long)]
     no_reboot_proof: bool,
+    /// Authorise a cold fallback if the point restore proof fails (default: fail closed)
+    #[arg(long)]
+    allow_cold_fallback: bool,
     #[arg(long)]
     avml: Option<PathBuf>,
     #[arg(long)]
@@ -782,6 +837,7 @@ fn main() {
                         egress: a.egress.clone(),
                         boot_disk: a.boot_disk.clone(),
                         allow_non_none: a.allow_non_none,
+                        allow_cold_fallback: a.allow_cold_fallback,
                         reuse_network: a.reuse_network,
                         probe_port: a.probe_port,
                         probe_path: a.probe_path.clone(),
@@ -793,6 +849,28 @@ fn main() {
                             ssh_key: a.ssh_key.clone(),
                             ssh_user: a.ssh_user.clone(),
                         },
+                    },
+                    &seal,
+                )
+            },
+            a.json,
+        ),
+        Commands::PointProof(a) => run_stage(
+            || {
+                let seal = Seal::new(Some(&a.ledger), Some(&a.key), &a.actor)?;
+                stages::point_proof(
+                    &PointProofOptions {
+                        point: a.point.clone(),
+                        network: a.network.clone(),
+                        case_dir: a.case.clone(),
+                        state: a.state.clone(),
+                        vx_bin: a.vx.clone(),
+                        guest: GuestOptions {
+                            transport: a.transport.clone(),
+                            ssh_key: a.ssh_key.clone(),
+                            ssh_user: a.ssh_user.clone(),
+                        },
+                        allow_cold_fallback: a.allow_cold_fallback,
                     },
                     &seal,
                 )
@@ -863,6 +941,8 @@ fn main() {
                     state: a.state.clone(),
                     machine: a.machine.clone(),
                     token: a.token.clone(),
+                    pre_token: a.pre_token.clone(),
+                    post_token: a.post_token.clone(),
                 })
             },
             a.json,
@@ -1047,6 +1127,7 @@ fn main() {
                 window_seconds: a.window_seconds,
                 keep_dump: a.keep_dump,
                 reboot_proof: !a.no_reboot_proof,
+                allow_cold_fallback: a.allow_cold_fallback,
                 avml,
                 memcap: a.memcap.clone(),
                 vol_bin: a.vol_bin.clone(),
