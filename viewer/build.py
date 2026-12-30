@@ -93,6 +93,22 @@ class BuildError(Exception):
     pass
 
 
+BENIGN_PLACEHOLDERS = {
+    "not-set",
+    "not_set",
+    "not-applicable",
+    "not_applicable",
+    "n/a",
+    "na",
+    "none",
+    "null",
+    "missing",
+    "unknown",
+    "redacted",
+    "unset",
+}
+
+
 def _is_benign_token_value(value: str) -> bool:
     inner = value.strip('"').strip("'")
     if "[REDACTED:" in inner:
@@ -100,6 +116,8 @@ def _is_benign_token_value(value: str) -> bool:
     if "TWINPROV_" in inner or "TWIN_BENIGN" in inner or "TWIN-BENIGN" in inner:
         return True
     if re.fullmatch(r"[0-9a-f]{32,64}", inner):
+        return True
+    if inner.lower() in BENIGN_PLACEHOLDERS:
         return True
     return False
 
@@ -131,14 +149,6 @@ def redact_string(s: str, counters: dict[str, int]) -> str:
     def _assign(m: re.Match[str]) -> str:
         val = m.group(3)
         if _is_benign_token_value(val):
-            return m.group(0)
-        key = m.group(1)
-        inner = val.strip('"').strip("'")
-        if (
-            not key.startswith(('"', "'"))
-            and not re.search(r"[_.-]", key)
-            and re.fullmatch(r"[a-z][a-z0-9]*(?:[_-][a-z0-9]+)+", inner)
-        ):
             return m.group(0)
         counters["secret-assignment"] = counters.get("secret-assignment", 0) + 1
         marker = "[REDACTED:secret-assignment]"

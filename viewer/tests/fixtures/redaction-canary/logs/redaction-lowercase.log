@@ -1,0 +1,8 @@
+# lowercase bare-key canaries (fake values only)
+password=canary-lower-pass-2a41
+token=canary-lower-token-def123
+secret=canary-lower-secret-foo-bar
+password: canary-correct-horse-battery-staple-7f3a
+password=not-a-secret-canary-9c2e
+password=not-set
+password=N/A

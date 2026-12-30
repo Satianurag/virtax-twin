@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "dvwa-beacon-1798618788",
-  "generated_at": "2026-12-30T10:04:58Z",
+  "generated_at": "2026-12-30T11:22:30Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/anchor-mismatch",
-      "commit": "b3f94b4"
+      "commit": "c67898c"
     }
   },
   "case": {
@@ -3044,7 +3044,7 @@
           "id": "anchor_manifest",
           "label": "Anchor manifest cross-check",
           "status": "fail",
-          "detail": "manifest disagrees with token: checkpoint_hash"
+          "detail": "manifest disagrees with token on checkpoint_hash"
         }
       ],
       "missing": [
@@ -4619,14 +4619,14 @@
   "verification": {
     "state": "invalid",
     "reason_code": "anchor_manifest_mismatch",
-    "reason": "anchor manifest disagrees with token: checkpoint_hash",
+    "reason": "anchor manifest disagrees with token on checkpoint_hash",
     "result": {
       "verifier": "viewer/verify.py",
       "verifier_version": 1,
       "schema": "virtax-twin.case-bundle/v1",
       "state": "invalid",
       "reason_code": "anchor_manifest_mismatch",
-      "reason": "anchor manifest disagrees with token: checkpoint_hash",
+      "reason": "anchor manifest disagrees with token on checkpoint_hash",
       "checks": [
         {
           "id": "bundle_schema",
@@ -4770,7 +4770,7 @@
           "id": "anchor_manifest",
           "label": "Anchor manifest cross-check",
           "status": "fail",
-          "detail": "manifest disagrees with token: checkpoint_hash",
+          "detail": "manifest disagrees with token on checkpoint_hash",
           "code": "anchor_manifest_mismatch"
         }
       ],
@@ -5620,7 +5620,7 @@
     },
     {
       "claim_id": "C-verification",
-      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head e4e6fdbac30bd55b679d0ed2bcdd866833421afc53c8713ac536cf50e26e4383, Merkle root a1fdc87224aa8546649db135705d7c1126717baa8765b8e15bfba89bf0e18ea5, out-of-band pinned key f352be966b367945a004cf80bf687b8f519c7095b6e803f988c85bb70f2e51ac fp 9c9b786f1f584d45) yields state INVALID (anchor_manifest_mismatch): anchor manifest disagrees with token: [REDACTED:secret-assignment] Anchor: present — rfc3161 genTime 2026-12-30T08:25:08Z.",
+      "text": "Independent offline verification of the 8-entry ledger (checkpoint tree_size 8, head e4e6fdbac30bd55b679d0ed2bcdd866833421afc53c8713ac536cf50e26e4383, Merkle root a1fdc87224aa8546649db135705d7c1126717baa8765b8e15bfba89bf0e18ea5, out-of-band pinned key f352be966b367945a004cf80bf687b8f519c7095b6e803f988c85bb70f2e51ac fp 9c9b786f1f584d45) yields state INVALID (anchor_manifest_mismatch): anchor manifest disagrees with token on checkpoint_hash. Anchor: present — rfc3161 genTime 2026-12-30T08:25:08Z.",
       "status": "fail",
       "evidence_ids": [
         "ev:ledger:seq:0",
@@ -5728,7 +5728,7 @@
       "secret-assignment",
       "token-assignment"
     ],
-    "redactions": 1,
+    "redactions": 0,
     "skipped_files": [],
     "sealed_fields_preserved": [
       "verification.ledger.content",
@@ -5738,9 +5738,7 @@
       "verification.anchor.pinned_roots"
     ],
     "warnings": [],
-    "counts": {
-      "secret-assignment": 1
-    }
+    "counts": {}
   },
   "source": {
     "kind": "case_dir",

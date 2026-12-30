@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "p0-1229215503-279870",
-  "generated_at": "2026-12-30T10:04:59Z",
+  "generated_at": "2026-12-30T11:22:31Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/forged-tsa",
-      "commit": "b3f94b4"
+      "commit": "c67898c"
     }
   },
   "case": {

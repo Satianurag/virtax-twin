@@ -360,12 +360,16 @@ Rules (`redaction.rules`): `private-key`, `pgp-private-key`, `aws-access-key-id`
   `secret-assignment` matches quoted or bare keys ending in password/passwd/pwd/passphrase/
   secret/token/api_key/access_key/secret_key/private_key/credential(s)/cookie/session_id,
   including underscore env prefixes (`DB_PASSWORD`, `AWS_SECRET_ACCESS_KEY`,
-  `MYSQL_PASSWORD`, `MY_TOKEN`, `AWS_SESSION_TOKEN`) and JSON-quoted keys; `token-assignment`
+  `MYSQL_PASSWORD`, `MY_TOKEN`, `AWS_SESSION_TOKEN`), JSON-quoted keys, and lowercase
+  hyphen/underscore values (`password=my-secret-value`, `token=abc-def123`, `secret=foo-bar`,
+  `password: correct-horse-battery-staple`, `password=not-a-secret`); `token-assignment`
   matches JSON `"token"`; `authorization-basic` matches `Authorization: Basic ...`;
   `uri-userinfo` redacts `scheme://user:pass@`; `cookie-header` redacts `Cookie:` values;
   `webhook-url` redacts Slack/Discord/webhook.site/Zapier/Outlook/Telegram webhook URLs;
-  `pgp-private-key` redacts PGP private-key blocks. Benign provenance tokens
-  (`TWINPROV_<hex>`, `TWIN_BENIGN…`, `TWIN-BENIGN…`) and 32–64 hex values are preserved.
+  `pgp-private-key` redacts PGP private-key blocks. Only explicit benign placeholders
+  (`not-set`, `not-applicable`, `n/a`, `none`, `null`, `missing`, `unknown`, `redacted`,
+  `unset`), benign provenance tokens (`TWINPROV_<hex>`, `TWIN_BENIGN…`, `TWIN-BENIGN…`),
+  32–64 hex values and `[REDACTED:*]` markers are preserved.
 - **Sealed fields preserved byte-exact** (never redacted, explicit exception):
   `verification.ledger.content`, `verification.checkpoint.content`,
   `verification.pubkey.pinned`, `verification.anchor.tsr_base64`,
@@ -438,13 +442,13 @@ Ed25519 strict, Merkle root/inclusion, DER/CMS/TSR parsers, base64). The browser
 Runs `test_viewer.py` (builds all 12 fixtures into `viewer/tests/out/`, cross-checks Python
 vs JavaScript states/checks on every fixture, TCJ/Merkle/Ed25519 vectors, schema validation,
 clean anchor + openssl cross-check, forged-bundle negative fixtures + missing/wrong pins +
-`policy_oid` manifest tamper, redaction canaries (24 canaries, 20 redactions, 12 rules) +
+`policy_oid` manifest tamper, redaction canaries (29 canaries, 25 redactions, 12 rules) +
 sealed-content warnings, hostile-XSS/offline HTML checks, CLI exit codes + pin enforcement,
 bundle roundtrip with pins, committed `viewer/dist/` outputs for all 5 cases with page pin
 checks, `--anchor-dir` build of P0, hardening field assertions on inc-4/inc-5, real anchored
 tamper fixtures, fixture hygiene), then `node --check`, then an optional headless-Chrome smoke
 test (`browser_smoke.mjs`, 8 pages including `forged-tsa`) when a Chrome/Chromium binary is
-available. Current result: 712/712 checks passed, node --check OK, browser smoke OK (8 pages).
+available. Current result: 736/736 checks passed, node --check OK, browser smoke OK (8 pages).
 
 ---
 
@@ -508,7 +512,7 @@ real anchored inc-4 case (`dvwa-beacon-1798618788`, 8 entries) with the anchor t
 | `forged-key` | p0 + test anchor re-signed with an attacker Ed25519 key (ledger entries + checkpoint; `case.pub` attacker key); built/verified with genuine P0 key pin `clean/case.pub` | `invalid` / `pubkey_pin_mismatch` | Self-consistent under attacker key, but bundle key ≠ out-of-band pin; page pins stay genuine; `pubkey_pin` check fail; forged bundle without pins → `unknown`/`missing_pubkey_pin` |
 | `forged-tsa` | p0 ledger/checkpoint + attacker self-signed TSA root/signer and a valid RFC 3161 token over the real p0 checkpoint hash; manifest claims attacker root; built/verified with test-root pin only | `invalid` / `anchor_chain_untrusted` | Token parses/CMS valid under attacker root, but embedded/manifest root is outside the out-of-band pin set; `anchor_pinned_root` check fail; page pins stay test root |
 | `hostile-XSS` | anchored, payloads (`<script>`, `<img onerror>`, `<svg onload>`, `<iframe srcdoc>`, `javascript:`, bidi controls, 600-char string) injected into state fork names, stage receipt, `logs/operator-notes.log`, mock-C2 sample, `analysis/bash.txt` | `valid` / `ok` | Raw payloads absent/escaped in HTML; exactly 3 inline scripts, 0 img/iframe/onerror/onload; no `window.__xss` in headless Chrome; literal payload rendered as text |
-| `redaction-canary` | anchored, fake secrets (password, JSON token, GitHub/AWS/OpenAI-style/JWT/Bearer canaries in `logs/operator-notes.log`; underscore env keys, bare token, JSON-quoted keys, Basic auth, URI userinfo, Cookie, Slack webhook, PGP private-key block in `logs/redaction-canaries.log`); fake `case.key`, fake PEM block in `logs/leaked-notes.log`, fake `mem.lime` | `valid` / `ok` | All 24 canaries absent from HTML + JSON; `[REDACTED:*]` present; 20 redactions across 12 rules; 3 files skipped; sealed fields byte-exact; benign TWINPROV/TWIN_BENIGN tokens preserved; sealed-content secret matches warned in `redaction.warnings` |
+| `redaction-canary` | anchored, fake secrets (password, JSON token, GitHub/AWS/OpenAI-style/JWT/Bearer canaries in `logs/operator-notes.log`; underscore env keys, bare token, JSON-quoted keys, Basic auth, URI userinfo, Cookie, Slack webhook, PGP private-key block in `logs/redaction-canaries.log`; lowercase hyphen/underscore bare-key values incl. `not-a-secret` canaries with `not-set`/`N/A` placeholders preserved in `logs/redaction-lowercase.log`); fake `case.key`, fake PEM block in `logs/leaked-notes.log`, fake `mem.lime` | `valid` / `ok` | All 29 canaries absent from HTML + JSON; `[REDACTED:*]` present; 25 redactions across 12 rules; 3 files skipped; sealed fields byte-exact; benign TWINPROV/TWIN_BENIGN tokens and explicit placeholders preserved; sealed-content secret matches warned in `redaction.warnings` |
 
 Real cases in `viewer/dist/` (built after merging main `7dd6228`):
 

@@ -1146,7 +1146,7 @@ const H384 = [
       };
     } catch (e) {
       if (e instanceof AnchorFailure) throw e;
-      if (e instanceof DerError) throw new AnchorFailure('anchor_invalid', 'cannot parse RFC 3161 token: ' + e.message, 'anchor_parse');
+      if (e instanceof DerError) throw new AnchorFailure('anchor_invalid', 'cannot parse RFC 3161 token (' + e.message + ')', 'anchor_parse');
       throw e;
     }
   }
@@ -1532,7 +1532,7 @@ const H384 = [
         return finish('invalid', e.code, e.message, e.check);
       }
       result.anchor.state = 'invalid'; result.anchor.reason_code = 'anchor_invalid';
-      return finish('invalid', 'anchor_invalid', 'cannot parse RFC 3161 token: ' + e.message, 'anchor_parse');
+      return finish('invalid', 'anchor_invalid', 'cannot parse RFC 3161 token (' + e.message + ')', 'anchor_parse');
     }
     addCheck('anchor_present', 'pass', parsed.token_bytes + ' B token, sha256 ' + parsed.token_sha256.slice(0, 16) + '…');
     addCheck('anchor_parse', 'pass', 'RFC 3161 Granted; policy ' + parsed.policy_oid + '; genTime ' + parsed.gen_time);
@@ -1565,9 +1565,9 @@ const H384 = [
       if (manifest.policy_oid !== parsed.policy_oid) diffs.push('policy_oid');
       if (manifest.hash_alg !== parsed.imprint_alg) diffs.push('hash_alg');
       if (diffs.length) {
-        addCheck('anchor_manifest', 'fail', 'manifest disagrees with token: ' + diffs.join(', '), 'anchor_manifest_mismatch');
+        addCheck('anchor_manifest', 'fail', 'manifest disagrees with token on ' + diffs.join(', '), 'anchor_manifest_mismatch');
         result.anchor.state = 'invalid'; result.anchor.reason_code = 'anchor_manifest_mismatch';
-        return finish('invalid', 'anchor_manifest_mismatch', 'anchor manifest disagrees with token: ' + diffs.join(', '));
+        return finish('invalid', 'anchor_manifest_mismatch', 'anchor manifest disagrees with token on ' + diffs.join(', '));
       }
       manifestChecked = true;
       addCheck('anchor_manifest', 'pass', 'manifest fields match token (checkpoint_hash, token hash/bytes, genTime, policy, hash alg)');

@@ -607,6 +607,11 @@ def main() -> int:
         "CANARY_REDACT_WEBHOOK_3f4c",
         "CANARY_REDACT_PGP_BLOCK_405d",
         "CANARY_REDACT_PGP_BODY_516e",
+        "canary-lower-pass-2a41",
+        "canary-lower-token-def123",
+        "canary-lower-secret-foo-bar",
+        "canary-correct-horse-battery-staple-7f3a",
+        "not-a-secret-canary-9c2e",
     ]
     for c in canaries:
         check(c not in rc_raw, f"canary leaked into bundle JSON: {c}")
@@ -614,7 +619,7 @@ def main() -> int:
     check("[REDACTED:" in rc_raw and "[REDACTED:" in rc_html, "redaction markers missing")
     red = rc["redaction"]
     check(red["applied"] is True, "redaction.applied false")
-    check(red["redactions"] == sum(red["counts"].values()) and red["redactions"] >= 20, f"redaction counts inconsistent: {red['redactions']} {red['counts']}")
+    check(red["redactions"] == sum(red["counts"].values()) and red["redactions"] >= 25, f"redaction counts inconsistent: {red['redactions']} {red['counts']}")
     for rule in (
         "aws-access-key-id", "github-token", "openai-style-key", "jwt", "bearer-token",
         "secret-assignment", "token-assignment", "pgp-private-key", "webhook-url",
@@ -639,6 +644,25 @@ def main() -> int:
     broad_excerpt = next((e.get("excerpt", "") for e in rc["evidence"] if e["id"] == "ev:file:logs/redaction-canaries.log"), "")
     for marker in ("[REDACTED:secret-assignment]", "[REDACTED:authorization-basic]", "[REDACTED:uri-userinfo]", "[REDACTED:cookie-header]", "[REDACTED:webhook-url]", "[REDACTED:pgp-private-key]"):
         check(marker in broad_excerpt, f"redaction-canaries excerpt missing {marker}")
+    lower_excerpt = next((e.get("excerpt", "") for e in rc["evidence"] if e["id"] == "ev:file:logs/redaction-lowercase.log"), "")
+    check(lower_excerpt.count("[REDACTED:secret-assignment]") >= 5, f"lowercase excerpt missing redactions: {lower_excerpt}")
+    check("password=not-set" in lower_excerpt and "password=N/A" in lower_excerpt, f"benign placeholders should be preserved: {lower_excerpt}")
+    # bare-key lowercase-hyphen/underscore values are redacted (R-01); only explicit placeholders survive
+    for sample, secret in [
+        ("password=my-secret-value", "my-secret-value"),
+        ("token=abc-def123", "abc-def123"),
+        ("secret=foo-bar", "foo-bar"),
+        ("password: correct-horse-battery-staple", "correct-horse-battery-staple"),
+        ("password=not-a-secret", "not-a-secret"),
+        ("password=my_underscore_secret", "my_underscore_secret"),
+    ]:
+        c: dict[str, int] = {}
+        out = B.redact_string(sample, c)
+        check(secret not in out and c.get("secret-assignment") == 1, f"lowercase bare-key not redacted: {sample!r} -> {out!r} {c}")
+    for placeholder in ("password=not-set", "token=not-applicable", "secret=none", "password: N/A", "token=null", "password=missing"):
+        c = {}
+        out = B.redact_string(placeholder, c)
+        check(out == placeholder and c == {}, f"benign placeholder should be preserved: {placeholder!r} -> {out!r} {c}")
     # sealed fields are preserved byte-exact even if they contain secret-like text; warnings report it
     sealed_bundle = {"verification": {"ledger": {"content": "DB_PASSWORD=SEALED_CANARY_1234\n"}, "checkpoint": {"content": None}}}
     sc: dict[str, int] = {}
