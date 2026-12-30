@@ -1,0 +1,146 @@
+{
+  "rel": {
+    "c1": {
+      "anchor_rc": "0",
+      "capture_boot_id": "b5635b35-eeb9-4e86-921c-5e3f561ede95",
+      "capture_marker_sha256": "07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33",
+      "checkpoint_rc": "0",
+      "ledger_verify_anchor": {
+        "checkpoint_hash": "2aa0968972c389f68e350db48822e08673745381097b6311dabf70c3f9d5cd81",
+        "gen_time": "2026-12-30T15:46:23Z",
+        "gen_time_unix": 1798645583,
+        "hash_alg": "sha256",
+        "kind": "rfc3161",
+        "manifest_checked": true,
+        "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+        "token_bytes": 6637,
+        "token_sha256": "65688e29588055f794d196a2c1aeba959edf3421e69556de5ae2daa2a0c02ed1",
+        "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+        "tsa_subject": "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37"
+      },
+      "ledger_verify_anchored": {
+        "anchored": true,
+        "entries": 12,
+        "externally_anchored": true,
+        "ok": true
+      },
+      "ledger_verify_anchored_rc": "0",
+      "n": 10,
+      "negatives": {
+        "acquire_without_proof_entries": "acquire_entries=0",
+        "acquire_without_proof_err": "error: guard: refusing to seal acquisition for point pnt_e55859aa0743c6883e3f: no valid prior point.proof entry with memory_resumed=true or cold_fallback_authorized=true, successful teardown, and matching point.captured binding in /home/boxd/v127-final/rel/negatives/no-proof-case/ledger-noproof.json",
+        "acquire_without_proof_rc": "6",
+        "existing_net_err": "error: point-proof: network \"p1-open\" already exists (net_13c90b3e47b941b02908); pick a fresh network name for an isolated twin (or pass --reuse-network)",
+        "existing_net_rc": "2",
+        "fork_without_proof_err": "error: guard: no valid point.proof for point pnt_e55859aa0743c6883e3f in the case ledger; run `twin point-proof --point pnt_e55859aa0743c6883e3f --network <fresh-net> --case <dir> --ledger <ledger> --key <key>` first, or pass --allow-cold-fallback to proceed explicitly with a cold fallback",
+        "fork_without_proof_rc": "6",
+        "wrong_marker_err": "error: point-proof: capture-time marker in state for point pnt_396ede0f514a62639ae8 does not match the ledger point.captured marker hash; refusing proof",
+        "wrong_marker_rc": "6"
+      },
+      "pass": true,
+      "pass_count": 10,
+      "point_id": "pnt_396ede0f514a62639ae8",
+      "reference_verify_rc": "0",
+      "stats": {
+        "fork_ms": {
+          "median": 159.0,
+          "min": 151.0,
+          "n": 10,
+          "p95": 169.85,
+          "worst": 173.0
+        },
+        "proof_ms": {
+          "median": 22003.0,
+          "min": 21911.0,
+          "n": 10,
+          "p95": 22114.15,
+          "worst": 22129.0
+        }
+      },
+      "verdict": "PASS"
+    },
+    "d2": {
+      "anchor_rc": "0",
+      "checks": {
+        "branch_token_unique": 20,
+        "point_in_time_ok": 20,
+        "post_marker_absent": 20,
+        "pre_marker_ok": 20,
+        "sibling_discovery_ok": 20,
+        "zero_other_markers": 20
+      },
+      "ledger_verify_anchored": {
+        "anchored": true,
+        "entries": 81,
+        "externally_anchored": true,
+        "ok": true
+      },
+      "ledger_verify_anchored_rc": "0",
+      "n": 20,
+      "pass": true,
+      "pass_count": 20,
+      "stats": {
+        "acquire_size_bytes": {
+          "median": 2143334496.0,
+          "min": 2143334496.0,
+          "n": 20,
+          "p95": 2143334496.0,
+          "worst": 2143334496.0
+        }
+      },
+      "verdict": "PASS"
+    },
+    "matched": {
+      "cold": {
+        "app_http_ms": {
+          "median": 331.5,
+          "min": 230.0,
+          "n": 20,
+          "p95": 545.35,
+          "worst": 571.0
+        },
+        "fail": 0,
+        "n": 20,
+        "ok": 20,
+        "ready_ms": {
+          "median": 11742.5,
+          "min": 11394.0,
+          "n": 20,
+          "p95": 11839.25,
+          "worst": 11844.0
+        }
+      },
+      "fork": {
+        "app_http_ms": {
+          "median": 266.0,
+          "min": 233.0,
+          "n": 20,
+          "p95": 293.55,
+          "worst": 342.0
+        },
+        "fail": 0,
+        "n": 20,
+        "ok": 20,
+        "ready_ms": {
+          "median": 1675.0,
+          "min": 1644.0,
+          "n": 20,
+          "p95": 1730.2,
+          "worst": 1734.0
+        }
+      },
+      "n": {
+        "cold": 20,
+        "fork": 20
+      },
+      "ok": {
+        "cold": 20,
+        "fork": 20
+      },
+      "pass": true,
+      "run_rc": "0",
+      "source": "/home/boxd/v127-final/rel/fork_vs_cold.csv",
+      "verdict": "PASS"
+    }
+  }
+}

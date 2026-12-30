@@ -1,0 +1,103 @@
+{
+  "boot_id": "b5635b35-eeb9-4e86-921c-5e3f561ede95",
+  "capture_pause_ms": 6,
+  "disks": [
+    {
+      "disk": "dsk_761cdb68148dbc489e5c",
+      "name": "boot"
+    },
+    {
+      "disk": "dsk_107453fae9c735c318e7",
+      "name": "seed"
+    }
+  ],
+  "event_anchor": {
+    "events_seen": 8,
+    "first_at": 10822,
+    "last_at": 10835,
+    "last_what": "changed",
+    "source": "vx cluster events --json"
+  },
+  "guard": {
+    "held_guard": {
+      "checked": true,
+      "machines": 2,
+      "path": "/var/lib/virtax/worker/held.json",
+      "region_collisions": 0,
+      "target_regions": 1,
+      "target_unsure": false
+    },
+    "host_module_reloads": 0,
+    "one_marked_machine_per_worker": true,
+    "other_marked_running": [],
+    "running_machines": 2
+  },
+  "guest_transport": "ssh",
+  "ledger": {
+    "entry_hash": "c0c0ddd0fdd68ff06b155b6900d9ce2bf83c1c048005fa079b1dbed7366ea3fd",
+    "kind": "point.captured",
+    "payload_hash": "353d0036b210d2aa62491b5e1c426d4c8d842809d1e49b2e211acd55f2d519c6",
+    "seq": 1
+  },
+  "made": "2026-12-30T17:15:08.637470092Z",
+  "marker_file": "/dev/shm/twin-provenance-TWINPROV_3bbdaca8ed318a1cc209c940bc072b49",
+  "marker_fstype": "tmpfs",
+  "marker_pid": 77619,
+  "marker_planted": true,
+  "marker_readback_ok": true,
+  "marker_sha256": "95153ea24e674ce1eec56c8f949c6e2ba00e4af3232996cfe75ba79011ddaa47",
+  "marker_token": "TWINPROV_3bbdaca8ed318a1cc209c940bc072b49",
+  "name": "rel-point-20261230T171507Z",
+  "of_machine": "mch_e631b5e5404d71b384a3",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "pinned_wait_ms": 3291,
+  "point_id": "pnt_253b89dd3bcbed842222",
+  "point_ready_ms": 98,
+  "point_wait_call_ms": 91,
+  "post_marker_file": "/dev/shm/twin-witness-post-TWINPOST_f8b7e8f9e2ab78517955c46aa0a94e378a6532610f5cec9574e0c2d82fd55f7f",
+  "post_marker_pid": 77687,
+  "post_marker_planted": true,
+  "post_marker_sha256": "f96f06df31e5fd12e511686af045c3c05a1bcb21098c49ac3ffc8a1320fdce94",
+  "post_marker_written_at": "2026-12-30T17:15:09Z",
+  "pre_marker_file": "/dev/shm/twin-witness-pre-TWINPRE_939eae892900d6d4f8aa7ab96f9b6b3ba32b86e30744416220971aedd2eee305",
+  "pre_marker_pid": 77662,
+  "pre_marker_planted": true,
+  "pre_marker_sha256": "2769970803aa0e877a0a039d16e0d8df445a25679c1c3bfb065b8935090ad094",
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_ba4eb175ed11a3aa6cc3",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "disk": "dsk_dbc97790a0eb9ac93f9e",
+        "kind": "block",
+        "name": "seed"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_13c90b3e47b941b02908"
+      }
+    ],
+    "kind": "efi",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "uptime_s": 24905,
+  "worker": "worker-0"
+}

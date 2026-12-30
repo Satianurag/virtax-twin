@@ -1,0 +1,16 @@
+First run of the full cargo test suite on twin-a (Linux 6.18.0-boxd7, OpenSSL 3.0.13, rustc 1.101.0)
+with the final binary at 6f259c1, 2026-12-30T14:25Z, before the tests/rel.rs hermeticity fix (commit fb45864):
+
+running 19 tests (tests/rel.rs)
+test acquire_witness_markers_pass_and_refuse_post_marker ... FAILED
+thread 'acquire_witness_markers_pass_and_refuse_post_marker' panicked at tests/rel.rs:1130:5:
+assertion `left == right` failed: stderr=error: in-fork twin-memcap hash 5df4b26c8f36e5fbe5eb976a7e5bc029643d2c80a6ad97aa36f55e3d1dc77ffa does not match host hash 1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f
+  left: 1
+ right: 0
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+Cause: the test passed --avml with a fake avml but not --memcap, so on a host with ~/bin/twin-memcap
+installed (twin-a) acquire resolved the real twin-memcap helper and the fake vx echoed the fake-avml
+hash for /tmp/twin-memcap. The macOS device has no ~/bin/twin-memcap, so the test was not hermetic.
+Fix (commit fb45864): the test writes a fake twin-memcap, passes --memcap, and the fake vx returns
+FAKE_VX_MEMCAP_SHA for /tmp/twin-memcap. Re-run after fix: 121 passed / 0 failed, tamper 33/33.

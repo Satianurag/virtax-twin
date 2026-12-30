@@ -1,0 +1,13 @@
+[2026-12-30T17:15:07Z] lab-rel start mode=matched host=twin-a twin=/home/boxd/v127-final/twin-src/target/release/twin vx=/home/boxd/.local/bin/vx point=<capture>
+The cluster runs build c4473dc9b62ba4b2.
+It applies changes by rules 15.
+[2026-12-30T17:15:07Z] init case /home/boxd/cases/v127f-lab-matched
+[2026-12-30T17:15:07Z] capture point from p1-victim (provenance + pre/post witness markers + boot identity)
+[2026-12-30T17:15:13Z] point=pnt_253b89dd3bcbed842222
+[2026-12-30T17:15:13Z] point-proof pnt_253b89dd3bcbed842222 on fresh network rel-proof-base-20261230T171507Z (no valid point.proof in ledger yet)
+[2026-12-30T17:15:34Z] point-proof ok: memory_resumed=true cold_fallback_authorized=false
+[2026-12-30T17:15:56Z] matched fork trial 1 rc=0 ready_ms=1698 app_http_ms=270 ok=true
+[2026-12-30T17:16:15Z] matched cold trial 1 rc=1 ready_ms=12328 app_http_ms=354 ok=false
+[2026-12-30T17:16:39Z] matched fork trial 2 rc=0 ready_ms=1723 app_http_ms=275 ok=true
+[2026-12-30T17:16:58Z] matched cold trial 2 rc=1 ready_ms=12336 app_http_ms=300 ok=false
+[2026-12-30T17:17:23Z] matched fork trial 3 rc=0 ready_ms=1708 app_http_ms=246 ok=true

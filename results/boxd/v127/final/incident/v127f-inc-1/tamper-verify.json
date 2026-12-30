@@ -1,0 +1,20 @@
+{
+  "anchor": null,
+  "anchored": true,
+  "case": null,
+  "checkpoint_tree_size": null,
+  "entries": 1,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "payload_hash_mismatch",
+    "line": 2,
+    "message": "payload was modified after sealing (recomputed be3ad858ff5539a2ba0b197d73a7fa9f36ac7eb12006f5849ce59a5750bfeb49 != recorded a13158483ca2799ddab5512751ae86bec67c709364890d69fe00c67a14b627eb)",
+    "seq": 1
+  },
+  "head_hash": null,
+  "merkle_root": null,
+  "ok": false,
+  "pinned_key_fingerprint": "6e547c31daa54d79",
+  "warnings": []
+}

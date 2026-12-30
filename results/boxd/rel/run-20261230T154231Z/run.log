@@ -1,0 +1,18 @@
+[2026-12-30T15:42:31Z] lab-rel start mode=c1 host=twin-a twin=/home/boxd/v127-final/twin-src/target/release/twin vx=/home/boxd/.local/bin/vx point=<capture>
+The cluster runs build c4473dc9b62ba4b2.
+It applies changes by rules 15.
+[2026-12-30T15:42:31Z] init case /home/boxd/cases/v127f-lab-c1
+[2026-12-30T15:42:31Z] capture point from p1-victim (provenance + pre/post witness markers + boot identity)
+[2026-12-30T15:42:43Z] point=pnt_396ede0f514a62639ae8
+[2026-12-30T15:43:05Z] c1 proof trial 1 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=155 ok=true
+[2026-12-30T15:43:27Z] c1 proof trial 2 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=165 ok=true
+[2026-12-30T15:43:49Z] c1 proof trial 3 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=173 ok=true
+[2026-12-30T15:44:11Z] c1 proof trial 4 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=152 ok=true
+[2026-12-30T15:44:33Z] c1 proof trial 5 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=153 ok=true
+[2026-12-30T15:44:55Z] c1 proof trial 6 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=166 ok=true
+[2026-12-30T15:45:17Z] c1 proof trial 7 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=166 ok=true
+[2026-12-30T15:45:39Z] c1 proof trial 8 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=151 ok=true
+[2026-12-30T15:46:01Z] c1 proof trial 9 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=155 ok=true
+[2026-12-30T15:46:23Z] c1 proof trial 10 rc=0 memory_resumed=true cold_fallback_authorized=false fork_ms=163 ok=true
+[2026-12-30T15:46:23Z] wrote /home/boxd/v127-final/rel/point_proof.csv (10 rows)
+[2026-12-30T15:46:23Z] lab-rel done mode=c1

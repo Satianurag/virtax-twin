@@ -1,0 +1,2 @@
+INCIDENT case=dvwa-beacon-1798640950 scenario=dvwa-beacon pass=true entries=9 verify_ok=true
+summary=/home/boxd/cases/v127f-inc-1/summary.md ledger=/home/boxd/cases/v127f-inc-1/ledger.jsonl checkpoint=/home/boxd/cases/v127f-inc-1/checkpoint.json

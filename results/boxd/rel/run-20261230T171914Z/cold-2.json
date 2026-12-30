@@ -1,0 +1,42 @@
+{
+  "id": "mch_33c313762f9597e3b5a4",
+  "labels": {},
+  "made": "2026-12-30T17:20:54.244550319Z",
+  "name": "rel-cold-20261230T171914Z-2",
+  "needs": {
+    "architecture": "x86-64"
+  },
+  "on": "worker-0",
+  "phase": "running",
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_b73f53864ad27ae3e459",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "disk": "dsk_aaeb5710e49867b4b457",
+        "kind": "block",
+        "name": "seed"
+      },
+      {
+        "address": "10.64.0.4",
+        "egress": false,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_a738a1efa7df0bf55062"
+      }
+    ],
+    "kind": "efi",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "tags": [],
+  "wanted": "running"
+}

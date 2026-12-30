@@ -1,0 +1,44 @@
+{
+  "csv": "/home/boxd/v127-final/rel/fork_vs_cold.csv",
+  "rows": 40,
+  "arms": {
+    "cold": {
+      "n": 20,
+      "ok": 20,
+      "fail": 0,
+      "ready_ms": {
+        "n": 20,
+        "min": 11394.0,
+        "median": 11742.5,
+        "p95": 11839.25,
+        "worst": 11844.0
+      },
+      "app_http_ms": {
+        "n": 20,
+        "min": 230.0,
+        "median": 331.5,
+        "p95": 545.35,
+        "worst": 571.0
+      }
+    },
+    "fork": {
+      "n": 20,
+      "ok": 20,
+      "fail": 0,
+      "ready_ms": {
+        "n": 20,
+        "min": 1644.0,
+        "median": 1675.0,
+        "p95": 1730.2,
+        "worst": 1734.0
+      },
+      "app_http_ms": {
+        "n": 20,
+        "min": 233.0,
+        "median": 266.0,
+        "p95": 293.55,
+        "worst": 342.0
+      }
+    }
+  }
+}

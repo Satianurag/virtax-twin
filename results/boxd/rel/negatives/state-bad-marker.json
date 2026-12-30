@@ -1,0 +1,100 @@
+{
+  "markers": {
+    "mch_e631b5e5404d71b384a3": {
+      "machine": "mch_e631b5e5404d71b384a3",
+      "token": "TWINPROV_1787191bfd72dd9cd19ba48112d97bf1",
+      "planted_at": "2026-12-30T15:42:32Z",
+      "pid": 40504,
+      "file": "/dev/shm/twin-provenance-TWINPROV_1787191bfd72dd9cd19ba48112d97bf1",
+      "readback_ok": true
+    }
+  },
+  "points": {
+    "pnt_396ede0f514a62639ae8": {
+      "point_id": "pnt_396ede0f514a62639ae8",
+      "of_machine": "mch_e631b5e5404d71b384a3",
+      "name": "rel-point-20261230T154231Z",
+      "marker_token": "TWINPROV_0123456789abcdef0123456789abcdef",
+      "made": "2026-12-30T15:42:32.884638987Z",
+      "ready": true,
+      "disks": [
+        "dsk_b305a252b525b9664272",
+        "dsk_a672fa70d41961e0b53a"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_ba4eb175ed11a3aa6cc3",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dbc97790a0eb9ac93f9e",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-30T15:42:43Z",
+      "capture_pause_ms": 6,
+      "point_ready_ms": 243,
+      "event_anchor": {
+        "events_seen": 8,
+        "first_at": 8692,
+        "last_at": 8705,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "pre_marker_token": "TWINPRE_f7023074128af7505fa94deaf293e6c414bfcd8c9bd6dbd1d5d1b71ab48e7b2e",
+      "post_marker_token": "TWINPOST_3d8666f4a226e6a4f8f5326c4ac03b4f4d1244d12da1bac26789cd08799bc9ae",
+      "pre_marker_sha256": "28f003d3e5ff6078f9af8086e0ca11dc06531a52fa79f8120c8bab79b03daf89",
+      "post_marker_sha256": "8ab6a2b957789dd36eb1302fed73dc0ffb2b4666d9687d0d0431e90485b3ee59",
+      "post_marker_written_at": "2026-12-30T15:42:33Z",
+      "boot_id": "b5635b35-eeb9-4e86-921c-5e3f561ede95",
+      "uptime_s": 19350
+    }
+  },
+  "forks": {},
+  "acquisitions": {},
+  "analyses": {},
+  "proofs": {
+    "pnt_396ede0f514a62639ae8": {
+      "point_id": "pnt_396ede0f514a62639ae8",
+      "proof_fork_id": "mch_673d86e48e3fc9b6ee93",
+      "memory_resumed": true,
+      "cold_fallback": false,
+      "cold_fallback_authorized": false,
+      "marker_sha256": "07c4681ef4dcac6d2f090b86c9d751927fc99346de42d6cb22251c4e908e6c33",
+      "boot_id": "b5635b35-eeb9-4e86-921c-5e3f561ede95",
+      "fork_ms": 163,
+      "proven_at": "2026-12-30T15:46:23Z",
+      "proof_fork_removed": true,
+      "disk_copies_removed": true,
+      "network_removed": true,
+      "teardown_ok": true,
+      "proof_ok": true
+    }
+  },
+  "last_analysis": null
+}

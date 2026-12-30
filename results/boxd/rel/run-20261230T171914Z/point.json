@@ -1,0 +1,57 @@
+{
+  "disks": [
+    {
+      "disk": "dsk_a89a429240a55496bdf2",
+      "name": "boot"
+    },
+    {
+      "disk": "dsk_1a14457ed01f2207e513",
+      "name": "seed"
+    }
+  ],
+  "id": "pnt_e03b71e7b5ae53c60e2a",
+  "labels": {},
+  "made": "2026-12-30T17:19:16.258733012Z",
+  "name": "rel-point-20261230T171914Z",
+  "needs": {
+    "architecture": "x86-64"
+  },
+  "of": "mch_e631b5e5404d71b384a3",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_ba4eb175ed11a3aa6cc3",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "disk": "dsk_dbc97790a0eb9ac93f9e",
+        "kind": "block",
+        "name": "seed"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_13c90b3e47b941b02908"
+      }
+    ],
+    "kind": "efi",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "tags": []
+}

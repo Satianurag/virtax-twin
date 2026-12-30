@@ -1,0 +1,6 @@
+c07192a76e6e161e9f672b2ded33cc50f1366e6e956ba936277d77c905a03cf0  /home/boxd/v127-final/keep/cold-01.lime
+c07192a76e6e161e9f672b2ded33cc50f1366e6e956ba936277d77c905a03cf0
+--- yara 4.6.0:
+yara_rc=0
+--- yara-x 1.25.0:
+yr_rc=0

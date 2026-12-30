@@ -1,0 +1,40 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/tamper.rs (target/debug/build/virtax-twin/d1ae03793be7e7b8/out/tamper-d1ae03793be7e7b8)
+
+running 33 tests
+test append_refuses_tampered_ledger ... ok
+test case_option_mismatch_fails ... ok
+test corrupt_json_line_fails_at_exact_line ... ok
+test delete_middle_entry_fails_at_gap ... ok
+test edit_kind_byte_fails_at_exact_entry ... ok
+test anchor_missing_with_require_anchor_fails_closed ... ok
+test checkpoint_from_longer_ledger_detects_truncation_naming_missing_seq ... ok
+test anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch ... ok
+test float_payload_is_rejected_on_append ... ok
+test anchor_mutated_token_fails_anchor_signature_invalid ... ok
+test anchor_manifest_query_sha256_mismatch_fails ... ok
+test anchor_manifest_mismatch_fails ... ok
+test anchor_manifest_policy_oid_mismatch_fails ... ok
+test edit_payload_byte_fails_at_exact_entry ... ok
+test duplicate_last_entry_fails_at_exact_line ... ok
+test anchor_manifest_tsa_subject_mismatch_fails ... ok
+test edit_signature_byte_fails_at_exact_entry ... ok
+test wrong_pinned_pubkey_fails_at_entry_zero ... ok
+test reorder_entries_fails_at_first_out_of_order_line ... ok
+test json_report_on_failure_is_machine_readable ... ok
+test anchor_require_without_checkpoint_exits_3_anchor_missing ... ok
+test clean_ledger_verifies_anchored ... ok
+test forged_append_signed_with_wrong_key_fails_at_exact_line ... ok
+test truncate_tail_fails_with_checkpoint ... ok
+test anchor_fixture_verifies_offline_externally_anchored ... ok
+test resign_with_wrong_key_fails_at_entry_zero_and_pinning_is_why ... ok
+test anchor_unpinned_root_and_unpinned_tsa_fail_chain_untrusted ... ok
+test anchor_manifest_tsa_url_mismatch_fails ... ok
+test truncate_tail_without_checkpoint_is_unanchored ... ok
+test tampered_checkpoint_body_and_signature_fail ... ok
+test ledger_longer_than_checkpoint_is_rejected ... ok
+test tamper_and_resign_with_real_key_is_caught_by_checkpoint ... ok
+test anchor_manifest_accepts_both_dn_spacing_variants ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+

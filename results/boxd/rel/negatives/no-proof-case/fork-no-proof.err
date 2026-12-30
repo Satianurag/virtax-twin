@@ -1,0 +1,1 @@
+error: guard: no valid point.proof for point pnt_e55859aa0743c6883e3f in the case ledger; run `twin point-proof --point pnt_e55859aa0743c6883e3f --network <fresh-net> --case <dir> --ledger <ledger> --key <key>` first, or pass --allow-cold-fallback to proceed explicitly with a cold fallback

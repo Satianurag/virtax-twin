@@ -1,0 +1,40 @@
+[2026-12-30T16:16:15Z] trial 1 start
+[2026-12-30T16:18:03Z] trial 1 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":6,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:18:04Z] trial 2 start
+[2026-12-30T16:19:52Z] trial 2 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":6,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:19:53Z] trial 3 start
+[2026-12-30T16:21:42Z] trial 3 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":7,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:21:43Z] trial 4 start
+[2026-12-30T16:23:33Z] trial 4 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":6,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:23:33Z] trial 5 start
+[2026-12-30T16:25:23Z] trial 5 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:25:24Z] trial 6 start
+[2026-12-30T16:27:11Z] trial 6 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:27:12Z] trial 7 start
+[2026-12-30T16:29:00Z] trial 7 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":9,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:29:01Z] trial 8 start
+[2026-12-30T16:30:55Z] trial 8 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":6,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:30:56Z] trial 9 start
+[2026-12-30T16:32:43Z] trial 9 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":5,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:32:44Z] trial 10 start
+[2026-12-30T16:34:34Z] trial 10 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":5,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:34:35Z] trial 11 start
+[2026-12-30T16:36:23Z] trial 11 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":5,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:36:24Z] trial 12 start
+[2026-12-30T16:38:18Z] trial 12 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":6,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:38:19Z] trial 13 start
+[2026-12-30T16:40:04Z] trial 13 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:40:05Z] trial 14 start
+[2026-12-30T16:41:56Z] trial 14 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:41:57Z] trial 15 start
+[2026-12-30T16:43:45Z] trial 15 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:43:46Z] trial 16 start
+[2026-12-30T16:45:38Z] trial 16 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:45:39Z] trial 17 start
+[2026-12-30T16:47:26Z] trial 17 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":5,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:47:27Z] trial 18 start
+[2026-12-30T16:49:15Z] trial 18 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:49:15Z] trial 19 start
+[2026-12-30T16:51:06Z] trial 19 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":4,"post_marker_occurrences":0} branch_unique=true
+[2026-12-30T16:51:07Z] trial 20 start
+[2026-12-30T16:52:55Z] trial 20 capture_rc=0 proof_rc=0 fork_rc=0 acquire_rc=0 {"pre_marker_ok":true,"post_marker_absent":true,"point_in_time_ok":true,"pre_marker_occurrences":5,"post_marker_occurrences":0} branch_unique=true

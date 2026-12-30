@@ -1,0 +1,1 @@
+CLAIM CHECK OK: 11 public docs + 313 video strings scanned; no un-negated forbidden phrases; required wording present; video timeline 178.0s <= 180s

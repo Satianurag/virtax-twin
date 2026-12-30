@@ -1,0 +1,42 @@
+[2026-12-30T14:36:03Z] pre-fix point=pnt_3f219c79e2939e36ddf5 capture_rc=0
+[2026-12-30T14:36:03Z] trial 1 start
+[2026-12-30T14:36:03Z] trial 2 start
+[2026-12-30T14:37:56Z] trial 2 done rc=0 dur=113s
+[2026-12-30T14:37:57Z] trial 1 done rc=0 dur=113s
+[2026-12-30T14:37:57Z] trial 3 start
+[2026-12-30T14:37:57Z] trial 4 start
+[2026-12-30T14:39:49Z] trial 4 done rc=0 dur=112s
+[2026-12-30T14:39:51Z] trial 5 start
+[2026-12-30T14:39:53Z] trial 3 done rc=0 dur=116s
+[2026-12-30T14:39:53Z] trial 6 start
+[2026-12-30T14:41:40Z] trial 5 done rc=0 dur=109s
+[2026-12-30T14:41:42Z] trial 7 start
+[2026-12-30T14:41:42Z] trial 6 done rc=0 dur=109s
+[2026-12-30T14:41:44Z] trial 8 start
+[2026-12-30T14:43:31Z] trial 7 done rc=0 dur=109s
+[2026-12-30T14:43:32Z] trial 9 start
+[2026-12-30T14:43:39Z] trial 8 done rc=0 dur=115s
+[2026-12-30T14:43:40Z] trial 10 start
+[2026-12-30T14:45:24Z] trial 9 done rc=0 dur=112s
+[2026-12-30T14:45:26Z] trial 11 start
+[2026-12-30T14:45:32Z] trial 10 done rc=0 dur=112s
+[2026-12-30T14:45:32Z] trial 12 start
+[2026-12-30T14:47:15Z] trial 11 done rc=0 dur=109s
+[2026-12-30T14:47:16Z] trial 13 start
+[2026-12-30T14:47:21Z] trial 12 done rc=0 dur=109s
+[2026-12-30T14:47:22Z] trial 14 start
+[2026-12-30T14:49:05Z] trial 13 done rc=0 dur=109s
+[2026-12-30T14:49:07Z] trial 15 start
+[2026-12-30T14:49:15Z] trial 14 done rc=0 dur=113s
+[2026-12-30T14:49:17Z] trial 16 start
+[2026-12-30T14:50:59Z] trial 15 done rc=0 dur=112s
+[2026-12-30T14:51:01Z] trial 17 start
+[2026-12-30T14:51:09Z] trial 16 done rc=0 dur=112s
+[2026-12-30T14:51:11Z] trial 18 start
+[2026-12-30T14:52:50Z] trial 17 done rc=0 dur=109s
+[2026-12-30T14:52:51Z] trial 19 start
+[2026-12-30T14:52:54Z] trial 18 done rc=0 dur=103s
+[2026-12-30T14:52:55Z] trial 20 start
+[2026-12-30T14:54:40Z] trial 19 done rc=0 dur=109s
+[2026-12-30T14:54:42Z] trial 20 done rc=0 dur=107s
+[2026-12-30T14:54:42Z] all cold-boot trials done

@@ -1,0 +1,159 @@
+   Compiling virtax-twin v0.1.0 (/home/boxd/v127-final/twin-src)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/lib.rs (target/debug/build/virtax-twin/b9e64a780636f059/out/virtax_twin-b9e64a780636f059)
+
+running 62 tests
+test canonical::tests::escapes_control_characters_and_keeps_unicode_raw ... ok
+test anchor::tests::timestamp_query_der_matches_fixture_query_sha256 ... ok
+test anchor::tests::canonical_dn_normalizes_spacing_and_type_case ... ok
+test canonical::tests::is_deterministic_regardless_of_insertion_order ... ok
+test canonical::tests::rejects_floats ... ok
+test canonical::tests::rejects_integers_outside_safe_range ... ok
+test canonical::tests::nested_structures_have_no_whitespace ... ok
+test canonical::tests::sorts_object_keys_by_utf8_bytes ... ok
+test coverage::tests::build_coverage_accepts_elided_zero_chunk_only_when_marked_zero ... ok
+test coverage::tests::build_coverage_rejects_record_outside_system_ram ... ok
+test coverage::tests::omitted_ranges_empty_when_full_zero ... ok
+test coverage::tests::omitted_ranges_finds_gaps_inside_system_ram ... ok
+test guest::tests::extracts_eth0_address_from_machine_shape ... ok
+test crypto::tests::rejects_uppercase_and_short_hex ... ok
+test incident::tests::renders_point_proof_row_and_cold_fallback_caveat ... ok
+test crypto::tests::seed_roundtrip_is_deterministic ... ok
+test guest::tests::quotes_shell_words ... ok
+test incident::tests::renders_summary_markdown ... ok
+test crypto::tests::rfc8032_test_vector_1 ... ok
+test marker::tests::token_is_random_and_valid ... ok
+test incident::tests::url_path_extracts_path ... ok
+test marker::tests::provenance_requires_target_and_no_other ... ok
+test ledger::tests::payload_hash_is_domain_separated_and_canonical ... ok
+test merkle::tests::empty_and_single ... ok
+test marker::tests::witness_scan_post_present_fails_point_in_time ... ok
+test merkle::tests::tampered_proof_node_fails ... ok
+test merkle::tests::three_leaves_splits_2_1 ... ok
+test merkle::tests::two_leaves_is_node_of_leaf_hashes ... ok
+test marker::tests::witness_tokens_are_32_bytes_random_and_validated ... ok
+test marker::tests::plant_script_is_memory_only_and_parse_requires_tmpfs ... ok
+test marker::tests::memory_probe_and_branch_probe_scripts_carry_only_hashes ... ok
+test p1::tests::c2_hit_count_filters_peer_and_time ... ok
+test incident::tests::stage_or_fail_propagates_nonzero_stage_exit_code ... ok
+test p1::tests::create_provenance_is_derived_from_create_request ... ok
+test p1::tests::probe_matching_requires_all_tokens ... ok
+test p1::tests::curl_and_dns_classification ... ok
+test p1::tests::sample_parses_kv_lines ... ok
+test p1::tests::scope_statement_is_explicit ... ok
+test p1::tests::differential_rule_matches_p1 ... ok
+test stages::tests::point_proof_cold_fallback_refused_without_flag_and_authorized_with_flag ... ok
+test stages::tests::point_proof_marker_present_boot_changed_fails ... ok
+test p1::tests::net_device_count_fails_closed_when_devices_missing ... ok
+test stages::tests::point_proof_resumed_memory_passes ... ok
+test stages::tests::point_proof_missing_identity_scan_failure_and_low_uptime_fail_closed ... ok
+test stages::tests::point_proof_wrong_marker_fails_even_with_flag ... ok
+test time::tests::formats_known_dates ... ok
+test time::tests::validates_timestamps ... ok
+test scenario::tests::loads_repo_scenario_profile ... ok
+test yara_x::tests::parses_yara_x_json_matches_and_strings ... ok
+test verify::tests::empty_ledger_fails ... ok
+test stages::tests::proof_gate_requires_teardown_and_captured_binding ... ok
+test stages::tests::proof_gate_accepts_only_resumed_or_authorized ... ok
+test merkle::tests::inclusion_proofs_verify_for_all_small_trees ... ok
+test marker::tests::witness_scan_wrong_machine_and_empty_tokens_fail_closed ... ok
+test marker::tests::witness_scan_pre_present_post_absent_passes ... ok
+test verify::tests::case_option_is_enforced ... ok
+test crypto::tests::sign_and_verify_roundtrip ... ok
+test ledger::tests::append_refuses_tampered_ledger ... ok
+test marker::tests::bmh_counts_across_boundaries ... ok
+test verify::tests::checkpoint_on_prefix_rejects_extended_ledger ... ok
+test ledger::tests::entry_chain_and_checkpoint_roundtrip_in_memory ... ok
+test stages::tests::seal_append_gates_acquisition_and_analysis_on_point_proof ... ok
+
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running unittests src/main.rs (target/debug/build/virtax-twin/7d74f2a1a7974c7b/out/twin-7d74f2a1a7974c7b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_roundtrip.rs (target/debug/build/virtax-twin/014cbe2a0db3eef1/out/ledger_roundtrip-014cbe2a0db3eef1)
+
+running 5 tests
+test marker_check_accepts_target_and_refuses_missing_or_other ... ok
+test stages_are_real_fork_guard_refuses_open_egress_and_p1_is_real ... ok
+test cli_roundtrip_and_show_and_proof ... ok
+test ledger_bench_reports_local_scope ... ok
+test reference_verifier_accepts_clean_ledger_and_rejects_tamper ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.45s
+
+     Running tests/merkle_vectors.rs (target/debug/build/virtax-twin/7bce0677184f4b3b/out/merkle_vectors-7bce0677184f4b3b)
+
+running 2 tests
+test roots_match_independent_python_vectors ... ok
+test inclusion_proofs_match_independent_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rel.rs (target/debug/build/virtax-twin/9afaf7ab93266b9f/out/rel-9afaf7ab93266b9f)
+
+running 19 tests
+test marker_check_requires_both_witness_tokens ... ok
+test legacy_state_points_must_be_recaptured ... ok
+test fork_requires_point_capture_for_cold_fallback_authorization ... ok
+test marker_check_witness_negative_controls ... ok
+test fork_and_acquire_refuse_wrong_point_proof ... ok
+test point_proof_requires_fresh_network_and_tears_down_on_public_port ... ok
+test point_proof_ledger_payload_schema ... ok
+test fork_refuses_when_branch_token_leaks_to_original ... ok
+test point_proof_resumed_writes_proof_json_and_ledger ... ok
+test point_proof_teardown_failure_is_non_authorizing ... ok
+test point_proof_wrong_marker_fails_even_with_flag ... ok
+test analyze_gate_binds_dump_path_and_point ... ok
+test capture_plants_witness_markers_in_order_and_requires_tmpfs ... ok
+test fork_refuses_without_proof_and_flag_allows_with_branch_token_checks ... ok
+test acquire_witness_markers_pass_and_refuse_post_marker ... ok
+test point_proof_cold_fallback_refused_without_flag_then_authorized ... ok
+test point_proof_requires_ledger_capture_binding_and_verified_ledger ... ok
+test point_proof_isolation_failures_tear_down_and_do_not_seal ... ok
+test fork_refuses_sibling_leak_and_machine_list_failure ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/tamper.rs (target/debug/build/virtax-twin/d1ae03793be7e7b8/out/tamper-d1ae03793be7e7b8)
+
+running 33 tests
+test case_option_mismatch_fails ... ok
+test append_refuses_tampered_ledger ... ok
+test corrupt_json_line_fails_at_exact_line ... ok
+test delete_middle_entry_fails_at_gap ... ok
+test anchor_missing_with_require_anchor_fails_closed ... ok
+test edit_kind_byte_fails_at_exact_entry ... ok
+test checkpoint_from_longer_ledger_detects_truncation_naming_missing_seq ... ok
+test anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch ... ok
+test float_payload_is_rejected_on_append ... ok
+test anchor_mutated_token_fails_anchor_signature_invalid ... ok
+test anchor_manifest_tsa_subject_mismatch_fails ... ok
+test anchor_manifest_mismatch_fails ... ok
+test anchor_manifest_query_sha256_mismatch_fails ... ok
+test anchor_manifest_policy_oid_mismatch_fails ... ok
+test edit_payload_byte_fails_at_exact_entry ... ok
+test edit_signature_byte_fails_at_exact_entry ... ok
+test duplicate_last_entry_fails_at_exact_line ... ok
+test wrong_pinned_pubkey_fails_at_entry_zero ... ok
+test reorder_entries_fails_at_first_out_of_order_line ... ok
+test json_report_on_failure_is_machine_readable ... ok
+test anchor_require_without_checkpoint_exits_3_anchor_missing ... ok
+test forged_append_signed_with_wrong_key_fails_at_exact_line ... ok
+test clean_ledger_verifies_anchored ... ok
+test anchor_fixture_verifies_offline_externally_anchored ... ok
+test resign_with_wrong_key_fails_at_entry_zero_and_pinning_is_why ... ok
+test anchor_unpinned_root_and_unpinned_tsa_fail_chain_untrusted ... ok
+test truncate_tail_fails_with_checkpoint ... ok
+test anchor_manifest_tsa_url_mismatch_fails ... ok
+test truncate_tail_without_checkpoint_is_unanchored ... ok
+test tampered_checkpoint_body_and_signature_fail ... ok
+test tamper_and_resign_with_real_key_is_caught_by_checkpoint ... ok
+test ledger_longer_than_checkpoint_is_rejected ... ok
+test anchor_manifest_accepts_both_dn_spacing_variants ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+

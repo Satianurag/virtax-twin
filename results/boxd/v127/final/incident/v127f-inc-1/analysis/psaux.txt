@@ -1,0 +1,167 @@
+Volatility 3 Framework 2.28.2
+
+PID	PPID	COMM	ARGS
+
+1	0	systemd	/sbin/init no5lvl
+2	0	kthreadd	[kthreadd]
+3	2	pool_workqueue_	[pool_workqueue_]
+4	2	kworker/R-kvfre	[kworker/R-kvfre]
+5	2	kworker/R-rcu_g	[kworker/R-rcu_g]
+6	2	kworker/R-sync_	[kworker/R-sync_]
+7	2	kworker/R-slub_	[kworker/R-slub_]
+8	2	kworker/R-netns	[kworker/R-netns]
+9	2	kworker/R-quota	[kworker/R-quota]
+12	2	kworker/0:0H	[kworker/0:0H]
+14	2	kworker/R-mm_pe	[kworker/R-mm_pe]
+15	2	rcu_tasks_kthre	[rcu_tasks_kthre]
+16	2	rcu_tasks_rude_	[rcu_tasks_rude_]
+17	2	rcu_tasks_trace	[rcu_tasks_trace]
+18	2	ksoftirqd/0	[ksoftirqd/0]
+19	2	rcu_preempt	[rcu_preempt]
+20	2	rcu_exp_par_gp_	[rcu_exp_par_gp_]
+21	2	rcu_exp_gp_kthr	[rcu_exp_gp_kthr]
+22	2	migration/0	[migration/0]
+23	2	idle_inject/0	[idle_inject/0]
+24	2	cpuhp/0	[cpuhp/0]
+25	2	cpuhp/1	[cpuhp/1]
+26	2	idle_inject/1	[idle_inject/1]
+27	2	migration/1	[migration/1]
+28	2	ksoftirqd/1	[ksoftirqd/1]
+30	2	kworker/1:0H	[kworker/1:0H]
+33	2	kdevtmpfs	[kdevtmpfs]
+34	2	kworker/R-inet_	[kworker/R-inet_]
+35	2	kauditd	[kauditd]
+36	2	khungtaskd	[khungtaskd]
+37	2	oom_reaper	[oom_reaper]
+39	2	kworker/R-write	[kworker/R-write]
+41	2	kcompactd0	[kcompactd0]
+42	2	ksmd	[ksmd]
+43	2	khugepaged	[khugepaged]
+44	2	kworker/R-kinte	[kworker/R-kinte]
+45	2	kworker/R-kbloc	[kworker/R-kbloc]
+46	2	kworker/R-blkcg	[kworker/R-blkcg]
+47	2	kworker/R-tpm_d	[kworker/R-tpm_d]
+48	2	kworker/0:1H	[kworker/0:1H]
+49	2	kswapd0	[kswapd0]
+57	2	kworker/R-kthro	[kworker/R-kthro]
+61	2	irq/24-ACPI:Ged	[irq/24-ACPI:Ged]
+62	2	kworker/R-acpi_	[kworker/R-acpi_]
+63	2	kworker/R-nvme-	[kworker/R-nvme-]
+64	2	kworker/R-nvme-	[kworker/R-nvme-]
+65	2	kworker/R-nvme-	[kworker/R-nvme-]
+66	2	kworker/R-nvme-	[kworker/R-nvme-]
+67	2	kworker/R-mld	[kworker/R-mld]
+68	2	kworker/1:1H	[kworker/1:1H]
+69	2	kworker/R-ipv6_	[kworker/R-ipv6_]
+74	2	kworker/R-kstrp	[kworker/R-kstrp]
+76	2	kworker/u9:0	[kworker/u9:0]
+251	2	jbd2/vda1-8	[jbd2/vda1-8]
+252	2	kworker/R-ext4-	[kworker/R-ext4-]
+307	1	systemd-journal	/usr/lib/systemd/systemd-journald
+357	1	systemd-resolve	/usr/lib/systemd/systemd-resolved
+358	1	systemd-timesyn	/usr/lib/systemd/systemd-timesyncd
+368	1	systemd-udevd	/usr/lib/systemd/systemd-udevd
+370	2	psimon	[psimon]
+388	2	kworker/R-crypt	[kworker/R-crypt]
+682	1	systemd-network	/usr/lib/systemd/systemd-networkd
+741	1	dbus-daemon	/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+748	1	systemd-logind	/usr/lib/systemd/systemd-logind
+770	1	agetty	/sbin/agetty -o -- \u --noreset --noclear - linux
+771	1	agetty	/sbin/agetty -o -- \u --noreset --noclear --keep-baud 115200,57600,38400,9600 - vt220
+781	1	unattended-upgr	/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+789	1	sshd	sshd: /usr/sbin/ss
+835	1	systemd	/usr/lib/systemd/systemd --user
+838	835	(sd-pam)	(sd-pam)
+10919	2	kworker/R-dio/v	[kworker/R-dio/v]
+11013	1	mariadbd	/usr/sbin/mariadbd
+12640	1	htcacheclean	/usr/bin/htcacheclean -d 120 -p /var/cache/apache2/mod_cache_disk -l 300M -n
+13314	1	apache2	/usr/sbin/apache2 -k start
+13317	13314	apache2	/usr/sbin/apache2 -k start
+13318	13314	apache2	/usr/sbin/apache2 -k start
+13319	13314	apache2	/usr/sbin/apache2 -k start
+13320	13314	apache2	/usr/sbin/apache2 -k start
+13321	13314	apache2	/usr/sbin/apache2 -k start
+13401	1	tmux: server	tmux new-session -d -s p1hist bash --norc -i
+13402	13401	bash	bash --norc -i
+13437	1	beacon	/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log
+13517	1	sleep	TWINPROV_f4666315689c13e76fd5ad22ac4384c5 100000000
+13887	1	sleep	TWINPROV_4d092b5e16bbe66dcb9fd6c9b0397156 100000000
+13922	1	sleep	TWINPROV_ba9a5a22e33ffce341ea163b636046a3 100000000
+13959	1	sleep	TWINPROV_ed1c01591848a3b1a8a06370815941e3 100000000
+13994	1	sleep	TWINPROV_2bf66aba3bab9c45797f753de08fec0f 100000000
+14029	1	sleep	TWINPROV_2176050e333fdac7b392fbf44aceb746 100000000
+14065	1	sleep	TWINPROV_8ac513574f56e2c3f169d48caab7d9aa 100000000
+14100	1	sleep	TWINPROV_8d06a59c4777da8de3d637c072c598eb 100000000
+14135	1	sleep	TWINPROV_f00e8ca0d1515f46a7b7c41fc09837a6 100000000
+14171	1	sleep	TWINPROV_fcd567f4f037be4a6946b64c34d98166 100000000
+14207	1	sleep	TWINPROV_f77b78e4521bcfcef12390b03a1a1645 100000000
+14242	1	sleep	TWINPROV_5ad115ae4535f0cdfd0118f2c5e5dfac 100000000
+14277	1	sleep	TWINPROV_03352abc4edf4d8a9aa394f7a6a7a9f7 100000000
+14317	1	sleep	TWINPROV_03e8ac7f4833122e55e9a0448f4473b9 100000000
+14352	1	sleep	TWINPROV_2937cff9466b0de3557b7a14fd8b68b9 100000000
+14388	1	sleep	TWINPROV_bd4917d327696e17c66209e2dadad946 100000000
+14423	1	sleep	TWINPROV_2cea6ec72b9c78cef3ead03488d1a2b5 100000000
+14458	1	sleep	TWINPROV_478d2c55ebb0b4b2f1fcc602503ab0a6 100000000
+14493	1	sleep	TWINPROV_e11453dd38a4db5785bd0bf7ef3d6094 100000000
+14542	1	sleep	TWINPROV_be093cb198f04480b2f9e53386f3483f 100000000
+14614	1	sleep	TWINPROV_959f37ed5e6eae00bcedffc4e8bc2283 100000000
+14651	1	sleep	TWINPROV_a6201e36983876f0453307eb24b2f7d4 100000000
+14687	1	sleep	TWINPROV_b9848a5ab007a1b50e8c207dd1c1657f 100000000
+14722	1	sleep	TWINPROV_c3d039be0423173c16f09fe8010d155a 100000000
+14757	1	sleep	TWINPROV_6bb33e5ed021b57657c6b37ded3b3708 100000000
+14792	1	sleep	TWINPROV_b1570759bb0ee420c24064c3bf402597 100000000
+14828	1	sleep	TWINPROV_8504899e6787612889645726bb50ef8c 100000000
+14863	1	sleep	TWINPROV_35cb181c1c3f3b144d6ed0f471883333 100000000
+14898	1	sleep	TWINPROV_e49c8fbd25d46948d1002a6753bc0b81 100000000
+14933	1	sleep	TWINPROV_58a5724b262b6c0d13e7e3858146c57b 100000000
+14968	1	sleep	TWINPROV_521b6c2eea23dfbbe333eaca173af151 100000000
+14992	1	sleep	TWINPROV_946217e658ff7dc020823cbdd3188d65 100000000
+15014	1	sleep	TWINPROV_899a14aea08d52e708d0ccb8e7e6d8af 100000000
+15036	1	sleep	TWINPROV_a7a72a248f053f3f09d489bb4967ceb7 100000000
+15058	1	sleep	TWINPROV_90a0e86abf685996ee0c6d575dea2d16 100000000
+15083	1	sleep	TWINPROV_1a4b4a7e6e5358bcac940271e051b4a4 100000000
+15105	1	sleep	TWINPROV_60f265fc64d9ad9f99239011800d0ae1 100000000
+15127	1	sleep	TWINPROV_6df5ed8522f3662053fbefc80292ee9f 100000000
+15149	1	sleep	TWINPROV_eb0c0544529eed347d4b09553c308b8c 100000000
+15173	1	sleep	TWINPROV_273472b8c1550d702ea4272394abeb54 100000000
+15195	1	sleep	TWINPROV_75928f7ab7f754489695a1b374f0e923 100000000
+15217	1	sleep	TWINPROV_6556275ce2178aaea37182d5adf56473 100000000
+15724	2	psimon	[psimon]
+15741	1	sleep	TWINPROV_c5d89e15984aaca14a92430fa1c3dd98 100000000
+15765	1	sleep	TWINPROV_5066b488e777d4016eab489186ba0294 100000000
+15787	1	sleep	TWINPROV_456cf9d0107cacd132b05afec30ec30f 100000000
+15809	1	sleep	TWINPROV_82cbdf106699cbc342911284dca898f2 100000000
+15831	1	sleep	TWINPROV_258c9c1ba58916e6c1af372b44f2f317 100000000
+15855	1	sleep	TWINPROV_da85be32c7813a820fc498ca6833fca0 100000000
+15890	1	sleep	TWINPROV_aa2a3ab8db7155f54c5f07d58729e471 100000000
+15950	1	sleep	TWINPROV_5876bf06a7c4dfee7c19cc628339fc25 100000000
+15960	2	kworker/0:0	[kworker/0:0]
+16403	13314	apache2	/usr/sbin/apache2 -k start
+24687	1	sleep	TWINPROV_323cd99a27c0a92211d23e0e86e966f3 100000000
+24697	2	kworker/u8:1	[kworker/u8:1]
+26777	2	kworker/u8:0	[kworker/u8:0]
+26844	1	sleep	TWINPROV_61a40a524c6945eea105410c3c477bac 100000000
+26866	1	sleep	TWINPROV_adbffabc8ef4f229831538e767d6258b 100000000
+26888	1	sleep	TWINPROV_345f5d63e105cb31c33909dabf414b61 100000000
+26910	1	sleep	TWINPROV_55237a6f4e07a31b8628670cb16ebf67 100000000
+26932	1	sleep	TWINPROV_02bd412cef42b252f307026518989861 100000000
+26954	1	sleep	TWINPROV_f96ae9770ffbbeaf9301128151a90675 100000000
+26976	1	sleep	TWINPROV_44ec85b9ddece6cffc32c0025efeb4a9 100000000
+26998	1	sleep	TWINPROV_cde23686b633d88f140bbae015326e6f 100000000
+27081	1	sleep	TWINPROV_2ee784775166b1563d0e4df2d76311a8 100000000
+27123	2	kworker/1:1	[kworker/1:1]
+27305	2	kworker/u8:3	[kworker/u8:3]
+27465	1	sleep	TWINPROV_0119ebfb4b1b10de2be08e9e2820a1a8 100000000
+27766	2	kworker/0:2	[kworker/0:2]
+28006	2	kworker/1:0	[kworker/1:0]
+28026	2	kworker/1:2	[kworker/1:2]
+28085	1	sleep	TWINPROV_aa3d61df79e2255d6325161054d67466 100000000
+28115	2	kworker/0:1	[kworker/0:1]
+28129	1	sleep	TWINPRE_94503737b383dfe64208edb5a110a8e5b4dbf494eedccdabf7325363253f25eb 100000000
+28172	1	sleep	TWINBRANCH_68020ce420a1ed8d988b75109dab6c89c7b0f6eb75abfc82e6d0bb9757a061c4 100000000
+29346	789	sshd-session	sshd-session: twin [priv]          
+29354	29346	sshd-session	sshd-session: twin@notty           
+29355	29354	sudo	sudo bash -s
+29357	29355	bash	bash -s
+29358	29357	twin-memcap	/tmp/twin-memcap acquire /var/tmp/mem-twin.lime
+29359	2	kworker/u8:2	[kworker/u8:2]

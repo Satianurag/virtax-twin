@@ -1,0 +1,20 @@
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "dvwa-beacon-1798640950",
+  "checkpoint_tree_size": 9,
+  "entries": 8,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "tail_truncation",
+    "line": null,
+    "message": "tail truncation: ledger has 8 entries (last seq 7), checkpoint commits to 9 entries (missing seq 8..8)",
+    "seq": 8
+  },
+  "head_hash": "088a423eca0df3cadfffd7af8e178300a545b7a309b27b833b14489bc45261ba",
+  "merkle_root": "dea42afd8a01e7fa545cfbcfcd5b47d21515e19ec430aa447cee4734bf678e24",
+  "ok": false,
+  "pinned_key_fingerprint": "6e547c31daa54d79",
+  "warnings": []
+}
