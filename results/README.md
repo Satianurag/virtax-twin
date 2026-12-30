@@ -11,15 +11,18 @@ seeds, or real incident data here.**
 | `demo-run.txt` | raw output of `./scripts/demo.sh` (19/19 checks: ledger + tamper + Python reference verifier) | local, real |
 | `ledger-bench.txt` | `./scripts/bench.sh` — 1000 entries: append median 0.028 ms/entry, verify 0.044 ms/entry | **local microbenchmark only, NOT Tier-1 evidence** |
 
-## `boxd/` — Tier-1 evidence on the boxd machine (`TODO(evidence)` until Gate F / HOME-321)
+## `boxd/` — Tier-1 evidence measured on boxd machines (`twin-a`, `twin-b`)
 
-Files and column definitions are specified in `docs/evidence-program.md` §3:
+Column definitions are in `docs/evidence-program.md` §3. Files present:
 
-- `environment.txt`, `hour0.log`, `marker_check.log`
-- `capture_fork.csv` (N ≥ 100), `acquisition.csv` (N ≥ 20), `analysis.csv` (N ≥ 20),
-  `replay.csv` (N ≥ 20), `containment.csv` (N ≥ 20), `remediation.csv` (N ≥ 20)
-- `failure_injection.log` (≥ 1 real fault with recovery)
-- `controls.log` (negative/control tests), `quickstart.log` (one-command clean-shell repro)
+- `environment.txt`, `hour0.log` — twin-a environment, steal probe, capture/fork/acquire/analyze logs
+- `capture_fork.csv` (N=100 + P0 rows), `acquisition.csv` (N=20 + P0/EFI rows), `analysis.csv`
+  (N=20 + P0/EFI rows), `replay.csv` (N=20), `containment.csv` (N=20), `remediation.csv` (N=20)
+- `failure_injection.log` (1 real fault with recovery + 4 mid-capture kill attempts)
+- `controls.log` (22/22 negative/control checks), `summary.md` (generated headline table)
+- `incident/inc-2/`, `incident/inc-3/` — committed `twin incident` case evidence (summary, ledger,
+  checkpoint, verify, stage JSONs, tamper copies; `case.key` never copied)
+- `quickstart.log` — clean-host (fresh `twin-a`) run log from zero to verified incident
+- `quickstart/` — committed case evidence from the clean-host incident run (no `case.key`, no dumps)
 
-No file in `boxd/` exists yet. Do not create placeholder rows with fake numbers; add real rows only
-after Gate F measures them.
+Do not create placeholder rows with fake numbers; add real rows only after a run measures them.

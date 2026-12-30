@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Bring up the controlled EFI scenario on a single-node virtax 0.1.26 host
-# (e.g. boxd twin-b) from a public HTTP location serving the customized
-# Debian 13 EFI image + cloud-init seed:
+# from a public HTTP location serving the customized Debian 13 EFI image +
+# cloud-init seed:
 #
-#   debian-13-efi.raw  (scripts/build-efi-image.sh; sha256 7da0709b...)
-#   seed.iso           (NoCloud seed: user `twin`, passwordless sudo, SSH key
-#                       matching ~/.ssh/twin_efi; sha256 6c00a958...)
+#   debian-13-efi.raw  (scripts/build-efi-image.sh; sha256 7da0709b... for the
+#                       2026-12-29 Debian 13 image + AVML 0.21.0)
+#   seed.iso           (scripts/build-efi-seed.sh: user `twin`, passwordless
+#                       sudo, SSH key matching ~/.ssh/twin_efi; the sha256
+#                       depends on your key)
 #
 # `vx disk from-url` only dials public addresses, so serve the two files on a
 # public URL (e.g. a boxd raw proxy to an HTTP server on the boxd host) and pass
@@ -14,9 +16,10 @@
 #   machine p1-c2     (EFI, 2 vCPU / 2 GiB, egress none)  -> 10.64.0.2
 #   machine p1-victim (EFI, 2 vCPU / 2 GiB, egress all)   -> 10.64.0.3
 # and writes ~/p1/state.env. Then run scripts/p1-setup-scenario.sh.
+# Full from-zero steps: docs/fresh-host-quickstart.md.
 #
-# Usage: IMAGE_BASE_URL=http://host:port scripts/efi-scenario-up.sh
-# Requires: vx on PATH, VIRTAX_API + VIRTAX_API_KEY (or ~/.virtax-api-key),
+# Usage: VIRTAX_API=<host-ip> IMAGE_BASE_URL=http://host:port scripts/efi-scenario-up.sh
+# Requires: vx on PATH, VIRTAX_API, VIRTAX_API_KEY (or ~/.virtax-api-key),
 #           ~/.ssh/twin_efi matching the seed's authorized key.
 set -euo pipefail
 
@@ -27,7 +30,10 @@ LOG="$P1/out/logs/create-machines.log"
 : > "$LOG"
 say() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*" | tee -a "$LOG"; }
 export PATH="$HOME/.local/bin:$PATH"
-export VIRTAX_API="${VIRTAX_API:-10.44.85.84}"
+if [ -z "${VIRTAX_API:-}" ]; then
+  echo "efi-scenario-up: set VIRTAX_API to the host's address (e.g. 10.45.223.14); see docs/fresh-host-quickstart.md" >&2
+  exit 1
+fi
 if [ -z "${VIRTAX_API_KEY:-}" ] && [ -f "$HOME/.virtax-api-key" ]; then
   export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
 fi

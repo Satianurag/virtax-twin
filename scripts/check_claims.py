@@ -23,6 +23,8 @@ PUBLIC_DOCS = [
     "docs/isolation.md",
     "docs/evidence-program.md",
     "docs/scenario.md",
+    "docs/fresh-host-quickstart.md",
+    "docs/quickstart-validation.md",
 ]
 
 FORBIDDEN = [

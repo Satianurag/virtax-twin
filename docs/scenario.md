@@ -162,8 +162,9 @@ Manual pieces:
 
 ```bash
 # 1. Build the benign Linux beacon (static x86-64; runs on DVWA Debian 9 glibc 2.24)
-make -C scenario/beacon static      # or: gcc -static -O2 -o bin/beacon scenario/beacon/beacon.c
-sha256sum bin/beacon                # aefdf83c...52f03, 985,232 B (recorded in ground_truth.json)
+make -C scenario/beacon             # Makefile defaults to -static -O2; output scenario/beacon/beacon
+sha256sum scenario/beacon/beacon    # EFI scenario: ee17247a...; P0 OCI beacon: aefdf83c...52f03
+#   (copy it to ~/p1/bin/beacon for the EFI scenario; see docs/fresh-host-quickstart.md)
 
 # 2. Pin the vulnerable app image (Juice Shop latest is shell-less -> documented DVWA fallback)
 docker pull vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
@@ -179,11 +180,12 @@ The exact `vx` flags are in `docs/architecture.md` §3 and `scripts/p0-quickstar
 run passed capture/fork/acquire/analyze + controls + ledger verify/tamper (see `results/boxd/` and
 `evidence/p0/`).
 
-### One-command incident run (`twin incident`, twin-b EFI)
+### One-command incident run (`twin incident`, EFI)
 
 On the boxd host with the EFI scenario up (victim `p1-victim`, mock C2 `p1-c2`, network `p1-open`,
 tools `avml` / `vol` / ISF / `yara`, SSH key `~/.ssh/twin_efi`; bring-up scripts
-`scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh`), the whole loop is one command:
+`scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh`; from-zero setup in
+[docs/fresh-host-quickstart.md](fresh-host-quickstart.md)), the whole loop is one command:
 
 ```bash
 twin incident --scenario dvwa-beacon --case ~/cases/inc-1 --replay-runs 1

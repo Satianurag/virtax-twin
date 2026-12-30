@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# P1 on twin-b (EFI Debian victim): install the controlled benign scenario.
-# Runs on the twin-b boxd host, after scripts/p1-create-machines.sh created
+# P1 on the EFI Debian victim: install the controlled benign scenario.
+# Runs on the boxd host, after scripts/efi-scenario-up.sh created
 # p1-c2 (mock C2, 10.64.0.2) and p1-victim (10.64.0.3) on network p1-open.
 # Benign only: mock C2 listener, compiled benign beacon, DVWA (deliberately
 # vulnerable OSS app), benign cron fixture, attacker-style bash history.
@@ -8,6 +8,10 @@
 set -euo pipefail
 
 P1="${P1:-$HOME/p1}"
+for f in "$P1/state.env" "$P1/dvwa-2.5.tar.gz" "$P1/bin/beacon" \
+  "$P1/scenario/mock_c2/mock_c2.py" "$P1/scenario/persistence/persistence.sh"; do
+  [ -f "$f" ] || { echo "p1-setup-scenario: missing $f (see docs/fresh-host-quickstart.md)" >&2; exit 1; }
+done
 source "$P1/state.env"
 SSH=(ssh -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR)
 SCP=(scp -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)

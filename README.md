@@ -33,9 +33,13 @@ make bench               # local ledger microbenchmark -> results/local/ledger-b
 
 On the boxd machine (repo copy with `vx` and the case binaries), `./scripts/p0-quickstart.sh` runs the full P0 loop — build, 60 s steal probe, keygen/ledger init, victim + mock C2 + scenario setup, capture → fork `acq-1` → acquire → analyze, negative-control forks, checkpoint → offline verify → tamper/truncation tests, cleanup, and evidence emission. Raw output from the 2026-12-29 run is in [evidence/p0/](evidence/p0/).
 
-### One-command incident run on the EFI cluster (`twin-b`)
+### Fresh-host quickstart (clean boxd machine → verified incident)
 
-Prerequisites on the boxd host: stock virtax 0.1.26 with `vx` on `PATH` and `VIRTAX_API`/`VIRTAX_API_KEY` set; the repo copy built with `cargo build --release`; the EFI scenario up (`scripts/efi-scenario-up.sh` creates network `p1-open`, mock C2 `p1-c2` at `10.64.0.2:4444`, victim `p1-victim` at `10.64.0.3` from the public Debian 13 EFI image, and writes `~/p1/state.env`; `scripts/p1-setup-scenario.sh` installs DVWA 2.5, the benign beacon, the cron fixture, bash-history ground truth and the mock C2 listener); SSH key `~/.ssh/twin_efi` for `twin@<guest-ip>`; tools `avml`, `vol` (Volatility 3 2.28.2 venv), ISF `6.12.122+deb13-cloud-amd64.json`, `yara` on the host.
+From a clean boxd machine (SSH access only) to a verified 8-entry incident ledger, follow [docs/fresh-host-quickstart.md](docs/fresh-host-quickstart.md): host headers + Docker forwarding rules, `virtax-install up` 0.1.26 single-node (pinned `version = "0.1.26"`), `vx` 0.1.26, the repo build (Rust), `scripts/setup-efi-tools.sh` (AVML 0.21.0, Volatility 3 2.28.2, YARA, Debian 6.12.122 ISF), `scripts/build-efi-image.sh` + `scripts/build-efi-seed.sh`, scenario staging, `scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh`, then `twin incident --scenario dvwa-beacon --case <dir>`. The 2026-12-30 clean-host validation (commands, wall times, deviations fixed, remaining gaps) is in [docs/quickstart-validation.md](docs/quickstart-validation.md) and [results/boxd/quickstart.log](results/boxd/quickstart.log).
+
+### One-command incident run on the EFI cluster
+
+Prerequisites on the boxd host: stock virtax 0.1.26 single-node with `vx` on `PATH` and `VIRTAX_API`/`VIRTAX_API_KEY` set; the repo copy built with `cargo build --release`; the EFI scenario up (`scripts/efi-scenario-up.sh` creates network `p1-open`, mock C2 `p1-c2` at `10.64.0.2:4444`, victim `p1-victim` at `10.64.0.3` from the customized Debian 13 EFI image, and writes `~/p1/state.env`; `scripts/p1-setup-scenario.sh` installs DVWA 2.5, the benign beacon, the cron fixture, bash-history ground truth and the mock C2 listener); SSH key `~/.ssh/twin_efi` for `twin@<guest-ip>`; tools `avml`, `vol` (Volatility 3 2.28.2 venv), ISF `6.12.122+deb13-cloud-amd64.json`, `yara` on the host. The from-zero setup commands are in [docs/fresh-host-quickstart.md](docs/fresh-host-quickstart.md).
 
 ```bash
 ./target/release/twin incident --scenario dvwa-beacon --case ~/cases/inc-1 --replay-runs 1
@@ -150,8 +154,10 @@ No virtax core or kernel source is copied into this repository. Third-party tool
 ```
 src/                 twin CLI + library (canonical JSON, crypto, Merkle, ledger, verifier, vx wrapper, stages capture/fork/acquire/analyze, p1 replay/contain/remediate, guest transport, scenario loader, incident loop, marker guard)
 tests/               tamper.rs (21 cases), ledger_roundtrip.rs, merkle_vectors.rs
-scripts/             demo.sh, bench.sh, verify_reference.py, p0-quickstart.sh, p0_emit_evidence.py, efi-*.sh, efi-scenario-up.sh, p1-*.sh
+scripts/             demo.sh, bench.sh, verify_reference.py, p0-quickstart.sh, p0_emit_evidence.py, efi-*.sh, efi-scenario-up.sh, build-efi-seed.sh, setup-efi-tools.sh, p1-*.sh
 scenario/            controlled scenario fixtures: benign beacon, mock C2, persistence, YARA rule, ground truth
+docs/fresh-host-quickstart.md  from-zero setup: virtax-install, tools, EFI image/seed, scenario, incident
+docs/quickstart-validation.md  clean-host validation: commands, timings, deviations fixed, remaining gaps
 docs/claims.md       claim matrix + never-say list (read before writing any public sentence)
 docs/architecture.md components, mermaid diagram, exact 0.1.26 commands, Gate F plug-in contract
 docs/ledger.md       ledger + checkpoint + verifier specification and threat model
@@ -173,4 +179,6 @@ evidence/p0/         raw P0 run bundle from twin-a (ledger, checkpoints, stage J
 - [docs/evidence-program.md](docs/evidence-program.md) — the Tier-1 evidence program and current status.
 - [docs/demo-script.md](docs/demo-script.md) — ≤3:00 demo script.
 - [docs/scenario.md](docs/scenario.md) — controlled scenario design.
+- [docs/fresh-host-quickstart.md](docs/fresh-host-quickstart.md) — clean boxd machine → verified incident, from zero.
+- [docs/quickstart-validation.md](docs/quickstart-validation.md) — fresh-host validation results, timings, deviations fixed, gaps.
 - [SECURITY.md](SECURITY.md) — threat model, key custody, dump handling, reporting.
