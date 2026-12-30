@@ -39,6 +39,16 @@ OCI (`results/boxd/hardening/containment/`); N=20 cold-boot clean-memory remedia
 twin-b EFI (`results/boxd/hardening/cold_boot/`); and YARA 4.6.0 + YARA-X 1.25.0 dual-scan
 regression on real OCI and EFI dumps (`results/boxd/hardening/analysis-regression/`).
 
+**Competitor-technique lab reproductions (twin-b EFI, 2026-12-30, N=10):** E-FIX-1 (Uchron
+three-branch record-ID/response oracle), E-FIX-2 (ForkProof warm vs cold), E-FIX-3 (ForkDiff
+trace diff), E-FIX-4 (RewindLens bounded reducer, host-side), E-FIX-6 (Rewind sibling isolation)
+against the synthetic `scenario/fixtures/` Python harnesses — all main rows and negative controls
+passed; E-FIX-5 and the 2-VM consistent-cut were not run, hostname/machine-id are copied unchanged
+by a fork (0/10 distinct), and the fixtures are not yet wired into the `twin` CLI. Summary:
+[`results/boxd/fixtures/summary.md`](../results/boxd/fixtures/summary.md); write-up
+[`docs/design/fixtures-lab-results.md`](design/fixtures-lab-results.md); raw rows
+`results/boxd/fixtures/{efix1,efix2,efix3,efix4,efix6}/`; claim rows in `docs/claims.md`.
+
 **Rule:** no number enters README/docs/video without N, host, CPU steal, and a link to a committed
 artifact. Unmeasured values stay `TODO(evidence)`. Vendor figures (virtax capture 0.118 s, start from
 a point 0.087 s on their hardware) are cited as *virtax's published figures*, never as ours.
