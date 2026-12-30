@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring up the controlled EFI scenario on a single-node virtax 0.1.26 host
+# Bring up the controlled EFI scenario on a single-node virtax 0.1.26/0.1.27 host
 # from a public HTTP location serving the customized Debian 13 EFI image +
 # cloud-init seed:
 #

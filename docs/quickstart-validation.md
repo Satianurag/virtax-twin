@@ -199,5 +199,5 @@ evidence: [results/boxd/final-audit/](../results/boxd/final-audit/) (`summary.js
   The validation run used `--keep-dump` to exercise `efi-analyze.sh` and
   `efi-collector.sh`, then removed the dumps.
 - **Only OCI packaging** remains `TODO(evidence)`; the public CI run
-  ([52758097593](https://github.com/Satianurag/virtax-twin/actions/runs/52758097593)) is green and the
+  ([52804644460](https://github.com/Satianurag/virtax-twin/actions/runs/52804644460) on `e1c6421`; live status: [Actions](https://github.com/Satianurag/virtax-twin/actions/workflows/ci.yml)) is green and the
   demo video is recorded ([docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4)).

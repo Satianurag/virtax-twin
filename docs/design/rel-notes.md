@@ -1,12 +1,13 @@
 # REL implementation notes — LAB-C1 point restore proof and LAB-D2 witness markers
 
-Status: **device-only implementation + local tests** (2026-12-30, HOME-344 / HOME-148; REVIEW-2
-findings REL-01..REL-14 fixed in the HOME-154 pass). All code and unit/integration tests below are
-real and run locally (`cargo test --offline --all-targets`, 121 tests; `scripts/lab-rel.sh
---dry-run`); **no virtax machine was woken or touched and nothing here is measured on boxd yet.**
-The lab run on `twin-a` (OCI) / `twin-b` (EFI) is DEFERRED to the later lab thread, with the exact
-runbook in §6. No claim in `docs/claims.md` or the competitor registries was changed; the exact
-integration doc edits are listed in §8.
+Status: **landed and measured** (2026-12-30): implemented device-only (HOME-344 / HOME-148;
+REVIEW-2 findings REL-01..REL-14 fixed in the HOME-154 pass) and then run on the fresh virtax
+v0.1.27 lab — LAB-C1 point restore proof (10/10 + 4/4 live negatives), LAB-D2 witness markers
+(20/20, 81-entry anchored ledger) and the matched fork-vs-cold baseline (20+20) on `twin-a`, plus
+measured 9-entry `twin incident` runs with `point.proof` on `twin-a` (`v127f-inc-1`, 357 s) and
+`twin-b` (`dvwa-beacon-1798646729` 338 s, `dvwa-beacon-1798647672` 334 s). Results:
+`results/boxd/rel/`, `results/boxd/v127/final/`, `results/boxd/final-audit/`. The integration doc
+edits listed in §8 landed on main (INT-4/INT-5/INT-6).
 
 ## 1. What was implemented
 
@@ -200,10 +201,11 @@ twin point-proof --point <pnt> --network <fresh-net> --case <dir> \
 - New `--allow-cold-fallback` (default off). The proof runs automatically after `capture` and
   before `fork`/`acquire`; a refusal (exit `6`) stops the incident before any acquisition entry.
 - A normal incident now seals **9 entries**: `case.open`, `point.captured`, `point.proof`,
-  `fork.created`, `acquisition`, `analysis`, `replay`, `containment`, `remediation`. Existing
-  docs (`docs/claims.md` C21, `docs/architecture.md`, README/registries/video) still say 8 entries;
-  the exact integration edits are in §8 (do not claim 9 entries until a measured 9-entry incident
-  run exists, or qualify the 8-entry statements as historical runs).
+  `fork.created`, `acquisition`, `analysis`, `replay`, `containment`, `remediation`. Measured on
+  the fresh v0.1.27 lab: twin-a `v127f-inc-1` (357 s), twin-b `dvwa-beacon-1798646729` (338 s) and
+  `dvwa-beacon-1798647672` (334 s); the docs (`docs/claims.md` C21, `docs/architecture.md`,
+  README/submission/evidence-program/registries/video) cite those runs and qualify earlier 8-entry
+  runs as historical (§8).
 
 ### `twin marker-check`
 
@@ -311,8 +313,8 @@ host-side audit; guest probes/scans carry only SHA-256 hashes.
    guest** that can forge `boot_id`, `/proc/uptime`, or marker output, or tamper with guest
    binaries. Guest exec/audit logging may record the plant scripts (which contain the raw tokens
    by design) and the probe/scan scripts (which contain only token hashes); whether the guest agent
-   or audit logs persist these exec scripts to the point disk is unverified until the lab run.
-   Live virtax resume/teardown behaviour remains the lab gate (§7).
+   or audit logs persist these exec scripts to the point disk is unverified on the lab runs.
+   Live virtax resume/teardown behaviour is measured in §7.
 8. **Legacy state:** state files from before LAB-D2 still deserialize, but points captured before
    this change have no `boot_id` and no pre/post witness markers. They cannot be proven or acquired
    and must be **re-captured** with `twin capture`; `point-proof` and `acquire` refuse them early
@@ -574,72 +576,73 @@ fails for unrelated reasons.
   sha256s. Only after pass gates: update the registry rows (`LAB-C1`, `LAB-D2`) and
   `docs/claims.md` wording (including the 9-entry incident count) in the lab thread.
 
-## 7. What remains untested until the lab run
+## 7. What was measured on the lab runs (and what remains untested)
 
-- Live `vx machine create <copy> --point <pnt> --net eth0=<fresh> --egress eth0=none --wait` on
-  stock virtax 0.1.26: whether fork memory actually resumes (marker tmpfs file + process
-  argv/environ present via the guest channel), whether `boot_id` stays equal and `uptime` does not
-  reset, proof-fork timings and teardown on OCI (`twin-a`) and EFI (`twin-b`).
-- Live forced-cold-boot negative control (C1 a): may be impossible to force on stock 0.1.26; the
-  branch is currently verified only with the fake-vx mock in `tests/rel.rs` and unit tests.
-- Live witness markers on real guests: capture-time provenance/pre/post planting on OCI DVWA and
-  EFI Debian (including tmpfs/ramfs `stat -f -c %T` behaviour and `chmod 600`), full-zero/AVML dump
-  scans, 20/20 gate, post-present and mutated-marker negative controls on real dumps.
-- Live branch-token plant/scan across the original and real sibling forks (OCI `vx exec`, EFI SSH),
-  `vx machine list --phase running` discovery behaviour, fork latency impact and teardown on leak.
-- Live proof-fork guest egress probes (DNS/TCP must fail with `--egress eth0=none`) on both guest
-  kinds; `shape.devices`/`eth0`/`egress` metadata shape on live `vx machine get`.
-- Live matched fork-vs-cold baseline (`ready_ms`, `app_http_ms`, success rates, cold-boot readiness
-  timeout on both guest kinds); no timings are claimed here.
-- End-to-end `twin incident` with the new `point.proof` stage on both hosts: 9-entry ledger,
-  RFC 3161 anchor, offline verify, tamper/truncation self-checks, cleanup counts, summary.md
-  rows/caveat.
+Measured on the fresh virtax v0.1.27 lab (EFI-only; `results/boxd/rel/`, `results/boxd/v127/final/`):
+
+- **LAB-C1 point restore proof** on `twin-a`, final binary (`6f259c1` + tests-only `fb45864` +
+  `feec85f`): 10/10 `memory_resumed=true`, `cold_fallback=false`, `cold_fallback_authorized=false`,
+  `marker_present=true`, marker sha == capture marker, `boot_id=point_boot_id`, `uptime_ok=true`,
+  teardown 10/10, fresh network / members 1 / ports 0 / `egress=eth0=none` / `egress_probe_ok=true`;
+  12-entry ledger verifies anchored (Sectigo genTime `2026-12-30T15:46:23Z`, token `65688e29…`);
+  fork_ms median 159, proof_ms median 22,003. Live negatives 4/4: wrong marker → exit 6; existing
+  network → exit 2; fork without proof → exit 6 before resources; acquire into a ledger without
+  `point.proof` → exit 6 with 0 acquisition entries; `fork --allow-cold-fallback` without proof →
+  exit 0 sealing a `proof_skipped_by_flag` `point.proof` entry.
+- **LAB-D2 witness markers** on `twin-a`: 20/20 `pre_marker_ok=true`, `post_marker_absent=true`,
+  `point_in_time_ok=true`, `post_marker_occurrences=0`, `other_marker_occurrences=0`,
+  `marker_fstype=tmpfs`, `branch_token_unique=true`, full-zero 2,143,334,496 B 20/20; 81-entry
+  ledger verifies anchored (genTime `2026-12-30T16:52:56Z`, token `1dae8303…`).
+- **Matched fork vs cold** on `twin-a`: 20+20 rows PASS — fork `ready_ms` median 1,675 (1,644–1,734),
+  `app_http_ms` median 266 (233–342); cold `ready_ms` median 11,742.5 (11,394–11,844),
+  `app_http_ms` median 331.5 (230–571); cold app-readiness retry median ~1.9 s (2–4 attempts). The
+  first attempt failed cold trials 1–2 on an app-probe race and is kept
+  (`run-20261230T171507Z-aborted-probe-race/`); fixed in `scripts/lab-rel.sh` (`feec85f`). The cold
+  arm is a boot-time baseline only (fresh anonymous memory, different app state), never a
+  service-level comparison.
+- **End-to-end 9-entry `twin incident` with `point.proof`**: `twin-a` `v127f-inc-1`
+  (`dvwa-beacon-1798640950`, 357 s) and `twin-b` `dvwa-beacon-1798646729` (338 s) /
+  `dvwa-beacon-1798647672` (334 s); see `results/boxd/v127/final/README.md`,
+  `results/boxd/final-audit/`, `docs/claims.md` C21.
+- **Linux test suite on the final binary**: 121/121 (`cargo test --all-targets --offline`; tamper
+  33/33 incl. `anchor_fixture_verifies_offline_externally_anchored` on OpenSSL 3.0.13) after the
+  tests-only hermeticity fix `fb45864`; macOS device 121/121.
+
+Still untested / out of scope:
+
+- OCI guest channel (`vx machine exec`) on the fresh labs — both fresh labs were EFI-only (SSH
+  transport); OCI `twin incident` / `--isolate` are covered by the LAB-V127 hardening results
+  (`results/boxd/v127/`), not by the REL labs.
+- Live forced-cold-boot negative control: not forceable on stock v0.1.27 (`vx machine create
+  --point` resumes the point or fails; no cold-boot flag or fault injection on the lab); the
+  refusal/authorization branch is covered by the passing mock/unit tests (`tests/rel.rs`,
+  `src/stages.rs`).
 - Guest-side probe trust boundary (§4.7): a compromised guest can forge `/proc`/binary output; no
-  claim of tamper resistance against an adversarial guest is made. Whether guest agent/audit
-  logging writes the exec plant scripts (which contain the raw tokens) to guest disk is
-  unverified; probe/scan scripts contain only token hashes.
-- No competitor-registry or `docs/claims.md` update was made (device-only scope; lab thread does
-  it after the evidence exists; see §8 for the exact edits integration must make on merge).
+  tamper-resistance claim against an adversarial guest is made. Whether guest audit logging writes
+  the exec plant scripts (which contain the raw tokens) to guest disk is unverified; probe/scan
+  scripts carry only token hashes.
 
-## 8. Integration docs edits (not made here; edit outside this branch's scope)
+## 8. Integration docs edits — landed (historical plan)
 
-On merge of `swarm/rel`, integration should make these edits (qualify historical 8-entry runs as
-historical, and only claim 9 entries after a measured 9-entry incident run exists; alternatively
-make them now if the wording says "will seal" / "pipeline includes"):
+These edits landed after the lab runs; the original plan is kept for traceability. All are applied
+on main (`76bf9ad` INT-4, `e1c6421` INT-5, `f48c5f0` INT-6):
 
-- `docs/claims.md:72` (C21): update the pipeline description from
-  `capture -> fork -> acquire -> ...` to include `point-proof` (`capture -> point-proof -> fork ->
-  acquire -> ...`) and the 9-entry ledger / cold-fallback refusal wording once measured.
-- `README.md:13,15,42,120-121`: qualify "8-entry incident ledger"/"8 entries" as historical
-  inc-2..inc-5 runs or update to 9 entries after the lab incident; mention point-proof in the
-  pipeline summary where the command list is described.
-- `docs/submission.md:64-65`: same 8-entry -> historical/9-entry qualification.
-- `docs/architecture.md:341` (and the `point.captured` payload field table around line 367, plus
-  §3.4 analyze CLI around line 157): update entry counts/pipeline, add `marker_sha256`,
-  `marker_fstype`, `pre/post_marker_*` fields, and document `twin analyze --point` / `--state`
-  requirement with `--ledger`.
-- `docs/evidence-program.md:63,171`: qualify 8-entry statements as historical runs or update after
-  the measured 9-entry incident.
-- `docs/quickstart-validation.md:5,66`: qualify/update 8-entry wording; add point-proof to the
-  quickstart pipeline description if it describes the current flow.
-- `docs/competitors/techniques-cd.md:9,111` (and line 57 LAB-C1 invariant wording): update the
-  baseline from "8-entry ledger verified" to 9 entries after measurement; ensure the LAB-C1
-  invariant text says only `point.proof` authorizes (including the `proof_skipped_by_flag`
-  authorization entry emitted by `twin fork --allow-cold-fallback`).
-- `docs/competitors/registry-cd.json:176,413` and `docs/competitors/registry-cd.md:21,69,123`:
-  update the LAB-C1/LAB-D2 implementation status, entry counts, and the cold-fallback/proof-skip
-  entry wording after the lab run.
-- `docs/media/beat-sheet.md:197` and `scripts/video_content.py:435-456,519`: update/qualify the
-  8-entry incident ledger narration to 9 entries (or "8 entries in the historical incident; 9
-  entries with point.proof in the current pipeline").
-- `scripts/check_claims.py`: consider adding an assertion that C21 mentions `point-proof` and that
-  forward-looking incident entry counts are consistent (currently it scans 11 public docs + 313
-  video strings but not entry counts or `docs/design/rel-notes.md`).
-- `scripts/p0-quickstart.sh:140-188` and `scripts/bench-evidence.sh:377-500` (outside this
-  branch's edit scope): both call `twin fork`/`twin analyze` on the old flow. Add `twin point-proof`
-  after capture (or an explicit `--allow-cold-fallback` only for negative controls), and pass
-  `--state`/`--point` to `twin analyze` when sealing with `--ledger` (and pass `--ledger`/`--key`
-  to capture if not already) before running them again.
+- `docs/claims.md` C21: pipeline includes `point-proof`; measured 9-entry runs cited (twin-b
+  `dvwa-beacon-1798646729` 338 s / `dvwa-beacon-1798647672` 334 s; twin-a `v127f-inc-1` 357 s);
+  historical 8-entry runs qualified; N32 updated; C22/N31 updated (Linux 121/121 post-`fb45864`,
+  LAB-C1/D2/matched under `results/boxd/rel/`).
+- `README.md`, `docs/submission.md`, `docs/evidence-program.md`, `docs/quickstart-validation.md`,
+  `docs/architecture.md`: 8-entry wording qualified historical; 9-entry facts and `point.proof`
+  fields added; `docs/architecture.md` §7.2 lists the LAB-C1/LAB-D2 payload fields and the
+  `proof_skipped_by_flag` authorization entry keys.
+- `docs/competitors/techniques-cd.md`, `registry-cd.md`/`registry-cd.json`: LAB-C1/LAB-D2 status,
+  entry counts and cold-fallback wording updated.
+- `docs/media/beat-sheet.md` and `scripts/video_content.py`: 8-entry narration qualified
+  historical / 9 entries with `point.proof` (video re-rendered in INT-4).
+- `scripts/check_claims.py`: now requires `point-proof (memory-resumed or explicit cold-fallback
+  authorization)`, `historical 8-entry ledger`, and `results/boxd/v127/` pointers.
+- `scripts/p0-quickstart.sh` and `scripts/bench-evidence.sh`: run `twin point-proof` after capture
+  and pass `--state`/`--point` to `twin analyze --ledger` (INT-4).
 
 ## 9. Cost
 
