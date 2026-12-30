@@ -335,13 +335,6 @@ if [ "$kmaj" -lt 6 ] || { [ "$kmaj" -eq 6 ] && [ "$kmin" -lt 17 ]; }; then
 fi
 echo "kernel-ok $krel"
 
-if modinfo nf_conntrack_netlink >/dev/null 2>&1; then
-  echo "nf_conntrack_netlink-ok"
-else
-  echo "nf_conntrack_netlink-missing (virtax-install up will refuse; see docs/v0.1.27-lab.md section 6)" >&2
-  exit 1
-fi
-
 sudo apt-get update -qq
 if [ ! -d "/lib/modules/$krel/build" ]; then
   echo "headers missing for $krel; installing linux-headers-$krel"
@@ -349,6 +342,17 @@ if [ ! -d "/lib/modules/$krel/build" ]; then
 fi
 [ -d "/lib/modules/$krel/build" ] || { echo "kernel headers still missing at /lib/modules/$krel/build" >&2; exit 1; }
 echo "headers-ok"
+
+# 0.1.27 needs nf_conntrack_netlink, either built in (boxd 6.18.0-boxd7+ has CONFIG_NF_CT_NETLINK=y)
+# or as an installed module; check after headers so /lib/modules/$krel and the .config exist.
+if modinfo nf_conntrack_netlink >/dev/null 2>&1; then
+  echo "nf_conntrack_netlink-ok"
+elif grep -qE '^CONFIG_NF_CT_NETLINK=(y|m)' "/usr/src/linux-headers-$krel/.config" 2>/dev/null || grep -q 'nf_conntrack_netlink' "/lib/modules/$krel/modules.builtin" 2>/dev/null; then
+  echo "nf_conntrack_netlink-ok (builtin)"
+else
+  echo "nf_conntrack_netlink-missing (virtax-install up will refuse; see docs/v0.1.27-lab.md section 6)" >&2
+  exit 1
+fi
 
 command -v jq >/dev/null 2>&1 || sudo apt-get install -y -qq jq
 command -v conntrack >/dev/null 2>&1 || sudo apt-get install -y -qq conntrack || true
