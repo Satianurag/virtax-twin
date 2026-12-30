@@ -137,7 +137,9 @@ mkdir -p ~/v127-preflight
 - `vx version` contains `vx 0.1.27` (commit `8b14ca6b…`); `vx cluster version --json` has build
   `c4473dc9b62ba4b2` and `rules == 15` (on a fresh cluster the first leader raises rules to 15
   on founding: if it briefly reports 14, wait for the raise; do not proceed with another build);
-  node version files all `0.1.27`; `modinfo -F virtax_source virtax_host` =
+  node version files all `0.1.27` (in v0.1.27 each `/var/lib/virtax/installed-server-version-*`
+  file has `0.1.27` on line 1 followed by a sha256 manifest of the installed binaries/units;
+  compare the first line and record the full file); `modinfo -F virtax_source virtax_host` =
   `3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7`; control/worker/storage
   active.
 - Leader borrowed-point grep count is **0** (`NO_BORROWED_POINT_WARNINGS`). If non-zero: FAIL

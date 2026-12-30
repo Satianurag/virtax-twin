@@ -575,7 +575,8 @@ vx version --json > "$HOME/v127-preflight/vx-version.json"
 export VIRTAX_API="$HOST_IP"
 export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
 for role in control worker ingress; do
-  v="$(cat "/var/lib/virtax/installed-server-version-$role")"
+  # v0.1.27 writes the version on line 1 and a sha256 manifest of installed files after it
+  v="$(head -n 1 "/var/lib/virtax/installed-server-version-$role")"
   echo "installed-server-version-$role=$v"
   [ "$v" = "$VERSION" ] || { echo "unexpected $role version: $v (expected $VERSION)" >&2; exit 1; }
 done
@@ -986,7 +987,7 @@ fail=0
 check() { if [ "$1" = 1 ]; then echo "ok: $2"; else echo "FAIL: $2"; fail=1; fi; }
 
 for role in control worker ingress; do
-  v="$(cat "/var/lib/virtax/installed-server-version-$role" 2>/dev/null || true)"
+  v="$(head -n 1 "/var/lib/virtax/installed-server-version-$role" 2>/dev/null || true)"
   if [ "$v" = "$VERSION" ]; then check 1 "installed-server-version-$role=$v"; else check 0 "installed-server-version-$role=$v (want $VERSION)"; fi
 done
 
