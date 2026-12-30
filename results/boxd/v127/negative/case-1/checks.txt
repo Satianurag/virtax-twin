@@ -1,0 +1,6 @@
+rc_check: OK want=1 got=1
+pattern_check: OK /scenario profile "no-such-profile" not found/
+pattern_check: OK /profiles: dvwa-beacon/
+absent_check: OK /tmp/v127-neg-1 absent
+absent_check: OK /tmp/v127-neg-1/ledger.jsonl absent
+objects_unchanged: true

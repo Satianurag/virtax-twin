@@ -1,0 +1,4 @@
+rc_check: OK want=2 got=2
+pattern_check: OK /--/
+absent_check: OK /home/boxd/v127/negative/case-4a/out/summary.json absent
+objects_unchanged: true

@@ -1,0 +1,3 @@
+summary_check: OK banner_match=False ground_truth_match=False
+nonzero_rc: OK rc=1
+objects_unchanged: true

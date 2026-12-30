@@ -1,0 +1,15 @@
+case: case-6b
+desc: marker-check accepts the target machine dump and token (positive control)
+started_at: 2026-12-30T12:22:03Z
+cmd: /home/boxd/virtax-twin/target/release/twin marker-check --dump /home/boxd/v127/keep/coverage-trial20.lime --state /home/boxd/v127/keep/coverage-trial20.state.json --machine mch_e631b5e5404d71b384a3 --json
+{
+  "dump_path": "/home/boxd/v127/keep/coverage-trial20.lime",
+  "machine": "mch_e631b5e5404d71b384a3",
+  "marker_occurrences": 6,
+  "marker_token": "TWINPROV_5876bf06a7c4dfee7c19cc628339fc25",
+  "other_marker_occurrences": 0,
+  "other_markers_checked": 0,
+  "other_markers_found": [],
+  "provenance_marker_ok": true
+}
+rc=0

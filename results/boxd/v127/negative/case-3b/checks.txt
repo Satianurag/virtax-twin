@@ -1,0 +1,5 @@
+rc_check: OK want=1 got=1
+pattern_check: OK /scenario preflight failed|victim|mock C2|not ready|preflight/
+absent_check: OK /tmp/v127-neg-3b absent
+absent_check: OK /tmp/v127-neg-3b/ledger.jsonl absent
+objects_unchanged: true

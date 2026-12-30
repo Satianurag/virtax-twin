@@ -1,0 +1,6 @@
+case: case-3b
+desc: victim p1-c2 (non-scenario machine) fails preflight before case/ledger/point
+started_at: 2026-12-30T12:21:19Z
+cmd: /home/boxd/virtax-twin/target/release/twin incident --scenario-file /tmp/v127-bad-profile-2.json --scenario dvwa-beacon --case /tmp/v127-neg-3b
+error: scenario preflight failed: {"mock_c2":{"ip":"10.64.0.2","machine_id":"mch_a5dd11721630ffa488c0","name":"p1-c2","network":"p1-open","phase":"running","port":4444,"tcp_connect_from_host":"ok"},"preflight_ok":false,"rules_path":"scenario/rules/twin_beacon.yar","rules_sha256":"76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0","rules_sha256_matches_p1_recorded":false,"rules_sha256_matches_repo_recorded":true,"scenario_rules_sha_match":true,"victim":{"beacon_pid":"","beacon_process":"beacon","beacon_sha256":"","cron_sha256":"","guest_transport":"ssh","health_url":"http://10.64.0.2:8080/login.php","http_from_host":"000","ip":"10.64.0.2","machine_id":"mch_a5dd11721630ffa488c0","name":"p1-c2","phase":"running","scenario_beacon_sha_match":false,"scenario_cron_sha_match":false}}
+rc=1

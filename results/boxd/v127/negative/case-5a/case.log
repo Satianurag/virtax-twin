@@ -1,0 +1,6 @@
+case: case-5a
+desc: acquire --tool bogus rejected (usage)
+started_at: 2026-12-30T12:21:43Z
+cmd: /home/boxd/virtax-twin/target/release/twin acquire --fork mch_e631b5e5404d71b384a3 --tool bogus --out /home/boxd/v127/negative/case-5a/out --state /home/boxd/v127/negative/case-5a/state.json --vx /home/boxd/.local/bin/vx
+error: unsupported acquisition tool "bogus": use auto, avml (AVML 0.22.0 coverage mode) or memcap (full-zero twin-memcap)
+rc=2

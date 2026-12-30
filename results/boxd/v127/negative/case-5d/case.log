@@ -1,0 +1,6 @@
+case: case-5d
+desc: fork onto existing non-empty network id without --reuse-network fails closed
+started_at: 2026-12-30T12:21:53Z
+cmd: /home/boxd/virtax-twin/target/release/twin fork --point pnt_562f06fac71ded3b9abd --name v127-neg-fork-5d --network net_13c90b3e47b941b02908 --egress eth0=none --state /home/boxd/v127/negative/case-5d/state.json --vx /home/boxd/.local/bin/vx --transport auto --json
+error: preflight failed closed: network net_13c90b3e47b941b02908 already has 2 member(s) (mch_a5dd11721630ffa488c0,mch_e631b5e5404d71b384a3) — an isolated fork requires a freshly created network with no other members
+rc=1

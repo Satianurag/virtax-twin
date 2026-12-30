@@ -1,0 +1,6 @@
+case: case-2a
+desc: missing scenario file
+started_at: 2026-12-30T12:21:19Z
+cmd: /home/boxd/virtax-twin/target/release/twin incident --scenario-file /tmp/v127-missing.json --scenario dvwa-beacon --case /tmp/v127-neg-2a
+error: cannot read scenario file /tmp/v127-missing.json: No such file or directory (os error 2)
+rc=1

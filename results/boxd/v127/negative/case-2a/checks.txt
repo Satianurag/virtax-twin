@@ -1,0 +1,4 @@
+rc_check: OK want=1 got=1
+pattern_check: OK /scenario|No such file|missing/
+absent_check: OK /tmp/v127-neg-2a absent
+objects_unchanged: true

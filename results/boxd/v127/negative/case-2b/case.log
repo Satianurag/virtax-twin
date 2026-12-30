@@ -1,0 +1,6 @@
+case: case-2b
+desc: malformed scenario JSON
+started_at: 2026-12-30T12:21:19Z
+cmd: /home/boxd/virtax-twin/target/release/twin incident --scenario-file /tmp/v127-malformed.json --scenario dvwa-beacon --case /tmp/v127-neg-2b
+error: invalid scenario JSON /tmp/v127-malformed.json: key must be a string at line 1 column 3
+rc=1

@@ -1,0 +1,4 @@
+rc_check: OK want=1 got=1
+pattern_check: OK /scenario|parse|JSON|expected/
+absent_check: OK /tmp/v127-neg-2b absent
+objects_unchanged: true

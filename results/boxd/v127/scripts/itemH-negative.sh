@@ -82,7 +82,7 @@ check_rc() {
 
 check_grep() {
   local pat="$1"
-  if grep -qE -- "$pat" "$CASE_DIR/case.log"; then
+  if grep -qE -- "^error:.*($pat)" "$CASE_DIR/case.log"; then
     echo "pattern_check: OK /$pat/"
   else
     echo "pattern_check: FAIL /$pat/"
@@ -159,8 +159,8 @@ end_case
 
 # --- Case 2c: profile missing victim.name ---
 python3 - <<'PY'
-import json
-src = json.load(open("os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")"))
+import json, os
+src = json.load(open(os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")))
 p = src["profiles"]["dvwa-beacon"]
 p["victim"].pop("name", None)
 json.dump(src, open("/tmp/v127-novictim.json", "w"), indent=1)
@@ -175,8 +175,8 @@ end_case
 
 # --- Case 2d: profile missing mock_c2.name ---
 python3 - <<'PY'
-import json
-src = json.load(open("os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")"))
+import json, os
+src = json.load(open(os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")))
 p = src["profiles"]["dvwa-beacon"]
 p["mock_c2"].pop("name", None)
 json.dump(src, open("/tmp/v127-noc2.json", "w"), indent=1)
@@ -191,8 +191,8 @@ end_case
 
 # --- Case 3a: victim name not present in lab ---
 python3 - <<'PY'
-import json
-src = json.load(open("os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")"))
+import json, os
+src = json.load(open(os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")))
 src["profiles"]["dvwa-beacon"]["victim"]["name"] = "nonexistent-victim"
 json.dump(src, open("/tmp/v127-bad-profile.json", "w"), indent=1)
 PY
@@ -201,14 +201,14 @@ rm -rf /tmp/v127-neg-3a
 run_cmd "$TWIN" incident --scenario-file /tmp/v127-bad-profile.json --scenario dvwa-beacon --case /tmp/v127-neg-3a
 check_rc 1
 check_grep 'victim nonexistent-victim'
-check_grep 'not found|no address|not found or has no address'
+check_grep 'not found|no address|no such machine'
 check_absent /tmp/v127-neg-3a /tmp/v127-neg-3a/ledger.jsonl
 end_case
 
 # --- Case 3b: victim is a non-scenario machine (p1-c2) ---
 python3 - <<'PY'
-import json
-src = json.load(open("os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")"))
+import json, os
+src = json.load(open(os.path.expanduser("~/virtax-twin/scenario/ground_truth.json")))
 src["profiles"]["dvwa-beacon"]["victim"]["name"] = "p1-c2"
 json.dump(src, open("/tmp/v127-bad-profile-2.json", "w"), indent=1)
 PY
@@ -223,7 +223,7 @@ end_case
 # --- Case 4a: analyze --path bogus ---
 cd "$BASE" || exit 1
 begin_case case-4a "analyze --path bogus rejected (usage)"
-run_cmd "$TWIN" analyze --dump "$COLD" --path bogus --out "$CASE_DIR/out"
+run_cmd "$TWIN" analyze --dump "$COLD" --isf "$EFI_ISF" --rules "$RULES" --yara-bin "$HOME/bin/yara" --yara-x "$HOME/bin/yr" --path bogus --out "$CASE_DIR/out"
 check_rc 2
 check_grep -- '--path must be oci, efi or auto'
 check_absent "$CASE_DIR/out/summary.json"
@@ -239,7 +239,7 @@ end_case
 
 # --- Case 4c: EFI dump analysed with wrong expected banner (OCI profile expectation) ---
 begin_case case-4c "EFI dump with wrong OCI banner expectation fails (banner_match=false, ground_truth_match=false)"
-run_cmd "$TWIN" analyze --dump "$COLD" --isf "$EFI_ISF" --rules "$RULES" --yara-bin "$HOME/bin/yara" --yara-x "$HOME/bin/yr" --path efi --expect-banner "Linux version 6.18.66" --out "$CASE_DIR/out" --json
+run_cmd "$TWIN" analyze --dump "$COLD" --isf "$EFI_ISF" --rules "$RULES" --yara-bin "$HOME/bin/yara" --yara-x "$HOME/bin/yr" --path efi --vol-bin "$VOL_BIN" --expect-banner "Linux version 6.18.66" --out "$CASE_DIR/out" --json
 check_rc 1
 python3 - "$CASE_DIR" >> "$CASE_DIR/checks.txt" <<'PY'
 import json, os, sys
@@ -249,11 +249,11 @@ if not os.path.exists(p):
     print("summary_check: FAIL out/summary.json missing")
 else:
     s = json.load(open(p))
-    bm = s.get("banner_match")
-    gt = s.get("ground_truth_match")
+    f = s.get("findings", {}) or {}
+    bm = f.get("banner_match", s.get("banner_match"))
+    gt = f.get("ground_truth_match", s.get("ground_truth_match"))
     ok = (bm is False) and (gt is False)
-    print(f"summary_check: {'OK' if ok else 'FAIL'} banner_match={bm} ground_truth_match={gt} exit_code={s.get('exit_code')}")
-    print(f"summary_pass_field: {s.get('pass', 'absent')}")
+    print(f"summary_check: {'OK' if ok else 'FAIL'} banner_match={bm} ground_truth_match={gt}")
 PY
 end_case
 
@@ -265,9 +265,10 @@ if [ -f "$CASE_DIR/out/summary.json" ]; then
 import json, os, sys
 d = sys.argv[1]
 s = json.load(open(os.path.join(d, "out", "summary.json")))
-bm = s.get("banner_match"); gt = s.get("ground_truth_match")
+f = s.get("findings", {}) or {}
+bm = f.get("banner_match", s.get("banner_match")); gt = f.get("ground_truth_match", s.get("ground_truth_match"))
 ok = (bm is False) and (gt is False)
-print(f"summary_check: {'OK' if ok else 'FAIL'} banner_match={bm} ground_truth_match={gt} exit_code={s.get('exit_code')}")
+print(f"summary_check: {'OK' if ok else 'FAIL'} banner_match={bm} ground_truth_match={gt}")
 PY
 else
   echo "summary_check: no summary.json produced (failed before/at vol3); rc=$(cat "$CASE_DIR/rc.txt")" >> "$CASE_DIR/checks.txt"
