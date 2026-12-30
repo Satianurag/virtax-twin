@@ -141,6 +141,30 @@ impl Vx {
         }
     }
 
+    /// Machine ids that currently have a net device on `network` (id or name).
+    pub fn network_members(&self, network: &str) -> Result<Vec<String>, String> {
+        let (list, _) = self.json(&["machine", "list", "--network", network, "--json"])?;
+        let arr = list
+            .get("machines")
+            .and_then(|m| m.as_array())
+            .cloned()
+            .unwrap_or_default();
+        Ok(arr
+            .iter()
+            .filter_map(|m| m.get("id").and_then(|i| i.as_str()).map(str::to_string))
+            .collect())
+    }
+
+    /// Public ports routed to a machine (must be empty for every twin fork).
+    pub fn machine_public_ports(&self, machine: &str) -> Result<Vec<Value>, String> {
+        let (list, _) = self.json(&["port", "list", "--machine", machine, "--json"])?;
+        Ok(list
+            .get("ports")
+            .and_then(|p| p.as_array())
+            .cloned()
+            .unwrap_or_default())
+    }
+
     /// Run a command inside a running machine, returning its raw result.
     pub fn exec(&self, machine: &str, words: &[&str]) -> Result<RunResult, String> {
         let mut args = vec!["machine", "exec", machine, "--"];

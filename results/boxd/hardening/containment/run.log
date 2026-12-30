@@ -1,0 +1,21 @@
+[2026-12-30T08:04:35Z] contain 1 rc=0 dur=10395ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:04:48Z] contain 2 rc=0 dur=10469ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:05:02Z] contain 3 rc=0 dur=10439ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:05:14Z] contain 4 rc=0 dur=9338ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:05:28Z] contain 5 rc=0 dur=10398ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:05:42Z] contain 6 rc=0 dur=10375ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:05:55Z] contain 7 rc=0 dur=10470ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:06:09Z] contain 8 rc=0 dur=10419ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:06:23Z] contain 9 rc=0 dur=10608ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:06:36Z] contain 10 rc=0 dur=10406ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:06:50Z] contain 11 rc=0 dur=10476ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:07:03Z] contain 12 rc=0 dur=10400ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:07:17Z] contain 13 rc=0 dur=10470ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:07:31Z] contain 14 rc=0 dur=10397ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:07:44Z] contain 15 rc=0 dur=10482ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:07:58Z] contain 16 rc=0 dur=10517ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:08:11Z] contain 17 rc=0 dur=10422ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:08:25Z] contain 18 rc=0 dur=10409ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:08:39Z] contain 19 rc=0 dur=10430ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:08:52Z] contain 20 rc=0 dur=10464ms old=10.64.0.3 new=10.64.0.3 mb=10.64.0.3 mb_ok=true
+[2026-12-30T08:08:52Z] all done final_vip=10.64.0.3

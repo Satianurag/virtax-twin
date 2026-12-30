@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""On-screen content for the Virtax Twin demo video (HOME-329 / HOME-132).
+"""On-screen content for the Virtax Twin demo video (HOME-332 / HOME-135).
 
 Every string rendered into a frame comes from BEATS below, and
 scripts/check_claims.py scans all of them (forbidden phrases, required claim
 sentence + qualifier, no TODO(evidence)). Numbers are copied from
 results/boxd/ (summary.md, capture_fork.csv, acquisition.csv, analysis.csv,
 replay.csv, containment.csv, remediation.csv, failure_injection.log,
-incident/inc-2/, incident/inc-3/) and the README evidence table.
+incident/inc-4/, incident/inc-5/) and results/boxd/hardening/ (anchors,
+isolation, coverage, containment, cold_boot, analysis-regression).
 
 Hosts: twin-a (OCI, 16 vCPU / 32 GiB, fra) and twin-b (EFI Debian 13, same
 size). All measurements are the controlled benign scenario (DVWA + benign
@@ -17,31 +18,33 @@ from __future__ import annotations
 
 CLAIM_SENTENCE = (
     "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, "
-    "acquires and analyses memory inside it, replays the attack on branches, proves "
-    "the fix in a patched twin, and verifies the evidence offline; as of 2026-12-29 "
-    "we found no shipping product that does this full loop, though adjacent tools "
-    "cover parts of it."
+    "acquires and analyses memory inside it, replays the attack on branches, contains "
+    "the original, proves the fix in a patched twin, and verifies the evidence offline; "
+    "as of 2026-12-30, our sweep of vendor documentation, release notes and 154 public "
+    "virtax repositories found no shipping product and no other public entry that "
+    "performs all eight stages, though adjacent platforms and public virtax projects "
+    "cover parts of the loop."
 )
 
 QUALIFIER = "agentless on the original; acquisition runs inside the fork"
 
-COMMIT = "e92a28c"
+COMMIT = "dafd3fa"
 DATE = "2026-12-29/30 UTC"
 
 EVIDENCE_STRIP = (
-    "Evidence: results/boxd/ · evidence commit e92a28c · hosts twin-a (OCI) + twin-b (EFI), "
-    "boxd 16 vCPU / 32 GiB, fra · stock virtax 0.1.26 · CPU steal 0.02% · controlled benign scenario"
+    "Evidence: results/boxd/ + results/boxd/hardening/ · hosts twin-a (OCI) + twin-b (EFI), "
+    "boxd 16 vCPU / 32 GiB, fra · stock virtax 0.1.26 · CPU steal 0.02% · controlled benign scenario · 2026-12-29/30"
 )
 
 FOOTER = (
-    "Virtax Twin · real boxd run evidence (results/boxd/) · commit e92a28c · "
+    f"Virtax Twin · real boxd run evidence (results/boxd/) · commit {COMMIT} · "
     "controlled scenario: benign beacon + local mock C2 · no secrets/dumps"
 )
 
 BANNER = "CONTROLLED SCENARIO — benign beacon, never real malware"
 
 PRODUCT = "VIRTAX TWIN"
-FOOTER_RIGHT = "HOME-329 · 2026-12-29/30 UTC"
+FOOTER_RIGHT = "HOME-332 · 2026-12-29/30 UTC"
 QUALIFIER_LABEL = "REQUIRED QUALIFIER"
 CHROME_TEXT = [PRODUCT, FOOTER, FOOTER_RIGHT, QUALIFIER_LABEL]
 
@@ -60,8 +63,8 @@ BEATS = [
                 "layout": "title",
                 "title": "Virtax Twin",
                 "subtitle": (
-                    "A live virtax point → egress-isolated forensic fork → analysis → "
-                    "branching replay → remediation proof → offline-verifiable ledger"
+                    "A live virtax point → fresh-network forensic fork → full System RAM → "
+                    "Vol3 + YARA + YARA-X → replay → contain/isolate → cold-boot proof → RFC 3161 ledger"
                 ),
                 "claim": CLAIM_SENTENCE,
             },
@@ -70,8 +73,8 @@ BEATS = [
                 "layout": "title",
                 "title": "Virtax Twin",
                 "subtitle": (
-                    "A live virtax point → egress-isolated forensic fork → analysis → "
-                    "branching replay → remediation proof → offline-verifiable ledger"
+                    "A live virtax point → fresh-network forensic fork → full System RAM → "
+                    "Vol3 + YARA + YARA-X → replay → contain/isolate → cold-boot proof → RFC 3161 ledger"
                 ),
                 "claim": CLAIM_SENTENCE,
                 "qualifier": QUALIFIER,
@@ -106,12 +109,12 @@ BEATS = [
                 ],
                 "subheading": "What this demo shows — real boxd runs on twin-a (OCI) + twin-b (EFI), 2026-12-29/30 UTC:",
                 "flow": (
-                    "point → egress-isolated fork → in-fork memory acquisition → Volatility 3 + YARA → "
-                    "branching replay → containment → remediation proof in a twin → ledger + offline verify"
+                    "point → fresh-network fork → full-zero System RAM → Vol3 + YARA 4.6.0 + YARA-X 1.25.0 → "
+                    "replay → contain/isolate → cold-boot proof → RFC 3161-anchored ledger + offline verify"
                 ),
                 "callout": (
-                    "no shipping product we found does this full loop "
-                    "(checked 2026-12-29; adjacent tools cover parts)"
+                    "as of 2026-12-30, our sweep of vendor docs, release notes and 154 public virtax repos "
+                    "found no shipping product and no other public entry performing all eight stages"
                 ),
             },
         ],
@@ -152,7 +155,7 @@ BEATS = [
                     _term("out", "  bash history ground truth (4 lines): wget /tmp/beacon · persistence.sh"),
                     _term("out", "  · /opt/beacon/beacon --host 10.64.0.2 --port 4444 --attempts 3 · cat /etc/cron.d/twin-beacon"),
                     _term("out", "  mock C2: scenario/mock_c2/mock_c2.py · 10.64.0.2:4444 · reply \"ACK TWIN-BENIGN-C2\""),
-                    _term("out", "  YARA rule: Twin_Benign_Beacon_Strings (scenario/rules/twin_beacon.yar)"),
+                    _term("out", "  YARA 4.6.0 + YARA-X 1.25.0 rule: Twin_Benign_Beacon_Strings (scenario/rules/twin_beacon.yar)"),
                     _term("key", "  hosts: twin-a (OCI) + twin-b (EFI) · boxd 16 vCPU / 32 GiB, fra"),
                     _term("key", "  stock virtax 0.1.26 · CPU steal 0.02% · 2026-12-29/30 UTC"),
                 ],
@@ -204,6 +207,7 @@ BEATS = [
                     _term("ok", "  ✓ local DVWA HTTP/1.1 200 OK 100/100"),
                     _term("out", "  isolation 100/100: DNS FAIL · TCP 1.1.1.1:80 FAIL · TCP 1.1.1.1:443 FAIL · local 200 OK"),
                     _term("out", "  vx machine get $TWIN → out: nothing"),
+                    _term("ok", "  ✓ fresh dedicated network: members 1 · public ports 0 · gateway/peer/reverse probes FAIL"),
                     _term("accent", "  negative control R2 on its own network, --egress eth0=all → reaches mock C2"),
                 ],
             },
@@ -211,26 +215,26 @@ BEATS = [
     },
     {
         "id": "acquisition_fi",
-        "label": "IN-FORK ACQUISITION + FAILURE INJECTION",
+        "label": "IN-FORK ACQUISITION — FULL SYSTEM RAM + FAILURE INJECTION",
         "steps": [
             {
-                "duration": 8.0,
+                "duration": 7.0,
                 "layout": "terminal",
-                "term_title": "twin-a OCI · N=20 · steal 0.02% · 2026-12-29/30 UTC · AVML 0.21.0",
+                "term_title": "twin-a OCI · N=20 · 2026-12-30 · twin-memcap 1.0.0 full-zero",
                 "lines": [
-                    _term("cmd", "$ twin acquire --fork <twin>"),
-                    _term("out", "  AVML 0.21.0 runs inside the disposable fork (guest-level capture of a replica)"),
-                    _term("key", "  in-fork AVML wall: median 30,666 ms · p95 33,571 ms · worst 33,995 ms   (N=20)"),
-                    _term("out", "  dump 2,147,086,368 B · LiME image of non-zero physical ranges · 20 sha256"),
-                    _term("ok", "  ✓ sha256 in-fork == out-of-fork 20/20 · provenance marker ok 20/20"),
-                    _term("out", "  copy-out: median 4,648 ms · p95 6,327 ms · worst 8,186 ms · 66.8 MiB/s"),
-                    _term("accent", "  point retained as primary evidence; dump is a fork-acquired replica"),
+                    _term("cmd", "$ twin acquire --fork <twin> --tool memcap   # full-zero default"),
+                    _term("out", "  twin-memcap 1.0.0 reads every System RAM range incl. zero pages"),
+                    _term("key", "  in-fork wall: median 41,635 ms · p95 59,652 · worst 59,820   (N=20)"),
+                    _term("out", "  dump 2,147,085,408 B = System RAM 2,147,085,312 + 96 header bytes · 3 records"),
+                    _term("ok", "  ✓ every_byte_of_system_ram_including_zero_pages 20/20 · omitted ranges 0"),
+                    _term("ok", "  ✓ hash in==out 20/20 · 20 distinct sha256 · coverage_sha256 in ledger"),
+                    _term("accent", "  AVML 0.22.0 coverage mode fails closed on the active OCI guest (elided zero chunks)"),
                 ],
             },
             {
-                "duration": 8.0,
+                "duration": 7.0,
                 "layout": "terminal",
-                "term_title": "twin-a OCI · failure injection N=1 · steal 0.01% · 2026-12-29 UTC",
+                "term_title": "twin-a OCI · failure injection N=1 · 2026-12-29 · AVML 0.21.0 (recorded)",
                 "lines": [
                     _term("cmd", "$ sudo kill -9 <fork VMM pid>     # 1.2 s into AVML, 30,969,856 B written"),
                     _term("fail", "  twin acquire → rc=1 (avml acquire failed in fork, exit 125) · no dump copied out"),
@@ -241,23 +245,21 @@ BEATS = [
                     _term("cmd", "$ twin acquire --fork <acq-retry>"),
                     _term("key", "  recovery: re-fork 7,166 ms after kill → retry acquire 50,243 ms after kill → rc=0"),
                     _term("ok", "  ✓ retry dump 2,147,086,368 B · sha256 d5a9eb67…57e6b · hash_match=true · marker_ok=true"),
-                    _term("accent", "  data loss: none · (N=1 fault + recovery, twin-a, steal 0.01%)"),
                     _term("dim", "  honest: 4 mid-capture SIGKILL attempts — capture completed before the kill every time"),
                 ],
             },
             {
-                "duration": 7.0,
+                "duration": 6.0,
                 "layout": "terminal",
-                "term_title": "twin-a OCI · N=20 acquisition · failure injection N=1 · steal 0.02% / 0.01% · 2026-12-29/30 UTC",
+                "term_title": "twin-a OCI · N=20 full-zero · failure injection N=1 · 2026-12-29/30 UTC",
                 "lines": [
-                    _term("cmd", "$ twin acquire --fork <twin>     # AVML 0.21.0 inside the disposable fork"),
-                    _term("key", "  in-fork AVML wall: median 30,666 ms · p95 33,571 ms · worst 33,995 ms   (N=20, 20/20)"),
-                    _term("ok", "  ✓ hash in-fork == out-of-fork 20/20 · provenance marker ok 20/20"),
-                    _term("ok", "  ✓ point retained as primary evidence · dump is a fork-acquired replica"),
-                    _term("cmd", "$ sudo kill -9 <fork VMM pid>     # failure injection 1.2 s into AVML (steal 0.01%)"),
+                    _term("cmd", "$ twin acquire --fork <twin>   # twin-memcap 1.0.0 full-zero (default)"),
+                    _term("key", "  wall 40,093 / 41,635 / 59,652 / 59,820 ms (min/median/p95/max) · N=20"),
+                    _term("ok", "  ✓ full-zero 20/20 · omitted 0 · hash match 20/20 · marker ok 20/20 (0 other)"),
+                    _term("ok", "  ✓ copy-out 5,880 / 7,257 / 18,971 / 19,073 ms (min/median/p95/max)"),
+                    _term("cmd", "$ sudo kill -9 <fork VMM pid>   # failure injection 1.2 s into AVML (2026-12-29)"),
                     _term("fail", "  twin acquire → rc=1 · no dump copied out · original untouched (HTTP 200)"),
                     _term("key", "  recovery: re-fork 7,166 ms → retry acquire 50,243 ms → rc=0"),
-                    _term("ok", "  ✓ retry hash_match=true · marker_ok=true · data loss: none"),
                     _term("dim", "  honest: 4 mid-capture SIGKILL attempts — capture completed before the kill every time"),
                 ],
             },
@@ -265,25 +267,25 @@ BEATS = [
     },
     {
         "id": "analysis",
-        "label": "ANALYSIS — VOLATILITY 3 + YARA",
+        "label": "ANALYSIS — VOLATILITY 3 + YARA 4.6.0 + YARA-X 1.25.0",
         "steps": [
             {
                 "duration": 6.0,
                 "layout": "terminal",
-                "term_title": "twin-a OCI · N=20 · steal 0.02% · 2026-12-29/30 UTC · analyst host twin-a",
+                "term_title": "twin-a OCI + twin-b EFI · 2026-12-30 · Vol3 2.28.2 + YARA 4.6.0 + YARA-X 1.25.0",
                 "lines": [
                     _term("cmd", "$ twin analyze --dump <lime> --isf <isf> --rules scenario/rules/twin_beacon.yar"),
-                    _term("out", "  Vol3 2.28.2 (OCI LA57 via vol5.py) + YARA 4.5.0 · analyst host: twin-a (boxd host)"),
-                    _term("out", "  plugins: banners · linux.pslist · linux.bash · linux.sockstat · linux.malfind"),
-                    _term("out", "  ISF sha256 2cb4b7d0…30d52 · rules sha256 76aa63d9…e8d0"),
-                    _term("ok", "  ✓ YARA Twin_Benign_Beacon_Strings: 1 rule hit 20/20 (48–121 string hits)"),
-                    _term("key", "  analysis wall: median 70.6 s · p95 84.6 s · worst 85.4 s · peak RSS 2,061.9 MiB"),
+                    _term("out", "  Vol3 2.28.2 · YARA 4.6.0 · YARA-X 1.25.0 (yr scan -s --output-format json)"),
+                    _term("out", "  dual-engine agreement required: same rule + strings on the same dump"),
+                    _term("ok", "  ✓ OCI full-zero dump 88cb0631…: both 1 rule hit / 208 strings (104 marker + 104 proto)"),
+                    _term("ok", "    YARA 2.49 s / RSS 2,110,804 KB · YARA-X 0.24 s / RSS 2,114,068 KB"),
+                    _term("ok", "  ✓ OCI trial-20 dump c8962d37…: both 0 hits · EFI cold-boot dumps: both 0 hits 20/20"),
                 ],
             },
             {
                 "duration": 6.0,
                 "layout": "terminal",
-                "term_title": "twin-a OCI · N=20 · steal 0.02% · 2026-12-29/30 UTC · analyst host twin-a",
+                "term_title": "twin-a OCI · N=20 · 2026-12-29/30 · Vol3 2.28.2 + YARA 4.5.0 (historical run)",
                 "lines": [
                     _term("cmd", "$ twin analyze --dump <lime> --isf <isf> --rules scenario/rules/twin_beacon.yar"),
                     _term("out", "  Vol3 2.28.2 (OCI LA57 via vol5.py) + YARA 4.5.0 · analyst host: twin-a (boxd host)"),
@@ -292,23 +294,18 @@ BEATS = [
                     _term("ok", "    banner 20/20 · pslist 20/20 (77–78 rows) · bash 20/20 (7 rows)"),
                     _term("ok", "    malfind empty 20/20 · YARA 20/20 (1 rule hit, 48–121 string hits)"),
                     _term("warn", "    linux.sockstat 15/20 — timing-sensitive: beacon connect() cycles SYN_SENT → close"),
-                    _term("warn", "    2 runs showed CLOSE, 3 runs had no beacon socket at dump time"),
-                    _term("warn", "    failed rows kept, not hidden"),
+                    _term("warn", "    2 runs showed CLOSE, 3 runs had no beacon socket at dump time; failed rows kept"),
                     _term("out", "  malfind: 0 rows expected — userland beacon, recorded honestly"),
                 ],
             },
             {
-                "duration": 5.0,
+                "duration": 4.0,
                 "layout": "terminal",
-                "term_title": "twin-a OCI · N=20 · steal 0.02% · twin-b EFI N=1 · 2026-12-29/30 UTC",
+                "term_title": "twin-b EFI · stock Vol3 2.28.2 + ISF 6.12.122 + YARA-X 1.25.0 · 2026-12-30",
                 "lines": [
-                    _term("cmd", "$ twin analyze --dump <lime> --isf <isf> --rules scenario/rules/twin_beacon.yar"),
-                    _term("key", "  twin-a OCI (N=20): 15/20 full ground-truth match"),
-                    _term("ok", "    banner/pslist/bash/malfind/YARA 20/20"),
-                    _term("warn", "    linux.sockstat 15/20 (timing-sensitive)"),
-                    _term("ok", "    twin-b EFI (N=1, acq1): stock Vol3 2.28.2 + ISF 6.12.122 (a4c9265a…) · ground truth true"),
-                    _term("warn", "    EFI sockstat: 0 TCP rows in 2 natural dumps"),
-                    _term("warn", "    acq3 SIGSTOP-froze the beacon mid-SYN_SENT → SYN_SENT row recovered"),
+                    _term("ok", "  ✓ EFI incident: banner/pslist/bash/malfind GT true · YARA + YARA-X 1 rule / 10,816 strings"),
+                    _term("ok", "  ✓ cold-boot dump: pslist beacon 0 · YARA 4.6.0 0 hits · YARA-X 1.25.0 0 hits (20/20)"),
+                    _term("ok", "  ✓ agreement=true on OCI positive, OCI trial-20 and EFI incident dumps"),
                     _term("out", "  analysis ran on the boxd host, not an isolated analyst machine (recorded honestly)"),
                 ],
             },
@@ -319,7 +316,7 @@ BEATS = [
         "label": "BRANCHING REPLAY",
         "steps": [
             {
-                "duration": 9.0,
+                "duration": 8.0,
                 "layout": "terminal",
                 "term_title": "twin-b EFI Debian 13 · N=20 · steal 0.02% · 2026-12-29/30 UTC · stock virtax 0.1.26",
                 "lines": [
@@ -342,7 +339,7 @@ BEATS = [
                     _term("warn", "  R1b same net as C2, eth0=none → 6–7 attempts/run (122 total) · 126 ACK lines"),
                     _term("accent", "  same-network probe: egress rules are outbound-internet only"),
                     _term("accent", "  → a separate network is the isolation"),
-                    _term("out", "  capture call 6–13 ms · point ready 22–83 ms · fork create 114–258 ms (per-run ranges)"),
+                    _term("out", "  capture 6–13 ms · point ready 22–83 ms · fork 114–258 ms · fresh net members 1 / ports 0"),
                     _term("key", "  differential 20/20 · 20/20 runs left only the 2 base machines"),
                 ],
             },
@@ -350,96 +347,108 @@ BEATS = [
     },
     {
         "id": "containment",
-        "label": "CONTAINMENT",
+        "label": "CONTAINMENT — EGRESS FLIP + --ISOLATE UNPLUG",
         "steps": [
             {
                 "duration": 7.0,
                 "layout": "terminal",
-                "term_title": "twin-b EFI Debian 13 · N=20 · steal 0.02% · 2026-12-29/30 UTC · original machine p1-victim",
+                "term_title": "twin-b EFI + twin-a OCI · N=20 each · 2026-12-30 · original machine p1-victim",
                 "lines": [
-                    _term("cmd", "$ twin contain --machine <original> --c2-machine p1-c2 --restore"),
-                    _term("out", "  vx machine egress <machine> eth0 --none   flip 6–10 ms (all → none via API, no restart)"),
-                    _term("ok", "  ✓ curl internet: blocked_timeout 20/20 · DNS: nxdomain 20/20 (after flush-caches)"),
-                    _term("ok", "  ✓ original: HTTP 200 20/20 · running 20/20 (beacon alive) · egress restored 20/20"),
+                    _term("cmd", "$ twin contain --machine <original> --c2-machine p1-c2 --isolate --restore"),
+                    _term("out", "  vx machine egress <machine> eth0 --none   flip 4–7 ms (OCI) · 6–10 ms (EFI)"),
+                    _term("ok", "  ✓ egress none: blocked_timeout 20/20 · DNS nxdomain 20/20 · HTTP 200 + running 20/20"),
+                    _term("warn", "  same-network peer still reachable 20/20 · C2 kept ACKing 7–11 hits during egress-only"),
+                    _term("accent", "  scope: outbound-internet only — not lateral isolation"),
                 ],
             },
             {
                 "duration": 6.0,
                 "layout": "terminal",
-                "term_title": "twin-b EFI Debian 13 · N=20 · steal 0.02% · 2026-12-29/30 UTC · original machine p1-victim",
+                "term_title": "twin-a OCI · N=20 · 2026-12-30 · twin contain --isolate --restore",
                 "lines": [
-                    _term("cmd", "$ twin contain --machine <original> --c2-machine p1-c2 --restore"),
-                    _term("out", "  vx machine egress <machine> eth0 --none   flip 6–10 ms (all → none via API, no restart)"),
-                    _term("ok", "  ✓ curl internet: blocked_timeout 20/20 · DNS: nxdomain 20/20 (after flush-caches)"),
-                    _term("ok", "  ✓ original: HTTP 200 20/20 · running 20/20 (beacon alive) · egress restored 20/20"),
-                    _term("warn", "  same-network peer reachable both ways 20/20"),
-                    _term("warn", "  mock C2 kept ACKing the beacon 4–5 hits / 6 s while contained"),
-                    _term("accent", "  scope: outbound-internet only — not lateral isolation"),
-                    _term("accent", "  peer isolation needs a separate network or unplug/network move"),
-                    _term("key", "  containment pass 20/20"),
+                    _term("cmd", "$ twin contain --machine <original> --isolate --restore"),
+                    _term("ok", "  ✓ --isolate: vx machine unplug eth0 4–8 ms · 0 net devices while running · local 200"),
+                    _term("ok", "  ✓ external blocked · DNS nxdomain · peers fail both ways (C2 HTTP 000) 20/20"),
+                    _term("ok", "  ✓ restore fresh network: 20 distinct ids · egress all · curl allowed · DNS resolved · 200"),
+                    _term("key", "  contain --isolate N=20 OCI 20/20 · egress-only N=20 EFI 20/20 · file hash + PIDs unchanged"),
                 ],
             },
         ],
     },
     {
         "id": "remediation",
-        "label": "REMEDIATION PROOF",
+        "label": "REMEDIATION PROOF + COLD-BOOT CLEAN MEMORY",
         "steps": [
             {
-                "duration": 7.0,
+                "duration": 6.0,
                 "layout": "terminal",
-                "term_title": "twin-b EFI Debian 13 · N=20 · steal 0.02% · 2026-12-29/30 UTC · patch proven in a twin",
+                "term_title": "twin-b EFI · N=20 · 2026-12-30 · patch proven in a twin + cold boot clean memory",
                 "lines": [
-                    _term("cmd", "$ twin remediate --point <point> --machine <original>"),
-                    _term("out", "  patch in a twin: stop beacon, zero files + free memory"),
-                    _term("out", "  remove /opt/beacon/beacon + /etc/cron.d/twin-beacon"),
-                    _term("ok", "  ✓ probe patched proof twin: beacon_absent_app_200   (pid=none · bin=no · cron=no · app=200)"),
-                    _term("ok", "  ✓ probe unpatched twin:     beacon_present_app_200  (from the pre-fix point)"),
+                    _term("cmd", "$ twin remediate --point <point> --machine <original> --yara-proof"),
+                    _term("out", "  patch in fix fork: stop beacon, zero/remove files + logs, remove journal, drop caches"),
+                    _term("ok", "  ✓ probe patched: beacon_absent_app_200 · unpatched: beacon_present_app_200"),
+                    _term("ok", "  ✓ random TWIN_COLD_MARKER planted in fix-fork memory only → stopped → disks copied"),
+                    _term("out", "  original untouched: pid, file hashes, HTTP 200, C2 hits, vx machine get unchanged"),
                 ],
             },
             {
                 "duration": 6.0,
                 "layout": "terminal",
-                "term_title": "twin-b EFI Debian 13 · N=20 · steal 0.02% · 2026-12-29/30 UTC · patch proven in a twin",
+                "term_title": "twin-b EFI · N=20 · 2026-12-30 · cold twin created WITHOUT --point on a fresh network",
                 "lines": [
-                    _term("cmd", "$ twin remediate --point <point> --machine <original>"),
-                    _term("ok", "  ✓ probe patched: beacon_absent_app_200 · probe unpatched: beacon_present_app_200"),
-                    _term("key", "  differential 20/20 · original untouched 20/20 · rollback 20/20 · patch sha256 f3a29741…"),
-                    _term("out", "  original untouched: pid, file hashes, HTTP 200, C2 hits, vx machine get unchanged"),
-                    _term("out", "  pslist beacon 0 in the patched proof twin"),
-                    _term("warn", "  YARA hits on patched memory recorded as measured, not a pass gate:"),
-                    _term("warn", "  freed-page/slab copies can survive a warm reboot"),
-                    _term("dim", "    P1: patched in-memory 1 rule hit / 4 offsets · after reboot 16,061 ms → 0 hits (N=1)"),
-                    _term("dim", "    incident runs: in-memory 0 hits · after warm reboot 1 rule hit / 1–2 offsets (N=2)"),
-                    _term("accent", "  YARA is not guaranteed clean after warm reboot —"),
-                    _term("accent", "  pass rests on probe differential + original untouched + rollback + pslist beacon 0"),
+                    _term("key", "  cold boot: AVML 0.22.0 dump · fresh anonymous RAM · boot_id changed · hash in==out"),
+                    _term("ok", "  ✓ YARA 4.6.0 0 hits 20/20 (median 1,176.5 ms) · YARA-X 1.25.0 0 hits 20/20 (145 ms)"),
+                    _term("ok", "  ✓ Vol3 pslist beacon 0 20/20 · marker 0/0 20/20 · probe pid=none bin=no cron=no app=200"),
+                    _term("key", "  20/20 differential · 20/20 original untouched · 20/20 rollback · 105–117 s / trial"),
+                    _term("accent", "  warm reboot is an opt-in diagnostic, never a pass gate (residual freed-page copies)"),
+                ],
+            },
+        ],
+    },
+    {
+        "id": "hardening",
+        "label": "HARDENING — FIVE LIMITS REMOVED (2026-12-30)",
+        "steps": [
+            {
+                "duration": 10.0,
+                "layout": "terminal",
+                "term_title": "twin-a OCI + twin-b EFI · N=20 each · 2026-12-30 · hardening evidence in results/boxd/hardening/",
+                "lines": [
+                    _term("ok", "  1 RFC 3161 anchor: Sectigo + DigiCert + FreeTSA pinned roots · openssl OK 3/3 · 27/27 tamper"),
+                    _term("ok", "  2 dedicated network: members 1 · public ports 0 · DNS/TCP/gateway/peer/reverse blocked 20/20"),
+                    _term("ok", "  3 full System RAM: twin-memcap 1.0.0 full-zero 2,147,085,408 B · omitted 0 · 20/20"),
+                    _term("ok", "  4 contain --isolate: unplug 4–8 ms · 0 net devices · local 200 · peers fail both ways 20/20"),
+                    _term("ok", "  5 cold boot clean memory: YARA 4.6.0 0 · YARA-X 1.25.0 0 · pslist beacon 0 · marker 0 20/20"),
+                    _term("key", "  controls: R1b peers OK/internet blocked · R2 internet+peers OK · fresh-all peers blocked 3×3"),
+                    _term("accent", "  every number from committed results/boxd/hardening/ logs + CSVs"),
                 ],
             },
         ],
     },
     {
         "id": "ledger",
-        "label": "LEDGER — OFFLINE VERIFY + TAMPER",
+        "label": "LEDGER — OFFLINE VERIFY + RFC 3161 ANCHOR + TAMPER",
         "steps": [
             {
                 "duration": 4.0,
                 "layout": "terminal",
-                "term_title": "case inc-2 · twin-b EFI · 2026-12-30 UTC · 8-entry hash-chained Ed25519 ledger",
+                "term_title": "case inc-4 · twin-b EFI · 2026-12-30 · 8-entry Ed25519 ledger + RFC 3161 anchor",
                 "lines": [
-                    _term("cmd", "$ twin verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json"),
-                    _term("ok", "  VERIFIED case=dvwa-beacon-1798592155 entries=8 head=9b1c05f7…707d58"),
-                    _term("ok", "  merkle_root=e6ab5ade…556953 checkpoint_tree_size=8 key_fp=ec397a6b30e4c65f"),
-                    _term("ok", "  (rc=0, anchored)"),
-                    _term("dim", "  live output of twin verify on results/boxd/incident/inc-2 (twin-b EFI, 2026-12-30 UTC)"),
+                    _term("cmd", "$ twin verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json --anchor checkpoint.tsr --require-anchor"),
+                    _term("ok", "  VERIFIED case=dvwa-beacon-1798618788 entries=8 head=e4e6fdba…6e4383"),
+                    _term("ok", "  merkle_root=a1fdc872…f0e18ea5 checkpoint_tree_size=8 key_fp=9c9b786f1f584d45"),
+                    _term("ok", "  (rc=0, anchored, externally_anchored) · RFC 3161 genTime 2026-12-30T08:25:08Z · token 6635 B"),
+                    _term("ok", "  pinned TSA roots: Sectigo · DigiCert · FreeTSA (3/3 live anchors; fail closed if none answer)"),
+                    _term("dim", "  live output of twin verify on results/boxd/incident/inc-4 (twin-b EFI, 2026-12-30 UTC)"),
                 ],
             },
             {
                 "duration": 5.0,
                 "layout": "terminal",
-                "term_title": "case inc-2 · twin-b EFI · 2026-12-30 UTC · 8-entry hash-chained Ed25519 ledger",
+                "term_title": "case inc-4 · twin-b EFI · 2026-12-30 · 8-entry hash-chained Ed25519 ledger",
                 "lines": [
-                    _term("cmd", "$ twin verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json"),
-                    _term("ok", "  VERIFIED case=dvwa-beacon-1798592155 entries=8 head=9b1c05f7…707d58   (rc=0, anchored)"),
+                    _term("cmd", "$ twin verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json --anchor checkpoint.tsr --require-anchor"),
+                    _term("ok", "  VERIFIED case=dvwa-beacon-1798618788 entries=8 head=e4e6fdba…6e4383   (rc=0, anchored)"),
                     _term("cmd", "$ edit one payload byte → twin verify"),
                     _term("fail", "  FAIL line=2 seq=1 code=payload_hash_mismatch: payload was modified after sealing   (rc=1)"),
                     _term("cmd", "$ truncate the tail → twin verify"),
@@ -450,18 +459,14 @@ BEATS = [
             {
                 "duration": 5.0,
                 "layout": "terminal",
-                "term_title": "case inc-2 + P0 case · twin-b EFI / twin-a OCI · 2026-12-29/30 UTC · tamper-evident ledger",
+                "term_title": "anchor edge cases + tamper suite · twin-a / local · 2026-12-30 · tamper-evident ledger",
                 "lines": [
-                    _term("ok", "  VERIFIED case=dvwa-beacon-1798592155 entries=8 head=9b1c05f7…707d58   (rc=0, anchored)"),
-                    _term("fail", "  FAIL line=2 seq=1 code=payload_hash_mismatch   (edit one payload byte, rc=1)"),
-                    _term("fail", "  FAIL seq=7 code=tail_truncation: missing seq 7..7   (truncate the tail, rc=1)"),
-                    _term("fail", "  FAIL line=1 seq=0 code=key_mismatch   (re-sign edited chain with wrong key)"),
+                    _term("ok", "  anchored verify exit 0 · checkpoint-only exit 0 with external_anchor_absent"),
+                    _term("ok", "  --require-anchor no anchor exit 3 anchor_missing · unpinned root anchor_invalid"),
+                    _term("ok", "  local tamper suite: 27/27 cases (21 ledger/checkpoint + 6 RFC 3161 anchor)"),
                     _term("dim", "  local demo: 19/19 checks pass (local ledger + verifier)"),
-                    _term("dim", "  local tamper suite: 21/21 cases pass (Apple M1 Pro, local scope)"),
-                    _term("out", "  P0 7-entry ledger (twin-a): FAIL line=4 seq=3 code=payload_hash_mismatch"),
-                    _term("out", "  truncation seq=6 tail_truncation (missing seq 6..6)"),
-                    _term("accent", "  tamper-evident, not tamper-proof: verify offline with a pinned public key"),
-                    _term("accent", "  + signed checkpoint; key/checkpoint compromise is out of scope"),
+                    _term("accent", "  tamper-evident, not tamper-proof: pinned key + signed checkpoint + external timestamp"),
+                    _term("accent", "  key/checkpoint compromise out of scope; no HSM; no admissibility/ISO claim"),
                 ],
             },
         ],
@@ -484,7 +489,7 @@ BEATS = [
                     ["Capture pause", "100", "median 5 ms · p95 8 ms · worst 9 ms", "twin-a OCI, steal 0.02%"],
                     ["Point ready", "100", "median 41 ms · p95 70 ms · worst 596 ms", "twin-a OCI, steal 0.02%"],
                     ["Fork → running (egress none)", "100", "median 98 ms · p95 121 ms · worst 141 ms", "twin-a OCI, steal 0.02%"],
-                    ["In-fork AVML wall", "20", "median 30,666 ms · p95 33,571 · worst 33,995", "twin-a OCI, steal 0.02%"],
+                    ["In-fork AVML wall (historical)", "20", "median 30,666 ms · p95 33,571 · worst 33,995", "twin-a OCI, steal 0.02%"],
                     ["Vol3 + YARA analysis wall", "20", "median 70.6 s · p95 84.6 s · worst 85.4 s", "twin-a OCI, steal 0.02%"],
                     ["Ground-truth match", "20", "15/20 full · banner/pslist/bash/malfind/YARA 20/20 · sockstat 15/20", "twin-a OCI, steal 0.02%"],
                 ],
@@ -501,16 +506,17 @@ BEATS = [
                 ],
                 "rows": [
                     ["Capture pause", "100", "median 5 ms · p95 8 ms · worst 9 ms", "twin-a OCI, steal 0.02%"],
-                    ["Point ready", "100", "median 41 ms · p95 70 ms · worst 596 ms", "twin-a OCI, steal 0.02%"],
                     ["Fork → running (egress none)", "100", "median 98 ms · p95 121 ms · worst 141 ms", "twin-a OCI, steal 0.02%"],
-                    ["In-fork AVML wall", "20", "median 30,666 ms · p95 33,571 · worst 33,995", "twin-a OCI, steal 0.02%"],
-                    ["Vol3 + YARA analysis wall", "20", "median 70.6 s · p95 84.6 s · worst 85.4 s", "twin-a OCI, steal 0.02%"],
-                    ["Ground-truth match", "20", "15/20 full · banner/pslist/bash/malfind/YARA 20/20 · sockstat 15/20", "twin-a OCI, steal 0.02%"],
-                    ["Failure injection (SIGKILL VMM)", "1", "re-fork 7,166 ms · retry acquire 50,243 ms · hash+marker OK", "twin-a, steal 0.01%"],
+                    ["Full-zero acquisition wall", "20", "median 41,635 ms · p95 59,652 · worst 59,820", "twin-a OCI, 2026-12-30"],
+                    ["Full System RAM coverage", "20", "20/20 full-zero · 2,147,085,408 B · omitted 0", "twin-a OCI, 2026-12-30"],
+                    ["Dual YARA scan (OCI positive)", "1", "both 1 rule / 208 strings · YARA 2.49 s · YARA-X 0.24 s", "twin-a OCI, 2026-12-30"],
+                    ["Dedicated-network isolation", "20", "20/20 · members 1 · public ports 0 · probes blocked", "twin-a OCI, 2026-12-30"],
+                    ["contain --isolate --restore", "20", "20/20 · unplug 4–8 ms · peers fail both ways", "twin-a OCI, 2026-12-30"],
+                    ["Ground-truth match", "20", "15/20 full · banner/pslist/bash/malfind/YARA 20/20 · sockstat 15/20", "twin-a OCI, 2026-12-29/30"],
                     ["Replay differential", "20", "20/20 · R1 0 answered · R2 129 ACK lines", "twin-b EFI, steal 0.02%"],
-                    ["Containment", "20", "20/20 pass · flip 6–10 ms · outbound-internet only", "twin-b EFI, steal 0.02%"],
-                    ["Remediation proof", "20", "20/20 differential · original untouched · rollback", "twin-b EFI, steal 0.02%"],
-                    ["twin incident (one command)", "2", "2/2 PASS · inc-2 6m28s · inc-3 4m36s · 8-entry ledger verified", "twin-b EFI, steal 0.02%"],
+                    ["Containment (egress-only)", "20", "20/20 pass · flip 6–10 ms · outbound-internet only", "twin-b EFI, 2026-12-29/30"],
+                    ["Cold-boot clean memory", "20", "20/20 · YARA/YARA-X 0 · pslist 0 · marker 0 · hash match", "twin-b EFI, 2026-12-30"],
+                    ["RFC 3161 + incident inc-4/inc-5", "2", "3 TSAs OK · 27/27 tamper · 2/2 incident PASS · 8-entry ledger", "twin-a / twin-b, 2026-12-30"],
                 ],
             },
         ],
@@ -526,15 +532,16 @@ BEATS = [
                 "left_items": [
                     "OCI Linux primary; EFI Linux P1; Windows not supported or claimed.",
                     "Single boxd machine, single node, x86-64; timings host-dependent; memory points are CPU-model-sensitive.",
-                    "Tamper-evident, not tamper-proof: public key pinned out-of-band and signed checkpoint supplied; key/checkpoint compromise out of scope.",
-                    "Analysis ran on the boxd host, not an isolated analyst machine; dump is a fork-acquired LiME replica of non-zero ranges; the point is primary evidence.",
+                    "Tamper-evident, not tamper-proof: pinned key + signed checkpoint + RFC 3161 anchor; key/checkpoint compromise out of scope; no HSM; no admissibility/ISO claim.",
+                    "Analysis ran on the boxd host, not an isolated analyst machine; full-zero covers every System RAM byte incl. zero pages (no MMIO holes); the point is primary evidence.",
+                    "Egress none is outbound-only; isolation needs a fresh network or --isolate; warm reboot is diagnostic, cold boot is the gate.",
                     "Controlled scenario only — benign beacon, local mock C2, never real malware.",
                 ],
                 "right_title": "WHAT SHIPPED / REPO",
                 "right_items": [
-                    "What is new: the integrated loop (point → fork → acquire → analyze → replay → contain → remediate proof → ledger).",
-                    "Evidence commit e92a28c · repo ~/Desktop/virtax-twin (local git, no remote yet).",
-                    "Regenerate this video: make video (scripts/make-video.py, scripts/video_content.py).",
+                    "Five hardening changes: RFC 3161 anchor, dedicated network, full-zero System RAM, contain --isolate, cold-boot clean memory.",
+                    "YARA 4.6.0 + YARA-X 1.25.0 dual scan; 27/27 tamper suite; N=20 hardening matrices on twin-a OCI + twin-b EFI.",
+                    "Evidence: results/boxd/ + results/boxd/hardening/ · regenerate: make video (scripts/make-video.py, scripts/video_content.py).",
                 ],
             },
             {
@@ -544,21 +551,22 @@ BEATS = [
                 "left_items": [
                     "OCI Linux primary; EFI Linux P1; Windows not supported or claimed.",
                     "Single boxd machine, single node, x86-64; timings host-dependent; memory points are CPU-model-sensitive.",
-                    "Tamper-evident, not tamper-proof: public key pinned out-of-band and signed checkpoint supplied; key/checkpoint compromise out of scope.",
-                    "Analysis ran on the boxd host, not an isolated analyst machine; dump is a fork-acquired LiME replica of non-zero ranges; the point is primary evidence.",
+                    "Tamper-evident, not tamper-proof: pinned key + signed checkpoint + RFC 3161 anchor; key/checkpoint compromise out of scope; no HSM; no admissibility/ISO claim.",
+                    "Analysis ran on the boxd host, not an isolated analyst machine; full-zero covers every System RAM byte incl. zero pages (no MMIO holes); the point is primary evidence.",
+                    "Egress none is outbound-only; isolation needs a fresh network or --isolate; warm reboot is diagnostic, cold boot is the gate.",
                     "Controlled scenario only — benign beacon, local mock C2, never real malware.",
                 ],
                 "right_title": "REPO · LICENCE · BUILT DURING THE HACKATHON",
                 "right_items": [
-                    "Commit e92a28c (evidence baseline) · repo ~/Desktop/virtax-twin (local git, no remote yet).",
                     "Licence: Twin Apache-2.0; virtax 0.1.26 edge Apache-2.0, core PolyForm Noncommercial 1.0.0 + Small Company Exception, kernel GPL-2.0-only.",
-                    "Built during the hackathon (29–30 Dec 2026): the Rust twin CLI, ledger format, verifier, tamper suite, scenario fixtures, docs.",
-                    "Pre-existing: virtax 0.1.26, Volatility 3, AVML, YARA, LiME, DVWA/Juice Shop, Rust crates (see NOTICE).",
+                    "Built during the hackathon (29–30 Dec 2026): Rust twin CLI, ledger + RFC 3161 anchor, verifier, twin-memcap, YARA-X, cold-boot proof, docs.",
+                    "Pre-existing: virtax 0.1.26, Volatility 3, AVML 0.22.0, YARA 4.6.0, YARA-X 1.25.0, LiME, DVWA/Juice Shop, Rust crates (see NOTICE).",
                     "What is new: the integrated loop · raw logs + commands in the repo · make video regenerates this file.",
                 ],
             },
         ],
     },
+
 ]
 
 TEXT_KEYS = {

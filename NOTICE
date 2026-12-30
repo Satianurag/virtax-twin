@@ -64,13 +64,36 @@ Virtax Twin's own licence position:
 Third-party tools used by the planned Twin workflow (not bundled here)
 ================================================================================
 
-- AVML — Microsoft, MIT License. Static memory acquisition binary run inside
-  the disposable fork (`avml acquire --source /proc/kcore`).
-- Volatility 3 — Volatility Foundation, Volatility Software License 1.0
-  (VSL-1.0). Memory analysis inside the analyst OCI image.
-- YARA — VirusTotal, BSD-3-Clause. Rule matching on the memory image.
-- LiME — Joe Sylve, GPL-2.0. Optional Linux Memory Extractor fallback; kept
-  as a separate component/image, not re-licensed as Apache-2.0.
+- AVML 0.22.0 — Microsoft, MIT License. Static memory acquisition binary run
+  inside the disposable fork (`avml acquire --source /proc/kcore`), used for
+  cold-boot proof dumps and available as `twin acquire --tool avml` with the
+  coverage manifest. Built from the v0.22.0 source tarball with
+  `cargo build --release --target x86_64-unknown-linux-musl`; measured binary
+  sha256 `8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4`.
+- twin-memcap 1.0.0 — Virtax Twin authors, Apache-2.0 (source in
+  `tools/twin-memcap/`). Static full-zero LiME acquisition helper reading
+  `/proc/iomem` System RAM + `/proc/kcore` PT_LOAD segments (with a `/dev/mem`
+  fallback for low-memory kcore gaps); emits every byte of every System RAM
+  range including zero pages. Measured binary sha256
+  `1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f`.
+- Volatility 3 2.28.2 — Volatility Foundation, Volatility Software License 1.0
+  (VSL-1.0). Memory analysis on the analyst host; OCI LA57 uses our documented
+  `vol5.py` 5-level paging patch (`scripts/vol5.py`), EFI uses stock Vol3 with
+  the Debian dbgsym ISF.
+- YARA 4.6.0 — VirusTotal, BSD-3-Clause. Primary rule matching on the memory
+  image. Built from the v4.6.0 release source; measured binary sha256
+  `ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704`.
+- YARA-X 1.25.0 — VirusTotal, BSD-3-Clause. Independent second scanner run
+  over the same dump and rule file; measured binary sha256
+  `5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3`
+  (official `yara-x-v1.25.0-x86_64-unknown-linux-gnu` release tarball).
+- LiME — Joe Sylve, GPL-2.0. On-disk image format only; no LiME kernel module
+  is loaded or bundled. Kept as a separate component, not re-licensed as
+  Apache-2.0.
+- RFC 3161 TSA root certificates (`certs/tsa/`): public root certificates from
+  Sectigo (USERTrust RSA Certification Authority), DigiCert (Trusted Root G4,
+  Assured ID Root CA) and FreeTSA (`cacert.pem`), included only to pin and
+  verify timestamp tokens offline; each root remains the property of its CA.
 - OWASP Juice Shop — MIT License. Deliberately vulnerable OSS app used only
   as the victim application in the controlled scenario.
 - Python 3 standard library (PSF License) for `scripts/verify_reference.py`

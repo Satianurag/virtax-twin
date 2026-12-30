@@ -1,0 +1,67 @@
+{
+ "n": 20,
+ "pass": 20,
+ "rc0": 20,
+ "pre_ok_all": 20,
+ "egress_phase": {
+  "contained_curl_blocked_timeout": 20,
+  "contained_dns_nxdomain": 20,
+  "contained_health_200": 20,
+  "contained_running": 20,
+  "same_network_peer_reachable": 20,
+  "c2_hits_during": {
+   "n": 20,
+   "min": 7,
+   "median": 10.0,
+   "p95": 11,
+   "max": 11
+  }
+ },
+ "isolate_phase": {
+  "isolate_ok": 20,
+  "phase_running": 20,
+  "net_devices_zero": 20,
+  "local_health_200": 20,
+  "external_blocked": 20,
+  "dns_nxdomain": 20,
+  "peer_out_failed": 20,
+  "peer_in_failed": 20,
+  "unplug_ms": {
+   "n": 20,
+   "min": 4,
+   "median": 5.0,
+   "p95": 7,
+   "max": 8
+  }
+ },
+ "restore_phase": {
+  "restore_ok": 20,
+  "restore_curl_allowed": 20,
+  "restore_dns_resolved": 20,
+  "restore_health_200": 20,
+  "move_back_ok": 20,
+  "restore_networks_distinct": 20
+ },
+ "invariants": {
+  "file_hash_unchanged": 20,
+  "pid_unchanged": 20,
+  "outbound_only": 20,
+  "lateral_isolation": 20
+ },
+ "stats": {
+  "duration_ms": {
+   "n": 20,
+   "min": 9338,
+   "median": 10426.0,
+   "p95": 10517,
+   "max": 10608
+  },
+  "flip_ms": {
+   "n": 20,
+   "min": 4,
+   "median": 5.0,
+   "p95": 7,
+   "max": 7
+  }
+ }
+}

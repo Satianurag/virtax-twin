@@ -606,3 +606,227 @@ fn case_option_mismatch_fails() {
     );
     assert_fails_at(&out, "case_mismatch", Some(1), Some(0));
 }
+
+// ---------------------------------------------------------------------------
+// RFC 3161 external anchor cases (fixtures under tests/fixtures/anchor)
+// ---------------------------------------------------------------------------
+
+const ANCHOR_SEED: &str = "1111111111111111111111111111111111111111111111111111111111111111";
+
+fn anchor_fixture_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/anchor")
+}
+
+fn verify_anchor_fixture(extra: &[String]) -> Output {
+    let dir = anchor_fixture_dir();
+    let pubkey = fs::read_to_string(dir.join("case.pub")).expect("fixture pubkey");
+    let mut args: Vec<String> = vec![
+        "verify".into(),
+        "--ledger".into(),
+        dir.join("ledger.jsonl").display().to_string(),
+        "--pubkey".into(),
+        pubkey.trim().to_string(),
+        "--checkpoint".into(),
+        dir.join("checkpoint.json").display().to_string(),
+    ];
+    args.extend(extra.iter().cloned());
+    run(&args)
+}
+
+#[test]
+fn anchor_fixture_verifies_offline_externally_anchored() {
+    let dir = anchor_fixture_dir();
+    let tsr = dir.join("checkpoint.tsr");
+    let manifest = dir.join("checkpoint.anchor.json");
+    let out = verify_anchor_fixture(&[
+        "--anchor".into(),
+        tsr.display().to_string(),
+        "--anchor-manifest".into(),
+        manifest.display().to_string(),
+        "--require-anchor".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(
+        code(&out),
+        0,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    let report: Value = serde_json::from_str(&stdout(&out)).expect("json report");
+    assert_eq!(report["ok"], Value::Bool(true));
+    assert_eq!(report["anchored"], Value::Bool(true));
+    assert_eq!(report["externally_anchored"], Value::Bool(true));
+    assert_eq!(report["exit_code"], json!(0));
+    assert_eq!(report["anchor"]["kind"], json!("rfc3161"));
+    assert_eq!(report["anchor"]["hash_alg"], json!("sha256"));
+    assert_eq!(report["anchor"]["manifest_checked"], Value::Bool(true));
+    assert!(
+        report["anchor"]["tsa_subject"]
+            .as_str()
+            .unwrap_or("")
+            .contains("Sectigo")
+    );
+    assert_eq!(
+        report["anchor"]["tsa_root_sha256"],
+        json!("e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2")
+    );
+    assert_eq!(report["warnings"].as_array().map(|a| a.len()), Some(0));
+
+    // Checkpoint-only verification keeps its exit 0 and adds the
+    // external_anchor_absent warning.
+    let out = verify_anchor_fixture(&["--json".into()]);
+    assert_eq!(code(&out), 0, "stderr={}", stderr(&out));
+    let report: Value = serde_json::from_str(&stdout(&out)).expect("json report");
+    assert_eq!(report["ok"], Value::Bool(true));
+    assert_eq!(report["externally_anchored"], Value::Bool(false));
+    assert!(
+        report["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|w| w.as_str().unwrap_or("").contains("external_anchor_absent"))
+    );
+}
+
+#[test]
+fn anchor_mutated_token_fails_anchor_signature_invalid() {
+    let dir = anchor_fixture_dir();
+    let mut bytes = fs::read(dir.join("checkpoint.tsr")).expect("read token");
+    let idx = bytes.len() - 40;
+    bytes[idx] ^= 0x01;
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let bad = tmp.path().join("mutated.tsr");
+    fs::write(&bad, &bytes).expect("write mutated token");
+    let out = verify_anchor_fixture(&[
+        "--anchor".into(),
+        bad.display().to_string(),
+        "--require-anchor".into(),
+    ]);
+    assert_eq!(
+        code(&out),
+        1,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    assert!(
+        stderr(&out).contains("code=anchor_signature_invalid"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn anchor_unpinned_root_and_unpinned_tsa_fail_chain_untrusted() {
+    let dir = anchor_fixture_dir();
+    let out = verify_anchor_fixture(&[
+        "--anchor".into(),
+        dir.join("checkpoint.tsr").display().to_string(),
+        "--tsa-root".into(),
+        dir.join("unpinned-root.pem").display().to_string(),
+    ]);
+    assert_eq!(code(&out), 1, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("code=anchor_chain_untrusted"),
+        "{}",
+        stderr(&out)
+    );
+
+    // A token signed by an unpinned TSA over the right checkpoint hash is
+    // rejected against the pinned roots.
+    let out = verify_anchor_fixture(&[
+        "--anchor".into(),
+        dir.join("attacker.tsr").display().to_string(),
+        "--require-anchor".into(),
+    ]);
+    assert_eq!(code(&out), 1, "stderr={}", stderr(&out));
+    assert!(
+        stderr(&out).contains("code=anchor_chain_untrusted"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch() {
+    let dir = anchor_fixture_dir();
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let key = KeyPair::from_seed_hex(ANCHOR_SEED).expect("fixture key");
+    let ledger_text = fs::read_to_string(dir.join("ledger.jsonl")).expect("ledger");
+    let entries = virtax_twin::ledger::parse_entries(&ledger_text).expect("parse entries");
+    let new_cp = make_checkpoint(&key, &entries, Some("2026-12-30T00:00:20Z")).expect("new cp");
+    let cp_path = tmp.path().join("new-checkpoint.json");
+    write_checkpoint(&cp_path, &new_cp).expect("write new cp");
+    let pubkey = fs::read_to_string(dir.join("case.pub")).expect("pubkey");
+    let out = run(&[
+        "verify".into(),
+        "--ledger".into(),
+        dir.join("ledger.jsonl").display().to_string(),
+        "--pubkey".into(),
+        pubkey.trim().to_string(),
+        "--checkpoint".into(),
+        cp_path.display().to_string(),
+        "--anchor".into(),
+        dir.join("checkpoint.tsr").display().to_string(),
+        "--require-anchor".into(),
+    ]);
+    assert_eq!(
+        code(&out),
+        1,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    assert!(
+        stderr(&out).contains("code=anchor_message_imprint_mismatch"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn anchor_missing_with_require_anchor_fails_closed() {
+    let out = verify_anchor_fixture(&["--require-anchor".into(), "--json".into()]);
+    assert_eq!(
+        code(&out),
+        3,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    let report: Value = serde_json::from_str(&stdout(&out)).expect("json report");
+    assert_eq!(report["ok"], Value::Bool(false));
+    assert_eq!(report["externally_anchored"], Value::Bool(false));
+    assert_eq!(report["exit_code"], json!(3));
+    assert_eq!(report["failure"]["code"], json!("anchor_missing"));
+}
+
+#[test]
+fn anchor_manifest_mismatch_fails() {
+    let dir = anchor_fixture_dir();
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let manifest_text = fs::read_to_string(dir.join("checkpoint.anchor.json")).expect("manifest");
+    let mut manifest: Value = serde_json::from_str(&manifest_text).expect("manifest json");
+    manifest["gen_time"] = json!("2026-12-30T00:00:00Z");
+    let bad = tmp.path().join("bad.anchor.json");
+    fs::write(&bad, serde_json::to_string(&manifest).unwrap()).expect("write manifest");
+    let out = verify_anchor_fixture(&[
+        "--anchor".into(),
+        dir.join("checkpoint.tsr").display().to_string(),
+        "--anchor-manifest".into(),
+        bad.display().to_string(),
+    ]);
+    assert_eq!(
+        code(&out),
+        1,
+        "stdout={} stderr={}",
+        stdout(&out),
+        stderr(&out)
+    );
+    assert!(
+        stderr(&out).contains("code=anchor_manifest_mismatch"),
+        "{}",
+        stderr(&out)
+    );
+}

@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "kind": "rfc3161",
+  "checkpoint_hash": "c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90",
+  "tsa_url": "http://timestamp.digicert.com",
+  "gen_time": "2026-12-30T07:43:01Z",
+  "gen_time_unix": 1798616581,
+  "policy_oid": "2.16.840.1.114412.7.1",
+  "hash_alg": "sha256",
+  "token_sha256": "a73ae5e596e0289b335ae2db384e61e34874756892e2b3fd677dbd1f3c1c0506",
+  "token_bytes": 6007,
+  "tsa_root_sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+  "tsa_subject": "C=US, O=DigiCert, Inc., CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1",
+  "query_sha256": "7035c26228019e67ba41a645d58cdd4ebba62f4c6c3763425abc1570056fb194"
+}

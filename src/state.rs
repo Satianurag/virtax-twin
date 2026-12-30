@@ -71,6 +71,10 @@ pub struct ForkRecord {
     pub address: String,
     pub worker: String,
     pub allow_non_none: bool,
+    #[serde(default)]
+    pub network_fresh: bool,
+    #[serde(default)]
+    pub network_members: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

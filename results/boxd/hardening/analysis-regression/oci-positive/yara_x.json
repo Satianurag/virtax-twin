@@ -1,0 +1,1051 @@
+{
+  "version": "1.25.0",
+  "matches": [
+    {
+      "rule": "Twin_Benign_Beacon_Strings",
+      "file": "/home/boxd/hard/yara-oci/out/mem.lime",
+      "strings": [
+        {
+          "identifier": "$marker",
+          "offset": 59567246,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 59665550,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 61254366,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 62032864,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 86359304,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 87665374,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 117135598,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 117233902,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 118822718,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 119601216,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 203746456,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 204287128,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 206515352,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 230529272,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 236148984,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 236689656,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 318997406,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 319775904,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 325698894,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 325797198,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 353642856,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 354948926,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 383267246,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 383365550,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 385732864,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 393342974,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 469878104,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 470418776,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 481035608,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 502280632,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 502821304,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 576740446,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 583441934,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 583540238,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 585907552,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 612537800,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 613843870,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 651864512,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 657787502,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 657885806,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 659474622,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 736009752,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 736550424,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 756707768,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 842872094,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 849573582,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 849671886,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 852039200,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 889516030,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 896598568,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 911336238,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 911434542,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 913801856,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 921411966,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1007214104,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1028459128,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1028999800,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1109003742,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1115705230,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1115803534,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1118170848,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1134521992,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1144216670,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1171544896,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1177467886,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1177566190,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1179155006,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1257993944,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1258534616,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1287080568,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1302979384,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1303520056,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1381836878,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1381935182,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1383523998,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1384302496,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1415694526,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1422777064,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1435210926,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1435309230,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1436898046,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1437676544,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1524125592,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1524666264,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1541781208,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1647968526,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1648066830,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1649655646,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1650434144,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1660700488,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1670395166,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1809064760,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1824963576,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1825504248,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1933484414,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1948955560,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1954687934,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1955466432,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1961389422,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 1961487726,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 2034600928,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 2050844760,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 2058692696,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$marker",
+          "offset": 2067959704,
+          "match": "TWIN_BENIGN_BEACON_MARKER_7f3a9c"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 59567200,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 59665504,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 61254320,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 62032818,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 86359258,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 87665328,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 117135552,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 117233856,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 118822672,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 119601170,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 203746410,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 204287082,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 206515306,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 230529226,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 236148938,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 236689610,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 318997360,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 319775858,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 325698848,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 325797152,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 353642810,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 354948880,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 383267200,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 383365504,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 385732818,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 393342928,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 469878058,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 470418730,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 481035562,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 502280586,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 502821258,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 576740400,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 583441888,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 583540192,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 585907506,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 612537754,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 613843824,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 651864466,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 657787456,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 657885760,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 659474576,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 736009706,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 736550378,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 756707722,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 842872048,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 849573536,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 849671840,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 852039154,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 889515984,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 896598522,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 911336192,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 911434496,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 913801810,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 921411920,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1007214058,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1028459082,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1028999754,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1109003696,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1115705184,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1115803488,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1118170802,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1134521946,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1144216624,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1171544850,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1177467840,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1177566144,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1179154960,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1257993898,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1258534570,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1287080522,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1302979338,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1303520010,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1381836832,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1381935136,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1383523952,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1384302450,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1415694480,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1422777018,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1435210880,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1435309184,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1436898000,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1437676498,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1524125546,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1524666218,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1541781162,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1647968480,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1648066784,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1649655600,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1650434098,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1660700442,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1670395120,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1809064714,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1824963530,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1825504202,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1933484368,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1948955514,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1954687888,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1955466386,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1961389376,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 1961487680,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 2034600882,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 2050844714,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 2058692650,
+          "match": "TWIN-BENIGN-BEACON v1"
+        },
+        {
+          "identifier": "$proto",
+          "offset": 2067959658,
+          "match": "TWIN-BENIGN-BEACON v1"
+        }
+      ]
+    }
+  ]
+}

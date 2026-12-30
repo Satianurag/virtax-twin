@@ -1,0 +1,41 @@
+[2026-12-30T07:40:45Z] trial 1 start
+[2026-12-30T07:40:45Z] trial 2 start
+[2026-12-30T07:42:37Z] trial 1 done rc=0 dur=112s
+[2026-12-30T07:42:37Z] trial 2 done rc=0 dur=112s
+[2026-12-30T07:42:39Z] trial 3 start
+[2026-12-30T07:42:39Z] trial 4 start
+[2026-12-30T07:44:31Z] trial 3 done rc=0 dur=112s
+[2026-12-30T07:44:33Z] trial 5 start
+[2026-12-30T07:44:34Z] trial 4 done rc=0 dur=115s
+[2026-12-30T07:44:35Z] trial 6 start
+[2026-12-30T07:46:19Z] trial 5 done rc=0 dur=105s
+[2026-12-30T07:46:19Z] trial 7 start
+[2026-12-30T07:46:21Z] trial 6 done rc=0 dur=106s
+[2026-12-30T07:46:21Z] trial 8 start
+[2026-12-30T07:48:10Z] trial 8 done rc=0 dur=109s
+[2026-12-30T07:48:11Z] trial 7 done rc=0 dur=112s
+[2026-12-30T07:48:12Z] trial 9 start
+[2026-12-30T07:48:12Z] trial 10 start
+[2026-12-30T07:50:06Z] trial 9 done rc=0 dur=114s
+[2026-12-30T07:50:08Z] trial 11 start
+[2026-12-30T07:50:09Z] trial 10 done rc=0 dur=117s
+[2026-12-30T07:50:10Z] trial 12 start
+[2026-12-30T07:51:56Z] trial 11 done rc=0 dur=108s
+[2026-12-30T07:51:56Z] trial 13 start
+[2026-12-30T07:52:02Z] trial 12 done rc=0 dur=112s
+[2026-12-30T07:52:02Z] trial 14 start
+[2026-12-30T07:53:48Z] trial 13 done rc=0 dur=112s
+[2026-12-30T07:53:49Z] trial 15 start
+[2026-12-30T07:53:54Z] trial 14 done rc=0 dur=112s
+[2026-12-30T07:53:55Z] trial 16 start
+[2026-12-30T07:55:40Z] trial 15 done rc=0 dur=111s
+[2026-12-30T07:55:41Z] trial 17 start
+[2026-12-30T07:55:47Z] trial 16 done rc=0 dur=112s
+[2026-12-30T07:55:49Z] trial 18 start
+[2026-12-30T07:57:33Z] trial 17 done rc=0 dur=112s
+[2026-12-30T07:57:33Z] trial 19 start
+[2026-12-30T07:57:38Z] trial 18 done rc=0 dur=109s
+[2026-12-30T07:57:39Z] trial 20 start
+[2026-12-30T07:59:22Z] trial 19 done rc=0 dur=109s
+[2026-12-30T07:59:28Z] trial 20 done rc=0 dur=109s
+[2026-12-30T07:59:28Z] all done

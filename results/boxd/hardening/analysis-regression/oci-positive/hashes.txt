@@ -1,0 +1,2 @@
+76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0  /home/boxd/virtax-twin-src/scenario/rules/twin_beacon.yar
+88cb0631dbc58f9c8e68bfbb52e3a7a20f8137343bcd4a1d32dd61c1c16535fd  out/mem.lime

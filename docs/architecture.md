@@ -59,14 +59,14 @@ tools on the boxd host (`twin-b`).
 
 | Component | Where | Status |
 |---|---|---|
-| `twin` CLI + library | `src/` | **real** for `keygen`, `pubkey`, `verify`, `ledger {init,append,checkpoint,show,proof,verify,bench}`, `capture`, `fork`, `acquire`, `analyze`, `marker-check`, `replay`, `contain`, `remediate`, `incident` (P0 on twin-a N=1; N=20 replay/containment/remediation and incident runs on twin-b EFI) |
+| `twin` CLI + library | `src/` | **real** for `keygen`, `pubkey`, `verify`, `ledger {init,append,checkpoint,anchor,show,proof,verify,bench}`, `capture`, `fork`, `acquire`, `analyze`, `marker-check`, `replay`, `contain`, `remediate`, `incident` (P0 on twin-a N=1; N=20 replay/containment/remediation and incident runs on twin-b EFI; hardening N=20 isolation/containment/coverage on twin-a OCI and N=20 cold-boot proofs on twin-b EFI) |
 | Guest transport | `src/guest.rs` | **real**: OCI `vx machine exec/fs`; EFI host→guest SSH (`~/.ssh/twin_efi`, `twin@<ip>`, `sudo bash -s`); auto-detect via `vx machine exec true` |
 | Scenario profile loader | `src/scenario.rs` | **real**: reads `profiles.<name>` from `scenario/ground_truth.json` (`dvwa-beacon`) |
-| Evidence ledger + checkpoints | `src/ledger.rs`, `src/merkle.rs`, `src/verify.rs`, `docs/ledger.md` | **real**, 21-case tamper suite |
+| Evidence ledger + checkpoints + RFC 3161 anchor | `src/ledger.rs`, `src/merkle.rs`, `src/verify.rs`, `src/anchor.rs`, `certs/tsa/`, `docs/ledger.md` | **real**, 27-case tamper suite (21 ledger/checkpoint + 6 RFC 3161 anchor cases); pinned Sectigo/DigiCert/FreeTSA roots |
 | Independent reference verifier | `scripts/verify_reference.py` | **real** (Python stdlib, pure-Python Ed25519) |
 | Controlled scenario | `scenario/`, `docs/scenario.md` | **fixtures real** (beacon static build, mock C2, persistence, YARA rule); P0 OCI DVWA victim pinned by digest (Juice Shop fallback) and EFI `dvwa-beacon` profile (DVWA 2.5 on Debian 13, victim/mock-C2/network, expected analysis/replay/containment/remediation values); digests + runtime values in `scenario/ground_truth.json`; EFI bring-up `scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh` |
-| Acquisition image (AVML v0.21.0) | planned OCI image | **ran AVML 0.21.0 in-fork** on twin-a OCI (binary uploaded via `vx machine fs write`, `vx machine exec` kept open) and on twin-b EFI (binary baked into the image, run via host→guest SSH); OCI image packaging `TODO(evidence)` |
-| Analyst image (Volatility 3 + YARA + ISF) | planned OCI image | **ran `twin analyze` on the boxd host** (`twin-a` OCI: Vol3 2.28.2 + ISF + YARA, ground truth 1/1; `twin-b` EFI: stock Vol3 2.28.2 + Debian dbgsym ISF `6.12.122+deb13-cloud-amd64.json` + YARA, ground truth true on `acq1`/`acq3`); isolated analyst OCI image `TODO(evidence)` |
+| Acquisition (`twin-memcap` 1.0.0 full-zero + AVML 0.22.0 coverage mode) | `tools/twin-memcap/`, `src/coverage.rs` | **ran twin-memcap full-zero in-fork** on twin-a OCI (default `twin acquire --tool auto`: every byte of every System RAM range including zero pages, `coverage.json` manifest, N=20) and AVML 0.22.0 in-fork for cold-boot proof dumps on twin-b EFI (N=20) and `--tool avml` coverage mode (fails closed if an elided zero chunk changed before verification); OCI image packaging `TODO(evidence)` |
+| Analyst image (Volatility 3 2.28.2 + YARA 4.6.0 + YARA-X 1.25.0 + ISF) | planned OCI image | **ran `twin analyze` on the boxd host** (`twin-a` OCI: Vol3 2.28.2 + vol5.py + ISF + YARA; `twin-b` EFI: stock Vol3 2.28.2 + Debian dbgsym ISF `6.12.122+deb13-cloud-amd64.json` + YARA 4.6.0 + YARA-X 1.25.0, agreement required on the scenario rule/strings; isolated analyst OCI image `TODO(evidence)`) |
 | Packaging | OCI images + `twin` CLI + optional host/guest service (`cluster.toml`) | `TODO(evidence)`; no App manifest claim |
 | CI | `.github/workflows/ci.yml` | workflow committed; run URL `TODO(evidence)` |
 
@@ -103,26 +103,53 @@ vx machine get "$TWIN"     # expect: eth0 net ... 10.64.x.y  out: nothing
 
 API: `Disk.Copy`; `Machine.Create(FromPoint{point, disk}, devices:[NetDevice{name:"eth0",
 network:NET_TWIN, egress: Egress{everything:false}}])`.
-Ledger kind `fork.created`; fields: `twin_id, point_id, disk_copy_id, network_id, egress,
-start_latency_ms, isolation_checks, event_anchor`.
-Guard: the CLI refuses any `--egress` other than `eth0=none` unless `--allow-non-none` is passed
-(negative-control twin). Gate F: T-F2, T-F4 (4 forks), T-F8 (RNG/conntrack).
+Ledger kind `fork.created`; fields: `twin_id, point_id, disk_copy_id, network_id, network_fresh,
+network_members, network_member_ids, public_ports, public_port_count, egress, start_latency_ms,
+isolation_checks, event_anchor`.
+Guards: the CLI refuses any `--egress` other than `eth0=none` unless `--allow-non-none` is passed
+(negative-control twin); for a fresh fork network it asserts `network_members == 1` (only this fork),
+no public port routed to the fork, and control-plane `eth0` egress `none`; a reused control network
+must contain the fork and records `network_fresh=false, network_members=N`. `isolation_checks`
+probes DNS `example.com`, TCP `1.1.1.1:80/443`, the gateway (ping + TCP 22/80/443, parsed from
+`/proc/net/route`), local carried-over service 200, and each `--check-peer` target. Gate F: T-F2,
+T-F4 (4 forks), T-F8 (RNG/conntrack).
 
-### 3.3 `twin acquire` — AVML inside the fork (real; twin-a N=1)
+### 3.3 `twin acquire` — full-zero twin-memcap (default) or AVML 0.22.0 coverage mode inside the fork
 
 ```bash
-vx machine fs write "$TWIN" /tmp/avml --input ./bin/avml --mode 755
-vx machine exec "$TWIN" -- /tmp/avml acquire --source /proc/kcore /tmp/mem.lime   # keep the exec open
-vx machine exec "$TWIN" -- sh -c 'sha256sum /tmp/mem.lime; cat /proc/version; grep -o la57 /proc/cpuinfo | head -1'
-vx machine fs read "$TWIN" /tmp/mem.lime > "$OUT/mem.lime"
+vx machine fs write "$TWIN" /tmp/twin-memcap --input ./tools/twin-memcap/twin-memcap --mode 755
+vx machine exec "$TWIN" -- /tmp/twin-memcap inspect > "$OUT/inspect.json"
+vx machine exec "$TWIN" -- /tmp/twin-memcap acquire /var/tmp/mem-twin.lime   # keep the exec open
+vx machine exec "$TWIN" -- sh -c 'sha256sum /var/tmp/mem-twin.lime; cat /proc/version; grep -o la57 /proc/cpuinfo | head -1'
+vx machine fs read "$TWIN" /var/tmp/mem-twin.lime > "$OUT/mem.lime"
 sha256sum "$OUT/mem.lime"     # must equal the in-fork hash
 ```
 
+`twin acquire --tool auto` (default) uses `twin-memcap` when available, else AVML 0.22.0; `--tool
+memcap` / `--full-zero` forces the full-zero image and `--tool avml` uses AVML 0.22.0. `twin-memcap`
+reads `/proc/iomem` System RAM ranges and `/proc/kcore` PT_LOAD physical segments (resolving
+overlapping kcore segments by choosing the containing segment with the largest end) and emits a LiME
+v1 record for every byte of every System RAM range, including all-zero pages; a System RAM gap not
+mapped by kcore (measured 3,072 B at `0x9f000-0x9fbff` on the OCI guest) is read through `/dev/mem`
+under `CONFIG_STRICT_DEVMEM` (low 1 MiB) and fails closed if unreadable. Output size is deterministic:
+`sum(System RAM bytes) + 32 * record_count`.
+
+`twin acquire` parses the emitted LiME records (`src/coverage.rs`), validates every record lies
+inside System RAM, lists omitted System RAM ranges, runs `/tmp/twin-memcap check-zero` on omitted
+ranges in AVML mode (kcore, or `/dev/mem` for low gaps) and fails closed on any non-zero omitted
+byte, and writes `coverage.json` (`coverage`, `system_ram_ranges`, `system_ram_bytes`,
+`kcore_segments`, `lime_records`, `record_count`, `bytes_emitted`, `headers_bytes`, `omitted_ranges`,
+`zero_chunks_elided`, `omitted_nonzero`, `dump_sha256`, `coverage_ok`). Full-zero mode requires
+`omitted_ranges=[]` and `coverage=every_byte_of_system_ram_including_zero_pages`; AVML mode reports
+`coverage=all_system_ram_nonzero_chunks` with the elided ranges listed. `coverage_sha256` is recorded
+in the `acquisition` ledger entry.
+
 `vx machine exec` has no `--keep`: the process is killed ~3 s after the caller goes away, so the
-controller must hold the exec open (SDK `keep=True` / `as_="avml"`). Ledger kind `acquisition`;
-fields: `tool, tool_version, tool_sha256, fork_id, source, started_at, ended_at, size_bytes,
-sha256_in_fork, sha256_out_of_fork, proc_version, la57_flag, provenance_marker_ok`.
-Dump stays off the pool, is encrypted at rest and is never committed. Gate F: T-F1a, T-F9.
+controller must hold the exec open. Ledger kind `acquisition`; fields: `tool, tool_version,
+tool_sha256, memcap_sha256, full_zero, fork_id, source, started_at, ended_at, size_bytes,
+sha256_in_fork, sha256_out_of_fork, proc_version, la57_flag, provenance_marker_ok, coverage_ok,
+coverage_sha256, coverage_path, inspect_sha256, coverage{...}`. Dump stays off the pool, is encrypted
+at rest and is never committed. Gate F: T-F1a, T-F9; hardening evidence `results/boxd/hardening/coverage/coverage_matrix.csv`.
 
 ### 3.4 `twin analyze` — Volatility 3 + YARA (real; twin-a N=1, analyst on boxd host)
 
@@ -137,14 +164,21 @@ vx machine exec "$ANALYST" -- sh -c 'yara -s /opt/rules/twin_beacon.yar /evidenc
 ```
 
 Ledger kinds `analysis` and `yara`; fields: `analyst_machine_id, analyst_location, volatility_version,
-isf_sha256, rules_sha256, plugins, output_sha256, wall_ms, peak_rss_kb, banner_match, findings`.
+isf_sha256, rules_sha256, plugins, output_sha256, wall_ms, peak_rss_kb, banner_match, findings,
+yara{version, binary_sha256, rules_sha256, rule_hits, string_hits, rules_matched, wall_ms,
+max_rss_kb, rc, output_file, output_sha256}, yara_x{version, binary_sha256, rules_sha256,
+rule_hits, string_hits, rules_matched, wall_ms, max_rss_kb, rc, output_file, output_sha256,
+agreement}`. YARA 4.6.0 is the primary/canonical engine; YARA-X 1.25.0 runs `yr scan -s
+--output-format json` over the same dump and rules, and `yara_agreement` requires both engines to
+match the expected scenario rule and strings (both engines' outputs and timings are recorded).
 P0 implementation: `twin analyze --dump <lime> --path oci-la57|efi|auto --vol-bin <vol> [--isf <dir>]
---rules <yar> --out <dir> --plugins ... [--expect-banner ...] [--expect-bash ...] [--expect-sockstat ...]
-[--malfind-expected empty] [--min-pslist-rows N]`; it records `analyst_location` (`boxd-host` in the
-P0 run, because the isolated analyst OCI machine was not used) and verifies the dump header/la57
-before parsing. Gate F: T-F1b (ISF built for the 6.18.66 kernel, banner match; `oci-la57` path via
-`vol5.py` 5-level patch), T-F3, plus the EFI stock path (`--path efi` with the Debian dbgsym ISF,
-verified N=1 on `mem-efi2.lime`, see `evidence/p0/efi-analyze-result.json`).
+--rules <yar> [--yara-bin <yara>] [--yara-x <yr>] --out <dir> --plugins ... [--expect-banner ...]
+[--expect-bash ...] [--expect-sockstat ...] [--malfind-expected empty] [--min-pslist-rows N]`; it
+records `analyst_location` (`boxd-host`, because the isolated analyst OCI machine was not used) and
+verifies the dump header/la57 before parsing. Gate F: T-F1b (ISF built for the 6.18.66 kernel, banner
+match; `oci-la57` path via `vol5.py` 5-level patch), T-F3, plus the EFI stock path (`--path efi` with
+the Debian dbgsym ISF). Hardening regression: YARA 4.6.0 + YARA-X 1.25.0 on real EFI (incident) and
+OCI (trial-20) dumps, `results/boxd/hardening/analysis-regression/`.
 
 ### 3.5 `twin replay` — branching replay differential (real; twin-b EFI N=20, 20/20)
 
@@ -174,66 +208,90 @@ vx machine get victim                         # out: nothing
 # inside the original (Guest transport): curl -m 3 -sS http://1.1.1.1/ ; resolvectl flush-caches;
 #   getent hosts example.com -> NXDOMAIN ; curl http://127.0.0.1:8080/login.php -> 200 ;
 #   same-network peer reachable (victim -> C2:4444 and C2 -> victim:8080)
-twin contain --machine p1-victim --net eth0 --peer-ip 10.64.0.2 --peer-port 4444   --http-url http://127.0.0.1:8080/login.php --state state.json --ledger ledger.jsonl --key case.key
-# add --restore to put egress back after the checks (twin incident always restores)
+twin contain --machine p1-victim --net eth0 --c2-machine p1-c2 --c2-port 4444 \
+  --c2-log /var/log/mock_c2.jsonl --peer-health-url http://<victim-ip>:8080/login.php \
+  --local-health-url http://127.0.0.1:8080/login.php --isolate --restore \
+  --state state.json --ledger ledger.jsonl --key case.key
+# default (no --isolate): egress flip only; --isolate/--unplug additionally runs
+#   vx machine unplug <machine> eth0 and verifies the machine stays running, local app 200,
+#   no net device, internet/DNS and same-network peers fail in both directions
+#   (OCI: vx exec still works; EFI: serial console monitor writes TWIN_UNPLUG_MON lines)
+# --restore: plug a fresh network (new address, egress all) and verify recovery
 ```
 
 Ledger kind `containment`; fields: `machine_id, net, egress_before, egress_after, verified_at,
 curl_result, dns_result, same_network_peer_reachable, check_output_sha256, event_anchor` (+ measured
-`outbound_only=true, lateral_isolation=false, scope_statement, pre_checks, restore_checks,
-egress_restored, flip_ms`). Outbound-internet only, per net device; same-network peers stay reachable
-(shown explicitly, and the mock C2 kept ACKing the beacon while contained in 20/20 P1 runs); lateral
-isolation needs `vx machine unplug` / a network move. **Measured N=20 on twin-b EFI: 20/20 pass**
-(flip 6–10 ms, curl `blocked_timeout`, DNS `nxdomain`, HTTP 200, running, peer reachable both
-directions, restored 20/20). Gate F: T-F2 + containment checks.
+`outbound_only=true, lateral_isolation, isolate_requested, isolate_ok, isolate_checks,
+restore_network, scope_statement, pre_checks, restore_checks, egress_restored, flip_ms`). Egress
+none alone is outbound-internet only, per net device; same-network peers stay reachable (shown
+explicitly, and the mock C2 kept ACKing the beacon while contained in 20/20 P1 EFI runs).
+`twin contain --isolate` (alias `--unplug`) adds `vx machine unplug <machine> eth0`: the net device is
+removed, the machine keeps running, the local app still answers 200 (OCI via `vx exec`; EFI via
+serial console monitor), internet/DNS and same-network peers are unreachable in both directions, and
+restore plugs a fresh network (new address, egress all). **Measured N=20 on twin-b EFI (egress-only)
+and N=20 on twin-a OCI (`--isolate --restore`)** — `results/boxd/containment.csv`,
+`results/boxd/hardening/containment/containment_matrix.csv`. Gate F: T-F2 + containment checks.
 
 ### 3.7 `twin remediate` — prove the fix in a twin (real; twin-b EFI N=20, 20/20)
 
 ```bash
-twin remediate --point "$POINT" --network "$TWIN_NET" --original-machine p1-victim   --state state.json --ledger ledger.jsonl --key case.key --yara scenario/rules/twin_beacon.yar
-# fork fix twin F on the twin network (--egress eth0=none), run the patch script inside F
-#   (removes /opt/beacon/beacon, /etc/cron.d/twin-beacon, /var/log/twin-beacon.log; stops beacon)
-# capture remediated point from F; fork proof twin P from it; probe P: beacon pid absent, files
-#   absent, app 200 -> probe_patched_fails; probe unpatched twin from the original point -> passes
-# YARA proof (default; --no-reboot-proof skips): dump P before reboot, reboot P (boot_id change),
-#   dump again; pslist beacon 0 and probe still patched after reboot; YARA hits on both dumps are
-#   recorded as measured evidence (freed-page/slab copies of the beacon line can survive a warm
-#   reboot) — not a pass gate
+twin remediate --point "$POINT" --machine p1-victim --yara-proof \
+  --rules scenario/rules/twin_beacon.yar --yara-bin ~/bin/yara --yara-x ~/bin/yr \
+  --vol-bin ~/tf5/venv/bin/vol --isf ~/tf5/isf --avml ~/bin/avml \
+  --state state.json --ledger ledger.jsonl --key case.key
+# fork fix twin F on a fresh network (--egress eth0=none), run the patch script inside F
+#   (stop beacon; zero/remove /opt/beacon/beacon, /etc/cron.d/twin-beacon, /tmp/beacon,
+#    /tmp/persistence.sh, /var/log/twin-beacon.log; remove journal files containing beacon
+#    strings; drop_caches)
+# capture remediated point R from F; fork proof twin P from R; probe P -> beacon_absent_app_200
+# probe unpatched twin from the original point -> beacon_present_app_200
+# cold-boot clean-memory proof (default; --no-reboot-proof skips):
+#   plant random TWIN_COLD_MARKER_<32hex> in F's memory only (/dev/shm + process env), verify
+#   present; sync + stop F; copy F's patched disks; create cold twin C on a fresh network with
+#   NO --point (fresh anonymous zero-filled guest RAM); probe C -> patched expectation;
+#   AVML 0.22.0 dump C; YARA 4.6.0 and YARA-X 1.25.0 must both find 0 hits; Vol3 pslist
+#   beacon 0; marker occurrences 0; hash in==out; boot_id changed
+#   warm reboot is an opt-in diagnostic (--warm-reboot-diagnostic), never a pass gate
 # original untouched: pid + file hashes + HTTP 200 + mock-C2 hits + vx machine get unchanged
-# rollback: delete F, P, unpatched twin, disk copies, remediated point; original never patched
+# rollback: unpatched twin from the pre-fix point reproduces the finding; delete F, P, C,
+#   unpatched twin, disk copies, remediated point; original never patched
 ```
 
 Ledger kind `remediation`; fields: `fix_fork_id, patch_diff_sha256, remediated_point_id,
 proof_fork_id, probe_output_sha256, probe_patched_fails, probe_unpatched_passes, original_untouched`
-(+ measured `rollback_ok, yara_proof{pre_fix, patched_in_memory, after_reboot}, yara_clean_in_memory,
-yara_clean_after_reboot, reboot_ms, boot_id_before/after, probe_patched_result,
-probe_unpatched_result`). **Measured N=20 on twin-b EFI: 20/20 differential, 20/20 original
-untouched, 20/20 rollback**; YARA recorded as measured: P1 patched in-memory proof dump 1 rule hit /
-4 offsets in freed pages (pslist beacon 0), after reboot (16,061 ms) 0 hits; incident runs patched
-in-memory 0 hits, after warm reboot 1 rule hit / 1–2 string offsets. Pass = probe differential +
-original untouched + rollback + pslist beacon 0 (both patched dumps) + hash matches. Rollback =
-discard the fork; never patch the original.
+(+ measured `rollback_ok, yara_proof{boot_kind:"cold", point_id:null, memory_backing:"fresh_anonymous",
+rules_sha256, pre_fix, marker{...}, cold_boot{...}, warm_reboot_diagnostic, yara_clean_cold,
+marker_zero, proof_ok}, probe_patched_result, probe_unpatched_result`). **Measured N=20 on twin-b
+EFI: 20/20 differential, 20/20 original untouched, 20/20 rollback, 20/20 cold-boot proofs with 0
+YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, Vol3 pslist beacon 0 and marker 0** —
+`results/boxd/hardening/cold_boot/`. Pass = probe differential + original untouched + rollback +
+cold-boot proof (probe patched, hash match, YARA+YARA-X clean, pslist beacon 0, marker zero,
+boot_id changed). Rollback = discard the fork; never patch the original.
 
 ### 3.8 `twin incident` — one-command end-to-end loop (real; twin-b EFI)
 
 ```bash
 twin incident --scenario dvwa-beacon --case ~/cases/inc-1 --replay-runs 1
 # preflight (vx, case dir, scenario profile, tools, victim/mock-C2/network reachable)
-# -> keygen + ledger init -> capture -> fork acq (fresh net, egress none) -> acquire (AVML in fork)
-# -> analyze (Vol3 + YARA, ground truth vs profile) -> teardown acq
+# -> keygen + ledger init -> capture -> fork acq (fresh net, egress none) -> acquire
+#    (twin-memcap full-zero default; coverage manifest + coverage_sha256 in ledger)
+# -> analyze (Vol3 + YARA 4.6.0 + YARA-X 1.25.0 agreement, ground truth vs profile) -> teardown acq
 # -> replay (R1/R2/R1b x --replay-runs; conntrack -F) -> contain (--restore)
-# -> remediate (patch + proof + unpatched rollback + original untouched + YARA after reboot)
-# -> cleanup point + forks/disks -> checkpoint -> offline verify -> tamper/truncation self-checks
+# -> remediate (patch + proof + unpatched rollback + original untouched + cold-boot clean-memory proof)
+# -> cleanup point + forks/disks -> checkpoint -> RFC 3161 anchor (fail closed) -> offline verify
+#    (--require-anchor) -> tamper/truncation self-checks
 # -> summary.json + summary.md in <case>
 ```
 
 `--scenario <name>` loads `profiles.<name>` from `scenario/ground_truth.json` (`dvwa-beacon` carries
 victim/mock-C2/network, expected analysis values, replay/containment/remediation specs and measured
-P1 numbers). `--replay-runs N` (default 1), `--no-reboot-proof` (skip reboot/YARA proof),
-`--keep-case` semantics: dumps are deleted at the end unless kept; `case.key` stays 0600 in the case
-dir and is never copied to `results/`. The summary records every stage's verdict, timings, hashes,
-ledger head/root, verify and tamper results, and cleanup counts. Evidence: `results/boxd/incident/`,
-`src/incident.rs`, `src/scenario.rs`.
+P1 numbers). `--replay-runs N` (default 1), `--no-reboot-proof` (skip the cold-boot YARA/YARA-X
+proof; compatibility flag), `--yara-x <yr>`, `--memcap <bin>`, `--keep-dump`; dumps are deleted at
+the end unless kept; `case.key` stays 0600 in the case dir and is never copied to `results/`. The
+incident anchors its final checkpoint via RFC 3161 and verifies with `--require-anchor`, failing
+closed if no pinned TSA answers. The summary records every stage's verdict, timings, hashes,
+coverage, anchor genTime/token/root, ledger head/root, verify and tamper results, and cleanup counts.
+Evidence: `results/boxd/incident/`, `src/incident.rs`, `src/scenario.rs`.
 
 ## 4. Load-bearing primitives and negative/control tests
 
@@ -242,9 +300,9 @@ ledger head/root, verify and tamper results, and cleanup counts. Evidence: `resu
 | Point + fork (memory CoW) | No point → no twin; fork on original network | No frozen state / twin reaches production peers |
 | Fresh network + per-device `--egress eth0=none` | Control twin R2 (`open-1`) with `--egress eth0=all` on its own network | R2 reaches internet / mock C2; R1 (`acq-1`) does not — **measured N=1** (`results/boxd/controls.log`) |
 | Separate network | R1b on the mock-C2 network with `--egress eth0=none` | R1b **still** reaches the mock C2 (egress rules are outbound-internet only) — **measured N=1** (`results/boxd/controls.log`) |
-| Live egress change | Containment on the original | outbound curl `blocked_timeout`, DNS `nxdomain`, original HTTP 200, running, same-network peer still reachable — **N=20 on twin-b EFI, 20/20** (`results/boxd/containment.csv`) |
+| Live egress change | Containment on the original | outbound curl `blocked_timeout`, DNS `nxdomain`, original HTTP 200, running, same-network peer still reachable — **N=20 on twin-b EFI, 20/20** (`results/boxd/containment.csv`); `--isolate` unplug + restore — **N=20 on twin-a OCI** (`results/boxd/hardening/containment/containment_matrix.csv`) |
 | Branching replay | R1 vs R2 vs R1b from one point | R1 0 answered, R2 answered, R1b same-network answered — **N=20 on twin-b EFI, 20/20** (`results/boxd/replay.csv`) |
-| Remediation proof | Patched vs unpatched twin, original untouched | patched probe `beacon_absent_app_200`, unpatched `beacon_present_app_200`, original untouched, rollback — **N=20 on twin-b EFI, 20/20** (`results/boxd/remediation.csv`); YARA clean only after reboot |
+| Remediation proof | Patched vs unpatched twin, original untouched, cold boot from patched disk | patched probe `beacon_absent_app_200`, unpatched `beacon_present_app_200`, original untouched, rollback, cold-boot dump 0 YARA/YARA-X hits, pslist beacon 0, marker 0 — **N=20 on twin-b EFI, 20/20** (`results/boxd/hardening/cold_boot/`); warm reboot diagnostic only, not a pass gate |
 | Pins + events | Unpinned point | slower/less deterministic fork; events give the ledger anchor |
 | Host/guest service (P1) | Not installed in P0 | egress-none twins cannot reach host services (cluster stays free of them) |
 
@@ -304,12 +362,12 @@ analyst machine. The twin-b scenario has victim and mock C2 on `p1-open` (topolo
 | Stage / ledger kind | Required payload fields (stage contracts) |
 |---|---|
 | `point.captured` | `point_id, of_machine, name, made, ready, shape, disks, pinned, event_anchor, capture_pause_ms, point_ready_ms` (+ P0: `marker_token, marker_planted, marker_pid, marker_readback_ok, marker_file, guard, pinned_wait_ms, point_wait_call_ms, worker`) |
-| `fork.created` | `twin_id, point_id, disk_copy_id, network_id, egress, start_latency_ms, isolation_checks, event_anchor` (+ P0: `address, allow_non_none, boot_disk_id, control_plane_eth0_egress, disk_copy_ms, network_created, network_name, worker`) |
+| `fork.created` | `twin_id, point_id, disk_copy_id, network_id, egress, start_latency_ms, isolation_checks, event_anchor` (+ P0: `address, allow_non_none, boot_disk_id, control_plane_eth0_egress, disk_copy_ms, network_created, network_name, worker, network_fresh, network_members, network_member_ids, public_ports, public_port_count`) |
 | `acquisition` | `tool, tool_version, tool_sha256, fork_id, source, started_at, ended_at, size_bytes, sha256_in_fork, sha256_out_of_fork, proc_version, la57_flag, provenance_marker_ok` (+ P0: `copyout_ms, dump_path, hash_match, in_fork_path, la57_lines, marker_counts, marker_occurrences, marker_token, other_marker_occurrences, other_markers_checked, other_markers_found, point_id, size_in_fork_bytes, tool_size_bytes, upload_ms, wall_ms, worker`) |
 | `analysis` | `analyst_machine_id, volatility_version, isf_sha256, rules_sha256, plugins, output_sha256, wall_ms, peak_rss_kb, banner_match, findings` (+ P0: `analyst_location, dump_path, dump_sha256, dump_size_bytes, isf_file, outputs, path, plugin_errors, plugin_results, rules_file, yara`) |
 | `replay` | `point_id, runs, r1_twin_ids, r2_twin_ids, r1b_twin_ids, egress_rules, conntrack_handled, r1_attempts_blocked, r2_attempts_answered, r1b_same_network_reached, attempt_log_sha256, differential` (+ measured `r1_attempts, r2_attempts, r1b_attempts, r1_answered, r2_answered, r1b_answered, static_evidence`) |
 | `containment` | `machine_id, net, egress_before, egress_after, verified_at, curl_result, dns_result, same_network_peer_reachable, check_output_sha256, event_anchor` (+ measured `outbound_only, lateral_isolation, scope_statement, pre_checks, restore_checks, egress_restored, flip_ms`) |
-| `remediation` | `fix_fork_id, patch_diff_sha256, remediated_point_id, proof_fork_id, probe_output_sha256, probe_patched_fails, probe_unpatched_passes, original_untouched` (+ measured `rollback_ok, yara_before_hits, yara_after_reboot_hits, reboot_ms, boot_id_changed, probe_patched_result, probe_unpatched_result`) |
+| `remediation` | `fix_fork_id, patch_diff_sha256, remediated_point_id, proof_fork_id, probe_output_sha256, probe_patched_fails, probe_unpatched_passes, original_untouched` (+ measured `rollback_ok, yara_proof{boot_kind, point_id, memory_backing, marker, cold_boot{yara, yara_x, pslist_beacon_rows, hash_match, ...}, warm_reboot_diagnostic, proof_ok}, probe_patched_result, probe_unpatched_result`) |
 
 `twin ledger append --kind <kind> --payload '<json>'` accepts any TCJ-compatible payload (no floats).
 

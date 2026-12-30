@@ -1,0 +1,41 @@
+[2026-12-30T07:48:06Z] cov 1 start
+[2026-12-30T07:48:06Z] cov 2 start
+[2026-12-30T07:49:46Z] cov 2 done frc=0 arc=0 dur=98543ms
+[2026-12-30T07:49:46Z] cov 1 done frc=0 arc=0 dur=98544ms
+[2026-12-30T07:49:48Z] cov 3 start
+[2026-12-30T07:49:48Z] cov 4 start
+[2026-12-30T07:51:04Z] cov 4 done frc=0 arc=0 dur=75389ms
+[2026-12-30T07:51:04Z] cov 3 done frc=0 arc=0 dur=75388ms
+[2026-12-30T07:51:06Z] cov 5 start
+[2026-12-30T07:51:06Z] cov 6 start
+[2026-12-30T07:52:12Z] cov 5 done frc=0 arc=0 dur=65481ms
+[2026-12-30T07:52:12Z] cov 6 done frc=0 arc=0 dur=65441ms
+[2026-12-30T07:52:14Z] cov 7 start
+[2026-12-30T07:52:14Z] cov 8 start
+[2026-12-30T07:53:25Z] cov 7 done frc=0 arc=0 dur=70168ms
+[2026-12-30T07:53:25Z] cov 8 done frc=0 arc=0 dur=70293ms
+[2026-12-30T07:53:26Z] cov 9 start
+[2026-12-30T07:53:27Z] cov 10 start
+[2026-12-30T07:54:33Z] cov 10 done frc=0 arc=0 dur=66195ms
+[2026-12-30T07:54:35Z] cov 9 done frc=0 arc=0 dur=67296ms
+[2026-12-30T07:54:35Z] cov 11 start
+[2026-12-30T07:54:35Z] cov 12 start
+[2026-12-30T07:55:50Z] cov 12 done frc=0 arc=0 dur=72650ms
+[2026-12-30T07:55:51Z] cov 11 done frc=0 arc=0 dur=73515ms
+[2026-12-30T07:55:51Z] cov 13 start
+[2026-12-30T07:55:51Z] cov 14 start
+[2026-12-30T07:56:59Z] cov 14 done frc=0 arc=0 dur=66926ms
+[2026-12-30T07:56:59Z] cov 13 done frc=0 arc=0 dur=67258ms
+[2026-12-30T07:56:59Z] cov 15 start
+[2026-12-30T07:56:59Z] cov 16 start
+[2026-12-30T07:58:04Z] cov 15 done frc=0 arc=0 dur=63386ms
+[2026-12-30T07:58:04Z] cov 16 done frc=0 arc=0 dur=63906ms
+[2026-12-30T07:58:06Z] cov 17 start
+[2026-12-30T07:58:06Z] cov 18 start
+[2026-12-30T07:59:10Z] cov 17 done frc=0 arc=0 dur=63862ms
+[2026-12-30T07:59:10Z] cov 18 done frc=0 arc=0 dur=63856ms
+[2026-12-30T07:59:12Z] cov 19 start
+[2026-12-30T07:59:12Z] cov 20 start
+[2026-12-30T08:00:24Z] cov 20 done frc=0 arc=0 dur=68419ms
+[2026-12-30T08:00:26Z] cov 19 done frc=0 arc=0 dur=73008ms
+[2026-12-30T08:00:26Z] all done

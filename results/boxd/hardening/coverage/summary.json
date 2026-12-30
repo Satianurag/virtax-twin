@@ -1,0 +1,123 @@
+{
+ "n": 20,
+ "fork_rc0": 20,
+ "acq_rc0": 20,
+ "full_zero_true": 20,
+ "coverage_ok_true": 20,
+ "hash_match_true": 20,
+ "marker_ok_true": 20,
+ "omitted_zero": 20,
+ "coverage_all_full_zero": 20,
+ "network_fresh_true": 20,
+ "members_one": 20,
+ "public_ports_zero": 20,
+ "distinct_dump_hashes": 20,
+ "stats": {
+  "duration_ms": {
+   "n": 20,
+   "min": 63386.0,
+   "median": 67857.5,
+   "p95": 98543.0,
+   "max": 98544.0
+  },
+  "wall_ms": {
+   "n": 20,
+   "min": 40093.0,
+   "median": 41635.0,
+   "p95": 59652.0,
+   "max": 59820.0
+  },
+  "copyout_ms": {
+   "n": 20,
+   "min": 5880.0,
+   "median": 7257.0,
+   "p95": 18971.0,
+   "max": 19073.0
+  },
+  "upload_ms": {
+   "n": 20,
+   "min": 68.0,
+   "median": 89.0,
+   "p95": 112.0,
+   "max": 116.0
+  },
+  "guest_ready_ms": {
+   "n": 20,
+   "min": 7.0,
+   "median": 9.0,
+   "p95": 16.0,
+   "max": 17.0
+  },
+  "size_bytes": {
+   "n": 20,
+   "min": 2147085408.0,
+   "median": 2147085408.0,
+   "p95": 2147085408.0,
+   "max": 2147085408.0
+  },
+  "system_ram_bytes": {
+   "n": 20,
+   "min": 2147085312.0,
+   "median": 2147085312.0,
+   "p95": 2147085312.0,
+   "max": 2147085312.0
+  },
+  "bytes_emitted": {
+   "n": 20,
+   "min": 2147085312.0,
+   "median": 2147085312.0,
+   "p95": 2147085312.0,
+   "max": 2147085312.0
+  },
+  "headers_bytes": {
+   "n": 20,
+   "min": 96.0,
+   "median": 96.0,
+   "p95": 96.0,
+   "max": 96.0
+  },
+  "record_count": {
+   "n": 20,
+   "min": 3.0,
+   "median": 3.0,
+   "p95": 3.0,
+   "max": 3.0
+  },
+  "marker_occurrences": {
+   "n": 20,
+   "min": 29.0,
+   "median": 73.5,
+   "p95": 137.0,
+   "max": 170.0
+  },
+  "other_marker_occurrences": {
+   "n": 20,
+   "min": 0.0,
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "size_minus_sysram": {
+   "n": 20,
+   "min": 96.0,
+   "median": 96.0,
+   "p95": 96.0,
+   "max": 96.0
+  }
+ },
+ "versions": {
+  "tool": [
+   "twin-memcap"
+  ],
+  "tool_version": [
+   "1.0.0"
+  ],
+  "tool_sha256": [
+   "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f"
+  ],
+  "memcap_sha256": [
+   "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f"
+  ]
+ },
+ "ledger_coverage_sha256_match": 20
+}

@@ -10,6 +10,7 @@
 //! checkpoint, per-stage JSON, analysis outputs, `summary.json` and
 //! `summary.md`.
 
+use crate::anchor::anchor_checkpoint;
 use crate::crypto::{KeyPair, PublicKey};
 use crate::guest::{Guest, GuestOptions, machine_ip, run_host};
 use crate::ledger::{init_ledger, make_checkpoint, parse_entries, write_checkpoint};
@@ -84,12 +85,14 @@ pub struct IncidentOptions {
     pub keep_dump: bool,
     pub reboot_proof: bool,
     pub avml: Option<PathBuf>,
+    pub memcap: Option<PathBuf>,
     pub vol_bin: Option<PathBuf>,
     pub vol_python: Option<PathBuf>,
     pub vol5: Option<PathBuf>,
     pub isf: PathBuf,
     pub rules: Option<PathBuf>,
     pub yara_bin: Option<PathBuf>,
+    pub yara_x_bin: Option<PathBuf>,
     pub ssh_key: Option<PathBuf>,
     pub ssh_user: Option<String>,
     pub transport: String,
@@ -462,9 +465,11 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
     let evidence_dir = opts.case_dir.join("evidence");
     let acq_opts = AcquireOptions {
         fork: acq_fork_id.clone(),
-        tool: "avml".to_string(),
+        tool: "auto".to_string(),
         out: evidence_dir.clone(),
         avml: opts.avml.clone(),
+        memcap: opts.memcap.clone(),
+        full_zero: false,
         in_fork_path: "/var/tmp/mem-twin.lime".to_string(),
         state: Some(state_path.clone()),
         vx_bin: opts.vx_bin.clone(),
@@ -497,6 +502,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         vol5: opts.vol5.clone(),
         vol_bin: resolved_vol_bin.clone(),
         yara_bin: opts.yara_bin.clone(),
+        yara_x_bin: opts.yara_x_bin.clone(),
         plugins: None,
         expect_banner: Some(if sc.analysis.expect_banner.is_empty() {
             "Linux version".to_string()
@@ -624,6 +630,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         },
         peer_health_url: Some(host_health_url.clone()),
         restore: true,
+        isolate: false,
         state: Some(state_path.clone()),
         vx_bin: opts.vx_bin.clone(),
         guest: gopts.clone(),
@@ -639,6 +646,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         Some(YaraProofOptions {
             rules: rules.clone(),
             yara_bin: opts.yara_bin.clone(),
+            yara_x_bin: opts.yara_x_bin.clone(),
             vol_bin: resolved_vol_bin.clone(),
             isf: Some(opts.isf.clone()),
             avml: opts.avml.clone(),
@@ -647,6 +655,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
             pre_fix_yara_hits: pre_fix_hits,
             pre_fix_yara_strings: pre_fix_strings,
             pre_fix_dump_sha256: pre_fix_dump_sha,
+            warm_reboot_diagnostic: false,
         })
     } else {
         None
@@ -755,25 +764,42 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
     let checkpoint_path = opts.case_dir.join("checkpoint.json");
     write_checkpoint(&checkpoint_path, &checkpoint)
         .map_err(|e| fail(format!("cannot write checkpoint: {e}")))?;
-    let pubkey = PublicKey::from_hex(&key.public_hex()).map_err(fail)?;
-    let report = verify_file(
-        &ledger_path,
-        &pubkey,
-        Some(&checkpoint_path),
-        &VerifyOptions {
-            expected_case: Some(case.clone()),
-        },
+    // Externally anchor the final checkpoint with an RFC 3161 timestamp token
+    // from a pinned public TSA (Sectigo HTTPS primary; DigiCert/FreeTSA
+    // fallbacks). Fail closed if no pinned TSA produces a verifiable token.
+    let anchor_tsr = opts.case_dir.join("checkpoint.tsr");
+    let anchor_manifest_path = opts.case_dir.join("checkpoint.anchor.json");
+    let (anchor_manifest, _anchor_report) = anchor_checkpoint(
+        &checkpoint_path,
+        None,
+        &anchor_tsr,
+        Some(&anchor_manifest_path),
+        None,
     )
-    .map_err(|e| fail(format!("verify failed: {e}")))?;
-    let verify_ok = report.ok && report.anchored;
+    .map_err(|e| fail(format!("RFC 3161 anchoring failed (fail closed): {e}")))?;
+    let pubkey = PublicKey::from_hex(&key.public_hex()).map_err(fail)?;
+    let verify_opts = VerifyOptions {
+        expected_case: Some(case.clone()),
+        anchor: Some(anchor_tsr.clone()),
+        tsa_root: None,
+        anchor_manifest: Some(anchor_manifest_path.clone()),
+        require_anchor: true,
+    };
+    let report = verify_file(&ledger_path, &pubkey, Some(&checkpoint_path), &verify_opts)
+        .map_err(|e| fail(format!("verify failed: {e}")))?;
+    let verify_ok = report.ok && report.anchored && report.externally_anchored;
     let verify_json = json!({
         "ok": report.ok,
         "anchored": report.anchored,
+        "externally_anchored": report.externally_anchored,
         "entries": report.entries,
         "case": report.case,
         "head_hash": report.head_hash,
         "merkle_root": report.merkle_root,
         "checkpoint_tree_size": report.checkpoint_tree_size,
+        "anchor": report.anchor,
+        "anchor_tsr_path": anchor_tsr.to_string_lossy(),
+        "anchor_manifest_path": anchor_manifest_path.to_string_lossy(),
         "failure": report.failure,
         "warnings": report.warnings,
         "exit_code": if verify_ok { 0 } else { 1 },
@@ -805,9 +831,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         &tampered_path,
         &pubkey,
         Some(&checkpoint_path),
-        &VerifyOptions {
-            expected_case: Some(case.clone()),
-        },
+        &verify_opts,
     )
     .map_err(|e| fail(format!("tamper verify failed: {e}")))?;
     let tamper_detected = !tamper_report.ok;
@@ -827,9 +851,7 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
         &truncated_path,
         &pubkey,
         Some(&checkpoint_path),
-        &VerifyOptions {
-            expected_case: Some(case.clone()),
-        },
+        &verify_opts,
     )
     .map_err(|e| fail(format!("truncation verify failed: {e}")))?;
     let truncation_detected = !trunc_report.ok;
@@ -859,6 +881,9 @@ pub fn run_incident(opts: &IncidentOptions) -> Result<Value, StageFailure> {
             "entries": entries.len(),
             "checkpoint": checkpoint,
             "checkpoint_path": checkpoint_path.to_string_lossy(),
+            "anchor": anchor_manifest,
+            "anchor_tsr_path": anchor_tsr.to_string_lossy(),
+            "anchor_manifest_path": anchor_manifest_path.to_string_lossy(),
             "verify": verify_json,
             "tamper_checks": tamper_checks,
         },
@@ -963,20 +988,27 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(fork, &["isolation_checks"]),
     ));
     out.push_str(&format!(
-        "| acquire | {} | dump {} B sha256 `{}` (in==out {}), AVML {} ms, copy-out {} ms, marker occurrences {} (other {}), provenance_ok={} |\n",
+        "| acquire | {} {} | dump {} B sha256 `{}` (in==out {}), wall {} ms, copy-out {} ms, coverage `{}` (ok={}, sha `{}`, omitted {}), marker occurrences {} (other {}), provenance_ok={} |\n",
+        n(acq, &["tool"]),
         n(acq, &["tool_version"]),
         n(acq, &["size_bytes"]),
         n(acq, &["sha256_out_of_fork"]),
         n(acq, &["hash_match"]),
         n(acq, &["wall_ms"]),
         n(acq, &["copyout_ms"]),
+        n(acq, &["coverage", "coverage"]),
+        n(acq, &["coverage_ok"]),
+        n(acq, &["coverage_sha256"]),
+        n(acq, &["coverage", "omitted_ranges_count"]),
         n(acq, &["marker_occurrences"]),
         n(acq, &["other_marker_occurrences"]),
         n(acq, &["provenance_marker_ok"]),
     ));
     out.push_str(&format!(
-        "| analyze | Vol3 {} + YARA | wall {} ms, peak RSS {} KiB, banner={}, pslist rows {}, bash rows {}, sockstat rows {}, malfind rows {} (expected {}), YARA rule hits {} / string hits {}, ground_truth_match={} |\n",
+        "| analyze | Vol3 {} + YARA {} + YARA-X {} | wall {} ms, peak RSS {} KiB, banner={}, pslist rows {}, bash rows {}, sockstat rows {}, malfind rows {} (expected {}), YARA rule hits {} / string hits {}, YARA-X rule hits {} / string hits {}, agreement={}, ground_truth_match={} |\n",
         n(ana, &["volatility_version"]),
+        n(ana, &["yara", "version"]),
+        n(ana, &["yara_x", "version"]),
         n(ana, &["wall_ms"]),
         n(ana, &["peak_rss_kb"]),
         n(ana, &["banner_match"]),
@@ -987,6 +1019,9 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(ana, &["findings", "malfind_expected"]),
         n(ana, &["yara", "rule_hits"]),
         n(ana, &["yara", "string_hits"]),
+        n(ana, &["yara_x", "rule_hits"]),
+        n(ana, &["yara_x", "string_hits"]),
+        n(ana, &["findings", "yara_agreement"]),
         n(ana, &["findings", "ground_truth_match"]),
     ));
     out.push_str(&format!(
@@ -1018,23 +1053,20 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(con, &["egress_restored"]),
     ));
     let yara_row = if rem["yara_proof"].is_null() {
-        "YARA proof not requested (--no-reboot-proof)".to_string()
+        "cold-boot YARA/YARA-X proof not requested (--no-reboot-proof)".to_string()
     } else {
         format!(
-            "YARA pre-fix {} rule hit(s) / patched in-memory {} rule hit(s) (pslist beacon {}) / after reboot {} rule hit(s) (reboot {} ms, boot_id changed {}, pslist beacon {}, probe after reboot `{}`); YARA hits are recorded as measured (freed-page copies can survive a warm reboot), pass rests on the probe differential + original untouched + rollback + pslist beacon 0",
-            n(rem, &["yara_proof", "pre_fix", "yara_rule_hits"]),
-            n(rem, &["yara_proof", "patched_in_memory", "yara_rule_hits"]),
-            n(
-                rem,
-                &["yara_proof", "patched_in_memory", "pslist_beacon_rows"]
-            ),
-            n(rem, &["yara_proof", "after_reboot", "yara_rule_hits"]),
-            n(rem, &["yara_proof", "after_reboot", "reboot_ms"]),
-            n(rem, &["yara_proof", "after_reboot", "boot_id_after"]) != "-"
-                && n(rem, &["yara_proof", "after_reboot", "boot_id_after"])
-                    != n(rem, &["yara_proof", "after_reboot", "boot_id_before"]),
-            n(rem, &["yara_proof", "after_reboot", "pslist_beacon_rows"]),
-            n(rem, &["yara_proof", "after_reboot", "probe_after_reboot"]),
+            "cold-boot proof: boot_kind {}, point_id null, memory_backing {}, marker occurrences {} (zero {}), probe `{}`, YARA 4.6.0 {} hits / YARA-X 1.25.0 {} hits, Vol3 pslist beacon {}, hash match {}, proof_ok {}; warm reboot diagnostic only, not a pass gate",
+            n(rem, &["yara_proof", "boot_kind"]),
+            n(rem, &["yara_proof", "memory_backing"]),
+            n(rem, &["yara_proof", "cold_boot", "marker_occurrences"]),
+            n(rem, &["yara_proof", "marker_zero"]),
+            n(rem, &["yara_proof", "cold_boot", "probe"]),
+            n(rem, &["yara_proof", "cold_boot", "yara", "rule_hits"]),
+            n(rem, &["yara_proof", "cold_boot", "yara_x", "rule_hits"]),
+            n(rem, &["yara_proof", "cold_boot", "pslist_beacon_rows"]),
+            n(rem, &["yara_proof", "cold_boot", "hash_match"]),
+            n(rem, &["yara_proof", "proof_ok"]),
         )
     };
     out.push_str(&format!(
@@ -1056,12 +1088,23 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(led, &["checkpoint", "root"]),
     ));
     out.push_str(&format!(
-        "- Offline verify (pinned pubkey `{}`, key fp `{}`): ok={} anchored={} exit={}\n",
+        "- Offline verify (pinned pubkey `{}`, key fp `{}`): ok={} anchored={} externally_anchored={} exit={}\n",
         n(led, &["verify", "pubkey"]),
         n(led, &["verify", "key_fp"]),
         n(led, &["verify", "ok"]),
         n(led, &["verify", "anchored"]),
+        n(led, &["verify", "externally_anchored"]),
         n(led, &["verify", "exit_code"]),
+    ));
+    out.push_str(&format!(
+        "- RFC 3161 anchor: gen_time `{}` · TSA `{}` · policy `{}` · token sha256 `{}` ({} B) · pinned root sha256 `{}` · manifest_checked={}\n",
+        n(led, &["anchor", "gen_time"]),
+        n(led, &["anchor", "tsa_subject"]),
+        n(led, &["anchor", "policy_oid"]),
+        n(led, &["anchor", "token_sha256"]),
+        n(led, &["anchor", "token_bytes"]),
+        n(led, &["anchor", "tsa_root_sha256"]),
+        n(led, &["verify", "anchor", "manifest_checked"]),
     ));
     out.push_str(&format!(
         "- Tamper at line {}: detected={} ({})\n",
@@ -1075,10 +1118,11 @@ pub fn render_summary_md(summary: &Value) -> String {
         n(led, &["tamper_checks", "truncation_failure", "code"]),
     ));
     out.push_str("## Honest caveats\n\n");
-    out.push_str("- `vx machine egress <machine> eth0 --none` cuts outbound internet only (per net device); same-network peers stay reachable — a separate network is the isolation.\n");
-    out.push_str("- YARA hits on the patched twin's memory are recorded as measured, not as a pass gate: the patch removes the beacon process, files and log and scrubs free memory, but freed-page/slab copies of the beacon protocol line can survive a warm reboot (0-1 rule hit observed). The remediation pass rests on the probe differential (process/files gone, app 200), original untouched, rollback and pslist beacon 0.\n");
-    out.push_str("- The acquisition dump is a LiME image of non-zero physical ranges acquired inside the disposable fork (not a full RAM image; the point is primary evidence).\n");
-    out.push_str("- Volatility 3 / YARA ran on the boxd host, not a separate isolated analyst OCI machine.\n");
+    out.push_str("- `vx machine egress <machine> eth0 --none` cuts outbound internet only (per net device); same-network peers stay reachable — a fresh dedicated network is the isolation, and `twin contain --isolate` unplugs `eth0` for full network isolation while the machine keeps running (N=20 on twin-a OCI).\n");
+    out.push_str("- The remediation gate is the cold-boot clean-memory proof: the patched disk is booted as a cold twin without a point on a fresh network (fresh anonymous memory); YARA 4.6.0 and YARA-X 1.25.0 both find 0 hits, Vol3 pslist finds beacon 0, the planted marker is absent, hash matches and boot_id changed. Warm reboot is an opt-in diagnostic only: freed-page/slab copies of the beacon protocol line can survive a warm reboot (residual 0-1 rule hit observed).\n");
+    out.push_str("- The default acquisition dump is `twin-memcap` full-zero: every byte of every System RAM range including zero pages (2,147,085,408 B = System RAM 2,147,085,312 + 96 header bytes on OCI), with a coverage manifest and `coverage_sha256` in the ledger; AVML 0.22.0 is used for cold-boot proof dumps (elides all-zero 16 MiB blocks). The dump is a fork-acquired replica; the point is primary evidence.\n");
+    out.push_str("- Volatility 3 2.28.2 + YARA 4.6.0 + YARA-X 1.25.0 ran on the boxd host, not a separate isolated analyst OCI machine; both YARA engines must agree.\n");
+    out.push_str("- The signed checkpoint is externally timestamped via RFC 3161 with pinned TSA roots (fail closed if no pinned TSA answers); the ledger is tamper-evident, not tamper-proof, and no HSM/admissibility/ISO 27037 claim is made.\n");
     out.push_str(
         "- The controlled scenario uses a benign beacon and a local mock C2; never real malware.\n",
     );

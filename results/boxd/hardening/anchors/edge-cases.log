@@ -1,0 +1,63 @@
+=== checkpoint-only verify (expect ok=true exit 0, warning external_anchor_absent)
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "p0-1229215503-279870",
+  "checkpoint_tree_size": 7,
+  "entries": 7,
+  "exit_code": 0,
+  "externally_anchored": false,
+  "failure": null,
+  "head_hash": "8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f",
+  "merkle_root": "f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c",
+  "ok": true,
+  "pinned_key_fingerprint": "fa5f329524d6e455",
+  "warnings": [
+    "external_anchor_absent: no --anchor supplied; the checkpoint is signed but not externally timestamped (pass --anchor <checkpoint.tsr> or --require-anchor)"
+  ]
+}
+rc=0
+=== --require-anchor with no anchor (expect exit 3 anchor_missing)
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "p0-1229215503-279870",
+  "checkpoint_tree_size": 7,
+  "entries": 7,
+  "exit_code": 3,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_missing",
+    "line": null,
+    "message": "--require-anchor: no RFC 3161 anchor supplied (pass --anchor <checkpoint.tsr>)",
+    "seq": null
+  },
+  "head_hash": "8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f",
+  "merkle_root": "f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c",
+  "ok": false,
+  "pinned_key_fingerprint": "fa5f329524d6e455",
+  "warnings": []
+}
+rc=3
+=== unpinned tsa-root rejection
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "p0-1229215503-279870",
+  "checkpoint_tree_size": 7,
+  "entries": 7,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_invalid",
+    "line": null,
+    "message": "no PEM certificate found",
+    "seq": null
+  },
+  "head_hash": "8f4d7c4a0fc903b290d28f98d2be5ff06e188c9ee78b8c44a04a188f6d39f89f",
+  "merkle_root": "f2a67a71011e6d04f82fb84bf76dc6f2c2a11c1f83c32f3043463ee57943fa0c",
+  "ok": false,
+  "pinned_key_fingerprint": "fa5f329524d6e455",
+  "warnings": []
+}
+rc=1
