@@ -1,10 +1,13 @@
 # Viewer test fixtures
 
-All case fixtures are derived from the real P0 case (`evidence/p0`, 7 ledger entries, case id
+Most case fixtures are derived from the real P0 case (`evidence/p0`, 7 ledger entries, case id
 `p0-1229215503-279870`, checkpoint tree_size 7, checkpoint_hash
-`c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90`). They are committed as
-complete case directories so `viewer/tests/test_viewer.py` can rebuild them offline with
-`viewer/build.py` into `viewer/tests/out/<fixture>/`.
+`c7cd6af113ffb8e90ad08267b0c73cf315eff5d72ef8d5cf1122e3a9f5499f90`). The two anchor-tamper
+fixtures (`anchor-mismatch`, `anchor-token-mismatch`) are copies of the real anchored inc-4
+case (`results/boxd/incident/inc-4`, 8 entries, case id `dvwa-beacon-1798618788`, checkpoint
+hash `65f25ef6629ac23764997f4fc809273da47df31873ca9d09abd62e322bfe77a6`) with the anchor
+tampered. They are committed as complete case directories so `viewer/tests/test_viewer.py`
+can rebuild them offline with `viewer/build.py` into `viewer/tests/out/<fixture>/`.
 
 The anchored fixtures add the public test-only RFC 3161 material from `test-tsa/`:
 `checkpoint.tsr` (DER TimeStampResp), `checkpoint.anchor.json` (manifest) and `tsa-root.pem`
@@ -18,6 +21,8 @@ The anchored fixtures add the public test-only RFC 3161 material from `test-tsa/
 | `altered-entry` | p0 + test anchor | acquisition payload (`size_bytes`) at line 4, seq 3 edited | `invalid` / `payload_hash_mismatch`, reason names line 4 seq 3 |
 | `wrong-key` | p0 + test anchor | `case.pub` replaced with inc-2's valid Ed25519 public key (`ec23fcac…2cbb`) | `invalid` / `key_mismatch`, reason names line 1 seq 0 |
 | `missing-artifact` | p0 | `ledger.jsonl` removed | `incomplete` / `missing_ledger` |
+| `anchor-mismatch` | inc-4 (real anchored case) | `checkpoint.anchor.json` `checkpoint_hash` edited (first hex digit changed) | `invalid` / `anchor_manifest_mismatch` — token imprint still matches the checkpoint, CMS valid, but manifest disagrees with the token on `checkpoint_hash`; anchor stage `fail`, `anchor_manifest` check fail |
+| `anchor-token-mismatch` | inc-4 (real anchored case) | `checkpoint.tsr` replaced with P0's real Sectigo token (imprint `c7cd6af1…499f90`) | `invalid` / `anchor_message_imprint_mismatch` — token parses and CMS is valid, but imprint ≠ inc-4 checkpoint hash `65f25ef6…77a6`; anchor stage `fail`, `anchor_imprint` check fail |
 | `hostile-XSS` | p0 + test anchor | XSS/bidi/long-string payloads in `state.json` fork names, `stage-capture.json` `operator_note`, `logs/operator-notes.log`, appended mock-C2 sample line, appended `analysis/bash.txt` line | `valid` / `ok` (crypto unaffected); HTML escapes every payload, 3 inline scripts, 0 img/iframe/onerror/onload, no script execution in headless Chrome |
 | `redaction-canary` | p0 + test anchor | fake canary secrets in `logs/operator-notes.log` + `stage-capture.json`; fake `case.key`; fake PEM block in `logs/leaked-notes.log`; fake `mem.lime` | `valid` / `ok`; all 10 canaries absent from HTML + bundle JSON, 7 `[REDACTED:*]` markers, 3 skipped files, sealed fields byte-exact, benign `TWINPROV_*` / `TWIN_BENIGN_*` markers preserved |
 

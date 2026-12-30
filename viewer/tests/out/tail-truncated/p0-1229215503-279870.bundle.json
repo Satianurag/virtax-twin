@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "p0-1229215503-279870",
-  "generated_at": "2026-12-30T08:54:41Z",
+  "generated_at": "2026-12-30T09:16:51Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/tail-truncated",
-      "commit": "681652b"
+      "commit": "353bbcd"
     }
   },
   "case": {
@@ -68,13 +68,14 @@
       }
     ],
     "verdict": {
-      "overall": "inconclusive",
-      "basis": "some stages pass but overall verdict artifacts are incomplete"
+      "overall": "fail",
+      "basis": "at least one recorded stage failed: anchor"
     },
     "caveats": [
       "Controlled scenario (benign beacon, local mock C2, DVLA/benign fixtures) — never real malware or a real C2.",
       "Analysis ran on the boxd host (twin-a), not an isolated analyst machine — recorded in analyst_location.",
       "Acquisition dump is an AVML/LiME image of non-zero physical ranges acquired inside the fork; the point is retained as primary evidence (not a bit-exact image of the original at capture time).",
+      "Anchor files present but anchor verification did not pass: state invalid (tail_truncation).",
       "Replay, containment and remediation stages were not run in this case (ledger records capture, forks, acquisition and analysis only).",
       "The ledger is tamper-evident, not tamper-proof: verification needs the public key pinned out-of-band and a signed checkpoint; key compromise and checkpoint-store compromise are out of scope."
     ],
@@ -344,7 +345,7 @@
         "subtitle": "6 entries · checkpoint tree_size 7 · verify state INVALID (tail_truncation)",
         "state": "RECORDED",
         "status": "fail",
-        "detail": "head 8f4d7c4a0fc903b2… · root f2a67a71011e6d04… · key fp fa5f329524d6e455 · anchor present",
+        "detail": "head 8f4d7c4a0fc903b2… · root f2a67a71011e6d04… · key fp fa5f329524d6e455 · anchor present but NOT verified (tail_truncation)",
         "stage_ids": [
           "self-checks",
           "anchor"
@@ -1786,8 +1787,8 @@
       "kind": "checkpoint.anchor",
       "title": "RFC 3161 external timestamp anchor",
       "state": "RECORDED",
-      "status": "inconclusive",
-      "status_detail": "token 15b3c639c8e0fe47… · manifest present · verification state invalid (tail_truncation)",
+      "status": "fail",
+      "status_detail": "anchor present but NOT externally verified — state invalid (tail_truncation) · token 15b3c639c8e0fe47… · TSA CN=Virtax Twin TEST TSA Signer (fixture)",
       "seq": null,
       "ledger_entry_hash": null,
       "ledger_payload_hash": null,
@@ -1804,13 +1805,53 @@
           "unit": ""
         },
         {
+          "label": "Anchor state",
+          "value": "absent",
+          "unit": ""
+        },
+        {
+          "label": "Externally anchored",
+          "value": false,
+          "unit": ""
+        },
+        {
           "label": "TSA URL",
           "value": "fixture://test-tsa",
           "unit": ""
         },
         {
+          "label": "TSA signer CN",
+          "value": "CN=Virtax Twin TEST TSA Signer (fixture)",
+          "unit": ""
+        },
+        {
+          "label": "TSA subject",
+          "value": "CN=Virtax Twin TEST TSA Signer (fixture)",
+          "unit": ""
+        },
+        {
           "label": "genTime",
           "value": "2026-12-30T08:44:11Z",
+          "unit": ""
+        },
+        {
+          "label": "genTime unix",
+          "value": 1798620251,
+          "unit": ""
+        },
+        {
+          "label": "Policy OID",
+          "value": "1.3.6.1.4.1.55555.1",
+          "unit": ""
+        },
+        {
+          "label": "Hash alg",
+          "value": "sha256",
+          "unit": ""
+        },
+        {
+          "label": "messageImprint",
+          "value": null,
           "unit": ""
         },
         {
@@ -1824,13 +1865,23 @@
           "unit": "bytes"
         },
         {
-          "label": "Pinned TSA root sha256",
+          "label": "TSA root sha256",
           "value": "4eed6a6e4d33e5fdd269d0f07c371614c671c4692ae879dd7aae4d572fe58720",
           "unit": ""
         },
         {
-          "label": "TSA subject",
-          "value": "CN=Virtax Twin TEST TSA Signer (fixture)",
+          "label": "TSA signer cert sha256",
+          "value": null,
+          "unit": ""
+        },
+        {
+          "label": "TSA signature verified",
+          "value": false,
+          "unit": ""
+        },
+        {
+          "label": "Manifest checked",
+          "value": false,
           "unit": ""
         }
       ],
@@ -1855,7 +1906,7 @@
         }
       ],
       "missing": [
-        "anchor verification did not reach state valid"
+        "anchor verification state invalid (tail_truncation)"
       ],
       "artifact": null,
       "receipt": null
@@ -3576,9 +3627,9 @@
       "id": "outcome:anchor",
       "stage_id": "anchor",
       "label": "RFC 3161 external timestamp anchor",
-      "status": "inconclusive",
+      "status": "fail",
       "state": "RECORDED",
-      "summary": "token 15b3c639c8e0fe47… · manifest present · verification state invalid (tail_truncation)",
+      "summary": "anchor present but NOT externally verified — state invalid (tail_truncation) · token 15b3c639c8e0fe47… · TSA CN=Virtax Twin TEST TSA Signer (fixture)",
       "evidence_ids": [
         "ev:anchor-token",
         "ev:anchor-manifest"
@@ -3770,6 +3821,26 @@
           "name": "case-tsa-root",
           "pem": "-----BEGIN CERTIFICATE-----\nMIIDLDCCAhSgAwIBAgIUB727NuCZXk3N7hrqiS5Sh6BK7wEwDQYJKoZIhvcNAQEL\nBQAwLjEsMCoGA1UEAwwjVmlydGF4IFR3aW4gVEVTVCBUU0EgUm9vdCAoZml4dHVy\nZSkwHhcNMjYxMjMwMDgyMzQ2WhcNMzYxMjI3MDgyMzQ2WjAuMSwwKgYDVQQDDCNW\naXJ0YXggVHdpbiBURVNUIFRTQSBSb290IChmaXh0dXJlKTCCASIwDQYJKoZIhvcN\nAQEBBQADggEPADCCAQoCggEBAIx3xqNCrYPykcbUWaM7WvYTWui9ryKQtZ4zzIHc\nfYKUXNO0nfAAubVMNMJd3PN3RYHJCfu1xd+AfsXeCFIy7pVFulQaf+8IYXKtr8AF\nJrrbmHH5mg1qfykE+F/ZoIwRy21yPZPQtiHXGKB/hsYQbhrEjh1CTA3Su9Wk418h\nYpHdK9L52XFEmtxitG4jwhWF8fnLi3AKFuYuYMiRD6j/ULWVltfO6rhA7Bs6XcSG\nBybXFrLJwf0KTJmzhBJXCKoT1Knk/mCF73rNBj3w+o1TBAci0bYyQUmU31Ezd113\nYHVHj98+dUKuROLjgEa224X/7Bhbv21yzYVVho0qxpozzmECAwEAAaNCMEAwHQYD\nVR0OBBYEFKlpevGmPF9+AIKyPTZQl5KzQi1wMA8GA1UdEwEB/wQFMAMBAf8wDgYD\nVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4IBAQBJMf5qmjdnr8+WG6D6j1Y3\n2r0B6VZi9VJSB7SsZkNtomxDiucl89I0NgK0zMyim5L6yAwGf5QOy8srQFcM/nl7\noIEuxOmAvsRPNRgYEpcaCSJKf0IROC4bzR1sgtQMd1zvOc/Iu+VphG5vLCwakmNE\nvH/SjQYBHqUrG9ybVNO24uWRbX0mKFD11FWfceOxucVFVHgbcDcBsyoNTi300vat\n6LjmFjrQ3w41xluWu4+navEaaa/qu1aVUOBItvkqHBED52tO3jwL9o2rgpfZz/8/\nPJswAPkiwP5wnEgq/eiIIe7ElObD3a7bkEeALqhYX1aiedPD2/9kcjJBzpcGqKcJ\n-----END CERTIFICATE-----\n",
           "sha256": "4eed6a6e4d33e5fdd269d0f07c371614c671c4692ae879dd7aae4d572fe58720"
+        },
+        {
+          "name": "digicert-assured-id-root-ca",
+          "pem": "-----BEGIN CERTIFICATE-----\nMIIDtzCCAp+gAwIBAgIQDOfg5RfYRv6P5WD8G/AwOTANBgkqhkiG9w0BAQUFADBl\nMQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3\nd3cuZGlnaWNlcnQuY29tMSQwIgYDVQQDExtEaWdpQ2VydCBBc3N1cmVkIElEIFJv\nb3QgQ0EwHhcNMDYxMTEwMDAwMDAwWhcNMzExMTEwMDAwMDAwWjBlMQswCQYDVQQG\nEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3d3cuZGlnaWNl\ncnQuY29tMSQwIgYDVQQDExtEaWdpQ2VydCBBc3N1cmVkIElEIFJvb3QgQ0EwggEi\nMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCtDhXO5EOAXLGH87dg+XESpa7c\nJpSIqvTO9SA5KFhgDPiA2qkVlTJhPLWxKISKityfCgyDF3qPkKyK53lTXDGEKvYP\nmDI2dsze3Tyoou9q+yHyUmHfnyDXH+Kx2f4YZNISW1/5WBg1vEfNoTb5a3/UsDg+\nwRvDjDPZ2C8Y/igPs6eD1sNuRMBhNZYW/lmci3Zt1/GiSw0r/wty2p5g0I6QNcZ4\nVYcgoc/lbQrISXwxmDNsIumH0DJaoroTghHtORedmTpyoeb6pNnVFzF1roV9Iq4/\nAUaG9ih5yLHa5FcXxH4cDrC0kqZWs72yl+2qp/C3xag/lRbQ/6GW6whfGHdPAgMB\nAAGjYzBhMA4GA1UdDwEB/wQEAwIBhjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQW\nBBRF66Kv9JLLgjEtUYunpyGd823IDzAfBgNVHSMEGDAWgBRF66Kv9JLLgjEtUYun\npyGd823IDzANBgkqhkiG9w0BAQUFAAOCAQEAog683+Lt8ONyc3pklL/3cmbYMuRC\ndWKuh+vy1dneVrOfzM4UKLkNl2BcEkxY5NM9g0lFWJc1aRqoR+pWxnmrEthngYTf\nfwk8lOa4JiwgvT2zKIn3X/8i4peEH+ll74fg38FnSbNd67IJKusm7Xi+fT8r87cm\nNW1fiQG2SVufAQWbqz0lwcy2f8Lxb4bG+mRo64EtlOtCt/qMHt1i8b5QZ7dsvfPx\nH2sMNgcWfzd8qVttevESRmCD1ycEvkvOl77DZypoEd+A5wwzZr8TDRRu838fYxAe\n+o0bJW1sj6W3YQGx0qMmoRBxna3iw/nDmVG3KwcIzi7mULKn+gpFL6Lw8g==\n-----END CERTIFICATE-----\n",
+          "sha256": "3e9099b5015e8f486c00bcea9d111ee721faba355a89bcf1df69561e3dc6325c"
+        },
+        {
+          "name": "digicert-trusted-root-g4",
+          "pem": "-----BEGIN CERTIFICATE-----\nMIIFkDCCA3igAwIBAgIQBZsbV56OITLiOQe9p3d1XDANBgkqhkiG9w0BAQwFADBi\nMQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3\nd3cuZGlnaWNlcnQuY29tMSEwHwYDVQQDExhEaWdpQ2VydCBUcnVzdGVkIFJvb3Qg\nRzQwHhcNMTMwODAxMTIwMDAwWhcNMzgwMTE1MTIwMDAwWjBiMQswCQYDVQQGEwJV\nUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3d3cuZGlnaWNlcnQu\nY29tMSEwHwYDVQQDExhEaWdpQ2VydCBUcnVzdGVkIFJvb3QgRzQwggIiMA0GCSqG\nSIb3DQEBAQUAA4ICDwAwggIKAoICAQC/5pBzaN675F1KPDAiMGkz7MKnJS7JIT3y\nithZwuEppz1Yq3aaza57G4QNxDAf8xukOBbrVsaXbR2rsnnyyhHS5F/WBTxSD1If\nxp4VpX6+n6lXFllVcq9ok3DCsrp1mWpzMpTREEQQLt+C8weE5nQ7bXHiLQwb7iDV\nySAdYyktzuxeTsiT+CFhmzTrBcZe7FsavOvJz82sNEBfsXpm7nfISKhmV1efVFiO\nDCu3T6cw2Vbuyntd463JT17lNecxy9qTXtyOj4DatpGYQJB5w3jHtrHEtWoYOAMQ\njdjUN6QuBX2I9YI+EJFwq1WCQTLX2wRzKm6RAXwhTNS8rhsDdV14Ztk6MUSaM0C/\nCNdaSaTC5qmgZ92kJ7yhTzm1EVgX9yRcRo9k98FpiHaYdj1ZXUJ2h4mXaXpI8OCi\nEhtmmnTK3kse5w5jrubU75KSOp493ADkRSWJtppEGSt+wJS00mFt6zPZxd9LBADM\nfRyVw4/3IbKyEbe7f/LVjHAsQWCqsWMYRJUadmJ+9oCw++hkpjPRiQfhvbfmQ6QY\nuKZ3AeEPlAwhHbJUKSWJbOUOUlFHdL4mrLZBdd56rF+NP8m800ERElvlEFDrMcXK\nchYiCd98THU/Y+whX8QgUWtvsauGi0/C1kVfnSD8oR7FwI+isX4KJpn15GkvmB0t\n9dmpsh3lGwIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAdBgNVHQ4EFgQU7NfjgtJxXWRM3y5nP+e6mK4cD08wDQYJKoZIhvcNAQEMBQAD\nggIBALth2X2pbL4XxJEbw6GiAI3jZGgPVs93rnD5/ZpKmbnJeFwMDF/k5hQpVgs2\nSV1EY+CtnJYYZhsjDT156W1r1lT40jzBQ0CuHVD1UvyQO7uYmWlrx8GnqGikJ9yd\n+SeuMIW59mdNOj6PWTkiU0TryF0Dyu1Qen1iIQqAyHNm0aAFYF/opbSnr6j3bTWc\nfFqK1qI4mfN4i/RN0iAL3gTujJtHgXINwBQy7zBZLq7gcfJW5GqXb5JQbZaNaHqa\nsjYUegbyJLkJEVDXCLG4iXqEI2FCKeWjzaIgQdfRnGTZ6iahixTXTBmyUEFxPT9N\ncCOGDErcgdLMMpSEDQgJlxxPwO5rIHQw0uA5NBCFIRUBCOhVMt5xSdkoF1BN5r5N\n0XWs0Mr7QbhDparTwwVETyw2m+L64kW4I1NsBm9nVX9GtUw/bihaeSbSpKhil9Ie\n4u1Ki7wb/UdKDd9nZn6yW0HQO+T0O/QEY+nvwlQAUaCKKsnOeMzV6ocEGLPOr0mI\nr/OSmbaz5mEP0oUA51Aa5BuVnRmhuZyxm7EAHu/QD09CbMkKvO5D+jpxpchNJqU1\n/YldvIViHTLSoCtU7ZpXwdv6EM8Zt4tKG48BtieVU+i2iW1bvGjUI+iLUaJW+fCm\ngKDWHrO8Dw9TdSmq6hN35N6MgSGtBxBHEa2HPQfRdbzP82Z+\n-----END CERTIFICATE-----\n",
+          "sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988"
+        },
+        {
+          "name": "freetsa-root",
+          "pem": "-----BEGIN CERTIFICATE-----\nMIIH/zCCBeegAwIBAgIJAMHphhYNqOmAMA0GCSqGSIb3DQEBDQUAMIGVMREwDwYD\nVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZy\nZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIw\nEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUw\nHhcNMTYwMzEzMDE1MjEzWhcNNDEwMzA3MDE1MjEzWjCBlTERMA8GA1UEChMIRnJl\nZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9y\nZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJ\nV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFMIICIjANBgkq\nhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtgKODjAy8REQ2WTNqUudAnjhlCrpE6ql\nmQfNppeTmVvZrH4zutn+NwTaHAGpjSGv4/WRpZ1wZ3BRZ5mPUBZyLgq0YrIfQ5Fx\n0s/MRZPzc1r3lKWrMR9sAQx4mN4z11xFEO529L0dFJjPF9MD8Gpd2feWzGyptlel\nb+PqT+++fOa2oY0+NaMM7l/xcNHPOaMz0/2olk0i22hbKeVhvokPCqhFhzsuhKsm\nq4Of/o+t6dI7sx5h0nPMm4gGSRhfq+z6BTRgCrqQG2FOLoVFgt6iIm/BnNffUr7V\nDYd3zZmIwFOj/H3DKHoGik/xK3E82YA2ZulVOFRW/zj4ApjPa5OFbpIkd0pmzxzd\nEcL479hSA9dFiyVmSxPtY5ze1P+BE9bMU1PScpRzw8MHFXxyKqW13Qv7LWw4sbk3\nSciB7GACbQiVGzgkvXG6y85HOuvWNvC5GLSiyP9GlPB0V68tbxz4JVTRdw/Xn/XT\nFNzRBM3cq8lBOAVt/PAX5+uFcv1S9wFE8YjaBfWCP1jdBil+c4e+0tdywT2oJmYB\nBF/kEt1wmGwMmHunNEuQNzh1FtJY54hbUfiWi38mASE7xMtMhfj/C4SvapiDN837\ngYaPfs8x3KZxbX7C3YAsFnJinlwAUss1fdKar8Q/YVs7H/nU4c4Ixxxz4f67fcVq\nM2ITKentbCMCAwEAAaOCAk4wggJKMAwGA1UdEwQFMAMBAf8wDgYDVR0PAQH/BAQD\nAgHGMB0GA1UdDgQWBBT6VQ2MNGZRQ0z357OnbJWveuaklzCBygYDVR0jBIHCMIG/\ngBT6VQ2MNGZRQ0z357OnbJWveuakl6GBm6SBmDCBlTERMA8GA1UEChMIRnJlZSBU\nU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEi\nMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3Vl\ncnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFggkAwemGFg2o6YAw\nMwYDVR0fBCwwKjAooCagJIYiaHR0cDovL3d3dy5mcmVldHNhLm9yZy9yb290X2Nh\nLmNybDCBzwYDVR0gBIHHMIHEMIHBBgorBgEEAYHyJAEBMIGyMDMGCCsGAQUFBwIB\nFidodHRwOi8vd3d3LmZyZWV0c2Eub3JnL2ZyZWV0c2FfY3BzLmh0bWwwMgYIKwYB\nBQUHAgEWJmh0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMucGRmMEcG\nCCsGAQUFBwICMDsaOUZyZWVUU0EgdHJ1c3RlZCB0aW1lc3RhbXBpbmcgU29mdHdh\ncmUgYXMgYSBTZXJ2aWNlIChTYWFTKTA3BggrBgEFBQcBAQQrMCkwJwYIKwYBBQUH\nMAGGG2h0dHA6Ly93d3cuZnJlZXRzYS5vcmc6MjU2MDANBgkqhkiG9w0BAQ0FAAOC\nAgEAaK9+v5OFYu9M6ztYC+L69sw1omdyli89lZAfpWMMh9CRmJhM6KBqM/ipwoLt\nnxyxGsbCPhcQjuTvzm+ylN6VwTMmIlVyVSLKYZcdSjt/eCUN+41K7sD7GVmxZBAF\nILnBDmTGJmLkrU0KuuIpj8lI/E6Z6NnmuP2+RAQSHsfBQi6sssnXMo4HOW5gtPO7\ngDrUpVXID++1P4XndkoKn7Svw5n0zS9fv1hxBcYIHPPQUze2u30bAQt0n0iIyRLz\naWuhtpAtd7ffwEbASgzB7E+NGF4tpV37e8KiA2xiGSRqT5ndu28fgpOY87gD3ArZ\nDctZvvTCfHdAS5kEO3gnGGeZEVLDmfEsv8TGJa3AljVa5E40IQDsUXpQLi8G+UC4\n1DWZu8EVT4rnYaCw1VX7ShOR1PNCCvjb8S8tfdudd9zhU3gEB0rxdeTy1tVbNLXW\n99y90xcwr1ZIDUwM/xQ/noO8FRhm0LoPC73Ef+J4ZBdrvWwauF3zJe33d4ibxEcb\n8/pz5WzFkeixYM2nsHhqHsBKw7JPouKNXRnl5IAE1eFmqDyC7G/VT7OF669xM6hb\nUt5G21JE4cNK6NNucS+fzg1JPX0+3VhsYZjj7D5uljRvQXrJ8iHgr/M6j2oLHvTA\nI2MLdq2qjZFDOCXsxBxJpbmLGBx9ow6ZerlUxzws2AWv2pk=\n-----END CERTIFICATE-----\n",
+          "sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc"
+        },
+        {
+          "name": "sectigo-usertrust-rsa",
+          "pem": "-----BEGIN CERTIFICATE-----\nMIIF3jCCA8agAwIBAgIQAf1tMPyjylGoG7xkDjUDLTANBgkqhkiG9w0BAQwFADCB\niDELMAkGA1UEBhMCVVMxEzARBgNVBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0pl\ncnNleSBDaXR5MR4wHAYDVQQKExVUaGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNV\nBAMTJVVTRVJUcnVzdCBSU0EgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkwHhcNMTAw\nMjAxMDAwMDAwWhcNMzgwMTE4MjM1OTU5WjCBiDELMAkGA1UEBhMCVVMxEzARBgNV\nBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0plcnNleSBDaXR5MR4wHAYDVQQKExVU\naGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNVBAMTJVVTRVJUcnVzdCBSU0EgQ2Vy\ndGlmaWNhdGlvbiBBdXRob3JpdHkwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIK\nAoICAQCAEmUXNg7D2wiz0KxXDXbtzSfTTK1Qg2HiqiBNCS1kCdzOiZ/MPans9s/B\n3PHTsdZ7NygRK0faOca8Ohm0X6a9fZ2jY0K2dvKpOyuR+OJv0OwWIJAJPuLodMkY\ntJHUYmTbf6MG8YgYapAiPLz+E/CHFHv25B+O1ORRxhFnRghRy4YUVD+8M/5+bJz/\nFp0YvVGONaanZshyZ9shZrHUm3gDwFA66Mzw3LyeTP6vBZY1H1dat//O+T23LLb2\nVN3I5xI6Ta5MirdcmrS3ID3KfyI0rn47aGYBROcBTkZTmzNg95S+UzeQc0PzMsNT\n79uq/nROacdrjGCT3sTHDN/hMq7MkztReJVni+49Vv4M0GkPGw/zJSZrM233bkf6\nc0Plfg6lZrEpfDKEY1WJxA3Bk1QwGROs0303p+tdOmw1XNtB1xLaqUkL39iAigmT\nYo61Zs8liM2EuLE/pDkP2QKe6xJMlXzzawWpXhaDzLhn4ugTncxbgtNMs+1b/97l\nc6wjOy0AvzVVdAlJ2ElYGn+SNuZRkg7zJn0cTRe8yexDJtC/QV9AqURE9JnnV4ee\nUB9XVKg+/XRjL7FQZQnmWEIuQxpMtPAlR1n6BB6T1CZGSlCBst6+eLf8ZxXhyVeE\nHg9j1uliutZfVS7qXMYoCAQlObgOK6nyTJccBz8NUvXt7y+CDwIDAQABo0IwQDAd\nBgNVHQ4EFgQUU3m/WqorSs9UgOHYm8Cd8rIDZsswDgYDVR0PAQH/BAQDAgEGMA8G\nA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEMBQADggIBAFzUfA3P9wF9QZllDHPF\nUp/L+M+ZBn8b2kMVn54CVVeWFPFSPCeHlCjtHzoBN6J2/FNQwISbxmtOuowhT6KO\nVWKR82kV2LyI48SqC/3vqOlLVSoGIG1VeCkZ7l8wXEskEVX/JJpuXior7gtNn3/3\nATiUFJVDBwn7YKnuHKsSjKCaXqeYalltiz8I+8jRRa8YFWSQEg9zKC7F4iRO/Fjs\n8PRF/iKz6y+O0tlFYQXBl2+odnKPi4w2r78NBc5xjeambx9spnFixdjQg3IM8WcR\niQycE0xyNN+81XHfqnHd4blsjDwSXWXavVcStkNr/+XeTWYRUc+ZruwXtuhxkYze\nSf7dNXGiFSeUHM9h4ya7b6NnJSFd5t0dCy5oGzuCr+yDZ4XUmFF0sbmZgIn/f3gZ\nXHlKYC6SQK5MNyosycdiyA5d9zZbyuAlJQG03RoHnHcAP9Dc1ew91Pq7P8yF1m9/\nqS3fuQL39ZeatTXaw2ewh0qpKJ4jjv9cJ2vhsE/zB+4ALtRZh8tSQZXq9EfX7mRB\nVXyNWQKV3WKdwrnuWih0hKWbt5DHDAff9Yk2dDLWKMGwsAvgnEzDHNb842m1R0aB\nL6KCq9NjRHDEjf8tM7qtj3u1cIiuPhnPQCjY/MiQu12ZIvVS5ljFH4gxQ+6IHdfG\njjxDah2nGN59PRbxYvnKkKj9\n-----END CERTIFICATE-----\n",
+          "sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2"
         }
       ],
       "openssl_command": null

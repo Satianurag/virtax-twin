@@ -97,6 +97,18 @@ async function runPage(target, port) {
     await sleep(250);
     const banner2 = await ev('document.getElementById("verify-banner").innerText');
     check(banner2.toLowerCase().includes(target.state), 'verify re-run changed state unexpectedly');
+    if (target.state === 'valid') {
+      const ovText = await ev('document.getElementById("panel-overview").textContent');
+      check(ovText.includes('externally anchored'), 'anchored overview missing "externally anchored"');
+      const vfText = await ev('document.getElementById("panel-verify").textContent');
+      check(vfText.includes('Externally anchored') && vfText.includes('yes — RFC 3161'), 'verify panel missing anchored fact');
+      if (target.file.includes('1798618788') || target.file.includes('1798619110')) {
+        for (const phrase of ['Memory coverage manifest', 'Cold-boot clean-memory proof', 'Isolation probes on acquisition fork', 'YARA-X']) {
+          check(ovText.includes(phrase), `hardening overview missing ${phrase}`);
+        }
+        check(ovText.includes('every_byte_of_system_ram_including_zero_pages'), 'coverage detail missing from overview');
+      }
+    }
 
     await ev('document.getElementById("btn-tour").click()');
     await sleep(300);

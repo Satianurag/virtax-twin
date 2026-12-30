@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "dvwa-beacon-1798592588",
-  "generated_at": "2026-12-30T08:53:42Z",
+  "generated_at": "2026-12-30T09:16:08Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "results/boxd/incident/inc-3",
-      "commit": "681652b"
+      "commit": "353bbcd"
     }
   },
   "case": {

@@ -102,7 +102,7 @@ Files emitted per case: `<id>.bundle.json` and `case-<id>.html` (same `<id>`).
 | `schema`, `schema_version` | string, int | Fixed identifiers above. |
 | `bundle_id` | string | Case id (same as `case.id`). |
 | `generated_at` | string | UTC build timestamp (`YYYY-MM-DDTHH:MM:SSZ`). |
-| `generator` | object | `{name, version, source:{kind, path, commit}}` — `viewer/build.py`, build version, source case dir/bundle and short git commit. |
+| `generator` | object | `{name, version, source:{kind, path, commit, anchor_dir?}}` — `viewer/build.py`, build version, source case dir/bundle, short git commit, and optional external anchor directory (`--anchor-dir`). |
 | `case` | object | Case metadata, scenario, host/victim/mock-C2, tools, verdict, caveats, labels (§4.1). |
 | `views` | array | `{view, label, state, reason}` for the seven views. |
 | `dag` | object | `{nodes, edges}` reconstructed from recorded receipts (§4.2). |
@@ -342,7 +342,7 @@ Rules (`redaction.rules`): `private-key`, `aws-access-key-id`, `github-token`, `
 
 ```
 python3 viewer/build.py <case-dir | <id>.bundle.json> [--out-dir viewer/dist]
-                        [--tsa-root <pem>] [--commit <sha>] [--quiet]
+                        [--tsa-root <pem>] [--anchor-dir <dir>] [--commit <sha>] [--quiet]
 ```
 
 - Case directory input: reads files, skips excluded material, extracts ledger/checkpoint/
@@ -350,6 +350,9 @@ python3 viewer/build.py <case-dir | <id>.bundle.json> [--out-dir viewer/dist]
   runs `verify.py`, applies redaction, writes `<id>.bundle.json` + `case-<id>.html`.
 - Bundle JSON input: validates schema, recomputes verification, re-applies redaction, writes
   outputs (`generator.source` keeps the original provenance).
+- `--anchor-dir <dir>` attaches `checkpoint.tsr` / `checkpoint.anchor.json` / `tsa-root.pem`
+  from another directory (e.g. P0's anchor from `results/boxd/hardening/anchors/p0`) without
+  modifying the case directory; the path is recorded as `generator.source.anchor_dir`.
 - Pinned TSA roots come from `--tsa-root`, `tsa-root.pem` in the case directory, and (if
   present in a repo checkout) `certs/tsa/*.pem` public certs. No network is used.
 - Exit 0 success; 1 build refusal / invalid input; 2 usage / unreadable file.
@@ -374,12 +377,13 @@ DER/CMS/TSR parsers, base64).
 
 ### `viewer/tests/test.sh`
 
-Runs `test_viewer.py` (builds all fixtures into `viewer/tests/out/`, cross-checks Python vs
-JavaScript states/checks on every fixture, TCJ/Merkle/Ed25519 vectors, schema validation,
+Runs `test_viewer.py` (builds all 10 fixtures into `viewer/tests/out/`, cross-checks Python
+vs JavaScript states/checks on every fixture, TCJ/Merkle/Ed25519 vectors, schema validation,
 clean anchor + openssl cross-check, redaction canaries, hostile-XSS/offline HTML checks, CLI
-exit codes, bundle roundtrip, committed `viewer/dist/` outputs, fixture hygiene), then
-`node --check`, then an optional headless-Chrome smoke test (`browser_smoke.mjs`) when a
-Chrome/Chromium binary is available.
+exit codes, bundle roundtrip, committed `viewer/dist/` outputs for all 5 cases, `--anchor-dir`
+build of P0, hardening field assertions on inc-4/inc-5, real anchored tamper fixtures, fixture
+hygiene), then `node --check`, then an optional headless-Chrome smoke test
+(`browser_smoke.mjs`, 7 pages) when a Chrome/Chromium binary is available.
 
 ---
 
@@ -391,11 +395,14 @@ tour, reduced-motion friendly). Views:
 
 1. **Overview** — 30-second hero strip (incident → capture → isolated forensic copy →
    evidence & analysis → replay/containment/remediation → verification), metadata + verdict +
-   caveats, tools with versions/hashes, all measured stages including NOT RUN, claims →
-   evidence → artifacts, missing evidence.
+   caveats (external anchor shows `externally anchored · TSA <signer> · genTime <time>`;
+   hero verification step adds TSA, genTime and token SHA-256 when valid), tools with
+   versions/hashes, all measured stages including NOT RUN with a **Checks & metrics** column
+   (check pass counts, first metrics), claims → evidence → artifacts, missing evidence.
 2. **DAG** — SVG original → point → forks/branches → analyst/controls → ledger; per-node
-   detail drawer with stage receipt, checks, evidence IDs, incoming/outgoing connections;
-   keyboard navigation.
+   detail drawer with stage receipt, checks, metrics, evidence IDs, incoming/outgoing
+   connections; keyboard navigation. The ledger node detail shows `externally anchored — TSA
+   <signer> · genTime <time> · token sha256 <…>` when the anchor verifies.
 3. **Timeline** — recorded events, source filters (all / guest / host / mock-c2 / observer),
    recorded causal chain summary, arrow-key navigation, Enter jumps to evidence.
 4. **Evidence** — searchable table of evidence IDs, kinds, paths, SHA-256, bytes, stage,
@@ -404,8 +411,11 @@ tour, reduced-motion friendly). Views:
    (matched/missing/duplicate records), request/response table, explicit missing records.
 6. **Outcomes** — per-stage outcome cards, negative-control self-checks, caveats & limits.
 7. **Verify** — LIVE vs RECORDED verifier comparison with agreement badge, checks table
-   (Python + JavaScript columns), ledger/checkpoint/key/anchor facts, anchor box with
-   `openssl` command + copy, tamper self-checks, artifact inventory, offline commands.
+   (Python + JavaScript columns, including all `anchor_*` checks), ledger/checkpoint/key/anchor
+   facts (anchor state, externally anchored yes/no, TSA URL, token path/SHA-256/bytes,
+   genTime, policy OID, messageImprint, TSA signer, pinned root SHA-256, TSA signature,
+   manifest checked), anchor box with `openssl` command + copy, tamper self-checks, artifact
+   inventory, offline commands.
 
 **30-second tour:** 5 steps (What happened → DAG → Timeline → Evidence → Verify), manual
 Next/Back, auto-play 6 s/step (~30 s), progress bar, Esc to close, highlights the target
@@ -416,11 +426,13 @@ SIMULATED on the mock C2, NOT RUN on absent stages.
 
 ## 9. Test fixtures (committed under `viewer/tests/fixtures/`, outputs in `viewer/tests/out/`)
 
-All fixtures derive from the real P0 case (`evidence/p0`, 7 entries, checkpoint_hash
-`c7cd6af1…499f90`). The anchored fixtures add a **test-only** RFC 3161 token
+Most fixtures derive from the real P0 case (`evidence/p0`, 7 entries, checkpoint_hash
+`c7cd6af1…499f90`). The anchored P0 fixtures add a **test-only** RFC 3161 token
 (`fixtures/test-tsa/checkpoint.tsr`, manifest, test root + signer public certs; **no private
 key committed**) over the real p0 checkpoint hash. `tsa_url` is `fixture://test-tsa`; the test
 TSA is not a trusted public timestamp authority and exists only to prove the VALID path offline.
+The two anchor-tamper fixtures (`anchor-mismatch`, `anchor-token-mismatch`) are copies of the
+real anchored inc-4 case (`dvwa-beacon-1798618788`, 8 entries) with the anchor tampered.
 
 | Fixture | Mutation | Expected state / reason | Key assertions |
 |---|---|---|---|
@@ -430,16 +442,24 @@ TSA is not a trusted public timestamp authority and exists only to prove the VAL
 | `altered-entry` | anchored, acquisition payload (line 4, seq 3) edited | `invalid` / `payload_hash_mismatch` (line 4 seq 3) | Exact line/seq reported |
 | `wrong-key` | anchored, `case.pub` replaced with inc-2's valid Ed25519 key | `invalid` / `key_mismatch` (line 1 seq 0) | Fails at first entry |
 | `missing-artifact` | p0 with `ledger.jsonl` removed | `incomplete` / `missing_ledger` | Missing list + HTML NOT RUN |
+| `anchor-mismatch` | real inc-4; `checkpoint.anchor.json` `checkpoint_hash` edited | `invalid` / `anchor_manifest_mismatch` | Token imprint matches checkpoint and CMS verifies, but manifest disagrees with token on `checkpoint_hash`; anchor stage `fail`, `anchor_manifest` check fail |
+| `anchor-token-mismatch` | real inc-4; `checkpoint.tsr` replaced with P0's real Sectigo token | `invalid` / `anchor_message_imprint_mismatch` | Token parses/CMS valid but imprint `c7cd6af1…499f90` ≠ inc-4 checkpoint hash `65f25ef6…77a6`; anchor stage `fail`, `anchor_imprint` check fail |
 | `hostile-XSS` | anchored, payloads (`<script>`, `<img onerror>`, `<svg onload>`, `<iframe srcdoc>`, `javascript:`, bidi controls, 600-char string) injected into state fork names, stage receipt, `logs/operator-notes.log`, mock-C2 sample, `analysis/bash.txt` | `valid` / `ok` | Raw payloads absent/escaped in HTML; exactly 3 inline scripts, 0 img/iframe/onerror/onload; no `window.__xss` in headless Chrome; literal payload rendered as text |
 | `redaction-canary` | anchored, fake secrets (password, JSON token, GitHub/AWS/OpenAI-style/JWT/Bearer canaries) in `logs/operator-notes.log` + `stage-capture.json`; fake `case.key`, fake PEM block in `logs/leaked-notes.log`, fake `mem.lime` | `valid` / `ok` | All canaries absent from HTML + JSON; `[REDACTED:*]` present; 7 redactions; 3 files skipped; sealed fields byte-exact; benign TWINPROV/TWIN_BENIGN tokens preserved |
 
-Real cases in `viewer/dist/` (at base commit `681652b`, no anchor present yet):
+Real cases in `viewer/dist/` (built after merging main `7dd6228`):
 
 | Case | Entries | State / reason | Notes |
 |---|---|---|---|
-| `p0-1229215503-279870` (`evidence/p0`) | 7 | `unanchored` / `anchor_absent` | replay/containment/remediation/cold-boot/anchor NOT RUN; 22 controls; 10-line mock-C2 sample + 35,427 recorded connections |
-| `dvwa-beacon-1798592155` (`results/boxd/incident/inc-2`) | 8 | `unanchored` / `anchor_absent` | replay/containment/remediation recorded; warm-reboot YARA caveat; cold-boot NOT RUN |
-| `dvwa-beacon-1798592588` (`results/boxd/incident/inc-3`) | 8 | `unanchored` / `anchor_absent` | `--no-reboot-proof`: cold-boot NOT RUN; replay/containment/remediation recorded |
+| `p0-1229215503-279870` (`evidence/p0` + anchor from `results/boxd/hardening/anchors/p0`) | 7 | **`valid`** / `ok` | Externally anchored (Sectigo R37, genTime `2026-12-30T07:42:56Z`, token sha256 `b3d1bfb4…`); anchor stage RECORDED/pass; replay/containment/remediation/cold-boot/coverage NOT RUN; 22 controls; 10-line mock-C2 sample + 35,427 recorded connections |
+| `dvwa-beacon-1798618788` (`results/boxd/incident/inc-4`) | 8 | **`valid`** / `ok` | Externally anchored (Sectigo R37, genTime `2026-12-30T08:25:08Z`, token sha256 `e8dee324…`); coverage RECORDED/pass (every byte of system RAM, `coverage.json` sha matches ledger); cold-boot proof RECORDED/pass (YARA + YARA-X 0 hits, pslist beacon 0, marker 0, fresh RAM); isolation-probe 9/9 pass; YARA-X 1.25.0 agreement; replay/containment/remediation pass; controls NOT RUN |
+| `dvwa-beacon-1798619110` (`results/boxd/incident/inc-5`) | 8 | **`valid`** / `ok` | Externally anchored (Sectigo R37, genTime `2026-12-30T08:30:58Z`, token sha256 `8dc09c9e…`); same hardening stages as inc-4 (coverage, cold-boot proof, isolation 9/9, YARA-X) |
+| `dvwa-beacon-1798592155` (`results/boxd/incident/inc-2`) | 8 | `unanchored` / `anchor_absent` | Pre-hardening, no anchor; replay/containment/remediation recorded; warm-reboot YARA caveat; coverage/cold-boot/anchor NOT RUN |
+| `dvwa-beacon-1798592588` (`results/boxd/incident/inc-3`) | 8 | `unanchored` / `anchor_absent` | Pre-hardening, no anchor; `--no-reboot-proof`: cold-boot NOT RUN; replay/containment/remediation recorded |
+
+Anchored cases pin the public TSA roots from `certs/tsa/*.pem` (the Sectigo root
+`e793c9b0…` matches each manifest's `tsa_root_sha256`); the `openssl ts -verify` command shown
+in the Verify tab reproduces the anchor check independently.
 
 ---
 
@@ -450,14 +470,16 @@ Real cases in `viewer/dist/` (at base commit `681652b`, no anchor present yet):
   checkpoint-store compromise are out of scope; an attacker who holds the case key and
   rewrites the checkpoint can forge history (the RFC 3161 anchor raises the bar by binding
   the checkpoint hash to an external timestamp, but only when the TSA root is pinned).
-- **Unanchored is not failure and not success.** The real cases at base commit `681652b` have
-  no RFC 3161 anchor: the viewer shows `UNANCHORED` and says the checkpoint is signed but not
-  externally timestamped. A test-only anchor is used in `clean` to exercise the VALID path.
+- **Unanchored is not failure and not success.** inc-2 and inc-3 (pre-hardening, `681652b`)
+  have no RFC 3161 anchor: the viewer shows `UNANCHORED` and says the checkpoint is signed but
+  not externally timestamped. P0 (with the hardening anchor attached via `--anchor-dir`),
+  inc-4 and inc-5 are `VALID` because their Sectigo tokens verify offline against the pinned
+  TSA root; the `clean` fixture uses a test-only anchor for the same path.
 - **TSA root pinning is explicit.** The bundle embeds public TSA root certificates (or
   `--tsa-root` adds them); without a pinned root the verifier returns
   `unanchored`/`anchor_signature_unverified` and prints the `openssl ts -verify` command.
   Revocation/OCSP/CRL and public TSA trust lists are not checked offline.
-- **Controlled scenario only.** All three cases are the benign beacon / mock-C2 / DVWA
+- **Controlled scenario only.** All five cases are the benign beacon / mock-C2 / DVWA
   scenario; SIMULATED labels and the caveats must stay attached. No real malware, no real C2.
 - **Analysis ran on the boxd host** (`analyst_location: boxd-host`), not an isolated analyst
   OCI machine; acquisition dumps are AVML/LiME images of non-zero physical ranges, not
@@ -475,11 +497,19 @@ Real cases in `viewer/dist/` (at base commit `681652b`, no anchor present yet):
 
 ## 11. Relation to HOME-332 hardening fields
 
-The bundle schema is forward-compatible with HOME-332's optional hardening payloads: anchor
-manifest (`checkpoint.anchor.json` fields above), `checkpoint.tsr` raw DER or base64,
-`tsa-root.pem` public root(s), acquisition `coverage` (`coverage_ok`, `coverage_sha256`,
-`coverage.json`), analysis `yara_x` second-scanner agreement, remediation
-`yara_proof.cold_boot`, and isolation metadata (`network_fresh`, `members`, `public_ports`,
-`isolate_requested`, `isolate_ok`). When those fields are absent (the current P0 / inc-2 /
-inc-3 cases at `681652b`), the builder emits explicit `NOT RUN` stages or `missing / not
-recorded` values and lists them in `missing_evidence`; nothing is fabricated.
+The bundle schema and builder consume HOME-332's optional hardening payloads: anchor manifest
+(`checkpoint.anchor.json` fields above), `checkpoint.tsr` raw DER or base64, `tsa-root.pem`
+public root(s), acquisition `coverage` (`coverage_ok`, `coverage_sha256`, `coverage.json`
+manifest with `system_ram_bytes`, `bytes_emitted`, `zero_chunks_elided_count`,
+`omitted_nonzero`, `record_count`), analysis `yara_x` second-scanner agreement (version,
+binary sha256, rule/string hits, wall ms), remediation `yara_proof.cold_boot` (cold-boot proof
+twin: YARA/YARA-X hits, pslist beacon rows, marker occurrences, `created_with_point`,
+`boot_id_changed`, hash_match), and isolation metadata (`network_fresh`, `network_members`,
+`public_port_count`, `public_ports`, gateway probes). These are surfaced as stages
+(`coverage`, `cold-boot-proof`, `isolation-probe`, `anchor`), checks and metrics, while the
+full raw sub-objects are preserved in `stages[].receipt` (free-form JSON). When fields are
+absent (P0's replay/containment/remediation/cold-boot/coverage; inc-2/inc-3 anchor and
+hardening stages), the builder emits explicit `NOT RUN` stages or `missing / not recorded`
+values and lists them in `missing_evidence`; nothing is fabricated. The schema does not
+deep-type the free-form `stages[].receipt` sub-objects (coverage manifest, yara_x, cold_boot,
+isolation metadata); their surfaced checks/metrics/stage fields are typed.

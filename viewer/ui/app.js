@@ -262,7 +262,12 @@
     heroStep(5, 'Causal replay · containment · remediation', causalText.length ? causalText.join(' · ') : 'NOT RUN in this case (capture → fork → acquire → analyse only)',
       causalStatus, [causalStatus ? stateBadge('RECORDED') : stateBadge('NOT RUN'), stateBadge('SIMULATED')],
       function () { showTab('records'); }, !causalStatus);
-    heroStep(6, 'Independent verification', String(res.state || 'unknown').toUpperCase() + ' · ' + (res.reason_code || '') + ' · ' + (res.entries || (ver.ledger && ver.ledger.entries) || (bundle.verification && bundle.verification.result && bundle.verification.result.entries) || '?') + ' entries',
+    var heroEntries = res.entries || (ver.ledger && ver.ledger.entries) || (bundle.verification && bundle.verification.result && bundle.verification.result.entries) || '?';
+    var heroVerifyValue = String(res.state || 'unknown').toUpperCase() + ' · ' + (res.reason_code || '') + ' · ' + heroEntries + ' entries';
+    if (res.state === 'valid' && res.anchor && res.anchor.signature_verified) {
+      heroVerifyValue += ' · externally anchored · TSA ' + (res.anchor.tsa_signer_cn || 'TSA') + ' · genTime ' + (res.anchor.gen_time || 'n/a') + ' · token sha256 ' + shortHash(res.anchor.token_sha256 || res.anchor.tsr_sha256, 16);
+    }
+    heroStep(6, 'Independent verification', heroVerifyValue,
       { status: res.state === 'valid' ? 'pass' : res.state === 'invalid' ? 'fail' : (res.state || 'unknown') }, [stateBadge('LIVE'), stateBadge('RECORDED')],
       function () { showTab('verify'); }, false);
     panel.appendChild(hero);
@@ -282,7 +287,15 @@
         metaItem('Pinned key fingerprint', bundle.verification && bundle.verification.pubkey ? bundle.verification.pubkey.fingerprint : null),
         metaItem('Ledger entries', ver.ledger && ver.ledger.entries !== undefined ? ver.ledger.entries : (ver.result ? ver.result.entries : null)),
         metaItem('Checkpoint tree size', ver.checkpoint && ver.checkpoint.content ? ver.checkpoint.content.tree_size : null),
-        metaItem('External anchor', ver.anchor && ver.anchor.present ? 'present (' + (ver.anchor.kind || 'rfc3161') + ')' : 'absent — unanchored'),
+        metaItem('External anchor', (function () {
+          var av = ver.anchor || {};
+          var ar = (ver.result && ver.result.anchor) || {};
+          if (av.present && (av.state === 'valid' || ar.state === 'valid')) {
+            return 'externally anchored · TSA ' + (av.tsa_signer_cn || ar.tsa_signer_cn || (av.manifest && av.manifest.tsa_subject) || 'TSA n/a') + ' · genTime ' + (av.gen_time || ar.gen_time || (av.manifest && av.manifest.gen_time) || 'n/a');
+          }
+          if (av.present) return 'present but NOT externally verified (' + (ver.reason_code || 'unverified') + ')';
+          return 'absent — unanchored';
+        })()),
         metaItem('Bundle generated', bundle.generated_at),
         metaItem('Source commit', bundle.generator && bundle.generator.source ? bundle.generator.source.commit : null)
       ),
@@ -322,15 +335,23 @@
       ),
       h('div', { class: 'table-wrap' },
         h('table', { class: 'data-table', id: 'overview-stages' },
-          h('thead', null, h('tr', null, ['Stage', 'State', 'Status', 'Ledger seq / entry hash', 'Measured timings', 'Receipt artifact'].map(function (t) { return h('th', { text: t }); }))),
+          h('thead', null, h('tr', null, ['Stage', 'State', 'Status', 'Ledger seq / entry hash', 'Measured timings', 'Checks & metrics', 'Receipt artifact'].map(function (t) { return h('th', { text: t }); }))),
           h('tbody', null, stages.map(function (s) {
             var timingParts = Object.keys(s.timings || {}).filter(function (k) { return s.timings[k] !== null && s.timings[k] !== undefined; }).map(function (k) { return k + '=' + fmtNum(s.timings[k]); });
+            var checkList = s.checks || [];
+            var passCount = checkList.filter(function (c) { return c.status === 'pass'; }).length;
+            var failIds = checkList.filter(function (c) { return c.status === 'fail' || c.status === 'missing' || c.status === 'unverified'; }).map(function (c) { return c.id; });
+            var metricParts = (s.metrics || []).filter(function (m) { return m && m.value !== null && m.value !== undefined && typeof m.value !== 'object'; }).slice(0, 4).map(function (m) { return m.label + ': ' + fmtNum(m.value); });
             return h('tr', null,
               h('td', null, h('div', { class: 'strong', text: s.title }), h('div', { class: 'muted small', text: s.status_detail || '' })),
               h('td', null, stateBadge(s.state)),
               h('td', null, statusChip(s.status)),
               h('td', null, s.seq === null || s.seq === undefined ? h('span', { class: 'muted small', text: 'missing / not recorded' }) : h('div', null, h('div', { class: 'small', text: 'seq ' + s.seq + ' · ' + (s.timestamp || 'time missing') }), hashSpan(s.ledger_entry_hash))),
               h('td', null, timingParts.length ? timingParts.map(function (t) { return h('div', { class: 'mono tiny', text: t }); }) : h('span', { class: 'muted small', text: 'no timings recorded' })),
+              h('td', null,
+                checkList.length ? h('div', { class: 'small', text: passCount + '/' + checkList.length + ' checks pass' + (failIds.length ? ' · not pass: ' + failIds.join(', ') : '') }) : h('span', { class: 'muted small', text: 'no checks recorded' }),
+                metricParts.length ? metricParts.map(function (t) { return h('div', { class: 'mono tiny', text: t }); }) : null
+              ),
               h('td', null, s.artifact ? h('div', null, mono(s.artifact.path, 'small'), h('div', null, hashSpan(s.artifact.sha256, 'tiny'))) : h('span', { class: 'muted small', text: 'no receipt file' }))
             );
           }))
@@ -609,7 +630,10 @@
           h('tr', null, h('th', { text: 'Receipt file' }), h('td', null, s.artifact ? mono(s.artifact.path) + ' · ' + hashSpan(s.artifact.sha256, 'tiny') : 'no receipt file')),
           h('tr', null, h('th', { text: 'Checks' }), h('td', null, h('ul', { class: 'checks-list' }, (s.checks || []).map(function (c) {
             return h('li', null, statusChip(c.status), h('span', { class: 'strong', text: c.label }), h('span', { class: 'check-detail', text: c.detail || '' }));
-          }))))
+          })))),
+          h('tr', null, h('th', { text: 'Metrics' }), h('td', null, (s.metrics || []).length ? h('ul', { class: 'checks-list' }, s.metrics.map(function (m) {
+            return h('li', null, h('span', { class: 'strong', text: m.label }), h('span', { class: 'check-detail', text: ': ' + fmtNum(m.value) + (m.unit ? ' ' + m.unit : '') + (m.note ? ' · ' + m.note : '') }));
+          })) : h('span', { class: 'muted small', text: 'no metrics recorded' })))
         )
       ));
     });
@@ -1059,6 +1083,8 @@
           h('h4', { text: 'RFC 3161 external anchor' }),
           anchor.present ? null : h('p', { class: 'missing-note', text: 'UNANCHORED — no checkpoint.tsr / checkpoint.anchor.json in this bundle. The checkpoint is signed but not externally timestamped.' }),
           factRow('State', live.anchor && live.anchor.state ? live.anchor.state : (anchor.present ? 'present' : 'absent')),
+          factRow('Externally anchored', live.anchor && live.anchor.state === 'valid' ? 'yes — RFC 3161 token + CMS chain to pinned root' : 'no'),
+          factRow('TSA URL', anchor.manifest && anchor.manifest.tsa_url),
           factRow('Token path', anchor.tsr_path || 'missing'),
           factRow('Token sha256', (live.anchor && live.anchor.token_sha256) || anchor.tsr_sha256),
           factRow('Token bytes', live.anchor && live.anchor.token_bytes),

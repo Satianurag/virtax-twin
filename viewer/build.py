@@ -428,11 +428,33 @@ def build_from_case_dir(
     case_dir: Path,
     tsa_root_pem: str | None = None,
     commit: str | None = None,
+    anchor_dir: Path | None = None,
 ) -> dict[str, Any]:
     if not case_dir.is_dir():
         raise BuildError(f"not a directory: {case_dir}")
     files, skipped = collect_files(case_dir)
     by_path = {f["path"]: f for f in files}
+    if anchor_dir is not None:
+        anchor_dir = Path(anchor_dir)
+        if not anchor_dir.is_dir():
+            raise BuildError(f"--anchor-dir is not a directory: {anchor_dir}")
+        for name in ("checkpoint.tsr", "checkpoint.anchor.json", "tsa-root.pem"):
+            if name in by_path:
+                continue
+            ap = anchor_dir / name
+            if not ap.is_file():
+                continue
+            data = ap.read_bytes()
+            if name == "checkpoint.tsr":
+                text = base64.b64encode(data).decode("ascii") if data[:1] == b"\x30" else data.decode("ascii", errors="replace")
+            else:
+                if name == "tsa-root.pem" and any(m.encode() in data for m in PRIVATE_KEY_MARKERS):
+                    skipped.append({"path": name, "reason": "excluded: contains a private key block"})
+                    continue
+                text = data.decode("utf-8", errors="replace")
+            af = {"path": name, "bytes": len(data), "sha256": sha256_bytes(data), "text": text}
+            files.append(af)
+            by_path[name] = af
 
     def jload(rel: str) -> Any:
         f = by_path.get(rel)
@@ -960,7 +982,7 @@ def build_from_case_dir(
         "generator": {
             "name": "viewer/build.py",
             "version": BUILD_VERSION,
-            "source": {"kind": "case_dir", "path": str(case_dir), "commit": commit or git_commit()},
+            "source": {"kind": "case_dir", "path": str(case_dir), "commit": commit or git_commit(), **({"anchor_dir": str(anchor_dir)} if anchor_dir else {})},
         },
         "case": {"id": case_id},
         "verification": verification,
@@ -1172,7 +1194,10 @@ def build_from_case_dir(
         )
         # isolation-probe stage
         iso_checks = []
+        iso_meta_keys = {"gateway", "gateway_ip", "network", "network_id", "network_name", "egress", "address"}
         for key, val in sorted(iso.items()):
+            if key in iso_meta_keys:
+                continue
             if key in ("local_service",):
                 ok = str(val).startswith("OK")
             elif key.startswith("peer_"):
@@ -1246,7 +1271,8 @@ def build_from_case_dir(
         ]
         cov = acq_p.get("coverage") if isinstance(acq_p.get("coverage"), dict) else None
         if cov is not None or acq_p.get("coverage_ok") is not None:
-            checks.append({"id": "coverage", "label": "Memory coverage manifest", "status": "pass" if (acq_p.get("coverage_ok") is True or cov.get("coverage_ok") is True) else "fail", "detail": f"coverage={acq_p.get('coverage') or cov.get('coverage')} · coverage_ok={acq_p.get('coverage_ok', cov.get('coverage_ok'))} · omitted_ranges={len(cov.get('omitted_ranges') or []) if cov else 'n/a'}"})
+            cov_mode = dget(cov, "coverage") if isinstance(cov, dict) else None
+            checks.append({"id": "coverage", "label": "Memory coverage manifest", "status": "pass" if (acq_p.get("coverage_ok") is True or dget(cov, "coverage_ok") is True) else "fail", "detail": f"coverage_mode={cov_mode} · coverage_ok={acq_p.get('coverage_ok', dget(cov, 'coverage_ok'))} · omitted_nonzero={dget(cov, 'omitted_nonzero')} · omitted_ranges_count={dget(cov, 'omitted_ranges_count')}"})
         status = "pass" if all(c["status"] == "pass" for c in checks) else ("fail" if any(c["status"] == "fail" for c in checks) else "inconclusive")
         make_stage(
             "acquisition", "acquisition", "Acquire memory inside fork (AVML)",
@@ -1271,21 +1297,36 @@ def build_from_case_dir(
     # 3b. coverage stage (optional hardening field)
     cov = acq_p.get("coverage") if isinstance(acq_p.get("coverage"), dict) else None
     if acq_entry and (cov is not None or acq_p.get("coverage_ok") is not None):
+        cov_mode = dget(cov, "coverage") if isinstance(cov, dict) else None
+        cov_doc = jload("evidence/coverage.json") if isinstance(jload("evidence/coverage.json"), dict) else {}
+        cov_tool = " ".join(x for x in (str(cov_doc.get("tool") or ""), str(cov_doc.get("tool_version") or "")) if x).strip() or None
+        cov_file = by_path.get("evidence/coverage.json")
+        cov_file_ok = None
+        if cov_file is not None and isinstance(acq_p.get("coverage_sha256"), str):
+            cov_file_ok = cov_file.get("sha256") == acq_p.get("coverage_sha256")
         checks = [
-            {"id": "coverage_ok", "label": "Coverage manifest verified", "status": "pass" if (acq_p.get("coverage_ok") is True or dget(cov, "coverage_ok") is True) else "fail", "detail": f"coverage={acq_p.get('coverage') or dget(cov, 'coverage')} · omitted_nonzero={dget(cov, 'omitted_nonzero')}"},
+            {"id": "coverage_ok", "label": "Coverage manifest verified", "status": "pass" if (acq_p.get("coverage_ok") is True or dget(cov, "coverage_ok") is True) else "fail", "detail": f"coverage_mode={cov_mode} · coverage_ok={acq_p.get('coverage_ok', dget(cov, 'coverage_ok'))} · omitted_nonzero={dget(cov, 'omitted_nonzero')}"},
             {"id": "coverage_sha256", "label": "Coverage manifest hash in ledger", "status": "pass" if acq_p.get("coverage_sha256") else "missing", "detail": f"coverage_sha256={acq_p.get('coverage_sha256')}"},
         ]
+        if cov_file_ok is not None:
+            checks.append({"id": "coverage_file", "label": "evidence/coverage.json sha256 matches ledger coverage_sha256", "status": "pass" if cov_file_ok else "fail", "detail": f"file sha256={cov_file.get('sha256')} · ledger coverage_sha256={acq_p.get('coverage_sha256')}"})
         status = "pass" if all(c["status"] == "pass" for c in checks) else ("fail" if any(c["status"] == "fail" for c in checks) else "inconclusive")
         make_stage(
             "coverage", "acquisition#coverage", "Memory coverage manifest (coverage.json)",
             entry=acq_entry, receipt_rel=find_receipt(receipts, "acquisition", seq=acq_entry.get("seq"))[0], status=status,
-            status_detail=f"coverage {acq_p.get('coverage') or dget(cov, 'coverage')} · system RAM {dget(cov, 'system_ram_bytes')} B · emitted {dget(cov, 'bytes_emitted')} B",
+            status_detail=f"{cov_mode or 'coverage manifest'} · system RAM {dget(cov, 'system_ram_bytes')} B · emitted {dget(cov, 'bytes_emitted')} B · records {dget(cov, 'record_count')} · zero chunks elided {dget(cov, 'zero_chunks_elided_count')} · omitted nonzero {dget(cov, 'omitted_nonzero')}",
             metrics=[
-                metric("Coverage", acq_p.get("coverage") or dget(cov, "coverage"), ""),
+                metric("Coverage mode", cov_mode, ""),
                 metric("System RAM", dget(cov, "system_ram_bytes"), "bytes"),
                 metric("Bytes emitted", dget(cov, "bytes_emitted"), "bytes"),
-                metric("Zero chunks elided", len(dget(cov, "zero_chunks_elided") or []) if cov else None, ""),
+                metric("Headers bytes", dget(cov, "headers_bytes"), "bytes"),
+                metric("LIME records", dget(cov, "record_count"), ""),
+                metric("Zero chunks elided", dget(cov, "zero_chunks_elided_count"), ""),
+                metric("Omitted nonzero ranges", dget(cov, "omitted_ranges_count"), ""),
                 metric("Omitted nonzero", dget(cov, "omitted_nonzero"), ""),
+                metric("Full zero", acq_p.get("full_zero"), ""),
+                metric("Coverage tool", cov_tool, ""),
+                metric("Coverage sha256", acq_p.get("coverage_sha256"), ""),
             ],
             checks=checks, payload=cov or {"coverage_ok": acq_p.get("coverage_ok")},
         )
@@ -1334,6 +1375,17 @@ def build_from_case_dir(
                 metric("malfind rows", f.get("malfind_rows"), ""),
                 metric("YARA rule hits", f.get("yara_rule_hits"), ""),
                 metric("YARA string hits", f.get("yara_string_hits"), ""),
+                *(
+                    [
+                        metric("YARA-X version", yx.get("version"), ""),
+                        metric("YARA-X rule hits", yx.get("rule_hits"), ""),
+                        metric("YARA-X string hits", yx.get("string_hits"), ""),
+                        metric("YARA-X agreement", yx.get("agreement"), ""),
+                        metric("YARA-X wall", yx.get("wall_ms"), "ms"),
+                    ]
+                    if yx
+                    else []
+                ),
                 metric("Analyst location", ana_p.get("analyst_machine_id"), "", note=analyst_loc if "host" in analyst_loc.lower() else None),
             ],
             checks=checks, payload=ana_p, extra_ev=extra_ev,
@@ -1620,28 +1672,56 @@ def build_from_case_dir(
     # 11. anchor stage
     if anchor_present:
         anchor_ok = pre_result["state"] == "valid"
+        anchor_res = pre_result.get("anchor") if isinstance(pre_result.get("anchor"), dict) else {}
+        anchor_stage_status = "pass" if anchor_ok else ("fail" if pre_result["state"] == "invalid" else "inconclusive")
+        tsa_signer = anchor_res.get("tsa_signer_cn") or dget(anchor_manifest, "tsa_subject") or "unknown TSA signer"
+        anchor_gen_time = anchor_res.get("gen_time") or dget(anchor_manifest, "gen_time")
+        anchor_imprint_hex = anchor_res.get("imprint_hex") or dget(pre_result, "anchor", "imprint_hex")
+        anchor_policy = anchor_res.get("policy_oid") or dget(anchor_manifest, "policy_oid")
+        anchor_root_sha = anchor_res.get("tsa_root_sha256") or dget(anchor_manifest, "tsa_root_sha256")
+        anchor_sig_verified = anchor_res.get("signature_verified") is True or pre_result.get("tsa_signature_verified") is True
+        anchor_manifest_checked = anchor_res.get("manifest_checked") is True
+        if anchor_ok:
+            anchor_detail = f"externally anchored · TSA {tsa_signer} · genTime {anchor_gen_time} · token sha256 {str(anchor_tsr_sha)[:16]}… · manifest checked · CMS signature verified offline"
+        else:
+            anchor_detail = f"anchor present but NOT externally verified — state {pre_result['state']} ({pre_result['reason_code']}) · token {str(anchor_tsr_sha)[:16] if anchor_tsr_sha else 'missing'}… · TSA {tsa_signer}"
+        pre_anchor_checks = [
+            {"id": c["id"], "label": c.get("label") or c["id"], "status": c["status"], "detail": c.get("detail") or ""}
+            for c in pre_result.get("checks", [])
+            if str(c.get("id", "")).startswith("anchor_")
+        ]
+        if not pre_anchor_checks:
+            pre_anchor_checks = [
+                {"id": "anchor_present", "label": "RFC 3161 token present", "status": "pass" if anchor_tsr_b64 else "missing", "detail": "checkpoint.tsr" if anchor_tsr_b64 else "checkpoint.tsr missing"},
+                {"id": "anchor_imprint", "label": "messageImprint == checkpoint_hash", "status": "pass" if any(c["id"] == "anchor_imprint" and c["status"] == "pass" for c in pre_result["checks"]) else "fail", "detail": anchor_imprint_hex or pre_result["reason"]},
+                {"id": "anchor_signature", "label": "TSA CMS signature verified offline", "status": "pass" if anchor_sig_verified else ("unverified" if pre_result["reason_code"] == "anchor_signature_unverified" else "fail"), "detail": pre_result["reason"]},
+            ]
         make_stage(
             "anchor", "checkpoint.anchor", "RFC 3161 external timestamp anchor",
-            state="RECORDED", status="pass" if anchor_ok else "inconclusive",
-            status_detail=(
-                f"token {anchor_tsr_sha[:16] + '…' if anchor_tsr_sha else 'missing'} · manifest {'present' if anchor_manifest else 'absent'} · verification state {pre_result['state']} ({pre_result['reason_code']})"
-            ),
+            state="RECORDED", status=anchor_stage_status,
+            status_detail=anchor_detail,
             metrics=[
                 metric("Anchor kind", dget(anchor_manifest, "kind") or ("rfc3161" if anchor_tsr_b64 else None), ""),
+                metric("Anchor state", anchor_res.get("state") or pre_result["state"], ""),
+                metric("Externally anchored", anchor_ok, ""),
                 metric("TSA URL", dget(anchor_manifest, "tsa_url"), ""),
-                metric("genTime", dget(anchor_manifest, "gen_time") or dget(pre_result, "anchor", "gen_time"), ""),
+                metric("TSA signer CN", anchor_res.get("tsa_signer_cn") or dget(anchor_manifest, "tsa_subject"), ""),
+                metric("TSA subject", dget(anchor_manifest, "tsa_subject") or anchor_res.get("tsa_signer_cn"), ""),
+                metric("genTime", anchor_gen_time, ""),
+                metric("genTime unix", anchor_res.get("gen_time_unix") or dget(anchor_manifest, "gen_time_unix"), ""),
+                metric("Policy OID", anchor_policy, ""),
+                metric("Hash alg", anchor_res.get("imprint_alg") or dget(anchor_manifest, "hash_alg"), ""),
+                metric("messageImprint", anchor_imprint_hex, ""),
                 metric("Token sha256", anchor_tsr_sha, ""),
-                metric("Token bytes", len(base64.b64decode(anchor_tsr_b64)) if anchor_tsr_b64 else None, "bytes"),
-                metric("Pinned TSA root sha256", dget(anchor_manifest, "tsa_root_sha256") or dget(pre_result, "anchor", "tsa_root_sha256"), ""),
-                metric("TSA subject", dget(anchor_manifest, "tsa_subject") or dget(pre_result, "anchor", "tsa_signer_cn"), ""),
+                metric("Token bytes", anchor_res.get("token_bytes") or (len(base64.b64decode(anchor_tsr_b64)) if anchor_tsr_b64 else None), "bytes"),
+                metric("TSA root sha256", anchor_root_sha, ""),
+                metric("TSA signer cert sha256", anchor_res.get("tsa_signer_sha256"), ""),
+                metric("TSA signature verified", anchor_sig_verified, ""),
+                metric("Manifest checked", anchor_manifest_checked, ""),
             ],
-            checks=[
-                {"id": "anchor_present", "label": "RFC 3161 token present", "status": "pass" if anchor_tsr_b64 else "missing", "detail": "checkpoint.tsr" if anchor_tsr_b64 else "checkpoint.tsr missing"},
-                {"id": "anchor_imprint", "label": "messageImprint == checkpoint_hash", "status": "pass" if any(c["id"] == "anchor_imprint" and c["status"] == "pass" for c in pre_result["checks"]) else "fail", "detail": dget(pre_result, "anchor", "imprint_hex") or pre_result["reason"]},
-                {"id": "anchor_signature", "label": "TSA CMS signature verified offline", "status": "pass" if pre_result.get("tsa_signature_verified") else ("unverified" if pre_result["reason_code"] == "anchor_signature_unverified" else "fail"), "detail": pre_result["reason"]},
-            ],
+            checks=pre_anchor_checks,
             extra_ev=["ev:anchor-token", "ev:anchor-manifest"],
-            missing=[] if anchor_ok else ["anchor verification did not reach state valid"],
+            missing=[] if anchor_ok else [f"anchor verification state {pre_result['state']} ({pre_result['reason_code']})"],
         )
     else:
         make_stage("anchor", "checkpoint.anchor", "RFC 3161 external timestamp anchor", state="NOT RUN", status="not-run", status_detail="no checkpoint.tsr / checkpoint.anchor.json in this case — checkpoint is signed but not externally timestamped", missing=["checkpoint.tsr (RFC 3161 token)", "checkpoint.anchor.json (anchor manifest)", "pinned TSA root"])
@@ -1942,7 +2022,11 @@ def build_from_case_dir(
             "node:ledger", "ledger", "evidence ledger + checkpoint + anchor",
             f"{len(valid_entries)} entries · checkpoint tree_size {dget(checkpoint, 'tree_size')} · verify state {ver_state.upper()} ({pre_result['reason_code']})",
             status=ledger_status,
-            detail=f"head {str(dget(checkpoint, 'head_hash') or dget(verify_recorded, 'head_hash') or '')[:16]}… · root {str(dget(checkpoint, 'root') or dget(verify_recorded, 'merkle_root') or '')[:16]}… · key fp {dget(verification, 'pubkey', 'fingerprint')} · anchor {'present' if anchor_present else 'ABSENT (unanchored)'}",
+            detail=f"head {str(dget(checkpoint, 'head_hash') or dget(verify_recorded, 'head_hash') or '')[:16]}… · root {str(dget(checkpoint, 'root') or dget(verify_recorded, 'merkle_root') or '')[:16]}… · key fp {dget(verification, 'pubkey', 'fingerprint')} · anchor " + (
+                f"externally anchored — TSA {dget(pre_result, 'anchor', 'tsa_signer_cn') or dget(anchor_manifest, 'tsa_subject')} · genTime {dget(pre_result, 'anchor', 'gen_time') or dget(anchor_manifest, 'gen_time')} · token sha256 {str(anchor_tsr_sha)[:16]}…"
+                if pre_result["state"] == "valid"
+                else (f"present but NOT verified ({pre_result['reason_code']})" if anchor_present else "ABSENT (unanchored)")
+            ),
             stage_ids=["self-checks", "anchor"] if "anchor" in stage_by_id else ["self-checks"],
             evidence_ids=["ev:checkpoint", "ev:pubkey"] + (["ev:anchor-token", "ev:anchor-manifest"] if anchor_present else []),
             attrs={"entries": len(valid_entries), "state": ver_state, "reason_code": pre_result["reason_code"]},
@@ -2292,6 +2376,12 @@ def build_from_case_dir(
         overall = "unknown"
         basis = "no completed stage verdict recorded"
 
+    anchor_res_meta = pre_result.get("anchor") if isinstance(pre_result.get("anchor"), dict) else {}
+    if anchor_present and pre_result["state"] == "valid":
+        _tsa_cn = anchor_res_meta.get("tsa_signer_cn") or dget(anchor_manifest, "tsa_subject") or "unknown TSA signer"
+        _gt = anchor_res_meta.get("gen_time") or dget(anchor_manifest, "gen_time") or "time not recorded"
+        basis = basis + f" · externally anchored (TSA {_tsa_cn}, genTime {_gt})"
+
     # caveats derived strictly from recorded fields
     caveats: list[str] = []
     if controlled:
@@ -2312,6 +2402,12 @@ def build_from_case_dir(
         caveats.append("Reboot/YARA proof was not requested for this run (--no-reboot-proof) — cold-boot proof NOT RUN.")
     if not anchor_present:
         caveats.append("No RFC 3161 external timestamp anchor in this case (checkpoint is signed but not externally timestamped): verification state is UNANCHORED, not VALID.")
+    elif pre_result["state"] == "valid":
+        caveats.append(
+            f"RFC 3161 anchor verified offline: TSA {anchor_res_meta.get('tsa_signer_cn') or dget(anchor_manifest, 'tsa_subject')} · genTime {anchor_res_meta.get('gen_time') or dget(anchor_manifest, 'gen_time')} · token sha256 {str(anchor_tsr_sha)[:16]}… · pinned root sha256 {str(anchor_res_meta.get('tsa_root_sha256') or dget(anchor_manifest, 'tsa_root_sha256'))[:16]}… (TSA revocation/OCSP not checked offline)."
+        )
+    elif pre_result.get("reason_code") != "anchor_signature_unverified":
+        caveats.append(f"Anchor files present but anchor verification did not pass: state {pre_result['state']} ({pre_result['reason_code']}).")
     if not replay_p:
         caveats.append("Replay, containment and remediation stages were not run in this case (ledger records capture, forks, acquisition and analysis only).")
     if pre_result.get("reason_code") == "anchor_signature_unverified":
@@ -2482,7 +2578,7 @@ def build_from_case_dir(
         "generator": {
             "name": "viewer/build.py",
             "version": BUILD_VERSION,
-            "source": {"kind": "case_dir", "path": str(case_dir), "commit": commit or git_commit()},
+            "source": {"kind": "case_dir", "path": str(case_dir), "commit": commit or git_commit(), **({"anchor_dir": str(anchor_dir)} if anchor_dir else {})},
         },
         "case": {
             "id": case_id,
@@ -2658,6 +2754,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("input", help="case directory (evidence/p0, results/boxd/incident/<case>) or <id>.bundle.json")
     ap.add_argument("--out-dir", default=str(HERE / "dist"), help="output directory (default: viewer/dist)")
     ap.add_argument("--tsa-root", help="PEM file with pinned public TSA root certificate(s) to embed for offline anchor signature verification")
+    ap.add_argument("--anchor-dir", help="directory with checkpoint.tsr / checkpoint.anchor.json / tsa-root.pem to attach to a case dir that does not contain them")
     ap.add_argument("--commit", help="override recorded source commit")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
@@ -2671,7 +2768,7 @@ def main(argv: list[str]) -> int:
             return 2
     try:
         if in_path.is_dir():
-            bundle = build_from_case_dir(in_path, tsa_root_pem=tsa_pem, commit=args.commit)
+            bundle = build_from_case_dir(in_path, tsa_root_pem=tsa_pem, commit=args.commit, anchor_dir=Path(args.anchor_dir) if args.anchor_dir else None)
         elif in_path.is_file() and in_path.suffix == ".json":
             bundle = build_from_bundle(json.loads(in_path.read_text(encoding="utf-8")), commit=args.commit)
         else:

@@ -43,14 +43,51 @@ FIXTURES: dict[str, dict[str, Any]] = {
     "altered-entry": {"state": "invalid", "reason_code": "payload_hash_mismatch", "reason_has": ["line 4 seq 3"]},
     "wrong-key": {"state": "invalid", "reason_code": "key_mismatch", "reason_has": ["line 1 seq 0"]},
     "missing-artifact": {"state": "incomplete", "reason_code": "missing_ledger", "reason_has": ["missing"]},
+    "anchor-mismatch": {
+        "state": "invalid", "reason_code": "anchor_manifest_mismatch",
+        "reason_has": ["manifest disagrees", "checkpoint_hash"], "case_id": "dvwa-beacon-1798618788",
+    },
+    "anchor-token-mismatch": {
+        "state": "invalid", "reason_code": "anchor_message_imprint_mismatch",
+        "reason_has": ["messageImprint", "checkpoint_hash"], "case_id": "dvwa-beacon-1798618788",
+    },
     "hostile-XSS": {"state": "valid", "reason_code": "ok", "reason_has": []},
     "redaction-canary": {"state": "valid", "reason_code": "ok", "reason_has": []},
 }
 
-REAL_CASES = {
-    "p0-1229215503-279870": {"entries": 7, "source": ROOT / "evidence" / "p0"},
-    "dvwa-beacon-1798592155": {"entries": 8, "source": ROOT / "results" / "boxd" / "incident" / "inc-2"},
-    "dvwa-beacon-1798592588": {"entries": 8, "source": ROOT / "results" / "boxd" / "incident" / "inc-3"},
+REAL_CASES: dict[str, dict[str, Any]] = {
+    "p0-1229215503-279870": {
+        "entries": 7, "state": "valid", "reason_code": "ok", "anchored": True,
+        "source": ROOT / "evidence" / "p0",
+        "anchor_dir": ROOT / "results" / "boxd" / "hardening" / "anchors" / "p0",
+        "gen_time": "2026-12-30T07:42:56Z",
+        "token_sha256": "b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc",
+        "tsa_cn": "Sectigo Public Time Stamping Signer R37",
+    },
+    "dvwa-beacon-1798618788": {
+        "entries": 8, "state": "valid", "reason_code": "ok", "anchored": True,
+        "source": ROOT / "results" / "boxd" / "incident" / "inc-4",
+        "gen_time": "2026-12-30T08:25:08Z",
+        "token_sha256": "e8dee3241c494ffc60ac3c4169db5c06c1acc3b0601f66bb64a2ba86b72870f9",
+        "tsa_cn": "Sectigo Public Time Stamping Signer R37",
+        "hardening": True,
+    },
+    "dvwa-beacon-1798619110": {
+        "entries": 8, "state": "valid", "reason_code": "ok", "anchored": True,
+        "source": ROOT / "results" / "boxd" / "incident" / "inc-5",
+        "gen_time": "2026-12-30T08:30:58Z",
+        "token_sha256": "8dc09c9e9d37b74a8290c1078a4e59d1bcb4bce5d7b7ac5deedd64f92036c1b0",
+        "tsa_cn": "Sectigo Public Time Stamping Signer R37",
+        "hardening": True,
+    },
+    "dvwa-beacon-1798592155": {
+        "entries": 8, "state": "unanchored", "reason_code": "anchor_absent", "anchored": False,
+        "source": ROOT / "results" / "boxd" / "incident" / "inc-2",
+    },
+    "dvwa-beacon-1798592588": {
+        "entries": 8, "state": "unanchored", "reason_code": "anchor_absent", "anchored": False,
+        "source": ROOT / "results" / "boxd" / "incident" / "inc-3",
+    },
 }
 
 # Cross-language vectors (independently computed; see src/canonical.rs, tests/merkle_vectors.rs)
@@ -97,13 +134,15 @@ def node_eval(js: str) -> Any:
 
 def build_fixture(name: str) -> tuple[Path, Path]:
     out_dir = OUT / name
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
     r = run([sys.executable, str(BUILD), str(FIX / name), "--out-dir", str(out_dir), "--quiet"])
     if r.returncode != 0:
         raise AssertionError(f"build {name} failed: {r.stdout}\n{r.stderr}")
-    bundle = out_dir / f"{CASE_ID}.bundle.json"
-    html = out_dir / f"case-{CASE_ID}.html"
-    assert bundle.is_file() and html.is_file(), f"missing outputs for {name}"
-    return bundle, html
+    bundles = sorted(out_dir.glob("*.bundle.json"))
+    htmls = sorted(out_dir.glob("case-*.html"))
+    assert len(bundles) == 1 and len(htmls) == 1, f"expected one bundle + one html for {name}, got {bundles} {htmls}"
+    return bundles[0], htmls[0]
 
 
 def js_verify(bundle_path: Path) -> dict[str, Any]:
@@ -264,10 +303,28 @@ def main() -> int:
         py_checks = [(c["id"], c["status"]) for c in py_res["checks"]]
         js_checks = [(c["id"], c["status"]) for c in js_res["checks"]]
         check(py_checks == js_checks, f"{name}: py/js check list/status mismatch")
+        if exp.get("case_id"):
+            check(py_res["case"] == exp["case_id"], f"{name}: case id {py_res['case']} != {exp['case_id']}")
         rec = bundle["verification"]
         check(rec["state"] == exp["state"] and rec["reason_code"] == exp["reason_code"], f"{name}: build-time recorded result mismatch")
         check(rec["result"]["state"] == py_res["state"], f"{name}: recorded result != fresh Python verify")
         print(f"  {name:18s} {py_res['state']:10s} {py_res['reason_code']:22s} entries={py_res['entries']}")
+
+    # real anchored case tampered at the anchor: manifest hash vs token imprint
+    am_b = json.loads(built["anchor-mismatch"][0].read_text(encoding="utf-8"))
+    am_stage = next(s for s in am_b["stages"] if s["id"] == "anchor")
+    check(am_stage["status"] == "fail", f"anchor-mismatch: anchor stage should fail, got {am_stage['status']}")
+    check(any(c["id"] == "anchor_manifest" and c["status"] == "fail" for c in am_stage["checks"]), "anchor-mismatch: anchor_manifest check should fail")
+    check(am_b["verification"]["anchor"]["state"] == "invalid", "anchor-mismatch: anchor state should be invalid")
+    check("manifest disagrees" in am_b["verification"]["reason"] and "checkpoint_hash" in am_b["verification"]["reason"], f"anchor-mismatch: reason {am_b['verification']['reason']}")
+    at_b = json.loads(built["anchor-token-mismatch"][0].read_text(encoding="utf-8"))
+    at_stage = next(s for s in at_b["stages"] if s["id"] == "anchor")
+    check(at_stage["status"] == "fail", f"anchor-token-mismatch: anchor stage should fail, got {at_stage['status']}")
+    check(any(c["id"] == "anchor_imprint" and c["status"] == "fail" for c in at_stage["checks"]), "anchor-token-mismatch: anchor_imprint check should fail")
+    check(at_b["verification"]["anchor"]["state"] == "invalid", "anchor-token-mismatch: anchor state should be invalid")
+    check("messageImprint" in at_b["verification"]["reason"] and "checkpoint_hash" in at_b["verification"]["reason"], f"anchor-token-mismatch: reason {at_b['verification']['reason']}")
+    check(at_b["verification"]["anchor"]["tsr_sha256"] == "b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc", "anchor-token-mismatch: expected p0 token sha256")
+    print("  anchor-mismatch / anchor-token-mismatch: real anchored inc-4 tampered -> invalid, anchor stage fail")
 
     # ------------------------------------------------------------------
     section("2. schema validation")
@@ -493,7 +550,7 @@ def main() -> int:
             check(not hits, f"viewer/{rel} contains forbidden pattern {label}")
         for m in re.finditer(r"https?://[^\s'\"<>)]+", text):
             check(m.group(0) == "http://www.w3.org/2000/svg", f"viewer/{rel} contains external URL {m.group(0)}")
-    print("  hostile payloads escaped; all 8 fixture HTML files have CSP, 3 inline scripts and zero network APIs")
+    print(f"  hostile payloads escaped; all {len(built)} fixture HTML files have CSP, 3 inline scripts and zero network APIs")
 
     # ------------------------------------------------------------------
     section("8. verify.py CLI exit codes")
@@ -551,29 +608,79 @@ def main() -> int:
         if not (bundle_path.is_file() and html_path.is_file()):
             continue
         b = json.loads(bundle_path.read_text(encoding="utf-8"))
+        html_text = html_path.read_text(encoding="utf-8")
         py_res = py_verify(bundle_path)
         js_res = js_verify(bundle_path)
-        check(py_res["state"] == "unanchored" and py_res["reason_code"] == "anchor_absent", f"dist {cid}: {py_res['state']}/{py_res['reason_code']}")
-        check(js_res["state"] == "unanchored" and js_res["reason_code"] == "anchor_absent", f"dist {cid}: js {js_res['state']}/{js_res['reason_code']}")
+        check(py_res["state"] == meta["state"] and py_res["reason_code"] == meta["reason_code"], f"dist {cid}: {py_res['state']}/{py_res['reason_code']}")
+        check(js_res["state"] == meta["state"] and js_res["reason_code"] == meta["reason_code"], f"dist {cid}: js {js_res['state']}/{js_res['reason_code']}")
         check(py_res["entries"] == meta["entries"], f"dist {cid}: entries {py_res['entries']} != {meta['entries']}")
         check(py_res["case"] == cid, f"dist {cid}: case mismatch {py_res['case']}")
         check(not schema_errors(b, schema), f"dist {cid}: schema errors {schema_errors(b, schema)[:3]}")
-        check(not html_safety_errors(html_path.read_text(encoding="utf-8")), f"dist {cid}: HTML safety errors")
+        check(not html_safety_errors(html_text), f"dist {cid}: HTML safety errors")
         stages = {s["id"]: s for s in b["stages"]}
-        check("anchor" in stages and stages["anchor"]["status"] == "not-run", f"dist {cid}: anchor stage should be NOT RUN")
+        if meta["anchored"]:
+            av = b["verification"]["anchor"]
+            check(stages["anchor"]["status"] == "pass" and stages["anchor"]["state"] == "RECORDED", f"dist {cid}: anchor stage should be RECORDED/pass, got {stages['anchor']['state']}/{stages['anchor']['status']}")
+            check(av["present"] is True and av["state"] == "valid", f"dist {cid}: anchor block state {av.get('state')}")
+            check(av.get("signature_verified") is True and av.get("manifest_checked") is True, f"dist {cid}: anchor signature/manifest not verified")
+            check(meta["tsa_cn"] in str(av.get("tsa_signer_cn")), f"dist {cid}: tsa signer {av.get('tsa_signer_cn')}")
+            check(av.get("gen_time") == meta["gen_time"], f"dist {cid}: gen_time {av.get('gen_time')} != {meta['gen_time']}")
+            check(av.get("tsr_sha256") == meta["token_sha256"], f"dist {cid}: token sha {av.get('tsr_sha256')} != {meta['token_sha256']}")
+            manifest = json.loads(((meta.get("anchor_dir") or meta["source"]) / "checkpoint.anchor.json").read_text(encoding="utf-8"))
+            check(manifest["token_sha256"] == meta["token_sha256"] and manifest["gen_time"] == meta["gen_time"], f"dist {cid}: manifest token/gen_time mismatch")
+            check(manifest["tsa_root_sha256"] == av.get("tsa_root_sha256"), f"dist {cid}: manifest root sha != matched root")
+            check(any(r["sha256"] == manifest["tsa_root_sha256"] for r in av["pinned_roots"]), f"dist {cid}: pinned roots do not include manifest root")
+            detail = stages["anchor"]["status_detail"]
+            check("externally anchored" in detail and meta["tsa_cn"] in detail and meta["gen_time"] in detail and meta["token_sha256"][:16] in detail, f"dist {cid}: anchor status_detail incomplete: {detail}")
+            check(all(c["status"] == "pass" for c in stages["anchor"]["checks"]) and any(c["id"] == "anchor_signature" for c in stages["anchor"]["checks"]), f"dist {cid}: anchor stage checks not all pass")
+            check("RFC 3161 anchor verified offline" in " ".join(b["case"]["caveats"]), f"dist {cid}: anchored caveat missing")
+            check("externally anchored" in b["case"]["verdict"]["basis"], f"dist {cid}: verdict basis missing externally anchored")
+            check("externally anchored" in html_text and meta["tsa_cn"] in html_text and meta["gen_time"] in html_text, f"dist {cid}: HTML missing anchor facts")
+        else:
+            check(stages["anchor"]["status"] == "not-run", f"dist {cid}: anchor stage should be NOT RUN, got {stages['anchor']['status']}")
+            check(b["verification"]["anchor"]["present"] is False, f"dist {cid}: anchor block should be absent")
+            check(any("No RFC 3161 external timestamp anchor" in c for c in b["case"]["caveats"]), f"dist {cid}: unanchored caveat missing")
+        if meta.get("hardening"):
+            check(stages["coverage"]["status"] == "pass" and stages["coverage"]["state"] == "RECORDED", f"dist {cid}: coverage stage should be RECORDED/pass")
+            cov_checks = {c["id"]: c["status"] for c in stages["coverage"]["checks"]}
+            check(cov_checks.get("coverage_ok") == "pass" and cov_checks.get("coverage_sha256") == "pass" and cov_checks.get("coverage_file") == "pass", f"dist {cid}: coverage checks {cov_checks}")
+            check("every_byte_of_system_ram_including_zero_pages" in stages["coverage"]["status_detail"], f"dist {cid}: coverage detail {stages['coverage']['status_detail']}")
+            cov_metrics = {m["label"]: m["value"] for m in stages["coverage"]["metrics"]}
+            check(cov_metrics.get("System RAM") == 2143334400 and cov_metrics.get("Omitted nonzero") is False, f"dist {cid}: coverage metrics {cov_metrics}")
+            cb = stages["cold-boot-proof"]
+            check(cb["status"] == "pass" and cb["state"] == "RECORDED", f"dist {cid}: cold-boot stage {cb['state']}/{cb['status']}")
+            cb_checks = {c["id"]: c["status"] for c in cb["checks"]}
+            for k in ("yara_zero", "yara_x_zero", "pslist_zero", "marker_zero", "fresh_ram"):
+                check(cb_checks.get(k) == "pass", f"dist {cid}: cold-boot check {k}={cb_checks.get(k)}")
+            check("created_with_point=False" in cb["status_detail"], f"dist {cid}: cold-boot detail {cb['status_detail']}")
+            iso = stages["isolation-probe"]
+            check(iso["status"] == "pass" and "9/9" in iso["status_detail"], f"dist {cid}: isolation-probe {iso['status']} {iso['status_detail']}")
+            fork_checks = {c["id"]: c["status"] for c in stages["fork-acquisition"]["checks"]}
+            check(fork_checks.get("network_fresh") == "pass" and fork_checks.get("gateway") == "pass", f"dist {cid}: fork isolation checks {fork_checks}")
+            ana_checks = {c["id"]: c["status"] for c in stages["analysis"]["checks"]}
+            check(ana_checks.get("yara_x") == "pass", f"dist {cid}: analysis yara_x check {ana_checks.get('yara_x')}")
+            tool_names = {t["name"] for t in b["case"]["tools"]}
+            check("YARA-X" in tool_names and "twin-memcap" in tool_names, f"dist {cid}: tools {tool_names}")
+            rem_checks = {c["id"]: c["status"] for c in stages["remediation"]["checks"]}
+            check(rem_checks.get("cold_boot_proof") == "pass", f"dist {cid}: remediation cold_boot_proof {rem_checks.get('cold_boot_proof')}")
+            check(any("Cold-boot proof twin created without --point" in c for c in b["case"]["caveats"]), f"dist {cid}: cold-boot caveat missing")
         if cid == "p0-1229215503-279870":
             check(stages["replay"]["status"] == "not-run", "p0 replay should be NOT RUN")
             check(stages["containment"]["status"] == "not-run", "p0 containment should be NOT RUN")
             check(stages["remediation"]["status"] == "not-run", "p0 remediation should be NOT RUN")
             check(stages["cold-boot-proof"]["status"] == "not-run", "p0 cold-boot should be NOT RUN")
+            check(stages["coverage"]["status"] == "not-run", "p0 coverage should be NOT RUN")
             check(stages["analysis"]["status"] == "pass", "p0 analysis should be pass")
+            check(stages["controls"]["status"] == "pass", "p0 controls should be pass")
             check(b["records"]["replay_not_run"] is True, "p0 records.replay_not_run should be true")
             check(b["records"]["request_response_total_recorded"] == "35427", "p0 total C2 lines should be 35427")
             check(b["case"]["verdict"]["overall"] == "pass", "p0 verdict should be pass")
+            check(not any("No RFC 3161 external timestamp anchor" in c for c in b["case"]["caveats"]), "p0 anchored dist should not carry the unanchored caveat")
         if cid == "dvwa-beacon-1798592155":
             check(stages["replay"]["status"] == "pass", "inc-2 replay should be pass")
             check(stages["remediation"]["status"] == "pass", "inc-2 remediation should be pass")
             check(stages["cold-boot-proof"]["status"] == "not-run", "inc-2 cold-boot should be NOT RUN")
+            check(stages["coverage"]["status"] == "not-run", "inc-2 coverage should be NOT RUN")
             check(stages["analysis"]["status"] == "pass", "inc-2 analysis should be pass")
             check(b["records"]["replay_not_run"] is False, "inc-2 records.replay_not_run should be false")
             check(any("warm reboot" in c.lower() for c in b["case"]["caveats"]), "inc-2 warm-reboot caveat missing")
@@ -582,14 +689,37 @@ def main() -> int:
             check(stages["cold-boot-proof"]["status"] == "not-run", "inc-3 cold-boot should be NOT RUN")
             check("--no-reboot-proof" in stages["cold-boot-proof"]["status_detail"], "inc-3 cold-boot detail should mention --no-reboot-proof")
             check(any("--no-reboot-proof" in c for c in b["case"]["caveats"]), "inc-3 --no-reboot-proof caveat missing")
-        print(f"  {cid}: {py_res['state']} ({py_res['reason_code']}) entries={py_res['entries']}")
+        print(f"  {cid}: {py_res['state']} ({py_res['reason_code']}) entries={py_res['entries']} anchored={meta['anchored']}")
 
     # ------------------------------------------------------------------
+    section("10b. --anchor-dir attaches external anchor files without modifying the case dir")
+    # ------------------------------------------------------------------
+    with tempfile.TemporaryDirectory() as td:
+        r = run([
+            sys.executable, str(BUILD), "evidence/p0", "--out-dir", td,
+            "--anchor-dir", "results/boxd/hardening/anchors/p0", "--quiet",
+        ])
+        check(r.returncode == 0, f"build with --anchor-dir failed: {r.stderr[:200]}")
+        bpath = Path(td) / "p0-1229215503-279870.bundle.json"
+        hpath = Path(td) / "case-p0-1229215503-279870.html"
+        check(bpath.is_file() and hpath.is_file(), "--anchor-dir build outputs missing")
+        if bpath.is_file():
+            res = py_verify(bpath)
+            jres = js_verify(bpath)
+            check(res["state"] == "valid" and jres["state"] == "valid", f"--anchor-dir p0 state {res['state']}/{jres['state']}")
+            b = json.loads(bpath.read_text(encoding="utf-8"))
+            check(b["generator"]["source"].get("anchor_dir") == "results/boxd/hardening/anchors/p0", f"--anchor-dir source metadata: {b['generator']['source']}")
+            check(b["verification"]["anchor"]["gen_time"] == "2026-12-30T07:42:56Z", "--anchor-dir p0 genTime mismatch")
+            check(not schema_errors(b, schema), f"--anchor-dir bundle schema errors: {schema_errors(b, schema)[:3]}")
+            check(not html_safety_errors(hpath.read_text(encoding="utf-8")), "--anchor-dir HTML safety errors")
+            check(not (ROOT / "evidence" / "p0" / "checkpoint.tsr").exists(), "--anchor-dir must not copy files into evidence/p0")
+    print("  --anchor-dir: p0 + results/boxd/hardening/anchors/p0 -> valid; case dir untouched")
+
     section("11. fixtures / outputs hygiene")
     # ------------------------------------------------------------------
     for p in TEST_TSA.iterdir():
         check(p.suffix != ".key", f"private key committed in test-tsa: {p.name}")
-    for name in ("clean", "unanchored", "hostile-XSS", "tail-truncated", "altered-entry", "wrong-key", "missing-artifact"):
+    for name in ("clean", "unanchored", "hostile-XSS", "tail-truncated", "altered-entry", "wrong-key", "missing-artifact", "anchor-mismatch", "anchor-token-mismatch"):
         d = FIX / name
         check(not (d / "case.key").exists(), f"{name} fixture must not contain case.key")
     check(not any((FIX / "clean").glob("*.key")), "clean fixture contains *.key")

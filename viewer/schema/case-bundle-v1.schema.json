@@ -44,7 +44,8 @@
           "properties": {
             "kind": { "type": "string", "enum": ["case_dir", "bundle_json"] },
             "path": { "type": "string" },
-            "commit": { "$ref": "#/$defs/nullableString" }
+            "commit": { "$ref": "#/$defs/nullableString" },
+            "anchor_dir": { "$ref": "#/$defs/nullableString" }
           }
         }
       }
