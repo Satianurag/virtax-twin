@@ -28,16 +28,18 @@
 
 use crate::canonical::tcj;
 use crate::crypto::sha256_hex;
-use crate::guest::{Guest, GuestOptions, machine_ip, run_host, sh_quote};
+use crate::guest::{Guest, GuestOptions, Transport, machine_ip, run_host, sh_quote};
 use crate::ledger::Entry;
 use crate::marker::sha256_file;
 use crate::stages::{EXIT_FAILED, EXIT_USAGE, Seal, StageFailure, StageResult};
 use crate::state::State;
 use crate::time::now_rfc3339;
 use crate::vx::{Vx, parse_kv_lines};
+use crate::yara_x;
 use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 fn fail(code: i32, message: impl Into<String>) -> StageFailure {
@@ -107,6 +109,9 @@ pub struct PointInfo {
     pub of_machine: String,
     pub disks: Vec<(String, String)>,
     pub boot_name: String,
+    pub kind: String,
+    pub cpus: u64,
+    pub memory: u64,
 }
 
 pub fn point_info(vx: &Vx, point: &str) -> Result<PointInfo, String> {
@@ -132,11 +137,25 @@ pub fn point_info(vx: &Vx, point: &str) -> Result<PointInfo, String> {
         .find(|(n, _)| n == "boot")
         .map(|(n, _)| n.clone())
         .unwrap_or_else(|| disks[0].0.clone());
+    let shape = pj.get("shape").cloned().unwrap_or(Value::Null);
+    let kind = shape
+        .get("kind")
+        .and_then(|k| k.as_str())
+        .unwrap_or("oci")
+        .to_string();
+    let cpus = shape.get("cpus").and_then(|c| c.as_u64()).unwrap_or(1);
+    let memory = shape
+        .get("memory")
+        .and_then(|m| m.as_u64())
+        .unwrap_or(1024 * 1024 * 1024);
     Ok(PointInfo {
         point_id: point.to_string(),
         of_machine: opt_str(&pj, "of"),
         disks,
         boot_name,
+        kind,
+        cpus,
+        memory,
     })
 }
 
@@ -182,6 +201,8 @@ pub struct BranchFork {
     pub network_id: String,
     pub network_name: String,
     pub network_created: bool,
+    pub network_members: u64,
+    pub public_ports: u64,
     pub egress: String,
     pub disk_copy_ids: Vec<(String, String)>,
     pub fork_ms: u64,
@@ -284,6 +305,21 @@ pub fn fork_branch(
             "fork {twin_id} did not reach running (phase={phase:?})"
         ));
     }
+    // Isolation assertions: a fresh fork network must contain only this fork,
+    // and no public port may route to any fork.
+    let member_ids = vx.network_members(&network_id)?;
+    if fresh && (member_ids.len() != 1 || member_ids[0] != twin_id) {
+        return Err(format!(
+            "preflight failed closed: fresh network {network_id} members are {member_ids:?}, expected only fork {twin_id}"
+        ));
+    }
+    let ports = vx.machine_public_ports(&twin_id)?;
+    if !ports.is_empty() {
+        return Err(format!(
+            "preflight failed closed: fork {twin_id} has {} public port(s) routed to it",
+            ports.len()
+        ));
+    }
     let ip = machine_ip(&mg);
     let worker = opt_str(&mg, "on");
     let guest = Guest::connect(vx, &twin_id, &mg, guest_opts)?;
@@ -295,6 +331,8 @@ pub fn fork_branch(
         network_id,
         network_name,
         network_created,
+        network_members: member_ids.len() as u64,
+        public_ports: ports.len() as u64,
         egress: egress.to_string(),
         disk_copy_ids,
         fork_ms,
@@ -304,6 +342,226 @@ pub fn fork_branch(
         worker,
         guest,
     })
+}
+
+/// Cold-boot a proof machine from copied patched disks with NO `--point`:
+/// virtax allocates fresh anonymous zero-filled guest RAM (memfd) for a
+/// machine created without point memory fitting.
+#[allow(clippy::too_many_arguments)]
+pub fn cold_boot_branch(
+    vx: &Vx,
+    info: &PointInfo,
+    source_disks: &[(String, String)],
+    name: &str,
+    network: &str,
+    guest_opts: &GuestOptions,
+) -> Result<BranchFork, String> {
+    let (created, _) = vx.json(&["network", "create", "--name", network, "--json"])?;
+    let network_id = opt_str(&created, "id");
+    if network_id.is_empty() {
+        return Err(format!("network create {network} returned no id"));
+    }
+    let network_name = opt_str(&created, "name");
+
+    let t_copy = Instant::now();
+    let mut disk_copy_ids: Vec<(String, String)> = Vec::new();
+    let mut boot_copy = String::new();
+    let mut block_args: Vec<String> = Vec::new();
+    for (disk_name, source_id) in source_disks {
+        let copy_name = format!("{name}-{disk_name}");
+        let (copy_json, _) =
+            vx.json(&["disk", "copy", source_id, "--name", &copy_name, "--json"])?;
+        let copy_id = opt_str(&copy_json, "id");
+        if copy_id.is_empty() {
+            return Err("disk copy JSON has no id".to_string());
+        }
+        vx.run_ok(&["disk", "wait", &copy_id])?;
+        disk_copy_ids.push((disk_name.clone(), copy_id.clone()));
+        if *disk_name == info.boot_name {
+            boot_copy = copy_id;
+        } else {
+            block_args.push(format!("{disk_name}={copy_id}"));
+        }
+    }
+    if boot_copy.is_empty() {
+        return Err(format!(
+            "no boot disk named {} in source disks",
+            info.boot_name
+        ));
+    }
+    let disk_copy_ms = t_copy.elapsed().as_millis() as u64;
+
+    let t_fork = Instant::now();
+    let mem_mb = (info.memory / (1024 * 1024)).max(1);
+    let mut args: Vec<String> = vec![
+        "machine".into(),
+        "create".into(),
+        boot_copy,
+        "--name".into(),
+        name.to_string(),
+    ];
+    if info.kind == "efi" {
+        args.push("--kind".into());
+        args.push("efi".into());
+    }
+    args.push("--cpus".into());
+    args.push(info.cpus.to_string());
+    args.push("--memory".into());
+    args.push(format!("{mem_mb}M"));
+    for b in &block_args {
+        args.push("--block".into());
+        args.push(b.clone());
+    }
+    args.extend([
+        "--net".into(),
+        format!("eth0={network_id}"),
+        "--egress".into(),
+        "eth0=none".into(),
+        "--wait".into(),
+        "--json".into(),
+    ]);
+    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (cold_json, _) = vx.json(&refs)?;
+    let fork_ms = t_fork.elapsed().as_millis() as u64;
+    let twin_id = opt_str(&cold_json, "id");
+    if twin_id.is_empty() {
+        return Err("cold boot machine create JSON has no id".to_string());
+    }
+    let mg = vx.machine_get(&twin_id)?;
+    let phase = opt_str(&mg, "phase");
+    if phase != "running" {
+        return Err(format!(
+            "cold boot machine {twin_id} did not reach running (phase={phase:?})"
+        ));
+    }
+    let member_ids = vx.network_members(&network_id)?;
+    if member_ids.len() != 1 || member_ids[0] != twin_id {
+        return Err(format!(
+            "preflight failed closed: fresh cold-boot network {network_id} members are {member_ids:?}, expected only {twin_id}"
+        ));
+    }
+    let ports = vx.machine_public_ports(&twin_id)?;
+    if !ports.is_empty() {
+        return Err(format!(
+            "preflight failed closed: cold-boot machine {twin_id} has {} public port(s) routed to it",
+            ports.len()
+        ));
+    }
+    let ip = machine_ip(&mg);
+    let worker = opt_str(&mg, "on");
+    let guest = Guest::connect(vx, &twin_id, &mg, guest_opts)?;
+    let guest_ready_ms = guest.wait_ready(Duration::from_secs(120))?;
+    Ok(BranchFork {
+        name: name.to_string(),
+        twin_id,
+        ip,
+        network_id,
+        network_name,
+        network_created: true,
+        network_members: member_ids.len() as u64,
+        public_ports: ports.len() as u64,
+        egress: "eth0=none".to_string(),
+        disk_copy_ids,
+        fork_ms,
+        disk_copy_ms,
+        guest_ready_ms,
+        transport: guest.transport.as_str().to_string(),
+        worker,
+        guest,
+    })
+}
+
+fn random_marker_token() -> Result<String, String> {
+    use std::io::Read;
+    let mut b = [0u8; 16];
+    std::fs::File::open("/dev/urandom")
+        .and_then(|mut f| f.read_exact(&mut b))
+        .map_err(|e| format!("cannot read /dev/urandom for marker token: {e}"))?;
+    let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    Ok(format!("TWIN_COLD_MARKER_{hex}"))
+}
+
+fn plant_memory_marker(guest: &Guest, token: &str) -> Result<Value, String> {
+    let q = sh_quote(token);
+    let script = format!(
+        r#"set -e
+printf '%s' {q} > /dev/shm/twin-cold-marker.txt
+chmod 600 /dev/shm/twin-cold-marker.txt
+env TWIN_COLD_MARKER={q} nohup sleep 600 >/dev/null 2>&1 &
+pid=$!
+sleep 0.3
+file_val=$(cat /dev/shm/twin-cold-marker.txt 2>/dev/null || true)
+env_count=$(tr '\0' '\n' < /proc/$pid/environ 2>/dev/null | grep -c '^TWIN_COLD_MARKER=' || true)
+shm_type=$(stat -f -c %T /dev/shm 2>/dev/null || echo unknown)
+if [ "$file_val" = {q} ]; then file_ok=true; else file_ok=false; fi
+echo "file_ok=$file_ok"
+echo "env_count=${{env_count:-0}}"
+echo "shm_type=$shm_type"
+echo "pid=$pid"
+"#
+    );
+    let out = guest.exec_ok(&script)?;
+    let kv = parse_kv_lines(&out);
+    let file_ok = kv
+        .get("file_ok")
+        .map(|s| s.trim() == "true")
+        .unwrap_or(false);
+    let env_count = kv
+        .get("env_count")
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .unwrap_or(0);
+    let shm_type = kv.get("shm_type").cloned().unwrap_or_default();
+    Ok(json!({
+        "file_ok": file_ok,
+        "env_count": env_count,
+        "env_ok": env_count >= 1,
+        "shm_type": shm_type,
+        "present_in_fix_memory": file_ok && env_count >= 1,
+    }))
+}
+
+fn count_occurrences_stream(path: &Path, needle: &[u8]) -> Result<u64, String> {
+    use std::io::Read;
+    if needle.is_empty() {
+        return Ok(0);
+    }
+    let mut f = fs::File::open(path).map_err(|e| format!("cannot open {}: {e}", path.display()))?;
+    let mut buf = vec![0u8; 4 * 1024 * 1024];
+    let mut carry: Vec<u8> = Vec::new();
+    let mut count = 0u64;
+    loop {
+        let n = f
+            .read(&mut buf)
+            .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+        if n == 0 {
+            break;
+        }
+        let mut window = Vec::with_capacity(carry.len() + n);
+        window.extend_from_slice(&carry);
+        window.extend_from_slice(&buf[..n]);
+        let mut i = 0usize;
+        while i + needle.len() <= window.len() {
+            if &window[i..i + needle.len()] == needle {
+                count += 1;
+                i += needle.len();
+            } else {
+                i += 1;
+            }
+        }
+        let keep = needle.len().saturating_sub(1).min(window.len());
+        carry = window[window.len() - keep..].to_vec();
+    }
+    Ok(count)
+}
+
+fn bin_version(bin: &Path, args: &[&str]) -> String {
+    Command::new(bin)
+        .args(args)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|| "unknown".to_string())
 }
 
 pub fn teardown_branch(vx: &Vx, branch: &BranchFork) {
@@ -476,13 +734,55 @@ fn classify_dns_output(out: &str, rc: i32) -> String {
     }
 }
 
-fn curl_probe(guest: &Guest, url: &str, timeout_s: u64) -> Result<(String, String), String> {
-    let script = format!(
-        "out=$(curl -s -m {timeout_s} -o /dev/null -w 'http=%{{http_code}}' {url} 2>&1); rc=$?; echo \"$out rc=$rc\"",
+fn http_code_script(url: &str, timeout_s: u64) -> String {
+    format!(
+        r#"if command -v curl >/dev/null 2>&1; then
+out=$(curl -s -m {timeout_s} -o /dev/null -w 'http=%{{http_code}}' {url} 2>&1); rc=$?; echo "$out rc=$rc"
+else
+out=$(python3 - {url} {timeout_s} <<'PY'
+import sys, socket, urllib.request, urllib.error
+url = sys.argv[1]
+timeout = float(sys.argv[2])
+try:
+    try:
+        r = urllib.request.urlopen(url, timeout=timeout)
+        code = r.status
+    except urllib.error.HTTPError as e:
+        code = e.code
+    print("http=%d" % code)
+    sys.exit(0)
+except Exception as e:
+    print("http=000")
+    msg = str(e).lower()
+    if isinstance(e, (socket.timeout, TimeoutError)) or "timed out" in msg:
+        sys.exit(28)
+    if isinstance(e, ConnectionRefusedError) or "refused" in msg:
+        sys.exit(7)
+    sys.exit(6)
+PY
+); rc=$?; echo "$out rc=$rc"
+fi"#,
         url = sh_quote(url)
-    );
-    let raw = guest.exec_ok(&script)?.trim().to_string();
+    )
+}
+
+fn curl_probe(guest: &Guest, url: &str, timeout_s: u64) -> Result<(String, String), String> {
+    let raw = guest
+        .exec_ok(&http_code_script(url, timeout_s))?
+        .trim()
+        .to_string();
     Ok((classify_curl_output(&raw), raw))
+}
+
+fn http_status(guest: &Guest, url: &str, timeout_s: u64) -> String {
+    match guest.exec_ok(&http_code_script(url, timeout_s)) {
+        Ok(raw) => raw
+            .split_whitespace()
+            .find_map(|tok| tok.strip_prefix("http="))
+            .unwrap_or("000")
+            .to_string(),
+        Err(_) => "000".to_string(),
+    }
 }
 
 fn dns_probe(guest: &Guest, name: &str) -> Result<(String, String, i32), String> {
@@ -717,6 +1017,8 @@ pub fn replay(opts: &ReplayOptions, seal: &Seal) -> Result<StageResult, StageFai
                 "network_id": b.network_id,
                 "network_name": b.network_name,
                 "network_fresh": b.network_created,
+                "network_members": b.network_members,
+                "public_ports": b.public_ports,
                 "egress": b.egress,
                 "fork_ms": b.fork_ms,
                 "disk_copy_ms": b.disk_copy_ms,
@@ -870,12 +1172,83 @@ pub struct ContainOptions {
     pub c2_log: String,
     pub peer_health_url: Option<String>,
     pub restore: bool,
+    pub isolate: bool,
     pub state: Option<PathBuf>,
     pub vx_bin: Option<String>,
     pub guest: GuestOptions,
 }
 
 pub const CONTAIN_SCOPE_STATEMENT: &str = "vx machine egress <machine> eth0 --none cuts outbound internet only (per net device): curl to the internet times out and external DNS returns NXDOMAIN; it does NOT isolate the machine from same-network peers (they stay reachable in both directions) — use a separate network or unplug/network move for lateral isolation";
+pub const CONTAIN_ISOLATE_STATEMENT: &str = "vx machine egress <machine> eth0 --none cuts outbound internet only; with --isolate, twin contain additionally runs vx machine unplug <machine> eth0: the net device is removed, the machine keeps running, the local app still answers 200 (OCI vx exec or EFI serial console), internet/DNS and same-network peers are unreachable in both directions; restore by plugging a new network (vx machine plug <machine> net eth0 <network>)";
+
+fn net_device_count(machine: &Value) -> u64 {
+    machine
+        .get("shape")
+        .and_then(|s| s.get("devices"))
+        .and_then(|d| d.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter(|d| d.get("kind").and_then(|k| k.as_str()) == Some("net"))
+                .count() as u64
+        })
+        .unwrap_or(0)
+}
+
+/// Capture the EFI serial console for a few seconds via a pty (`script`).
+/// Used after `vx machine unplug` because host->guest SSH depends on the net.
+fn console_capture(vx: &Vx, machine_id: &str, seconds: u64) -> String {
+    let cmd = format!(
+        "{} machine console {}",
+        sh_quote(&vx.bin),
+        sh_quote(machine_id)
+    );
+    let script = format!(
+        "(sleep 1; printf '\n'; sleep 1; printf '\n'; sleep {}) | timeout {} script -q -e -c {} /dev/null",
+        seconds + 1,
+        seconds + 2,
+        sh_quote(&cmd)
+    );
+    Command::new("bash")
+        .args(["-c", &script])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default()
+}
+
+fn parse_unplug_monitor(console: &str, since_unix: u64) -> Option<Value> {
+    let mut lines: Vec<(u64, String)> = Vec::new();
+    for line in console.lines() {
+        let clean = line.replace('\r', "");
+        if let Some(idx) = clean.find("TWIN_UNPLUG_MON ") {
+            let rest = &clean[idx + "TWIN_UNPLUG_MON ".len()..];
+            let mut app = String::new();
+            let mut c2 = String::new();
+            let mut net = String::new();
+            let mut dns = String::new();
+            let mut t = 0u64;
+            for tok in rest.split_whitespace() {
+                if let Some(v) = tok.strip_prefix("app=") {
+                    app = v.to_string();
+                } else if let Some(v) = tok.strip_prefix("c2=") {
+                    c2 = v.to_string();
+                } else if let Some(v) = tok.strip_prefix("net=") {
+                    net = v.to_string();
+                } else if let Some(v) = tok.strip_prefix("dns=") {
+                    dns = v.to_string();
+                } else if let Some(v) = tok.strip_prefix("t=") {
+                    t = v.parse::<u64>().unwrap_or(0);
+                }
+            }
+            if t >= since_unix {
+                lines.push((
+                    t,
+                    json!({"app": app, "c2": c2, "net": net, "dns": dns, "t": t}).to_string(),
+                ));
+            }
+        }
+    }
+    lines.last().and_then(|(_, s)| serde_json::from_str(s).ok())
+}
 
 pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageFailure> {
     let vx = Vx::new(opts.vx_bin.as_deref());
@@ -931,13 +1304,7 @@ pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageF
                     .map(|r| r.stdout.trim().to_string())
                     .unwrap_or_else(|_| "fail".into());
                 let inb = match &opts.peer_health_url {
-                    Some(url) => c2_guest
-                        .exec(&format!(
-                            "curl -s -m 3 -o /dev/null -w '%{{http_code}}' {} 2>/dev/null || echo 000",
-                            sh_quote(url)
-                        ))
-                        .map(|r| r.stdout.trim().to_string())
-                        .unwrap_or_else(|_| "000".into()),
+                    Some(url) => http_status(c2_guest, url, 3),
                     None => "skipped".to_string(),
                 };
                 (out, inb)
@@ -989,10 +1356,244 @@ pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageF
         None => None,
     };
 
+    // Optional full network isolation: unplug the net device after the egress
+    // flip. The machine keeps running; OCI stays reachable via vx exec/fs, EFI
+    // health is read from the serial console monitor armed before unplug.
+    let mut isolate_obj = Value::Null;
+    let mut isolate_ok = true;
+    let mut restore_net_obj = Value::Null;
+    let mut restore_ok = true;
+    if opts.isolate {
+        let c2_info = c2.as_ref().map(|(_, ip, _)| (ip.clone(), opts.c2_port));
+        let mut monitor_armed = false;
+        if guest.transport == Transport::Ssh {
+            let c2_probe = match &c2_info {
+                Some((ip, port)) => format!(
+                    "if timeout 2 bash -c 'exec 3<>/dev/tcp/{ip}/{port}' 2>/dev/null; then c2=ok; else c2=fail; fi"
+                ),
+                None => "c2=skipped".to_string(),
+            };
+            let script = format!(
+                r#"cat > /tmp/twin-unplug-monitor.sh <<'SH'
+#!/bin/bash
+while true; do
+  app=$(curl -s -m 2 -o /dev/null -w '%{{http_code}}' {health} 2>/dev/null || echo 000)
+  {c2_probe}
+  if timeout 2 bash -c 'exec 3<>/dev/tcp/1.1.1.1/80' 2>/dev/null; then net=ok; else net=fail; fi
+  if getent hosts {dns} >/dev/null 2>&1; then dns=ok; else dns=fail; fi
+  echo "TWIN_UNPLUG_MON app=$app c2=$c2 net=$net dns=$dns t=$(date +%s)" > /dev/ttyS0 2>/dev/null || true
+  sleep 1
+done
+SH
+chmod 755 /tmp/twin-unplug-monitor.sh
+pkill -f twin-unplug-monitor.sh 2>/dev/null || true
+nohup setsid /tmp/twin-unplug-monitor.sh >/dev/null 2>&1 &
+sleep 1
+echo MONITOR_ARMED=1"#,
+                health = sh_quote(&opts.local_health_url),
+                c2_probe = c2_probe,
+                dns = sh_quote(&opts.dns_name)
+            );
+            monitor_armed = guest
+                .exec(&script)
+                .map(|r| r.status == 0 && r.stdout.contains("MONITOR_ARMED=1"))
+                .unwrap_or(false);
+        }
+        let t_unplug = Instant::now();
+        vx.run_ok(&["machine", "unplug", &machine_id, &opts.net])
+            .map_err(vx_fail)?;
+        let unplug_ms = t_unplug.elapsed().as_millis() as u64;
+        let unplug_start_unix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        std::thread::sleep(Duration::from_secs(2));
+        let mg_unplug = vx.machine_get(&machine_id).map_err(vx_fail)?;
+        let phase_unplug = opt_str(&mg_unplug, "phase");
+        let net_devices_unplug = net_device_count(&mg_unplug);
+
+        let mut iso_health = String::from("fail");
+        let mut iso_curl = String::from("fail");
+        let mut iso_curl_raw = String::new();
+        let mut iso_dns = String::from("fail");
+        let mut iso_dns_raw = String::new();
+        let mut iso_peer_out = String::from("skipped");
+        let mut iso_peer_in = String::from("skipped");
+        let mut iso_beacon = String::new();
+        let mut iso_console = String::new();
+        let mut iso_console_mon = Value::Null;
+        if guest.transport == Transport::Vx {
+            let (h_cls, h_raw) = curl_probe(&guest, &opts.local_health_url, 3).map_err(vx_fail)?;
+            iso_health = h_cls
+                .strip_prefix("allowed_http_")
+                .unwrap_or(&h_cls)
+                .to_string();
+            iso_curl_raw = h_raw;
+            let (c_cls, c_raw) = curl_probe(&guest, &opts.external_url, 3).map_err(vx_fail)?;
+            iso_curl = c_cls;
+            iso_curl_raw = format!("{iso_curl_raw}; external: {c_raw}");
+            let (d_cls, d_raw, _d_rc) = dns_probe(&guest, &opts.dns_name).map_err(vx_fail)?;
+            iso_dns = d_cls;
+            iso_dns_raw = d_raw;
+            iso_beacon = beacon_pid(&guest, &opts.beacon_process);
+            let (po, pi) = peer_checks(&guest, &c2);
+            iso_peer_out = po;
+            iso_peer_in = pi;
+        } else {
+            // EFI: SSH is cut by unplug; read the serial console monitor.
+            iso_console = console_capture(&vx, &machine_id, 5);
+            iso_console_mon =
+                parse_unplug_monitor(&iso_console, unplug_start_unix).unwrap_or(Value::Null);
+            if !iso_console_mon.is_null() {
+                iso_health = opt_str(&iso_console_mon, "app");
+                iso_peer_out = opt_str(&iso_console_mon, "c2");
+                iso_dns = opt_str(&iso_console_mon, "dns");
+                iso_curl = if opt_str(&iso_console_mon, "net") == "ok" {
+                    "allowed".to_string()
+                } else {
+                    "blocked".to_string()
+                };
+            }
+            if let Some((_, _, c2_guest)) = &c2
+                && let Some(url) = &opts.peer_health_url
+            {
+                iso_peer_in = http_status(c2_guest, url, 3);
+            }
+        }
+        // Peer -> original must fail in both directions after unplug.
+        if iso_peer_in == "skipped"
+            && let Some((_, _, c2_guest)) = &c2
+            && let Some(url) = &opts.peer_health_url
+        {
+            iso_peer_in = http_status(c2_guest, url, 3);
+        }
+        let peer_in_failed =
+            iso_peer_in == "000" || iso_peer_in.is_empty() || iso_peer_in == "skipped";
+        let peer_out_failed = iso_peer_out == "fail" || iso_peer_out == "skipped";
+        let external_failed = iso_curl.starts_with("blocked")
+            || iso_curl.starts_with("fail")
+            || iso_curl.starts_with("nxdomain");
+        let dns_failed = iso_dns == "nxdomain" || iso_dns == "fail";
+        isolate_ok = phase_unplug == "running"
+            && net_devices_unplug == 0
+            && iso_health == "200"
+            && external_failed
+            && dns_failed
+            && peer_out_failed
+            && peer_in_failed
+            && (opts.beacon_process.is_none()
+                || guest.transport != Transport::Vx
+                || !iso_beacon.is_empty());
+        isolate_obj = json!({
+            "unplug_ms": unplug_ms,
+            "phase_after_unplug": phase_unplug,
+            "net_devices_after_unplug": net_devices_unplug,
+            "local_health": iso_health,
+            "external_curl_result": iso_curl,
+            "external_curl_raw": iso_curl_raw,
+            "dns_result": iso_dns,
+            "dns_raw": iso_dns_raw,
+            "peer_victim_to_c2": iso_peer_out,
+            "peer_c2_to_victim_http": iso_peer_in,
+            "peer_in_failed": peer_in_failed,
+            "peer_out_failed": peer_out_failed,
+            "beacon_pid_after_unplug": iso_beacon,
+            "efi_serial_monitor_armed": monitor_armed,
+            "efi_serial_monitor": iso_console_mon,
+            "efi_console_tail": if iso_console.is_empty() { Value::Null } else { Value::String(iso_console.chars().rev().take(1200).collect::<String>().chars().rev().collect()) },
+            "isolate_ok": isolate_ok,
+        });
+        if opts.restore {
+            // Restore by plugging a fresh network (new address; egress all).
+            let new_net_name = format!("twin-restore-{}", unix_secs());
+            let (net_json, _) = vx
+                .json(&["network", "create", "--name", &new_net_name, "--json"])
+                .map_err(vx_fail)?;
+            let new_net_id = opt_str(&net_json, "id");
+            let t_r = Instant::now();
+            vx.run_ok(&[
+                "machine",
+                "plug",
+                &machine_id,
+                "net",
+                &opts.net,
+                &new_net_id,
+            ])
+            .map_err(vx_fail)?;
+            let restore_ms = t_r.elapsed().as_millis() as u64;
+            let (egress_restored, restored_bool) =
+                read_egress(&vx, &machine_id, &opts.net).map_err(vx_fail)?;
+            // Wait for the guest to get its new address and answer.
+            let mut new_guest: Option<Guest> = None;
+            let mut new_ip = String::new();
+            let deadline = Instant::now() + Duration::from_secs(90);
+            while Instant::now() < deadline {
+                if let Ok(mg2) = vx.machine_get(&machine_id) {
+                    let ip2 = machine_ip(&mg2);
+                    if !ip2.is_empty() {
+                        new_ip = ip2.clone();
+                        if let Ok(g2) = Guest::connect(&vx, &machine_id, &mg2, &opts.guest)
+                            && g2.wait_ready(Duration::from_secs(8)).is_ok()
+                        {
+                            new_guest = Some(g2);
+                            break;
+                        }
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            let mut restore_curl_cls = String::from("fail");
+            let mut restore_dns_cls = String::from("fail");
+            let mut restore_health = String::from("fail");
+            if let Some(g2) = &new_guest {
+                let probe_deadline = Instant::now() + Duration::from_secs(30);
+                loop {
+                    let (rc2, _rr) = curl_probe(g2, &opts.external_url, 5).map_err(vx_fail)?;
+                    restore_curl_cls = rc2;
+                    let (rd2, _dr, _rc) = dns_probe(g2, &opts.dns_name).map_err(vx_fail)?;
+                    restore_dns_cls = rd2;
+                    let (rh2, _hr) = curl_probe(g2, &opts.local_health_url, 3).map_err(vx_fail)?;
+                    restore_health = rh2
+                        .strip_prefix("allowed_http_")
+                        .unwrap_or(&rh2)
+                        .to_string();
+                    if (restore_curl_cls.starts_with("allowed")
+                        && restore_dns_cls == "resolved"
+                        && restore_health == "200")
+                        || Instant::now() >= probe_deadline
+                    {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_secs(1));
+                }
+                if guest.transport == Transport::Ssh {
+                    let _ = g2.exec("pkill -f twin-unplug-monitor.sh 2>/dev/null || true");
+                }
+            }
+            let restore_ok2 = restored_bool
+                && egress_restored == "all"
+                && restore_curl_cls.starts_with("allowed")
+                && restore_dns_cls == "resolved"
+                && restore_health == "200";
+            restore_ok = restore_ok && restore_ok2;
+            restore_net_obj = json!({
+                "restore_network_id": new_net_id,
+                "restore_network_name": new_net_name,
+                "restore_address": new_ip,
+                "restore_ms": restore_ms,
+                "egress_restored": egress_restored,
+                "restore_curl_result": restore_curl_cls,
+                "restore_dns_result": restore_dns_cls,
+                "restore_local_health": restore_health,
+                "restore_ok": restore_ok2,
+                "restore_method": "vx machine plug <machine> net eth0 <fresh-network> (new address; egress all)",
+            });
+        }
+    }
+
     // Optional restore to egress all and verify recovery.
     let mut restore_obj = Value::Null;
-    let mut restore_ok = true;
-    if opts.restore {
+    if opts.restore && !opts.isolate {
         let t_r = Instant::now();
         vx.run_ok(&["machine", "egress", &machine_id, &opts.net, "--all"])
             .map_err(vx_fail)?;
@@ -1055,7 +1656,7 @@ pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageF
             "same_network_peer_reachable": same_network_peer_reachable,
             "c2_hits_during": c2_hits_during,
         },
-        "restore": restore_obj,
+        "restore": if opts.isolate { restore_net_obj.clone() } else { restore_obj.clone() },
     });
     let check_output_sha256 = match tcj(&checks_obj) {
         Ok(text) => sha256_hex(text.as_bytes()),
@@ -1078,7 +1679,7 @@ pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageF
         && original_http_health == "200"
         && original_still_running
         && same_network_peer_reachable.unwrap_or(true);
-    let pass = pre_ok && contained_ok && restore_ok;
+    let pass = pre_ok && contained_ok && (!opts.isolate || isolate_ok) && restore_ok;
 
     let payload = json!({
         "machine_id": machine_id,
@@ -1104,8 +1705,12 @@ pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageF
         "c2_machine_id": c2.as_ref().map(|c| c.0.clone()),
         "c2_hits_during": c2_hits_during,
         "outbound_only": true,
-        "lateral_isolation": false,
-        "scope_statement": CONTAIN_SCOPE_STATEMENT,
+        "lateral_isolation": opts.isolate && isolate_ok,
+        "isolate_requested": opts.isolate,
+        "isolate_ok": if opts.isolate { Value::Bool(isolate_ok) } else { Value::Null },
+        "isolate_checks": isolate_obj,
+        "restore_network": restore_net_obj,
+        "scope_statement": if opts.isolate { CONTAIN_ISOLATE_STATEMENT } else { CONTAIN_SCOPE_STATEMENT },
         "egress_restored": opts.restore && restore_ok,
         "restore_requested": opts.restore,
         "pre_ok": pre_ok,
@@ -1131,6 +1736,7 @@ pub fn contain(opts: &ContainOptions, seal: &Seal) -> Result<StageResult, StageF
 pub struct YaraProofOptions {
     pub rules: PathBuf,
     pub yara_bin: Option<PathBuf>,
+    pub yara_x_bin: Option<PathBuf>,
     pub vol_bin: Option<PathBuf>,
     pub isf: Option<PathBuf>,
     pub avml: Option<PathBuf>,
@@ -1139,6 +1745,7 @@ pub struct YaraProofOptions {
     pub pre_fix_yara_hits: Option<u64>,
     pub pre_fix_yara_strings: Option<u64>,
     pub pre_fix_dump_sha256: Option<String>,
+    pub warm_reboot_diagnostic: bool,
 }
 
 pub struct RemediateOptions {
@@ -1273,7 +1880,8 @@ fn acquire_from_guest(
     })
 }
 
-fn run_yara(yara_bin: &Path, rules: &Path, dump: &Path) -> Result<(u64, u64, String), String> {
+fn run_yara(yara_bin: &Path, rules: &Path, dump: &Path) -> Result<(u64, u64, String, u64), String> {
+    let t0 = Instant::now();
     let out = std::process::Command::new(yara_bin)
         .arg("-s")
         .arg("-w")
@@ -1281,6 +1889,7 @@ fn run_yara(yara_bin: &Path, rules: &Path, dump: &Path) -> Result<(u64, u64, Str
         .arg(dump)
         .output()
         .map_err(|e| format!("cannot run {}: {e}", yara_bin.display()))?;
+    let wall_ms = t0.elapsed().as_millis() as u64;
     if !out.status.success() {
         return Err(format!(
             "yara failed (exit {}): {}",
@@ -1302,7 +1911,7 @@ fn run_yara(yara_bin: &Path, rules: &Path, dump: &Path) -> Result<(u64, u64, Str
             rule_hits += 1;
         }
     }
-    Ok((rule_hits, string_hits, text))
+    Ok((rule_hits, string_hits, text, wall_ms))
 }
 
 fn vol3_pslist_rows(
@@ -1524,163 +2133,370 @@ pub fn remediate(opts: &RemediateOptions, seal: &Seal) -> Result<StageResult, St
     };
     let probe_differential_ok = patched_ok && unpatched_ok;
 
-    // 6. Optional YARA proof: pre-reboot in-memory dump + rebooted dump.
+    // 6. Cold-boot clean-memory proof (pass gate when --yara-proof is set):
+    //    plant a random memory-only marker in the patched fix fork, stop it
+    //    (memory discarded), copy its patched disks, create a fresh machine
+    //    WITHOUT `--point` on a fresh network (`eth0=none`) so virtax backs
+    //    guest RAM with fresh anonymous zero-filled pages, probe, acquire a
+    //    dump, and require YARA 4.6.0 + YARA-X 1.25.0 zero hits, Vol3 pslist
+    //    beacon 0 and zero occurrences of the marker. Warm reboot is kept
+    //    only as an opt-in diagnostic and is never a pass gate.
     let yara_proof_requested = opts.yara_proof.is_some();
     let mut yara_proof_obj = Value::Null;
     let mut yara_proof_ok = true;
     if let Some(yp) = &opts.yara_proof {
         let avml_path = resolve_avml_path(yp.avml.as_deref()).map_err(io_fail)?;
-        let yara_bin = yp.yara_bin.clone().unwrap_or_else(|| PathBuf::from("yara"));
+        let yara_bin = crate::stages::resolve_yara(yp.yara_bin.as_deref());
+        let yara_x_bin = yara_x::resolve_yara_x(yp.yara_x_bin.as_deref()).map_err(io_fail)?;
+        let vol_bin = yp.vol_bin.clone().ok_or_else(|| {
+            io_fail("--yara-proof needs --vol-bin for the cold-boot Volatility pslist check")
+        })?;
+        let isf = yp.isf.clone().ok_or_else(|| {
+            io_fail("--yara-proof needs --isf for the cold-boot Volatility pslist check")
+        })?;
+        let rules_sha256 = sha256_file(&yp.rules).map(|(h, _)| h).unwrap_or_default();
+        let (yara_bin_sha256, _) = sha256_file(&yara_bin).map_err(io_fail)?;
+        let yara_version = bin_version(&yara_bin, &["--version"]);
+        let avml_version = bin_version(&avml_path, &["--version"]);
         fs::create_dir_all(&yp.dumps_dir)
             .map_err(|e| io_fail(format!("cannot create {}: {e}", yp.dumps_dir.display())))?;
-        let d1 = acquire_from_guest(
-            &proof.guest,
-            &avml_path,
-            "/var/tmp/twin-proof.lime",
-            &yp.dumps_dir.join("proof-inmemory.lime"),
-        )
-        .map_err(vx_fail)?;
-        let (hits1, strings1, _) = run_yara(&yara_bin, &yp.rules, &d1.path).map_err(vx_fail)?;
-        let (ps1_rows, ps1_beacon) = match (&yp.vol_bin, &yp.isf) {
-            (Some(vb), Some(isf)) => {
-                vol3_pslist_rows(vb, isf, &d1.path, &opts.beacon_process).unwrap_or((0, 0))
-            }
-            _ => (0, 0),
-        };
 
-        // Reboot the patched proof twin and wait until it comes back with a
-        // new boot_id (a fresh SSH answer alone could race the shutdown).
-        let boot_id_before = proof
+        // Plant a random marker in the fix fork's memory only (tmpfs file +
+        // process environment), verify it is present, then stop the fork.
+        let marker_token = random_marker_token().map_err(vx_fail)?;
+        let marker_check = plant_memory_marker(&fix.guest, &marker_token).map_err(vx_fail)?;
+        let marker_present = marker_check
+            .get("present_in_fix_memory")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let marker_token_sha256 = sha256_hex(marker_token.as_bytes());
+        let fix_boot_id = fix
             .guest
             .exec("cat /proc/sys/kernel/random/boot_id 2>/dev/null")
             .map(|r| r.stdout.trim().to_string())
             .unwrap_or_default();
-        let t_reboot = Instant::now();
-        let _ = proof
+        let _ = fix.guest.exec("sync");
+        let t_stop = Instant::now();
+        let _ = vx.run(&["machine", "stop", &fix.twin_id, "--wait"]);
+        let _ = vx.run(&["machine", "wait", &fix.twin_id, "stopped"]);
+        let stop_ms = t_stop.elapsed().as_millis() as u64;
+        let fix_after = vx.machine_get(&fix.twin_id).map_err(vx_fail)?;
+        let fix_phase_after_stop = opt_str(&fix_after, "phase");
+
+        let mut source_disks_info: Vec<Value> = Vec::new();
+        let mut source_boot_disk_id = String::new();
+        let mut source_boot_disk_size = 0u64;
+        for (dn, did) in &fix.disk_copy_ids {
+            let dg = vx
+                .json(&["disk", "get", did, "--json"])
+                .ok()
+                .map(|(v, _)| v)
+                .unwrap_or(Value::Null);
+            let size = dg.get("size").and_then(|s| s.as_u64()).unwrap_or(0);
+            if *dn == info.boot_name {
+                source_boot_disk_id = did.clone();
+                source_boot_disk_size = size;
+            }
+            source_disks_info.push(json!({
+                "name": dn,
+                "disk_id": did,
+                "size_bytes": size,
+            }));
+        }
+
+        // Cold boot from the copied patched disks, with no --point.
+        let cold = cold_boot_branch(
+            &vx,
+            &info,
+            &fix.disk_copy_ids,
+            &format!("twin-cold-{ts}"),
+            &format!("twin-cold-iso-{ts}"),
+            &opts.guest,
+        )
+        .map_err(vx_fail)?;
+        let cold_boot_id = cold
             .guest
-            .exec("systemctl --no-block reboot >/dev/null 2>&1 || true");
-        std::thread::sleep(Duration::from_secs(3));
-        let mut back = false;
-        let mut boot_id_after = String::new();
-        let deadline = Instant::now() + Duration::from_secs(150);
-        while Instant::now() < deadline {
-            if let Ok(r) = proof
-                .guest
-                .exec("cat /proc/sys/kernel/random/boot_id 2>/dev/null")
-                && r.status == 0
-            {
-                let bid = r.stdout.trim().to_string();
-                if !bid.is_empty() && (boot_id_before.is_empty() || bid != boot_id_before) {
-                    back = true;
-                    boot_id_after = bid;
+            .exec("cat /proc/sys/kernel/random/boot_id 2>/dev/null")
+            .map(|r| r.stdout.trim().to_string())
+            .unwrap_or_default();
+        let cold_kernel = cold
+            .guest
+            .exec("uname -r 2>/dev/null")
+            .map(|r| r.stdout.trim().to_string())
+            .unwrap_or_default();
+        let cold_cmdline = cold
+            .guest
+            .exec("cat /proc/cmdline 2>/dev/null")
+            .map(|r| r.stdout.trim().to_string())
+            .unwrap_or_default();
+
+        let t_probe = Instant::now();
+        let mut probe_cold = String::new();
+        let mut patched_cold_ok = false;
+        for _ in 0..120 {
+            if let Ok(r) = cold.guest.exec(&opts.probe_script) {
+                probe_cold = r.stdout.trim().to_string();
+                if probe_matches(&probe_cold, &opts.patched_expect) {
+                    patched_cold_ok = true;
                     break;
                 }
             }
-            std::thread::sleep(Duration::from_millis(500));
+            std::thread::sleep(Duration::from_secs(1));
         }
-        let reboot_ms = t_reboot.elapsed().as_millis() as u64;
-        // Wait for the app to answer again after reboot.
-        let mut app_after_reboot = String::new();
-        let mut probe_after_reboot = String::new();
-        if back {
-            for _ in 0..60 {
-                if let Ok(r) = proof.guest.exec(&opts.probe_script) {
-                    probe_after_reboot = r.stdout.trim().to_string();
-                    if probe_after_reboot.contains("app=200") {
-                        app_after_reboot = "200".to_string();
+        let probe_cold_ms = t_probe.elapsed().as_millis() as u64;
+
+        let d_cold = acquire_from_guest(
+            &cold.guest,
+            &avml_path,
+            "/var/tmp/twin-cold.lime",
+            &yp.dumps_dir.join("proof-cold.lime"),
+        )
+        .map_err(vx_fail)?;
+        let (yara_hits_cold, yara_strings_cold, yara_text_cold, yara_wall_ms_cold) =
+            run_yara(&yara_bin, &yp.rules, &d_cold.path).map_err(vx_fail)?;
+        let yara_out_path = yp.dumps_dir.join("proof-cold.yara.txt");
+        let _ = fs::write(&yara_out_path, &yara_text_cold);
+        let (yara_out_sha, yara_out_bytes) = sha256_file(&yara_out_path).map_err(io_fail)?;
+        let yr_out = yp.dumps_dir.join("proof-cold.yara_x.json");
+        let yr_err = yp.dumps_dir.join("proof-cold.yara_x.err");
+        let yr_time = yp.dumps_dir.join("proof-cold.yara_x.time");
+        let yr_scan = yara_x::scan(
+            &yara_x_bin,
+            &yp.rules,
+            &d_cold.path,
+            &yr_out,
+            &yr_err,
+            &yr_time,
+        )
+        .map_err(vx_fail)?;
+        let (ps_rows_cold, ps_beacon_cold) =
+            vol3_pslist_rows(&vol_bin, &isf, &d_cold.path, &opts.beacon_process)
+                .map_err(vx_fail)?;
+        let marker_occ =
+            count_occurrences_stream(&d_cold.path, marker_token.as_bytes()).map_err(vx_fail)?;
+        let prefix_occ =
+            count_occurrences_stream(&d_cold.path, b"TWIN_COLD_MARKER_").map_err(vx_fail)?;
+        let cold_dump_marker_zero = marker_occ == 0 && prefix_occ == 0;
+        let boot_id_changed = !cold_boot_id.is_empty() && cold_boot_id != fix_boot_id;
+        let yara_clean_cold = yara_hits_cold == 0
+            && yara_strings_cold == 0
+            && yr_scan.rc == 0
+            && yr_scan.rule_hits == 0
+            && yr_scan.string_hits == 0;
+        let cold_pslist_ok = ps_rows_cold > 0 && ps_beacon_cold == 0;
+        yara_proof_ok = marker_present
+            && fix_phase_after_stop == "stopped"
+            && patched_cold_ok
+            && boot_id_changed
+            && d_cold.hash_match
+            && yara_clean_cold
+            && cold_pslist_ok
+            && cold_dump_marker_zero;
+
+        // Opt-in warm-reboot diagnostic: never part of proof_ok/pass.
+        let mut warm_diag = Value::Null;
+        let mut warm_dump_path: Option<PathBuf> = None;
+        if yp.warm_reboot_diagnostic {
+            let boot_before = proof
+                .guest
+                .exec("cat /proc/sys/kernel/random/boot_id 2>/dev/null")
+                .map(|r| r.stdout.trim().to_string())
+                .unwrap_or_default();
+            let _ = proof
+                .guest
+                .exec("systemctl --no-block reboot >/dev/null 2>&1 || true");
+            std::thread::sleep(Duration::from_secs(3));
+            let t_wr = Instant::now();
+            let mut boot_after = String::new();
+            let deadline = Instant::now() + Duration::from_secs(150);
+            while Instant::now() < deadline {
+                if let Ok(r) = proof
+                    .guest
+                    .exec("cat /proc/sys/kernel/random/boot_id 2>/dev/null")
+                    && r.status == 0
+                {
+                    let bid = r.stdout.trim().to_string();
+                    if !bid.is_empty() && (boot_before.is_empty() || bid != boot_before) {
+                        boot_after = bid;
                         break;
                     }
                 }
-                std::thread::sleep(Duration::from_secs(1));
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            let warm_reboot_ms = t_wr.elapsed().as_millis() as u64;
+            let mut probe_warm = String::new();
+            if !boot_after.is_empty() {
+                for _ in 0..60 {
+                    if let Ok(r) = proof.guest.exec(&opts.probe_script) {
+                        probe_warm = r.stdout.trim().to_string();
+                        if probe_warm.contains("app=200") {
+                            break;
+                        }
+                    }
+                    std::thread::sleep(Duration::from_secs(1));
+                }
+            }
+            if !boot_after.is_empty() {
+                let d_warm = acquire_from_guest(
+                    &proof.guest,
+                    &avml_path,
+                    "/var/tmp/twin-warm.lime",
+                    &yp.dumps_dir.join("proof-warm.lime"),
+                )
+                .map_err(vx_fail)?;
+                let (wh, ws, _, wwall) =
+                    run_yara(&yara_bin, &yp.rules, &d_warm.path).map_err(vx_fail)?;
+                let wr_out = yp.dumps_dir.join("proof-warm.yara_x.json");
+                let wr_err = yp.dumps_dir.join("proof-warm.yara_x.err");
+                let wr_time = yp.dumps_dir.join("proof-warm.yara_x.time");
+                let wscan = yara_x::scan(
+                    &yara_x_bin,
+                    &yp.rules,
+                    &d_warm.path,
+                    &wr_out,
+                    &wr_err,
+                    &wr_time,
+                )
+                .map_err(vx_fail)?;
+                let (wps_rows, wps_beacon) =
+                    vol3_pslist_rows(&vol_bin, &isf, &d_warm.path, &opts.beacon_process)
+                        .map_err(vx_fail)?;
+                warm_diag = json!({
+                    "diagnostic_only": true,
+                    "not_a_pass_gate": true,
+                    "warm_reboot_ms": warm_reboot_ms,
+                    "boot_id_before": boot_before,
+                    "boot_id_after": boot_after,
+                    "probe_after_warm_reboot": probe_warm,
+                    "dump_sha256": d_warm.sha256,
+                    "dump_size_bytes": d_warm.size_bytes,
+                    "hash_match": d_warm.hash_match,
+                    "yara_rule_hits": wh,
+                    "yara_string_hits": ws,
+                    "yara_wall_ms": wwall,
+                    "yara_x_rule_hits": wscan.rule_hits,
+                    "yara_x_string_hits": wscan.string_hits,
+                    "pslist_rows": wps_rows,
+                    "pslist_beacon_rows": wps_beacon,
+                });
+                warm_dump_path = Some(d_warm.path);
+            } else {
+                warm_diag = json!({
+                    "diagnostic_only": true,
+                    "not_a_pass_gate": true,
+                    "warm_reboot_ms": warm_reboot_ms,
+                    "boot_id_before": boot_before,
+                    "boot_id_after": boot_after,
+                    "ssh_back": false,
+                });
             }
         }
-        let patched_after_reboot_ok = probe_matches(&probe_after_reboot, &opts.patched_expect);
-        let (d2, hits2, strings2, ps2_rows, ps2_beacon) = if back {
-            let d2 = acquire_from_guest(
-                &proof.guest,
-                &avml_path,
-                "/var/tmp/twin-rbproof.lime",
-                &yp.dumps_dir.join("proof-rebooted.lime"),
-            )
-            .map_err(vx_fail)?;
-            let (hits2, strings2, _) = run_yara(&yara_bin, &yp.rules, &d2.path).map_err(vx_fail)?;
-            let (ps2_rows, ps2_beacon) = match (&yp.vol_bin, &yp.isf) {
-                (Some(vb), Some(isf)) => {
-                    vol3_pslist_rows(vb, isf, &d2.path, &opts.beacon_process).unwrap_or((0, 0))
-                }
-                _ => (0, 0),
-            };
-            (Some(d2), hits2, strings2, ps2_rows, ps2_beacon)
-        } else {
-            (None, u64::MAX, 0, 0, 0)
-        };
-        // YARA hits on patched memory are recorded as measured evidence, not
-        // as a pass gate: freed-page/slab copies of the beacon protocol line
-        // can survive a warm reboot even after removing the log/binary and
-        // scrubbing free memory. The pass gate is: proof ran on both dumps
-        // (hash match), no beacon process in either patched dump, and the
-        // patched probe still holds after reboot.
-        yara_proof_ok = back
-            && ps1_beacon == 0
-            && ps2_beacon == 0
-            && patched_after_reboot_ok
-            && d1.hash_match
-            && d2.as_ref().map(|d| d.hash_match).unwrap_or(false);
+
         yara_proof_obj = json!({
+            "boot_kind": "cold",
+            "point_id": Value::Null,
+            "memory_backing": "fresh_anonymous",
             "rules": yp.rules.to_string_lossy(),
-            "rules_sha256": sha256_file(&yp.rules).map(|(h, _)| h).unwrap_or_default(),
+            "rules_sha256": rules_sha256,
             "pre_fix": {
                 "yara_rule_hits": yp.pre_fix_yara_hits,
                 "yara_string_hits": yp.pre_fix_yara_strings,
                 "dump_sha256": yp.pre_fix_dump_sha256,
             },
-            "patched_in_memory": {
-                "dump_path": d1.path.to_string_lossy(),
-                "dump_size_bytes": d1.size_bytes,
-                "dump_sha256": d1.sha256,
-                "sha256_in_guest": d1.sha256_in_guest,
-                "hash_match": d1.hash_match,
-                "avml_wall_ms": d1.avml_wall_ms,
-                "copyout_ms": d1.copyout_ms,
-                "avml_sha256": d1.avml_sha256,
-                "yara_rule_hits": hits1,
-                "yara_string_hits": strings1,
-                "pslist_rows": ps1_rows,
-                "pslist_beacon_rows": ps1_beacon,
-                "probe": probe_patched_raw,
+            "marker": {
+                "token_sha256": marker_token_sha256,
+                "fix_memory": marker_check,
+                "present_in_fix_memory": marker_present,
+                "fix_boot_id": fix_boot_id,
+                "fix_stopped": fix_phase_after_stop == "stopped",
+                "stop_ms": stop_ms,
+                "occurrences_in_cold_dump": marker_occ,
+                "prefix_occurrences_in_cold_dump": prefix_occ,
+                "zero_in_cold_dump": cold_dump_marker_zero,
             },
-            "after_reboot": {
-                "reboot_ms": reboot_ms,
-                "boot_id_before": boot_id_before,
-                "boot_id_after": boot_id_after,
-                "ssh_back": back,
-                "app_after_reboot": app_after_reboot,
-                "probe_after_reboot": probe_after_reboot,
-                "probe_matches_patched_expect": patched_after_reboot_ok,
-                "dump_path": d2.as_ref().map(|d| d.path.to_string_lossy().into_owned()),
-                "dump_size_bytes": d2.as_ref().map(|d| d.size_bytes),
-                "dump_sha256": d2.as_ref().map(|d| d.sha256.clone()),
-                "sha256_in_guest": d2.as_ref().map(|d| d.sha256_in_guest.clone()),
-                "hash_match": d2.as_ref().map(|d| d.hash_match),
-                "avml_wall_ms": d2.as_ref().map(|d| d.avml_wall_ms),
-                "copyout_ms": d2.as_ref().map(|d| d.copyout_ms),
-                "yara_rule_hits": if back { Value::from(hits2) } else { Value::Null },
-                "yara_string_hits": if back { Value::from(strings2) } else { Value::Null },
-                "pslist_rows": ps2_rows,
-                "pslist_beacon_rows": ps2_beacon,
+            "cold_boot": {
+                "fork_id": cold.twin_id,
+                "fork_ip": cold.ip,
+                "network_id": cold.network_id,
+                "network_name": cold.network_name,
+                "network_fresh": true,
+                "network_members": cold.network_members,
+                "public_ports": cold.public_ports,
+                "egress": "eth0=none",
+                "created_with_point": false,
+                "source_boot_disk_id": source_boot_disk_id,
+                "source_boot_disk_size_bytes": source_boot_disk_size,
+                "source_disks": source_disks_info,
+                "disk_copy_ms": cold.disk_copy_ms,
+                "create_ms": cold.fork_ms,
+                "guest_ready_ms": cold.guest_ready_ms,
+                "probe_ms": probe_cold_ms,
+                "boot_id": cold_boot_id,
+                "boot_id_before": fix_boot_id,
+                "boot_id_changed": boot_id_changed,
+                "kernel_release": cold_kernel,
+                "cmdline": cold_cmdline,
+                "probe": probe_cold,
+                "probe_matches_patched_expect": patched_cold_ok,
+                "dump_path": d_cold.path.to_string_lossy(),
+                "dump_size_bytes": d_cold.size_bytes,
+                "dump_sha256": d_cold.sha256,
+                "sha256_in_guest": d_cold.sha256_in_guest,
+                "hash_match": d_cold.hash_match,
+                "avml_wall_ms": d_cold.avml_wall_ms,
+                "copyout_ms": d_cold.copyout_ms,
+                "avml_sha256": d_cold.avml_sha256,
+                "avml_version": avml_version,
+                "yara": {
+                    "version": yara_version,
+                    "binary": yara_bin.to_string_lossy(),
+                    "binary_sha256": yara_bin_sha256,
+                    "rules_sha256": rules_sha256,
+                    "rule_hits": yara_hits_cold,
+                    "string_hits": yara_strings_cold,
+                    "wall_ms": yara_wall_ms_cold,
+                    "output_file": "proof-cold.yara.txt",
+                    "output_sha256": yara_out_sha,
+                    "output_bytes": yara_out_bytes,
+                },
+                "yara_x": {
+                    "version": yr_scan.version,
+                    "binary": yara_x_bin.to_string_lossy(),
+                    "binary_sha256": yr_scan.binary_sha256,
+                    "rules_sha256": rules_sha256,
+                    "rule_hits": yr_scan.rule_hits,
+                    "string_hits": yr_scan.string_hits,
+                    "rules_matched": yr_scan.rules_matched,
+                    "wall_ms": yr_scan.wall_ms,
+                    "max_rss_kb": yr_scan.max_rss_kb,
+                    "rc": yr_scan.rc,
+                    "output_file": "proof-cold.yara_x.json",
+                    "output_sha256": yr_scan.output_sha256,
+                    "output_bytes": yr_scan.output_bytes,
+                },
+                "pslist_rows": ps_rows_cold,
+                "pslist_beacon_rows": ps_beacon_cold,
+                "marker_occurrences": marker_occ,
+                "marker_prefix_occurrences": prefix_occ,
+                "yara_clean": yara_hits_cold == 0,
+                "yara_x_clean": yr_scan.rule_hits == 0,
+                "marker_zero": cold_dump_marker_zero,
             },
-            "yara_clean_after_reboot": back && hits2 == 0,
-            "yara_clean_in_memory": hits1 == 0,
-            "yara_residual_after_reboot": back && hits2 > 0,
-            "note": "YARA hits are recorded as measured, not as a pass gate: the patch removes the beacon log, binary and files and scrubs free memory, but freed-page/slab copies of the beacon protocol line can survive a warm reboot (P1 reboot N=1: 0 hits; incident runs: 0-1 rule hit / 1-2 string offsets after reboot). Remediation passes on the probe differential (process/files gone, app 200), original untouched, rollback, and pslist beacon 0.",
+            "warm_reboot_diagnostic": warm_diag,
+            "yara_clean_cold": yara_clean_cold,
+            "marker_zero": cold_dump_marker_zero,
             "proof_ok": yara_proof_ok,
+            "note": "Cold boot is the clean-memory pass gate: the patched disk is booted as a fresh machine with no --point on a fresh network (eth0=none), so virtax backs guest RAM with fresh anonymous zero-filled pages; the dump must show 0 YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, 0 Vol3 beacon processes and 0 occurrences of a random marker planted only in the stopped fix fork's memory. Warm reboot is an opt-in diagnostic (warm_reboot_diagnostic), never a pass gate.",
         });
         if !yp.keep_dumps {
-            let _ = fs::remove_file(&d1.path);
-            if let Some(d2) = &d2 {
-                let _ = fs::remove_file(&d2.path);
+            let _ = fs::remove_file(&d_cold.path);
+            let _ = fs::remove_file(&yara_out_path);
+            let _ = fs::remove_file(&yr_out);
+            if let Some(w) = &warm_dump_path {
+                let _ = fs::remove_file(w);
             }
         }
+        teardown_branch(&vx, &cold);
     }
 
     // 7. Original untouched checks (after).

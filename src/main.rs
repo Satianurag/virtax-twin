@@ -8,6 +8,7 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+use virtax_twin::anchor::anchor_checkpoint;
 use virtax_twin::crypto::{KeyPair, PublicKey};
 use virtax_twin::guest::GuestOptions;
 use virtax_twin::incident::{self, IncidentOptions};
@@ -101,6 +102,18 @@ struct VerifyArgs {
     /// Exit 0 even when no checkpoint is supplied (chain intact, truncation undetectable)
     #[arg(long)]
     allow_unanchored: bool,
+    /// RFC 3161 timestamp token (checkpoint.tsr) over checkpoint_hash (verified offline)
+    #[arg(long)]
+    anchor: Option<PathBuf>,
+    /// Pinned TSA root PEM (must match a pinned fingerprint in certs/tsa)
+    #[arg(long)]
+    tsa_root: Option<PathBuf>,
+    /// Anchor manifest JSON to cross-check against the token
+    #[arg(long)]
+    anchor_manifest: Option<PathBuf>,
+    /// Fail closed unless a valid RFC 3161 anchor is supplied (exit 3 anchor_missing)
+    #[arg(long)]
+    require_anchor: bool,
     /// Emit the machine-readable report as JSON
     #[arg(long)]
     json: bool,
@@ -126,6 +139,8 @@ enum LedgerCmd {
     Proof(LedgerProofArgs),
     /// Same as `twin verify`
     Verify(VerifyArgs),
+    /// Obtain an RFC 3161 timestamp token over a checkpoint hash (pinned TSA roots)
+    Anchor(LedgerAnchorArgs),
     /// Local ledger microbenchmark (not the boxd Tier-1 evidence)
     Bench(LedgerBenchArgs),
 }
@@ -175,6 +190,36 @@ struct LedgerCheckpointArgs {
     out: PathBuf,
     #[arg(long)]
     time: Option<String>,
+    /// Also anchor the checkpoint with an RFC 3161 timestamp (`auto` = pinned TSA fallback list)
+    #[arg(long)]
+    anchor: Option<String>,
+    /// Anchor manifest output (default: <out>.anchor.json)
+    #[arg(long)]
+    anchor_manifest: Option<PathBuf>,
+    /// Pinned TSA root PEM for the anchor
+    #[arg(long)]
+    tsa_root: Option<PathBuf>,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct LedgerAnchorArgs {
+    /// Signed checkpoint JSON whose checkpoint_hash is timestamped
+    #[arg(long)]
+    checkpoint: PathBuf,
+    /// TSA endpoint URL (default: pinned fallback list Sectigo HTTPS, DigiCert HTTP, FreeTSA HTTPS)
+    #[arg(long)]
+    tsa: Option<String>,
+    /// Output RFC 3161 TimeStampResp (.tsr)
+    #[arg(long)]
+    out: PathBuf,
+    /// Output anchor manifest JSON (default: <out>.anchor.json)
+    #[arg(long)]
+    manifest: Option<PathBuf>,
+    /// Pinned TSA root PEM (default: bundled certs/tsa pinned roots)
+    #[arg(long)]
+    tsa_root: Option<PathBuf>,
     #[arg(long)]
     json: bool,
 }
@@ -304,15 +349,21 @@ struct AcquireArgs {
     /// Fork id (from twin fork / state)
     #[arg(long)]
     fork: String,
-    /// Acquisition tool (P0: avml)
-    #[arg(long, default_value = "avml")]
+    /// Acquisition tool: auto (twin-memcap full-zero when available, else AVML 0.22.0), avml, or memcap
+    #[arg(long, default_value = "auto")]
     tool: String,
     /// Output directory on this host for the copied-out dump
     #[arg(long, default_value = "evidence")]
     out: PathBuf,
-    /// Local AVML v0.21.0 binary to upload into the fork (default $HOME/bin/avml)
+    /// Local AVML 0.22.0 binary to upload into the fork (default $HOME/bin/avml)
     #[arg(long)]
     avml: Option<PathBuf>,
+    /// Local twin-memcap full-zero acquisition binary (default $HOME/bin/twin-memcap)
+    #[arg(long)]
+    memcap: Option<PathBuf>,
+    /// Force the full-zero twin-memcap image (every byte of every System RAM range including zero pages)
+    #[arg(long)]
+    full_zero: bool,
     /// Dump path inside the fork (root disk, not /tmp tmpfs)
     #[arg(long, default_value = "/var/tmp/mem-twin.lime")]
     in_fork_path: String,
@@ -368,6 +419,9 @@ struct AnalyzeArgs {
     /// YARA binary (default yara)
     #[arg(long)]
     yara_bin: Option<PathBuf>,
+    /// YARA-X binary (default $HOME/bin/yr or yr on PATH)
+    #[arg(long)]
+    yara_x: Option<PathBuf>,
     /// Comma-separated plugin list (default banners,linux.pslist,linux.psaux,linux.bash,linux.sockstat,linux.malfind)
     #[arg(long)]
     plugins: Option<String>,
@@ -513,6 +567,9 @@ struct ContainArgs {
     /// Restore egress all after verification and verify recovery
     #[arg(long)]
     restore: bool,
+    /// After the egress flip, also unplug the net device (full network isolation while running)
+    #[arg(long, alias = "unplug")]
+    isolate: bool,
     #[arg(long)]
     ledger: Option<PathBuf>,
     #[arg(long)]
@@ -584,10 +641,16 @@ struct RemediateArgs {
     /// Also prove YARA clean after a reboot of the patched proof twin
     #[arg(long)]
     yara_proof: bool,
+    /// Run the warm-reboot YARA diagnostic (never a pass gate)
+    #[arg(long)]
+    warm_reboot_diagnostic: bool,
     #[arg(long)]
     rules: Option<PathBuf>,
     #[arg(long)]
     yara_bin: Option<PathBuf>,
+    /// YARA-X binary (default $HOME/bin/yr or yr on PATH)
+    #[arg(long)]
+    yara_x: Option<PathBuf>,
     #[arg(long)]
     vol_bin: Option<PathBuf>,
     #[arg(long)]
@@ -644,6 +707,8 @@ struct IncidentArgs {
     #[arg(long)]
     avml: Option<PathBuf>,
     #[arg(long)]
+    memcap: Option<PathBuf>,
+    #[arg(long)]
     vol_bin: Option<PathBuf>,
     #[arg(long)]
     vol_python: Option<PathBuf>,
@@ -657,6 +722,9 @@ struct IncidentArgs {
     rules: Option<PathBuf>,
     #[arg(long)]
     yara_bin: Option<PathBuf>,
+    /// YARA-X binary (default $HOME/bin/yr or yr on PATH)
+    #[arg(long)]
+    yara_x: Option<PathBuf>,
     #[arg(long, default_value = "auto")]
     transport: String,
     #[arg(long)]
@@ -740,6 +808,8 @@ fn main() {
                         tool: a.tool.clone(),
                         out: a.out.clone(),
                         avml: a.avml.clone(),
+                        memcap: a.memcap.clone(),
+                        full_zero: a.full_zero,
                         in_fork_path: a.in_fork_path.clone(),
                         state: a.state.clone(),
                         vx_bin: a.vx.clone(),
@@ -768,6 +838,7 @@ fn main() {
                         vol5: a.vol5.clone(),
                         vol_bin: a.vol_bin.clone(),
                         yara_bin: a.yara_bin.clone(),
+                        yara_x_bin: a.yara_x.clone(),
                         plugins: a.plugins.clone(),
                         expect_banner: a.expect_banner.clone(),
                         expect_pslist: a.expect_pslist.clone(),
@@ -843,6 +914,7 @@ fn main() {
                         c2_log: a.c2_log.clone(),
                         peer_health_url: a.peer_health_url.clone(),
                         restore: a.restore,
+                        isolate: a.isolate,
                         state: a.state.clone(),
                         vx_bin: a.vx.clone(),
                         guest: GuestOptions {
@@ -859,7 +931,7 @@ fn main() {
         Commands::Remediate(a) => run_stage(
             || {
                 let seal = Seal::new(a.ledger.as_deref(), a.key.as_deref(), &a.actor)?;
-                let default_patch = "timeout 5 systemctl stop twin-beacon-loop.service 2>/dev/null || true\npkill -9 -x beacon 2>/dev/null || true\nsleep 1\nrm -f /opt/beacon/beacon /etc/cron.d/twin-beacon /tmp/beacon /tmp/persistence.sh /var/log/twin-beacon.log\nrmdir /opt/beacon 2>/dev/null || true\nsync\necho 3 > /proc/sys/vm/drop_caches 2>/dev/null || true\n".to_string();
+                let default_patch = "timeout 5 systemctl stop twin-beacon-loop.service 2>/dev/null || true\npkill -9 -x beacon 2>/dev/null || true\nsleep 1\npython3 - <<'PY'\nimport os\nfor f in [\"/opt/beacon/beacon\", \"/tmp/beacon\", \"/var/log/twin-beacon.log\", \"/tmp/persistence.sh\"]:\n    try:\n        sz = os.path.getsize(f)\n        with open(f, \"r+b\") as fh:\n            fh.write(b\"\\0\" * sz)\n            fh.flush()\n            os.fsync(fh.fileno())\n    except OSError:\n        pass\nPY\nrm -f /opt/beacon/beacon /etc/cron.d/twin-beacon /tmp/beacon /tmp/persistence.sh /var/log/twin-beacon.log\nrmdir /opt/beacon 2>/dev/null || true\nrm -rf /var/log/journal/*/*.journal /var/log/journal/*/*.journal~ /run/log/journal/*/*.journal 2>/dev/null || true\nsystemctl restart systemd-journald 2>/dev/null || true\nsync\necho 3 > /proc/sys/vm/drop_caches 2>/dev/null || true\n".to_string();
                 let default_probe = "b=$(pgrep -x beacon | head -1); f=no; [ -f /opt/beacon/beacon ] && f=yes; c=no; [ -f /etc/cron.d/twin-beacon ] && c=yes; app=$(curl -s -m 3 -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8080/login.php 2>/dev/null || echo 000); echo \"pid=${b:-none} bin=$f cron=$c app=$app\"".to_string();
                 let patch_script = match &a.patch_script {
                     Some(p) => fs::read_to_string(p).map_err(|e| StageFailure {
@@ -902,6 +974,7 @@ fn main() {
                     Some(YaraProofOptions {
                         rules,
                         yara_bin: a.yara_bin.clone(),
+                        yara_x_bin: a.yara_x.clone(),
                         vol_bin: a.vol_bin.clone(),
                         isf: a.isf.clone(),
                         avml: a.avml.clone(),
@@ -910,6 +983,7 @@ fn main() {
                         pre_fix_yara_hits: None,
                         pre_fix_yara_strings: None,
                         pre_fix_dump_sha256: None,
+                        warm_reboot_diagnostic: a.warm_reboot_diagnostic,
                     })
                 } else {
                     None
@@ -974,12 +1048,14 @@ fn main() {
                 keep_dump: a.keep_dump,
                 reboot_proof: !a.no_reboot_proof,
                 avml,
+                memcap: a.memcap.clone(),
                 vol_bin: a.vol_bin.clone(),
                 vol_python: a.vol_python.clone(),
                 vol5: a.vol5.clone(),
                 isf,
                 rules: a.rules.clone(),
                 yara_bin: a.yara_bin.clone(),
+                yara_x_bin: a.yara_x.clone(),
                 ssh_key: a.ssh_key.clone(),
                 ssh_user: a.ssh_user.clone(),
                 transport: a.transport.clone(),
@@ -1144,8 +1220,18 @@ fn run_verify(args: &VerifyArgs) -> i32 {
             return EXIT_USAGE_OR_IO;
         }
     };
+    if args.anchor.is_some() && args.checkpoint.is_none() {
+        eprintln!(
+            "error: --anchor requires --checkpoint (the RFC 3161 token timestamps checkpoint_hash)"
+        );
+        return EXIT_USAGE_OR_IO;
+    }
     let opts = VerifyOptions {
         expected_case: args.case.clone(),
+        anchor: args.anchor.clone(),
+        tsa_root: args.tsa_root.clone(),
+        anchor_manifest: args.anchor_manifest.clone(),
+        require_anchor: args.require_anchor,
     };
     let report = match verify_file(&args.ledger, &pubkey, args.checkpoint.as_deref(), &opts) {
         Ok(r) => r,
@@ -1155,12 +1241,19 @@ fn run_verify(args: &VerifyArgs) -> i32 {
         }
     };
     let anchored = report.anchored;
+    let missing_anchor = report
+        .failure
+        .as_ref()
+        .map(|f| f.code == "anchor_missing")
+        .unwrap_or(false);
     let exit_code = if report.ok {
         if anchored || args.allow_unanchored {
             EXIT_OK
         } else {
             EXIT_UNANCHORED
         }
+    } else if missing_anchor && anchored {
+        EXIT_UNANCHORED
     } else {
         EXIT_VERIFY_FAILED
     };
@@ -1177,14 +1270,31 @@ fn run_verify(args: &VerifyArgs) -> i32 {
         println!("{}", serde_json::to_string_pretty(&value).expect("json"));
     } else if report.ok && anchored {
         println!(
-            "VERIFIED case={} entries={} head={} merkle_root={} checkpoint_tree_size={} key_fp={}",
+            "VERIFIED case={} entries={} head={} merkle_root={} checkpoint_tree_size={} key_fp={} externally_anchored={}",
             report.case.as_deref().unwrap_or("-"),
             report.entries,
             report.head_hash.as_deref().unwrap_or("-"),
             report.merkle_root.as_deref().unwrap_or("-"),
             report.checkpoint_tree_size.unwrap_or(0),
-            pubkey.fingerprint()
+            pubkey.fingerprint(),
+            report.externally_anchored
         );
+        if let Some(a) = &report.anchor {
+            println!(
+                "anchor kind={} gen_time={} tsa_subject={:?} policy_oid={} token_sha256={} token_bytes={} tsa_root_sha256={} manifest_checked={}",
+                a.kind,
+                a.gen_time,
+                a.tsa_subject,
+                a.policy_oid,
+                a.token_sha256,
+                a.token_bytes,
+                a.tsa_root_sha256,
+                a.manifest_checked
+            );
+        }
+        for w in &report.warnings {
+            eprintln!("warning: {w}");
+        }
     } else if report.ok {
         let label = if args.allow_unanchored {
             "OK (unanchored)"
@@ -1232,6 +1342,7 @@ fn run_ledger(args: LedgerArgs) -> i32 {
         LedgerCmd::Show(a) => cmd_ledger_show(&a),
         LedgerCmd::Proof(a) => cmd_ledger_proof(&a),
         LedgerCmd::Verify(a) => run_verify(&a),
+        LedgerCmd::Anchor(a) => cmd_ledger_anchor(&a),
         LedgerCmd::Bench(a) => cmd_ledger_bench(&a),
     }
 }
@@ -1388,7 +1499,85 @@ fn cmd_ledger_checkpoint(args: &LedgerCheckpointArgs) -> i32 {
             args.out.display()
         );
     }
+    if let Some(tsa) = &args.anchor {
+        let tsr = args.out.with_extension("tsr");
+        let manifest = args.anchor_manifest.clone().or_else(|| {
+            let p = args.out.with_extension("anchor.json");
+            if p == tsr { None } else { Some(p) }
+        });
+        match anchor_checkpoint(
+            &args.out,
+            Some(tsa.as_str()),
+            &tsr,
+            manifest.as_deref(),
+            args.tsa_root.as_deref(),
+        ) {
+            Ok((m, _report)) => {
+                println!(
+                    "ANCHOR kind={} tsa_url={} gen_time={} tsa_subject={:?} token_sha256={} token_bytes={} tsa_root_sha256={} out={} manifest={}",
+                    m.kind,
+                    m.tsa_url,
+                    m.gen_time,
+                    m.tsa_subject,
+                    m.token_sha256,
+                    m.token_bytes,
+                    m.tsa_root_sha256,
+                    tsr.display(),
+                    manifest
+                        .as_deref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_else(|| "-".to_string())
+                );
+            }
+            Err(e) => {
+                eprintln!("error: anchoring failed (fail closed): {e}");
+                return EXIT_VERIFY_FAILED;
+            }
+        }
+    }
     EXIT_OK
+}
+
+fn cmd_ledger_anchor(args: &LedgerAnchorArgs) -> i32 {
+    match anchor_checkpoint(
+        &args.checkpoint,
+        args.tsa.as_deref(),
+        &args.out,
+        args.manifest.as_deref(),
+        args.tsa_root.as_deref(),
+    ) {
+        Ok((manifest, report)) => {
+            if args.json {
+                let value = json!({
+                    "manifest": manifest,
+                    "anchor": report,
+                    "out": args.out.to_string_lossy(),
+                });
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&value).expect("anchor result serializes")
+                );
+            } else {
+                println!(
+                    "ANCHOR kind={} tsa_url={} gen_time={} tsa_subject={:?} policy_oid={} token_sha256={} token_bytes={} tsa_root_sha256={} out={}",
+                    manifest.kind,
+                    manifest.tsa_url,
+                    manifest.gen_time,
+                    manifest.tsa_subject,
+                    manifest.policy_oid,
+                    manifest.token_sha256,
+                    manifest.token_bytes,
+                    manifest.tsa_root_sha256,
+                    args.out.display()
+                );
+            }
+            EXIT_OK
+        }
+        Err(e) => {
+            eprintln!("error: anchoring failed (fail closed): {e}");
+            EXIT_VERIFY_FAILED
+        }
+    }
 }
 
 fn cmd_ledger_show(args: &LedgerShowArgs) -> i32 {

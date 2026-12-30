@@ -5,6 +5,7 @@
 //! chain can still be checked, but tail truncation cannot be detected; such a
 //! result is reported as `unanchored`.
 
+use crate::anchor::{AnchorReport, check_manifest, verify_tsr};
 use crate::canonical::tcj;
 use crate::crypto::{PublicKey, hex_decode_32, hex_decode_64, is_lower_hex, sha256};
 use crate::ledger::{
@@ -41,6 +42,15 @@ fn failure(code: &str, line: Option<usize>, seq: Option<u64>, message: String) -
 pub struct VerifyOptions {
     /// Require every entry to belong to this case id.
     pub expected_case: Option<String>,
+    /// RFC 3161 timestamp token (`.tsr`) over the checkpoint hash.
+    pub anchor: Option<std::path::PathBuf>,
+    /// Optional pinned TSA root PEM to restrict verification to (must match a
+    /// pinned fingerprint).
+    pub tsa_root: Option<std::path::PathBuf>,
+    /// Optional anchor manifest JSON to cross-check against the token.
+    pub anchor_manifest: Option<std::path::PathBuf>,
+    /// Fail closed when no anchor is supplied.
+    pub require_anchor: bool,
 }
 
 /// Result of verifying a ledger (and checkpoint, when supplied).
@@ -48,11 +58,13 @@ pub struct VerifyOptions {
 pub struct Report {
     pub ok: bool,
     pub anchored: bool,
+    pub externally_anchored: bool,
     pub entries: usize,
     pub case: Option<String>,
     pub head_hash: Option<String>,
     pub merkle_root: Option<String>,
     pub checkpoint_tree_size: Option<u64>,
+    pub anchor: Option<AnchorReport>,
     pub failure: Option<Failure>,
     pub warnings: Vec<String>,
 }
@@ -67,11 +79,13 @@ fn failed_report(
     Report {
         ok: false,
         anchored,
+        externally_anchored: false,
         entries: line.map(|l| l.saturating_sub(1)).unwrap_or(0),
         case: None,
         head_hash: None,
         merkle_root: None,
         checkpoint_tree_size: None,
+        anchor: None,
         failure: Some(failure(code, line, seq, message)),
         warnings: Vec::new(),
     }
@@ -358,11 +372,13 @@ pub fn verify_bytes(
     let mut report = Report {
         ok: true,
         anchored,
+        externally_anchored: false,
         entries: entry_count,
         case,
         head_hash,
         merkle_root: Some(computed_root),
         checkpoint_tree_size: checkpoint.map(|c| c.tree_size),
+        anchor: None,
         failure: None,
         warnings: Vec::new(),
     };
@@ -570,7 +586,63 @@ pub fn verify_file(
         ),
         None => None,
     };
-    Ok(verify_bytes(&bytes, pubkey, checkpoint.as_ref(), opts))
+    let mut report = verify_bytes(&bytes, pubkey, checkpoint.as_ref(), opts);
+    if !report.ok {
+        return Ok(report);
+    }
+    let cp = match checkpoint.as_ref() {
+        Some(cp) => cp,
+        None => {
+            if opts.anchor.is_some() || opts.require_anchor {
+                report.ok = false;
+                report.failure = Some(failure(
+                    "anchor_missing",
+                    None,
+                    None,
+                    "--anchor/--require-anchor needs --checkpoint (the anchor timestamps checkpoint_hash)"
+                        .to_string(),
+                ));
+            }
+            return Ok(report);
+        }
+    };
+    if let Some(anchor_path) = &opts.anchor {
+        match verify_tsr(anchor_path, &cp.checkpoint_hash, opts.tsa_root.as_deref()) {
+            Ok(mut info) => {
+                if let Some(manifest_path) = &opts.anchor_manifest {
+                    match check_manifest(manifest_path, &info, &cp.checkpoint_hash) {
+                        Ok(()) => info.manifest_checked = true,
+                        Err(f) => {
+                            report.ok = false;
+                            report.failure = Some(failure(&f.code, None, None, f.message));
+                        }
+                    }
+                }
+                if report.ok {
+                    report.externally_anchored = true;
+                }
+                report.anchor = Some(info);
+            }
+            Err(f) => {
+                report.ok = false;
+                report.failure = Some(failure(&f.code, None, None, f.message));
+            }
+        }
+    } else if opts.require_anchor {
+        report.ok = false;
+        report.failure = Some(failure(
+            "anchor_missing",
+            None,
+            None,
+            "--require-anchor: no RFC 3161 anchor supplied (pass --anchor <checkpoint.tsr>)"
+                .to_string(),
+        ));
+    } else {
+        report.warnings.push(
+            "external_anchor_absent: no --anchor supplied; the checkpoint is signed but not externally timestamped (pass --anchor <checkpoint.tsr> or --require-anchor)".to_string(),
+        );
+    }
+    Ok(report)
 }
 
 #[cfg(test)]
@@ -618,6 +690,7 @@ mod tests {
         let (_key, pubkey, text, _) = build(2);
         let opts = VerifyOptions {
             expected_case: Some("other-case".into()),
+            ..VerifyOptions::default()
         };
         let report = verify_str(&text, &pubkey, None, &opts);
         assert!(!report.ok);
