@@ -194,7 +194,7 @@ Heading: Measured numbers (results/boxd/summary.md + CSVs; controlled benign sce
 | Replay differential | 20 | 20/20 · R1 0 answered · R2 129 ACK lines | twin-b EFI, steal 0.02% |
 | Containment (egress-only) | 20 | 20/20 pass · flip 6–10 ms · outbound-internet only | twin-b EFI, 2026-12-29/30 |
 | Cold-boot clean memory | 20 | 20/20 · YARA/YARA-X 0 · pslist 0 · marker 0 · hash match | twin-b EFI, 2026-12-30 |
-| RFC 3161 + incident inc-4/inc-5 | 2 | 3 TSAs OK · 33/33 tamper · 2/2 incident PASS · 8-entry ledger | twin-a / twin-b, 2026-12-30 |
+| RFC 3161 + incident inc-4/inc-5 | 2 | 3 TSAs OK · 33/33 tamper · 2/2 incident PASS · historical 8-entry ledger | twin-a / twin-b, 2026-12-30 |
 
 ### 13. LIMITS + CLOSING — 2:46–2:58 (12 s)
 

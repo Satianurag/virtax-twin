@@ -173,7 +173,7 @@
           "results/boxd/summary.md",
           "results/boxd/incident/"
         ],
-        "measured": "Twin point ready median 41 ms / p95 70 / worst 596 ms; fork to running 98 / 121 / 141 ms (100/100); incident N=2 2/2 PASS (8-entry ledger verified)."
+        "measured": "Twin point ready median 41 ms / p95 70 / worst 596 ms; fork to running 98 / 121 / 141 ms (100/100); incident N=2 2/2 PASS (historical 8-entry ledger verified; current pipeline seals 9 entries with `point.proof`)."
       },
       "implementation_delta": {
         "files": [
@@ -410,7 +410,7 @@
           "results/boxd/incident/",
           "docs/quickstart-validation.md"
         ],
-        "measured": "Twin ledger 21/21 tamper cases, independent Python reference verifier agrees on clean/edited/truncated ledgers, incident N=2 2/2 PASS with 8-entry ledger verified offline + tamper/truncation detected; fresh-host quickstart 21m59s."
+        "measured": "Twin ledger 21/21 tamper cases, independent Python reference verifier agrees on clean/edited/truncated ledgers, incident N=2 2/2 PASS with historical 8-entry ledger (pre-`point.proof`) verified offline + tamper/truncation detected; fresh-host quickstart 21m59s."
       },
       "implementation_delta": {
         "files": [

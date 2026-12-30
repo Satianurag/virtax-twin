@@ -128,6 +128,21 @@ REQUIRED = [
     ("NOTICE", "Azin Tech Operating Company B.V.", "upstream required notice"),
     ("NOTICE", "PolyForm Noncommercial 1.0.0", "tri-licence wording (core)"),
     ("NOTICE", "GPL-2.0-only", "tri-licence wording (kernel)"),
+    (
+        "docs/claims.md",
+        "point-proof (memory-resumed or explicit cold-fallback authorization)",
+        "C21 pipeline includes point-proof",
+    ),
+    (
+        "docs/claims.md",
+        "historical 8-entry ledger",
+        "historical 8-entry incident ledgers qualified (pre-point.proof)",
+    ),
+    ("docs/claims.md", "results/boxd/v127/README.md", "v0.1.27 fresh-lab claim cites results/boxd/v127"),
+    ("docs/evidence-program.md", "results/boxd/v127/", "v0.1.27 fresh-lab results pointer"),
+    ("docs/evidence-program.md", "point-proof", "incident pipeline includes point-proof"),
+    ("README.md", "results/boxd/v127/", "v0.1.27 fresh-lab results pointer (README)"),
+    ("docs/submission.md", "results/boxd/v127/", "v0.1.27 fresh-lab results pointer (submission)"),
 ]
 
 

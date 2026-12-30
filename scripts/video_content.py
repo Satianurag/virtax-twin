@@ -432,7 +432,7 @@ BEATS = [
             {
                 "duration": 4.0,
                 "layout": "terminal",
-                "term_title": "case inc-4 · twin-b EFI · 2026-12-30 · 8-entry Ed25519 ledger + RFC 3161 anchor",
+                "term_title": "case inc-4 · twin-b EFI · 2026-12-30 · historical 8-entry Ed25519 ledger + RFC 3161 anchor",
                 "lines": [
                     _term("cmd", "$ twin verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json --anchor checkpoint.tsr --require-anchor"),
                     _term("ok", "  VERIFIED case=dvwa-beacon-1798618788 entries=8 head=e4e6fdba…6e4383"),
@@ -445,7 +445,7 @@ BEATS = [
             {
                 "duration": 5.0,
                 "layout": "terminal",
-                "term_title": "case inc-4 · twin-b EFI · 2026-12-30 · 8-entry hash-chained Ed25519 ledger",
+                "term_title": "case inc-4 · twin-b EFI · 2026-12-30 · historical 8-entry hash-chained Ed25519 ledger",
                 "lines": [
                     _term("cmd", "$ twin verify --ledger ledger.jsonl --pubkey @case.pub --checkpoint checkpoint.json --anchor checkpoint.tsr --require-anchor"),
                     _term("ok", "  VERIFIED case=dvwa-beacon-1798618788 entries=8 head=e4e6fdba…6e4383   (rc=0, anchored)"),
@@ -516,7 +516,7 @@ BEATS = [
                     ["Replay differential", "20", "20/20 · R1 0 answered · R2 129 ACK lines", "twin-b EFI, steal 0.02%"],
                     ["Containment (egress-only)", "20", "20/20 pass · flip 6–10 ms · outbound-internet only", "twin-b EFI, 2026-12-29/30"],
                     ["Cold-boot clean memory", "20", "20/20 · YARA/YARA-X 0 · pslist 0 · marker 0 · hash match", "twin-b EFI, 2026-12-30"],
-                    ["RFC 3161 + incident inc-4/inc-5", "2", "3 TSAs OK · 33/33 tamper · 2/2 incident PASS · 8-entry ledger", "twin-a / twin-b, 2026-12-30"],
+                    ["RFC 3161 + incident inc-4/inc-5", "2", "3 TSAs OK · 33/33 tamper · 2/2 incident PASS · historical 8-entry ledger", "twin-a / twin-b, 2026-12-30"],
                 ],
             },
         ],

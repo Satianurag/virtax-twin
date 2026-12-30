@@ -4,7 +4,7 @@ This is the from-zero path for a stranger with a clean boxd machine (Ubuntu 24.0
 kernel `6.18.0-boxd6`, 16 vCPU / 32 GiB, ~98 GiB disk, nested KVM) and this
 repository. It installs stock virtax 0.1.26 single-node, the EFI Debian 13
 scenario, the analysis tools, and runs one `twin incident` to a verified
-8-entry ledger. No prior state on the host is assumed beyond SSH access.
+verified incident ledger (9 entries with `point.proof` on the current pipeline; the 2026-12-30 quickstart run was the historical 8-entry ledger). No prior state on the host is assumed beyond SSH access.
 
 Secrets: `.virtax-state/` (cluster keys + operator API key), `~/.virtax-api-key`,
 `~/.ssh/twin_efi` (and its `.pub` is public), and `<case>/case.key` must never be

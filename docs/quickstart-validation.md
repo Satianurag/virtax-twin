@@ -2,7 +2,7 @@
 
 **Verdict: PASS.** A clean boxd machine (`twin-a`, 16 vCPU / 32 GiB, Ubuntu 24.04.5,
 kernel `6.18.0-boxd6`, 98 GiB disk) with only SSH access was taken to a verified
-8-entry `twin incident --scenario dvwa-beacon` run in **21m59s** wall clock from
+historical 8-entry `twin incident --scenario dvwa-beacon` run (8 entries at the time, before the `point.proof` stage; the current pipeline seals 9 entries with `point.proof`) in **21m59s** wall clock from
 the first setup command to offline verification, **25m32s** including the
 optional standalone analyzer/collector checks and cleanup (26m30s including the
 pre-run wipe of the previous cluster). No hidden state from the earlier Gate F
@@ -63,7 +63,7 @@ windows (phases 5, 9, 10) are included in the spans and in the total.
 | replay | differential **1/1** | R1 3 attempts / 0 answered; R2 5 / 8; R1b 6 / 7; `conntrack -F` rc=1 (table emptied; documented belt-and-braces); attempt log sha `2be7ba96…` |
 | contain | flip **6 ms** → `eth0=none` | curl `blocked_timeout`, DNS `nxdomain`, local HTTP 200, same-network peer reachable true, original running true, beacon pid 13450, egress restored true; outbound-internet only, not lateral isolation |
 | remediate | patched `beacon_absent_app_200` / unpatched `beacon_present_app_200` | probe differential true, original untouched true, rollback true, incident patch sha `996fb589f2bdf63aa75b66c022db16ff2f69114a38a01dafbf3924347b63c8f4`; YARA pre-fix 1 rule hit / 160 string hits, patched in-memory **0** rule / **0** string hits, after warm reboot **1** rule hit / **1** string hit (reboot 16,562 ms, boot id changed, pslist beacon 0, probe after reboot `pid=none bin=no cron=no app=200`) — recorded as measured, not a pass gate |
-| ledger | **8 entries**, verified anchored | head `d5edef1bf9a0afbfe3008cc816f652b6dcc7ecde580238e8b11613b1aadd4dd1`, Merkle root `301372e65c3a5e1a23db09ca6450dc41b4ab8d087d18540019d2eb2caae786dd`, checkpoint tree_size 8, pubkey `fa19f584eead1c381cfe3fbff277536c32140bd0588cecd46635db7834f4b259`, key fp `4b207ba0aa267c3b`; `verify.json` `ok=true anchored=true exit=0`; tamper at line 2 detected `payload_hash_mismatch`; tail truncation detected `tail_truncation` |
+| ledger | **8 entries** (historical run, before the `point.proof` stage; the current pipeline seals 9 entries with `point.proof`), verified anchored | head `d5edef1bf9a0afbfe3008cc816f652b6dcc7ecde580238e8b11613b1aadd4dd1`, Merkle root `301372e65c3a5e1a23db09ca6450dc41b4ab8d087d18540019d2eb2caae786dd`, checkpoint tree_size 8, pubkey `fa19f584eead1c381cfe3fbff277536c32140bd0588cecd46635db7834f4b259`, key fp `4b207ba0aa267c3b`; `verify.json` `ok=true anchored=true exit=0`; tamper at line 2 detected `payload_hash_mismatch`; tail truncation detected `tail_truncation` |
 | cleanup | summary.json `cleanup`: 2 machines / 0 points / 1 network left | acquisition fork and incident point removed; `--keep-dump` kept the dump for phase 12, then removed manually; phase 14 removed 6 disks and left 0 machines / 0 points / 0 disks / 0 networks (`quickstart.log`) |
 
 Case file hashes (committed under `results/boxd/quickstart/`):

@@ -5,8 +5,9 @@
 #
 # Drives the real P0 loop end to end with the controlled benign scenario:
 # build twin + benign beacon -> victim (DVWA pinned by digest) + mock C2 ->
-# capture (provenance marker + #2966 guard) -> fork on a fresh network with
-# --egress eth0=none -> in-fork AVML acquisition + hash + marker check ->
+# capture (provenance marker + #2966 guard) -> point-proof (memory-resumed on a fresh
+# network) -> fork on a fresh network with --egress eth0=none -> in-fork AVML
+# acquisition + hash + marker check ->
 # Volatility 3 (vol5.py for the LA57 OCI guest) + YARA ground-truth analysis ->
 # Ed25519 hash-chained ledger + signed checkpoint -> offline verify + tamper
 # test -> negative-control forks (egress all + same-network egress none) ->
@@ -147,6 +148,13 @@ CAP_MS=$(jq -r .capture_pause_ms "$CASE/stage-capture.json")
 READY_MS=$(jq -r .point_ready_ms "$CASE/stage-capture.json")
 log "point: $POINT_ID capture_pause_ms=$CAP_MS point_ready_ms=$READY_MS marker=$(jq -r .marker_token "$CASE/stage-capture.json")"
 
+log "twin point-proof (proves the point resumes captured memory on a fresh network; refuses cold fallback)"
+"$TWIN" point-proof --point "$POINT_ID" --network "p0-proof-$RUN" --case "$CASE" \
+  --ledger "$LEDGER" --key "$KEY" --actor twin-cli --state "$STATE" --vx "$VX" --json \
+  > "$CASE/stage-point-proof.json"
+log "point-proof: memory_resumed=$(jq -r .memory_resumed "$CASE/stage-point-proof.json") proof_ok=$(jq -r .proof_ok "$CASE/stage-point-proof.json") teardown_ok=$(jq -r .teardown_ok "$CASE/stage-point-proof.json")"
+jq -e '.memory_resumed == true and .proof_ok == true and .teardown_ok == true' "$CASE/stage-point-proof.json" >/dev/null || die "point-proof did not prove memory resume"
+
 log "twin fork acq-1 on fresh network $ISO_NET_NAME --egress eth0=none"
 "$TWIN" fork --point "$POINT_ID" --name acq-1 --network "$ISO_NET_NAME" --egress eth0=none \
   --probe-port 80 --probe-path /login.php \
@@ -181,7 +189,7 @@ log "twin analyze (vol5.py LA57 + YARA, ground-truth expectations)"
   --expect-yara-rule Twin_Benign_Beacon_Strings \
   --expect-yara-string "TWIN_BENIGN_BEACON_MARKER_7f3a9c" \
   --min-pslist-rows 5 \
-  --ledger "$LEDGER" --key "$KEY" --actor twin-cli --json > "$CASE/stage-analyze.json" \
+  --ledger "$LEDGER" --key "$KEY" --actor twin-cli --state "$STATE" --point "$POINT_ID" --json > "$CASE/stage-analyze.json" \
   || die "twin analyze failed (see $CASE/stage-analyze.json and $CASE/analysis/)"
 jq -e '.findings.ground_truth_match == true' "$CASE/stage-analyze.json" >/dev/null || die "ground truth did not match"
 log "analysis: vol=$(jq -r .volatility_version "$CASE/stage-analyze.json") wall_ms=$(jq -r .wall_ms "$CASE/stage-analyze.json") peak_rss_kb=$(jq -r .peak_rss_kb "$CASE/stage-analyze.json") yara_hits=$(jq -r .findings.yara_string_hits "$CASE/stage-analyze.json") gt=$(jq -r .findings.ground_truth_match "$CASE/stage-analyze.json")"

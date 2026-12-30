@@ -124,6 +124,15 @@ run_fork() { # point name network out_json err_file -> FORK_RC
   set -e
 }
 
+run_point_proof() { # point network out_json err_file -> PROOF_RC
+  local point="$1" network="$2" out="$3" err="$4"
+  set +e
+  "$TWIN" point-proof --point "$point" --network "$network" --case "$CASE" \
+    --ledger "$LEDGER" --key "$KEY" --actor twin-cli --state "$STATE" --vx "$VX" --json > "$out" 2> "$err"
+  PROOF_RC=$?
+  set -e
+}
+
 cleanup_vx() { # fork_id point_id net_id out_dir
   local fork="${1:-}" point="${2:-}" net="${3:-}" outdir="${4:-}"
   local k
@@ -319,6 +328,24 @@ mode_capture_fork() {
       --arg notes "status=ok; wall_ms=$CAP_WALL_MS; pinned_wait_ms=$pin_ms; marker_pid=$marker_pid; marker_readback=$marker_rb; guest_la57=$la57_flag (lines=${VICTIM_LA57_LINES:-0}); held_guard=checked:$held_chk,machines:$held_mach,collisions:$held_coll,unsure:$held_unsure; pool_before=$pool_before; pool_after=$pool_after; mem_avail_mib=$mem_after" \
       '{trial_id:$trial_id,trial:$trial,run_kind:$run_kind,machine:$machine,point_id:$point_id,fork_id:$fork_id,capture_pause_ms:$capture_pause_ms,point_ready_ms:$point_ready_ms,fork_start_ms:$fork_start_ms,host:$host,cpu_steal_pct:$cpu_steal_pct,notes:$notes}' >> "$rows"
 
+    local proof_net="ep-proof-$RUN-cf$i"
+    run_point_proof "$point_id" "$proof_net" "$RAW/cf/proof-$i.json" "$RAW/cf/proof-$i.err"
+    if [ "$PROOF_RC" != "0" ]; then
+      local perr proof_net_id
+      perr=$(head -c 300 "$RAW/cf/proof-$i.err" | tr '\n' ' ' | tr ';' ',')
+      proof_net_id=$("$VX" network list --json 2>/dev/null | jq -r --arg n "$proof_net" '.networks[] | select(.name==$n) | .id' | head -1 || true)
+      jq -cn --arg trial_id "$trial_id" --arg trial "$i" --arg run_kind "fork" \
+        --arg machine "" --arg point_id "$point_id" --arg fork_id "" \
+        --arg capture_pause_ms "" --arg point_ready_ms "" --arg fork_start_ms "" \
+        --arg host "$HOST_DESC" --arg cpu_steal_pct "$STEAL_PCT" \
+        --arg notes "status=fail stage=point-proof rc=$PROOF_RC err=$perr; point_id=$point_id; network=$proof_net" \
+        '{trial_id:$trial_id,trial:$trial,run_kind:$run_kind,machine:$machine,point_id:$point_id,fork_id:$fork_id,capture_pause_ms:$capture_pause_ms,point_ready_ms:$point_ready_ms,fork_start_ms:$fork_start_ms,host:$host,cpu_steal_pct:$cpu_steal_pct,notes:$notes}' >> "$rows"
+      cleanup_vx "" "$point_id" "$proof_net_id" ""
+      append_rows "$rows" "results/boxd/capture_fork.csv" "capture_fork"
+      log "cf $i point-proof FAIL rc=$PROOF_RC err=$perr"
+      continue
+    fi
+
     local fork_name="cf-fork-$i" net_name="ep-iso-$RUN-cf$i"
     run_fork "$point_id" "$fork_name" "$net_name" "$RAW/cf/fork-$i.json" "$RAW/cf/fork-$i.err"
     local fork_id="" net_id=""
@@ -401,6 +428,21 @@ mode_acquire_analyze() {
     ready_ms=$(jq -r .point_ready_ms "$RAW/aa/capture-$i.json")
     pin_ms=$(jq -r .pinned_wait_ms "$RAW/aa/capture-$i.json")
     marker_pid=$(jq -r .marker_pid "$RAW/aa/capture-$i.json")
+    local proof_net="ep-proof-$RUN-aa$i"
+    run_point_proof "$point_id" "$proof_net" "$RAW/aa/proof-$i.json" "$RAW/aa/proof-$i.err"
+    if [ "$PROOF_RC" != "0" ]; then
+      local perr proof_net_id
+      perr=$(head -c 300 "$RAW/aa/proof-$i.err" | tr '\n' ' ' | tr ';' ',')
+      proof_net_id=$("$VX" network list --json 2>/dev/null | jq -r --arg n "$proof_net" '.networks[] | select(.name==$n) | .id' | head -1 || true)
+      jq -cn --arg trial_id "$trial_id" --arg fork_id "" --arg tool "avml" \
+        --arg notes "status=fail stage=point-proof rc=$PROOF_RC err=$perr; point_id=$point_id; capture_pause_ms=$cap_ms; point_ready_ms=$ready_ms" \
+        '{trial_id:$trial_id,run:"",trial_at:"",fork_id:$fork_id,tool:$tool,tool_version:"",tool_sha256:"",dump_size_bytes:"",sha256_in_fork:"",sha256_out_of_fork:"",hash_match:"false",proc_version:"",la57_flag:"",provenance_marker_ok:"false",started_at:"",ended_at:"",wall_ms:"",notes:$notes}' >> "$acq_rows"
+      cleanup_vx "" "$point_id" "$proof_net_id" ""
+      append_rows "$acq_rows" "results/boxd/acquisition.csv" "acquisition"
+      log "aa $i point-proof FAIL rc=$PROOF_RC err=$perr"
+      continue
+    fi
+
     local fork_name="aa-fork-$i" net_name="ep-iso-$RUN-aa$i"
     run_fork "$point_id" "$fork_name" "$net_name" "$RAW/aa/fork-$i.json" "$RAW/aa/fork-$i.err"
     if [ "$FORK_RC" != "0" ]; then
@@ -494,7 +536,7 @@ mode_acquire_analyze() {
       --expect-yara-rule Twin_Benign_Beacon_Strings \
       --expect-yara-string "TWIN_BENIGN_BEACON_MARKER_7f3a9c" \
       --min-pslist-rows 5 \
-      --ledger "$LEDGER" --key "$KEY" --actor twin-cli --json > "$RAW/aa/analyze-$i.json" 2> "$RAW/aa/analyze-$i.err"
+      --ledger "$LEDGER" --key "$KEY" --actor twin-cli --state "$STATE" --point "$point_id" --json > "$RAW/aa/analyze-$i.json" 2> "$RAW/aa/analyze-$i.err"
     ANA_RC=$?
     set -e
     if [ "$ANA_RC" == "0" ] || [ -s "$RAW/aa/analyze-$i.json" ]; then
@@ -568,6 +610,10 @@ mode_failure() {
   local point_id
   point_id=$(jq -r .point_id "$fi/capture.json")
   flog "capture: point=$point_id pause_ms=$(jq -r .capture_pause_ms "$fi/capture.json") ready_ms=$(jq -r .point_ready_ms "$fi/capture.json") marker=$(jq -r .marker_token "$fi/capture.json")"
+  local proof_net="ep-proof-$RUN-fi1"
+  run_point_proof "$point_id" "$proof_net" "$fi/proof-1.json" "$fi/proof-1.err"
+  [ "$PROOF_RC" = "0" ] || die "failure experiment point-proof failed (see $fi/proof-1.err)"
+  flog "point-proof: memory_resumed=$(jq -r .memory_resumed "$fi/proof-1.json") proof_ok=$(jq -r .proof_ok "$fi/proof-1.json") teardown_ok=$(jq -r .teardown_ok "$fi/proof-1.json")"
   run_fork "$point_id" "ep-fi-1" "ep-iso-$RUN-fi1" "$fi/fork-1.json" "$fi/fork-1.err"
   [ "$FORK_RC" = "0" ] || die "failure experiment fork failed (see $fi/fork-1.err)"
   local fork_id net_id

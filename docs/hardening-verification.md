@@ -718,8 +718,8 @@ map).
 
 ## 10. Item I — old vs new results
 
-- **Old v0.1.26 results are preserved untouched.** They are the committed files at base
-  `681652b`: `results/boxd/{capture_fork,acquisition,analysis,replay,containment,remediation}.csv`,
+- **Old v0.1.26 results are preserved untouched.** They are the committed files at main
+  `7dd6228` (the old results landed in `93c2392`/`eb6c292`, after `681652b`): `results/boxd/{capture_fork,acquisition,analysis,replay,containment,remediation}.csv`,
   `summary.md`, `failure_injection.log`, `controls.log`, `hour0.log`, `environment.txt`,
   `quickstart.log`, `quickstart/`, `incident/inc-2,inc-3`, `hardening/` (the 2026-12-30
   hardening proofs on 0.1.26), `results/local/`, `evidence/p0/`. **Never edit, delete or
@@ -730,7 +730,7 @@ map).
 - **Labeling:** add `results/boxd/v127/README.md` mapping each item to artifacts and verdicts;
   if the Captain wants a single legacy archive directory, create
   `results/boxd/legacy-v0126/README.md` (and optional byte-identical copies, verified by sha256)
-  stating "historical v0.1.26 results (twin-a/twin-b, 2026-12-29/30, base 681652b), kept
+  stating "historical v0.1.26 results (twin-a/twin-b, 2026-12-29/30, base 7dd6228), kept
   unchanged; not superseded in place; v0.1.27 re-proof is under results/boxd/v127/". Do not
   `git mv` old files unless the Captain explicitly asks.
 - **Claims/docs:** update `docs/claims.md`, `docs/evidence-program.md`, `docs/isolation.md`,
@@ -738,7 +738,7 @@ map).
   separate "v0.1.26 historical" and "v0.1.27 fresh lab" columns/paragraphs; never combine old
   and new N/medians; add the v0.1.27 pins and the #2966-fixed-but-marker-guard-kept wording;
   run `python3 scripts/check_claims.py`. New claims must cite `results/boxd/v127/`.
-- **Pass:** old files byte-identical (record `git diff --stat 681652b -- results/boxd` shows no
+- **Pass:** old files byte-identical (record `git diff --stat 7dd6228 -- results/boxd` shows no
   edits to old files); new tree complete; `check_claims.py` exit 0; claims clearly separate.
   **Fail:** any old row edited/deleted or any new result written into an old CSV/directory.
 
