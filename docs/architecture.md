@@ -63,7 +63,7 @@ tools on the boxd host (`twin-b`).
 | `twin` CLI + library | `src/` | **real** for `keygen`, `pubkey`, `verify`, `ledger {init,append,checkpoint,anchor,show,proof,verify,bench}`, `capture`, `fork`, `acquire`, `analyze`, `marker-check`, `replay`, `contain`, `remediate`, `incident` (P0 on twin-a N=1; N=20 replay/containment/remediation and incident runs on twin-b EFI; hardening N=20 isolation/containment/coverage on twin-a OCI and N=20 cold-boot proofs on twin-b EFI) |
 | Guest transport | `src/guest.rs` | **real**: OCI `vx machine exec/fs`; EFI host→guest SSH (`~/.ssh/twin_efi`, `twin@<ip>`, `sudo bash -s`); auto-detect via `vx machine exec true` |
 | Scenario profile loader | `src/scenario.rs` | **real**: reads `profiles.<name>` from `scenario/ground_truth.json` (`dvwa-beacon`) |
-| Evidence ledger + checkpoints + RFC 3161 anchor | `src/ledger.rs`, `src/merkle.rs`, `src/verify.rs`, `src/anchor.rs`, `certs/tsa/`, `docs/ledger.md` | **real**, 27-case tamper suite (21 ledger/checkpoint + 6 RFC 3161 anchor cases); pinned Sectigo/DigiCert/FreeTSA roots |
+| Evidence ledger + checkpoints + RFC 3161 anchor | `src/ledger.rs`, `src/merkle.rs`, `src/verify.rs`, `src/anchor.rs`, `certs/tsa/`, `docs/ledger.md` | **real**, 33-case tamper suite (21 ledger/checkpoint + 12 RFC 3161 anchor cases); pinned Sectigo/DigiCert/FreeTSA roots; anchor manifests cross-checked with canonical DN, policy_oid, tsa_url and query_sha256 |
 | Independent reference verifier | `scripts/verify_reference.py` | **real** (Python stdlib, pure-Python Ed25519) |
 | Controlled scenario | `scenario/`, `docs/scenario.md` | **fixtures real** (beacon static build, mock C2, persistence, YARA rule); P0 OCI DVWA victim pinned by digest (Juice Shop fallback) and EFI `dvwa-beacon` profile (DVWA 2.5 on Debian 13, victim/mock-C2/network, expected analysis/replay/containment/remediation values); digests + runtime values in `scenario/ground_truth.json`; EFI bring-up `scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh` |
 | Acquisition (`twin-memcap` 1.0.0 full-zero + AVML 0.22.0 coverage mode) | `tools/twin-memcap/`, `src/coverage.rs` | **ran twin-memcap full-zero in-fork** on twin-a OCI (default `twin acquire --tool auto`: every byte of every System RAM range including zero pages, `coverage.json` manifest, N=20) and AVML 0.22.0 in-fork for cold-boot proof dumps on twin-b EFI (N=20) and `--tool avml` coverage mode (fails closed if an elided zero chunk changed before verification); OCI image packaging `TODO(evidence)` |
@@ -112,7 +112,9 @@ Guards: the CLI refuses any `--egress` other than `eth0=none` unless `--allow-no
 no public port routed to the fork, and control-plane `eth0` egress `none`; a reused control network
 must contain the fork and records `network_fresh=false, network_members=N`. `isolation_checks`
 probes DNS `example.com`, TCP `1.1.1.1:80/443`, the gateway (ping + TCP 22/80/443, parsed from
-`/proc/net/route`), local carried-over service 200, and each `--check-peer` target. Gate F: T-F2,
+`/proc/net/route`; recorded for diagnostics but non-discriminating — FAIL in all 9/9 control rows
+where internet works, so not counted as isolation evidence), local carried-over service 200, and each
+`--check-peer` target. Gate F: T-F2,
 T-F4 (4 forks), T-F8 (RNG/conntrack).
 
 ### 3.3 `twin acquire` — full-zero twin-memcap (default) or AVML 0.22.0 coverage mode inside the fork

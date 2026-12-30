@@ -94,17 +94,23 @@ conntrack does not see guest→guest traffic (`conntrack -L`/`-D` filters fail o
 `twin fork` now asserts and records on every fresh fork network: `network_fresh=true`,
 `network_members=1` (only the fork), `public_port_count=0` (no public port routed to the fork),
 `egress=eth0=none`, `control_plane_eth0_egress` none, and probe results for DNS, TCP
-`1.1.1.1:80/443`, the gateway `10.64.0.1` (ping and TCP 22/80/443 parsed from `/proc/net/route`),
-the carried-over local service, and each `--check-peer`. On a reused control network the fork must be
-a member (`network_fresh=false`, `network_members=3`) and the check records that instead of failing.
+`1.1.1.1:80/443`, the gateway `10.64.0.1` (ping and TCP 22/80/443 parsed from `/proc/net/route`;
+recorded for diagnostics but **non-discriminating**: all four gateway probes FAIL in 9/9 control
+rows, including R2 and fresh-all where DNS and TCP `1.1.1.1:80/443` succeed, so gateway FAIL carries
+no signal and is not counted as isolation evidence), the carried-over local service, and each
+`--check-peer`. On a reused control network the fork must be a member (`network_fresh=false`,
+`network_members=3`) and the check records that instead of failing.
 
 **Measured N=20 on twin-a OCI (`results/boxd/hardening/isolation/isolation_matrix.csv`):** 20/20
 forks rc=0, duration 18,612 / 18,638 / 19,073 / 21,511 ms (min/median/p95/max); every trial:
 `network_fresh=true`, `network_members=1`, `public_port_count=0`, address `10.64.0.4`,
-`control_plane_eth0_egress=false`; DNS `FAIL`; TCP `1.1.1.1:80` and `:443` `FAIL`; gateway
-`10.64.0.1` ping `FAIL`, TCP 22/80/443 `FAIL`; local carried-over service `OK HTTP/1.0 200 OK`;
-peer C2 `10.64.0.2:4444` `FAIL`; peer victim `10.64.0.3:8080` `FAIL`; reverse probes from victim and
-C2 to the fork IP `fail` in both directions.
+`control_plane_eth0_egress=false`; DNS `FAIL`; TCP `1.1.1.1:80` and `:443` `FAIL`; local
+carried-over service `OK HTTP/1.0 200 OK`; peer C2 `10.64.0.2:4444` `FAIL`; peer victim
+`10.64.0.3:8080` `FAIL`; reverse probes from victim and C2 to the fork IP `fail` in both
+directions. Gateway `10.64.0.1` ping/TCP 22/80/443 are `FAIL` 20/20 too, but they are also `FAIL` in
+all 9/9 control rows where internet works (R2, fresh-all), so they are non-discriminating and
+excluded from the isolation evidence; the discriminating probes are DNS, TCP `1.1.1.1:80/443`, peer
+and reverse probes.
 
 **Controls (3 runs each, `results/boxd/hardening/isolation/controls.csv`):**
 
@@ -113,6 +119,9 @@ C2 to the fork IP `fail` in both directions.
 | R1b | reused `twin-open` | 3 | `eth0=none` | FAIL / FAIL | OK / OK | ok / ok | egress none alone does **not** block same-network peers |
 | R2 | reused `twin-open` | 3 | `eth0=all` | OK / OK | OK / OK | ok / ok | control: uplink and peers work with egress all |
 | fresh-all | fresh network | 1 | `eth0=all` | OK / OK | FAIL / FAIL | fail / fail | a fresh network blocks peers even with egress all |
+
+Gateway probes (`gateway_ping`, `gateway_tcp_22/80/443`) are `FAIL` in all 9/9 control rows including
+R2 and fresh-all, so they are non-discriminating and not used as isolation evidence.
 
 ## 4. Replay design: three twins, one variable at a time
 
@@ -173,7 +182,9 @@ output).
 
 **Measured N=20 on twin-a OCI (`results/boxd/hardening/containment/containment_matrix.csv`):**
 **20/20 pass**, duration 9,338 / 10,426 / 10,517 / 10,608 ms (min/median/p95/max), egress flip
-4–7 ms (median 5 ms), unplug 4–8 ms (median 5 ms). Pre-checks 20/20: egress all, external HTTP
+4–7 ms (median 5 ms), unplug 4–8 ms (median 5 ms). `isolate_ok` requires at least one net device
+before unplug (`net_devices_before_unplug`, recorded before `vx machine unplug`) and 0 after; the
+net-device count fails closed if `shape.devices` is missing. Pre-checks 20/20: egress all, external HTTP
 `allowed` (HTTP 403 from 1.1.1.1 counts as allowed), DNS `resolved`, local health `allowed_http_200`,
 victim→C2 `ok`, C2→victim HTTP `200`. Egress-none phase 20/20: `blocked_timeout`, DNS `nxdomain`,
 local HTTP 200, running, same-network peer reachable both directions (C2 hits during the phase 7–11,
@@ -218,7 +229,10 @@ Consequences for claims and ledger entries:
   plants a random `TWIN_COLD_MARKER_<32hex>` in the fix fork's memory only, stops the fix fork, copies
   its patched disks, creates the cold twin on a fresh network, dumps it with AVML 0.22.0, and
   requires 0 YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, Vol3 pslist beacon 0, marker occurrences 0,
-  hash in==out and a changed boot_id. **Measured N=20 on twin-b EFI: 20/20 pass** — see
+  hash in==out and a changed boot_id. The summary derives `created_with_point`, `boot_kind`,
+  `memory_backing` and `egress` from the recorded `vx machine create` request (`create_request`),
+  and labels `boot_id_changed` as supporting evidence only because a warm reboot also changes
+  `boot_id`. **Measured N=20 on twin-b EFI: 20/20 pass** — see
   `results/boxd/hardening/cold_boot/cold_boot.csv` and `summary.json` (warm reboot is an opt-in
   diagnostic only, never a pass gate).
 - Record fork identity (twin id, network, egress, start time) alongside the dump hash; note the

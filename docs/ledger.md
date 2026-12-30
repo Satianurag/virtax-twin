@@ -3,8 +3,8 @@
 Specification for the Virtax Twin case ledger (`ledger.jsonl`), signed Merkle checkpoints
 (`checkpoint.json`) and the offline verifier (`twin verify`). Implemented in `src/ledger.rs`,
 `src/verify.rs`, `src/anchor.rs`, `src/merkle.rs`, `src/canonical.rs`; independently re-implemented
-in `scripts/verify_reference.py` and tested by `tests/tamper.rs` (27 cases: 21 ledger/checkpoint +
-6 RFC 3161 anchor cases), `tests/ledger_roundtrip.rs` and `tests/merkle_vectors.rs`.
+in `scripts/verify_reference.py` and tested by `tests/tamper.rs` (33 cases: 21 ledger/checkpoint +
+12 RFC 3161 anchor cases), `tests/ledger_roundtrip.rs` and `tests/merkle_vectors.rs`.
 
 Status: **implemented and tested in this repository.** Boxd-stage entry payloads (point id, dump
 hash, analysis findings, …) are defined in `docs/architecture.md` §7.2. One controlled P0 loop on
@@ -156,16 +156,30 @@ If an RFC 3161 anchor is supplied (`--anchor <checkpoint.tsr>`):
     verifies with `openssl ts -verify -digest <checkpoint_hash> -CAfile <pinned root> -attime <genTime>`;
 18. trust is **pinned**: the CA file is either the bundled `certs/tsa/*.pem` roots (DER SHA-256
     fingerprints compiled into `src/anchor.rs`) or a `--tsa-root` PEM whose certificates all match
-    a pinned fingerprint; an unpinned root or an unpinned token fails `anchor_chain_untrusted`;
-19. when `--anchor-manifest` is supplied, the manifest's `checkpoint_hash`, `gen_time`,
-    `token_sha256`, `token_bytes`, `tsa_subject`, `tsa_root_sha256`, `policy_oid` and `hash_alg`
-    must match the token → else `anchor_manifest_mismatch`.
+    a pinned fingerprint; an unpinned root or an unpinned token fails `anchor_chain_untrusted`
+    (non-PEM / malformed `--tsa-root` input fails `anchor_invalid`);
+19. when `--anchor-manifest` is supplied, the manifest's `v`, `kind`, `checkpoint_hash`, `gen_time`,
+    `gen_time_unix`, `token_sha256`, `token_bytes`, `tsa_subject`, `tsa_root_sha256`, `policy_oid`,
+    `hash_alg`, `tsa_url` and `query_sha256` must match the token → else
+    `anchor_manifest_mismatch`. `tsa_subject` is compared as a canonical DN (whitespace around `=`
+    and `,` normalized, attribute types case-folded, so OpenSSL 3 `C = GB` and OpenSSL 4 `C=GB`
+    both match); `tsa_url` must be a known pinned TSA endpoint whose pinned root validated the
+    token; `query_sha256` is recomputed as the SHA-256 of the DER TimeStampReq built from
+    `checkpoint_hash` and the nonce echoed in the token TSTInfo (as sent by `openssl ts -query
+    -digest <hash> -sha256 -cert`).
 
-`--require-anchor` makes a missing anchor a verification failure (`anchor_missing`, exit 3). Without
-`--require-anchor`, a checkpoint-only verify keeps its original semantics (exit 0 when the chain and
-checkpoint verify) and adds warning `external_anchor_absent`. `twin incident` anchors the final
-checkpoint automatically and fails closed if no pinned TSA answers; it writes `checkpoint.tsr`,
-`checkpoint.anchor.json` and verifies with `--require-anchor`.
+`--require-anchor` makes a missing anchor a verification failure (`anchor_missing`, exit 3): it
+covers both `--require-anchor` with a checkpoint and no `--anchor`, and `--require-anchor` without
+`--checkpoint` (the anchor timestamps `checkpoint_hash`). Without `--require-anchor`, a
+checkpoint-only verify keeps its original semantics (exit 0 when the chain and checkpoint verify)
+and adds warning `external_anchor_absent`. `twin incident` anchors the final checkpoint
+automatically and fails closed if no pinned TSA answers; it writes `checkpoint.tsr`,
+`checkpoint.anchor.json` and verifies with `--require-anchor`. Manifest verification was checked
+cross-version on OpenSSL 4.1.1 with canonical manifests: `results/boxd/hardening/anchors/
+manifest-verify.log` records the OpenSSL version and rc=0 `manifest_checked=true` for `inc-4`,
+`inc-5`, the P0/DigiCert/FreeTSA anchors and the test fixture; `edge-cases.log` records the
+missing-anchor, missing-checkpoint, unpinned-PEM (`anchor_chain_untrusted`) and non-PEM
+(`anchor_invalid`) cases.
 
 ### Exit codes
 
@@ -174,7 +188,7 @@ checkpoint automatically and fails closed if no pinned TSA answers; it writes `c
 | 0 | verified anchored (checkpoint supplied and valid), or unanchored with explicit `--allow-unanchored` |
 | 1 | verification failed (tamper, truncation, rewrite, bad signature, bad checkpoint) |
 | 2 | usage / I/O error (unreadable file, invalid pubkey, bad args) |
-| 3 | chain intact but **unanchored** (no checkpoint supplied, or `--require-anchor` with no `--anchor`) — tail truncation is not detectable / external anchor missing |
+| 3 | chain intact but **unanchored** (no checkpoint supplied), or `--require-anchor` with no `--anchor` or no `--checkpoint` — tail truncation is not detectable / external anchor missing |
 
 Exit 3 fails closed on purpose: a script that only checks for exit 0 cannot silently accept an
 unanchored ledger. `--allow-unanchored` exists for development and is labelled `OK (unanchored)`.
@@ -204,10 +218,10 @@ unanchored ledger. `--allow-unanchored` exists for development and is labelled `
 | `ledger_longer_than_checkpoint` | entries appended after the checkpoint | `seq` (first uncovered) |
 | `history_rewritten` | key-holder rewrote history; head hash differs from checkpoint | `seq` (checkpoint head) |
 | `merkle_root_mismatch` | recomputed root differs from checkpoint root | `seq` (checkpoint head) |
-| `anchor_missing` | `--require-anchor` given without `--anchor` | — |
-| `anchor_invalid` | unreadable/malformed token, bad `openssl ts` output, or invalid `--tsa-root` PEM | — |
+| `anchor_missing` | `--require-anchor` given without `--anchor` (or without `--checkpoint`) | — |
+| `anchor_invalid` | unreadable/malformed token, bad `openssl ts` output, or non-PEM/malformed `--tsa-root` input | — |
 | `anchor_message_imprint_mismatch` | token `messageImprint` is not SHA-256(`checkpoint_hash`) (e.g. old token against a re-signed checkpoint) | — |
-| `anchor_chain_untrusted` | token does not verify against the bundled pinned roots / pinned `--tsa-root`, or root is not pinned | — |
+| `anchor_chain_untrusted` | token does not verify against the bundled pinned roots / pinned `--tsa-root`, or `--tsa-root` is a valid PEM whose certificate is not pinned | — |
 | `anchor_time_invalid` | `genTime` missing/malformed or verification time outside the token validity | — |
 | `anchor_signature_invalid` | token signature/certificate invalid (`openssl ts -verify` failure) | — |
 | `anchor_manifest_mismatch` | manifest fields disagree with the token | — |
@@ -251,7 +265,10 @@ token_bytes, token_sha256, tsa_root_sha256, tsa_subject}`.
   [--tsa-root <pem>] [--anchor-manifest <json>] --require-anchor` verifies the token offline with
   the bundled `openssl` CLI: `messageImprint == SHA-256(checkpoint_hash)`, `genTime` valid, and
   `openssl ts -verify -digest <checkpoint_hash> -CAfile <pinned-root> -attime <genTime>`. A third
-  party can verify the timestamp token with only the TSA root, without our Ed25519 key.
+  party can verify the timestamp token with only the TSA root, without our Ed25519 key. Manifest
+  comparison canonicalizes `tsa_subject` (DN spacing/type case) and verifies `policy_oid`,
+  `tsa_url`, `query_sha256` and the other token fields; OpenSSL 4.1.1 re-verification is recorded in
+  `results/boxd/hardening/anchors/manifest-verify.log`.
 - **What the anchor proves:** that `checkpoint_hash` (and therefore the ledger prefix and its
   Merkle root, signed by the case key) existed at or before `genTime` according to the TSA. It does
   not prove the entries are truthful or that the case key was uncompromised before the first
@@ -293,7 +310,7 @@ token_bytes, token_sha256, tsa_root_sha256, tsa_subject}`.
 | Roll back to an older valid ledger + older valid checkpoint | No, unless newer checkpoints are kept/anchored | keep checkpoints per phase and anchor the latest |
 | Denial of service / deletion of the whole file | Detected as failure (missing file / `empty_ledger`) | fail closed |
 
-## 10. Tamper suite → test map (`tests/tamper.rs`, 27 tests)
+## 10. Tamper suite → test map (`tests/tamper.rs`, 33 tests)
 
 | Attack / case | Test | Expected result |
 |---|---|---|
@@ -324,6 +341,12 @@ token_bytes, token_sha256, tsa_root_sha256, tsa_subject}`.
 | Old token vs re-signed checkpoint | `anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch` | exit 1, `anchor_message_imprint_mismatch` |
 | `--require-anchor` with no token | `anchor_missing_with_require_anchor_fails_closed` | exit 3, `anchor_missing` |
 | Anchor manifest mismatch | `anchor_manifest_mismatch_fails` | exit 1, `anchor_manifest_mismatch` |
+| Manifest DN spacing variants (OpenSSL 3 `C = GB` / OpenSSL 4 `C=GB` / lowercase types) | `anchor_manifest_accepts_both_dn_spacing_variants` | exit 0, `manifest_checked=true` |
+| Manifest `tsa_subject` mismatch | `anchor_manifest_tsa_subject_mismatch_fails` | exit 1, `anchor_manifest_mismatch` |
+| Manifest `policy_oid` mismatch | `anchor_manifest_policy_oid_mismatch_fails` | exit 1, `anchor_manifest_mismatch` |
+| Manifest `tsa_url` mismatch (unknown endpoint / wrong pinned root) | `anchor_manifest_tsa_url_mismatch_fails` | exit 1, `anchor_manifest_mismatch` |
+| Manifest `query_sha256` mismatch | `anchor_manifest_query_sha256_mismatch_fails` | exit 1, `anchor_manifest_mismatch` |
+| `--require-anchor` with no `--checkpoint` | `anchor_require_without_checkpoint_exits_3_anchor_missing` | exit 3, `anchor_missing` |
 
 Raw output: `results/local/tamper-suite.txt`. Clean-shell run: `results/local/demo-run.txt`
 (19/19 checks). Independent Python verifier cross-check: `scripts/verify_reference.py` and
@@ -359,6 +382,8 @@ twin ledger bench      [--entries 1000]
   entries). Merkle inclusion proofs let a verifier check one entry without the whole file.
 - Entry/checkpoint `time` fields are operator-supplied wall-clock UTC strings; they are not trusted
   time. Use `twin ledger anchor` (RFC 3161) for externally attested trusted time over a checkpoint.
-  Anchor verification uses the local `openssl` CLI and the pinned roots in `certs/tsa/`.
+  Anchor verification uses the local `openssl` CLI and the pinned roots in `certs/tsa/`; manifests
+  are cross-checked with canonical DN comparison and the token nonce (OpenSSL 4.1.1 recorded in
+  `results/boxd/hardening/anchors/manifest-verify.log`).
 - The reference verifier is intentionally slow (pure-Python Ed25519) and meant for cross-checking
   small ledgers, not for bulk verification.

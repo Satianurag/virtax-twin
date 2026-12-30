@@ -80,7 +80,7 @@ $ twin fork --point <point> --name acq-1 --network <fresh> --egress eth0=none
   ✓ local DVWA HTTP/1.1 200 OK 100/100
   isolation 100/100: DNS FAIL · TCP 1.1.1.1:80 FAIL · TCP 1.1.1.1:443 FAIL · local 200 OK
   vx machine get $TWIN → out: nothing
-  ✓ fresh dedicated network: members 1 · public ports 0 · gateway/peer/reverse probes FAIL
+  ✓ fresh dedicated network: members 1 · public ports 0 · peer/reverse probes FAIL
   negative control R2 on the mock-C2 network, --egress eth0=all → reaches mock C2
 ```
 
@@ -155,8 +155,8 @@ Terminal title: `twin-b EFI · N=20 · 2026-12-30 · cold twin created WITHOUT -
 Terminal title: `twin-a OCI + twin-b EFI · N=20 each · 2026-12-30 · hardening evidence in results/boxd/hardening/`
 
 ```text
-  1 RFC 3161 anchor: Sectigo + DigiCert + FreeTSA pinned roots · openssl OK 3/3 · 27/27 tamper
-  2 dedicated network: members 1 · public ports 0 · DNS/TCP/gateway/peer/reverse blocked 20/20
+  1 RFC 3161 anchor: Sectigo + DigiCert + FreeTSA pinned roots · openssl OK 3/3 · 33/33 tamper
+  2 dedicated network: members 1 · public ports 0 · DNS/TCP/peer/reverse blocked 20/20
   3 full System RAM: twin-memcap 1.0.0 full-zero 2,147,085,408 B · omitted 0 · 20/20
   4 contain --isolate: unplug 4–8 ms · 0 net devices · local 200 · peers fail both ways 20/20
   5 cold boot clean memory: YARA 4.6.0 0 · YARA-X 1.25.0 0 · pslist beacon 0 · marker 0 20/20
@@ -170,8 +170,8 @@ Terminal title: `anchor edge cases + tamper suite · twin-a / local · 2026-12-3
 
 ```text
   anchored verify exit 0 · checkpoint-only exit 0 with external_anchor_absent
-  --require-anchor no anchor exit 3 anchor_missing · unpinned root anchor_invalid
-  local tamper suite: 27/27 cases (21 ledger/checkpoint + 6 RFC 3161 anchor)
+  --require-anchor no anchor/checkpoint exit 3 anchor_missing · unpinned root anchor_chain_untrusted
+  local tamper suite: 33/33 cases (21 ledger/checkpoint + 12 RFC 3161 anchor)
   local demo: 19/19 checks pass (local ledger + verifier)
   tamper-evident, not tamper-proof: pinned key + signed checkpoint + external timestamp
   key/checkpoint compromise out of scope; no HSM; no admissibility/ISO claim
@@ -194,7 +194,7 @@ Heading: Measured numbers (results/boxd/summary.md + CSVs; controlled benign sce
 | Replay differential | 20 | 20/20 · R1 0 answered · R2 129 ACK lines | twin-b EFI, steal 0.02% |
 | Containment (egress-only) | 20 | 20/20 pass · flip 6–10 ms · outbound-internet only | twin-b EFI, 2026-12-29/30 |
 | Cold-boot clean memory | 20 | 20/20 · YARA/YARA-X 0 · pslist 0 · marker 0 · hash match | twin-b EFI, 2026-12-30 |
-| RFC 3161 + incident inc-4/inc-5 | 2 | 3 TSAs OK · 27/27 tamper · 2/2 incident PASS · 8-entry ledger | twin-a / twin-b, 2026-12-30 |
+| RFC 3161 + incident inc-4/inc-5 | 2 | 3 TSAs OK · 33/33 tamper · 2/2 incident PASS · 8-entry ledger | twin-a / twin-b, 2026-12-30 |
 
 ### 13. LIMITS + CLOSING — 2:46–2:58 (12 s)
 
