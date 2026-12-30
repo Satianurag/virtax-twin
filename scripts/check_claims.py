@@ -13,6 +13,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import video_content  # noqa: E402  (on-screen text for the demo video)
 
 PUBLIC_DOCS = [
     "README.md",
@@ -142,12 +145,41 @@ def main() -> int:
         if re.sub(r"\s+", " ", needle) not in normalized:
             problems.append(f"{rel}: missing required {label}: {needle[:80]!r}")
 
+    # Demo video on-screen text (scripts/video_content.py -> rendered by scripts/make-video.py).
+    video_lines = [s for s in video_content.all_screen_text() if isinstance(s, str)]
+    for line in video_lines:
+        lowered = line.lower()
+        for phrase in FORBIDDEN:
+            start = 0
+            while True:
+                idx = lowered.find(phrase, start)
+                if idx < 0:
+                    break
+                window = lowered[max(0, idx - 40) : idx]
+                if not any(neg in window for neg in NEGATIONS):
+                    problems.append(f"video: forbidden phrase {phrase!r}: {line.strip()[:120]}")
+                start = idx + len(phrase)
+    joined = re.sub(r"\s+", " ", " ".join(video_lines))
+    if re.sub(r"\s+", " ", video_content.CLAIM_SENTENCE) not in joined:
+        problems.append("video: missing the HOME-117 §6 exact claim sentence")
+    if video_content.QUALIFIER.lower() not in joined.lower():
+        problems.append("video: missing the qualifier 'agentless on the original; acquisition runs inside the fork'")
+    for line in video_lines:
+        if "TODO(evidence)" in line:
+            problems.append(f"video: unmeasured placeholder on screen: {line.strip()[:120]}")
+    if video_content.total_duration() > 180.0:
+        problems.append(f"video: timeline {video_content.total_duration():.1f}s exceeds the 180 s hard cap")
+
     if problems:
-        print(f"CLAIM CHECK FAILED ({len(problems)} problems; {checked} docs scanned)")
+        print(f"CLAIM CHECK FAILED ({len(problems)} problems; {checked} docs + {len(video_lines)} video strings scanned)")
         for p in problems:
             print("  - " + p)
         return 1
-    print(f"CLAIM CHECK OK: {checked} public docs scanned; no un-negated forbidden phrases; required wording present")
+    print(
+        f"CLAIM CHECK OK: {checked} public docs + {len(video_lines)} video strings scanned; "
+        "no un-negated forbidden phrases; required wording present; video timeline "
+        f"{video_content.total_duration():.1f}s <= 180s"
+    )
     return 0
 
 

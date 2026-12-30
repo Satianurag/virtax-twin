@@ -1,7 +1,7 @@
 SHELL := /bin/sh
 CARGO ?= cargo
 
-.PHONY: all build release test tamper fmt clippy claims ci demo bench evidence clean
+.PHONY: all build release test tamper fmt clippy claims ci demo bench evidence video clean
 
 all: build
 
@@ -42,6 +42,11 @@ bench: release
 # Raw logs go to evidence/evidence-program/ (gitignored). Override MODE / CF_N / AA_N.
 evidence:
 	./scripts/bench-evidence.sh
+
+# Demo video (<= 180 s, 1280x720 H.264) rendered from real run evidence:
+# claims check -> ImageMagick frames -> ffmpeg -> docs/media/{virtax-twin-demo.mp4,poster.png,beat-sheet.md}
+video:
+	python3 scripts/make-video.py
 
 clean:
 	$(CARGO) clean
