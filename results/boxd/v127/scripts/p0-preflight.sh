@@ -109,4 +109,45 @@ mkdir -p "$P"
 } > "$P/scenario-check.txt" 2>&1
 
 ss -lntup > "$P/host-services.txt" 2>&1 || true
+
+vx version --json > "$P/vx-version.json" 2>&1 || true
+vx cluster version --json > "$P/cluster-version.json" 2>&1 || true
+
+{
+  echo "== toolchain $(date -u +%FT%TZ)"
+  echo "virtax_version=$(vx version | head -1)"
+  echo "vx_version=$(vx version | head -1)"
+  echo "vx_version_json=$(vx version --json | jq -c .)"
+  echo "cluster_version_json=$(vx cluster version --json | jq -c .)"
+  for role in control worker ingress; do
+    echo "node_version_$role=$(head -n1 "/var/lib/virtax/installed-server-version-$role")"
+  done
+  echo "host_module_source=$(modinfo -F virtax_source virtax_host)"
+  echo "host_module_version=$(modinfo -F version virtax_host)"
+  echo "avml_version=$(~/bin/avml --version | head -1)"
+  echo "avml_sha256=$(sha256sum ~/bin/avml | awk '{print $1}')"
+  echo "yara_version=$(~/bin/yara --version | head -1)"
+  echo "yara_sha256=$(sha256sum ~/bin/yara | awk '{print $1}')"
+  echo "yr_version=$(~/bin/yr --version | head -1)"
+  echo "yr_sha256=$(sha256sum ~/bin/yr | awk '{print $1}')"
+  echo "memcap_version=$(~/bin/twin-memcap --version | head -1)"
+  echo "memcap_sha256=$(sha256sum ~/bin/twin-memcap | awk '{print $1}')"
+  echo "memcap_source_sha256=$(sha256sum ~/virtax-twin/tools/twin-memcap/twin_memcap.c | awk '{print $1}')"
+  echo "volatility3=$(~/tf5/venv/bin/pip show volatility3 | awk '/^Version:/{print $2}')"
+  echo "vol5_sha256=$(sha256sum ~/evidence/vol5.py | awk '{print $1}')"
+  echo "efi_isf_sha256=$(sha256sum ~/tf5/isf/6.12.122+deb13-cloud-amd64.json | awk '{print $1}')"
+  echo "rules_sha256=$(sha256sum ~/virtax-twin/scenario/rules/twin_beacon.yar | awk '{print $1}')"
+  echo "twin_sha256=$(sha256sum ~/virtax-twin/target/release/twin | awk '{print $1}')"
+  echo "dwarf2json=$(~/bin/dwarf2json --version | head -1)"
+  echo "tsa_roots:"
+  sha256sum ~/virtax-twin/certs/tsa/*.pem
+  echo "scenario_inputs:"
+  sha256sum ~/p1/www/debian-13-efi.raw ~/p1/www/seed.iso ~/p1/bin/beacon ~/p1/dvwa-2.5.tar.gz ~/p1/scenario/mock_c2/mock_c2.py ~/p1/scenario/persistence/persistence.sh
+} > "$P/toolchain.txt" 2>&1
+
+{
+  echo "== scenario inputs $(date -u +%FT%TZ)"
+  sha256sum ~/p1/www/debian-13-efi.raw ~/p1/www/seed.iso ~/p1/bin/beacon ~/p1/dvwa-2.5.tar.gz ~/p1/scenario/mock_c2/mock_c2.py ~/p1/scenario/persistence/persistence.sh ~/virtax-twin/scenario/rules/twin_beacon.yar
+} > "$P/scenario-hashes.txt" 2>&1
+
 echo "p0-preflight done"
