@@ -1,7 +1,7 @@
 SHELL := /bin/sh
 CARGO ?= cargo
 
-.PHONY: all build release test tamper fmt clippy claims ci demo bench clean
+.PHONY: all build release test tamper fmt clippy claims ci demo bench evidence clean
 
 all: build
 
@@ -32,10 +32,16 @@ ci: fmt clippy claims test
 demo: release
 	./scripts/demo.sh
 
-# Local ledger microbenchmark only. The boxd capture/fork/acquisition evidence
-# program (N>=100 / N>=20) is TODO(evidence) — see docs/evidence-program.md.
+# Local ledger microbenchmark only (scope: local-microbench:not-tier1-evidence).
 bench: release
 	./scripts/bench.sh
+
+# Boxd evidence program (runs on the boxd machine, e.g. twin-a, with virtax 0.1.26):
+# capture/fork trials, in-fork AVML acquisition + Volatility 3/YARA analysis,
+# failure injection, CSV rows + results/boxd/summary.md. See docs/evidence-program.md.
+# Raw logs go to evidence/evidence-program/ (gitignored). Override MODE / CF_N / AA_N.
+evidence:
+	./scripts/bench-evidence.sh
 
 clean:
 	$(CARGO) clean

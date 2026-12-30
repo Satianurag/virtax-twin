@@ -1,0 +1,78 @@
+# results/boxd/failure_injection.log — evidence program failure injection (HOME-129 / HOME-326)
+# Host: twin-a (boxd 16 vCPU / 32 GiB, fra); stock virtax 0.1.26; controlled benign scenario (DVWA + benign beacon + mock C2).
+# Raw artifacts (stage JSONs, journal tails, ps snapshots) are under evidence/evidence-program/fi1229235108/failure/ (gitignored).
+
+[2026-12-29T23:56:13Z] # failure injection — evidence program (HOME-129 / HOME-326), host=twin-a (boxd 16 vCPU / 32 GiB, fra), virtax 0.1.26, controlled scenario
+[2026-12-29T23:56:13Z] # twin=twin 0.1.0 kernel=6.18.0-boxd6
+[2026-12-29T23:56:13Z] === Experiment 1: kill -9 the fork VMM while AVML is running inside the fork ===
+[2026-12-29T23:56:20Z] capture: point=pnt_837293d8372bccc0b2ad pause_ms=6 ready_ms=55 marker=TWINPROV_f701766e7fc430ab6c6c72beae7e70e5
+[2026-12-29T23:56:27Z] fork1: mch_68ad2613294102151ba1 network=ep-iso-fi1229235108-fi1 egress=eth0=none start_ms=85
+[2026-12-29T23:56:27Z] victim VMM (for exclusion): pid=542481
+[2026-12-29T23:56:28Z] AVML is running inside fork mch_68ad2613294102151ba1: avml_pid=441 dump_bytes=30969856 (30969856 bytes written 1188 ms after acquire start)
+[2026-12-29T23:56:28Z] fork VMM resolved from worker journal: pid=542799 socket=vmm.18f5dec43d125426.sock rss_kb=144236 (spare consumed by fork mch_68ad2613294102151ba1 at machine start)
+[2026-12-29T23:56:28Z] FAULT INJECTED: sudo -n kill -9 542799 (rc=0) at 2026-12-29T23:56:28Z while fork mch_68ad2613294102151ba1 AVML dump was 30969856 bytes
+[2026-12-29T23:56:28Z] confirmed: pid 542799 is gone
+[2026-12-29T23:56:28Z] acquire result after VMM kill: rc=1 stderr=error: avml acquire failed in fork (exit 125): error: the machine's worker, or init in the machine, does not answer   machine: mch_68ad2613294102151ba1 
+[2026-12-29T23:56:28Z] acquire stage json after kill: <empty>
+[2026-12-29T23:56:28Z] host out dir after failed acquire: ls: cannot access '/home/boxd/twin-cases/ep-fi1229235108/fi/out1': No such file or directory 
+[2026-12-29T23:56:28Z] fork after kill: vx machine get rc=0 phase=running
+[2026-12-29T23:56:28Z] fork exec after kill: rc=125 output=error: the machine's worker, or init in the machine, does not answer   machine: mch_68ad2613294102151ba1 
+[2026-12-29T23:56:28Z] original victim after kill: id=mch_e250c424ff26e2e86b06 (before mch_e250c424ff26e2e86b06) phase=running (before running) address=10.64.0.3 (before 10.64.0.3) http_200_lines=1 marker_file_lines=2
+[2026-12-29T23:56:29Z] point after kill: vx point get rc=0 ready=true pinned_on=worker-0
+[2026-12-29T23:56:29Z] worker service after kill: virtax-worker=active
+[2026-12-29T23:56:29Z] held.json after kill: {   "mch_3b715dda3fdacd44d3f0": {     "regions": [       {         "name": "region-150",         "at": 0,         "size": 536870912,         "under": [],         "own": "mch_3b715dda3fdacd44d3f0.18f5de8fe7d2a993"       }     ],     "taps": [       "virtax-x15dd697"     ],     "volumes": [       "dsk
+[2026-12-29T23:56:29Z] vmm processes after kill: 5 (see vmm-after-kill.txt); worker journal tail in worker-journal-after-kill.txt
+[2026-12-29T23:56:29Z] cleanup dead fork: stop rc=0 remove rc=0 gone=true (outputs in cleanup-dead-*.txt)
+[2026-12-29T23:56:35Z] RECOVERY fork2 from same point pnt_837293d8372bccc0b2ad: mch_1ea6f29b3ef5fedcd552 start_ms=95 (7166 ms after kill)
+[2026-12-29T23:57:18Z] RECOVERY acquire retry: rc=0 size=2147086368 sha256=d5a9eb67be842c06bd023975644bcdb159c5383212e76c044b0c354b4a957e6b hash_match=true marker_ok=true avml_wall_ms=30395 (50243 ms after kill)
+[2026-12-29T23:57:18Z] ledger append failure.injected: APPENDED seq=7 kind=failure.injected entry_hash=c197200c0469753326c3c9807fddc5e1c8571db589bfcb4804e975b8f1f29177 payload_hash=dc397e527a4a8d675709e362cbc5238fa1e84550b72981221a822bedd549d3f9 
+[2026-12-29T23:57:18Z] ledger append acquisition.retry: APPENDED seq=8 kind=acquisition.retry entry_hash=ddf58257b78b1e04faca033550c3820659cd7314f9dcefc04f3acfd538a79d94 payload_hash=637dbb88675ac70ba8c095419aac8fc55011df156baceb6c63d400d5c535bb08 
+RESULT experiment1 fault="SIGKILL fork VMM mid-AVML" fork_id=mch_68ad2613294102151ba1 vmm_pid=542799 fork_phase_after=running acquire_rc=1 original_http_200=true original_phase=running original_unchanged=true point_intact=true retry_fork_ok=true retry_acquire_rc=0 retry_sha256=d5a9eb67be842c06bd023975644bcdb159c5383212e76c044b0c354b4a957e6b retry_size_bytes=2147086368 retry_hash_match=true retry_marker_ok=true recovery_fork_ms=7166 recovery_acquire_ms=50243 data_loss=none
+[2026-12-29T23:57:19Z] === Experiment 2: kill -9 a disposable machine's VMM while vx machine capture is in progress ===
+[2026-12-29T23:57:22Z] disposable machine: mch_5ca688e6ff0bb44e12da (1 vCPU / 512 MiB, python:3.12-slim, net net_135b8e159d66c6a58f6a)
+[2026-12-29T23:57:22Z] --- mid-capture attempt 1: delay=0.03s before SIGKILL ---
+[2026-12-29T23:57:22Z] attempt 1: disposable machine VMM resolved from worker journal before capture: pid=543332 rss_kb=136732
+[2026-12-29T23:57:22Z] attempt 1: killed vmm pid=543332 rss_kb=136732 (rc=0) 0.03s after capture start
+[2026-12-29T23:57:22Z] attempt 1: vx machine capture rc=0 stdout={   "disks": [     {       "disk": "dsk_ca561c98be83b02c62c4",       "name": "boot"     }   ],   "id": "pnt_a7e09ce7cbb9dc05ce4e",   "inside": {     "args": [       "python3",       "-c",       "import time; time.sleep(1000000)"     ],     "command": [],     "env": {       "GPG_KEY": "7169605F62C751 stderr=
+[2026-12-29T23:57:22Z] attempt 1: machine get rc=0 phase=running new_points=[pnt_a7e09ce7cbb9dc05ce4e] held_unsure_any=false held.json={   "mch_3b715dda3fdacd44d3f0": {     "regions": [       {         "name": "region-150",         "at": 0,         "size": 536870912,         "under": [],         "own": "mch_3b715dda3fdacd44d3f0.18f5de8fe7d2a993"       }     ],     "taps": [       "virtax-x15dd697"     ],     "volumes": [       "dsk
+[2026-12-29T23:57:22Z] attempt 1: worker=active machines=3
+RESULT experiment2 attempt=1 delay_s=0.03 fault="SIGKILL disposable machine VMM mid-capture" capture_rc=0 capture_outcome=completed-before-kill machine_phase=running new_point_created=true held_json_unsure=false worker_active=active
+[2026-12-29T23:57:25Z] fresh disposable machine for next attempt: mch_7ead12834414a988289f
+[2026-12-29T23:57:25Z] --- mid-capture attempt 2: delay=0.012s before SIGKILL ---
+[2026-12-29T23:57:25Z] attempt 2: disposable machine VMM resolved from worker journal before capture: pid=543488 rss_kb=138424
+[2026-12-29T23:57:25Z] attempt 2: killed vmm pid=543488 rss_kb=138424 (rc=0) 0.012s after capture start
+[2026-12-29T23:57:25Z] attempt 2: vx machine capture rc=0 stdout={   "disks": [     {       "disk": "dsk_9b7015690b303b4d650d",       "name": "boot"     }   ],   "id": "pnt_76da038f7b3b0286488f",   "inside": {     "args": [       "python3",       "-c",       "import time; time.sleep(1000000)"     ],     "command": [],     "env": {       "GPG_KEY": "7169605F62C751 stderr=
+[2026-12-29T23:57:25Z] attempt 2: machine get rc=0 phase=running new_points=[pnt_76da038f7b3b0286488f] held_unsure_any=false held.json={   "mch_3b715dda3fdacd44d3f0": {     "regions": [       {         "name": "region-150",         "at": 0,         "size": 536870912,         "under": [],         "own": "mch_3b715dda3fdacd44d3f0.18f5de8fe7d2a993"       }     ],     "taps": [       "virtax-x15dd697"     ],     "volumes": [       "dsk
+[2026-12-29T23:57:25Z] attempt 2: worker=active machines=3
+RESULT experiment2 attempt=2 delay_s=0.012 fault="SIGKILL disposable machine VMM mid-capture" capture_rc=0 capture_outcome=completed-before-kill machine_phase=running new_point_created=true held_json_unsure=false worker_active=active
+[2026-12-29T23:57:28Z] fresh disposable machine for next attempt: mch_608ee030f51cc0b19bbf
+[2026-12-29T23:57:28Z] --- mid-capture attempt 3: delay=0.005s before SIGKILL ---
+[2026-12-29T23:57:28Z] attempt 3: disposable machine VMM resolved from worker journal before capture: pid=543678 rss_kb=138544
+[2026-12-29T23:57:28Z] attempt 3: killed vmm pid=543678 rss_kb=138544 (rc=0) 0.005s after capture start
+[2026-12-29T23:57:28Z] attempt 3: vx machine capture rc=0 stdout={   "disks": [     {       "disk": "dsk_0a5c6490255a806ce149",       "name": "boot"     }   ],   "id": "pnt_a0a78da76b762be542b3",   "inside": {     "args": [       "python3",       "-c",       "import time; time.sleep(1000000)"     ],     "command": [],     "env": {       "GPG_KEY": "7169605F62C751 stderr=
+[2026-12-29T23:57:28Z] attempt 3: machine get rc=0 phase=running new_points=[pnt_a0a78da76b762be542b3] held_unsure_any=false held.json={   "mch_3b715dda3fdacd44d3f0": {     "regions": [       {         "name": "region-150",         "at": 0,         "size": 536870912,         "under": [],         "own": "mch_3b715dda3fdacd44d3f0.18f5de8fe7d2a993"       }     ],     "taps": [       "virtax-x15dd697"     ],     "volumes": [       "dsk
+[2026-12-29T23:57:28Z] attempt 3: worker=active machines=3
+RESULT experiment2 attempt=3 delay_s=0.005 fault="SIGKILL disposable machine VMM mid-capture" capture_rc=0 capture_outcome=completed-before-kill machine_phase=running new_point_created=true held_json_unsure=false worker_active=active
+[2026-12-29T23:57:30Z] fresh disposable machine for next attempt: mch_559a2c8e95327e889fa7
+[2026-12-29T23:57:30Z] --- mid-capture attempt 4: delay=0.002s before SIGKILL ---
+[2026-12-29T23:57:30Z] attempt 4: disposable machine VMM resolved from worker journal before capture: pid=543857 rss_kb=136636
+[2026-12-29T23:57:30Z] attempt 4: killed vmm pid=543857 rss_kb=136636 (rc=0) 0.002s after capture start
+[2026-12-29T23:57:30Z] attempt 4: vx machine capture rc=0 stdout={   "disks": [     {       "disk": "dsk_10e9149ddcb7c2b61777",       "name": "boot"     }   ],   "id": "pnt_254fd59e45de20b904b2",   "inside": {     "args": [       "python3",       "-c",       "import time; time.sleep(1000000)"     ],     "command": [],     "env": {       "GPG_KEY": "7169605F62C751 stderr=
+[2026-12-29T23:57:30Z] attempt 4: machine get rc=0 phase=running new_points=[pnt_254fd59e45de20b904b2] held_unsure_any=false held.json={   "mch_3b715dda3fdacd44d3f0": {     "regions": [       {         "name": "region-150",         "at": 0,         "size": 536870912,         "under": [],         "own": "mch_3b715dda3fdacd44d3f0.18f5de8fe7d2a993"       }     ],     "taps": [       "virtax-x15dd697"     ],     "volumes": [       "dsk
+[2026-12-29T23:57:30Z] attempt 4: worker=active machines=3
+RESULT experiment2 attempt=4 delay_s=0.002 fault="SIGKILL disposable machine VMM mid-capture" capture_rc=0 capture_outcome=completed-before-kill machine_phase=running new_point_created=true held_json_unsure=false worker_active=active
+[2026-12-29T23:57:40Z] post-experiment guard check: twin capture of the victim still succeeds (rc=0, point=pnt_d7300ad2a314c0c67bc7 removed)
+RESULT experiment2_guard victim_capture_after_midcap_kill_rc=0 held_json_unsure_any=false
+
+# NOTE — discarded first attempt (23:42–23:45 UTC, main case ep-1229222634): the bench script's
+# failure mode was first run with an out-of-date copy of the VMM-selection code (the updated
+# script had been copied to the repo root instead of scripts/). That run killed the ORIGINAL
+# victim's VMM (pid 434647, socket vmm.18f5d9f2a37a0776.sock) instead of the fork's VMM while the
+# fork's AVML acquisition kept running; the worker marked the victim stopped with a fault
+# ("the host ended the machine's process (SIGKILL)"), the fork acquisition still completed, and
+# the recovery fork/acquire succeeded. Its later "mid-capture" attempts also killed the worker
+# process (pid 193994; systemd restarted virtax-worker as pid 465026 within ~4 s and re-attached
+# running machines) and two unrelated VMMs. That run is superseded by the corrected run above and
+# its ledger pair (seq 286/287 in evidence/evidence-program/1229222634/case/ledger.jsonl) is not
+# part of the evidence. Lesson: resolve the machine's VMM from the worker journal (the spare VMM
+# consumed at machine start) and verify the pid before SIGKILL.

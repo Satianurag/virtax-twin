@@ -3,9 +3,22 @@
 The Tier-1 evidence bar (HOME-116 `bar.md` §3–§4, HOME-122 P0-7): repeated measured runs, raw logs
 committed, public CI, one-command repro, a real failure injection, and a ≤3:00 video of a real run.
 This file defines every artifact and its columns, and marks what is **real today** versus
-`TODO(evidence)`. A first full P0 run (N=1) ran on boxd machine `twin-a` on 2026-12-29 (controlled
-scenario; raw bundle in `evidence/p0/`); repeated trials (N≥100 / N≥20) and the replay/containment/
-remediation stages remain `TODO(evidence)`.
+`TODO(evidence)`.
+
+**Measured on boxd machine `twin-a` on 2026-12-29/30 (stock virtax 0.1.26, controlled benign
+scenario, CPU steal 0.02%):** N=100 capture/fork trials (100/100 captures, 100/100 forks),
+N=20 in-fork acquisition runs (20/20 hash-match + provenance marker), N=20 Volatility 3 + YARA
+analysis runs (ground-truth match **15/20**: banner/pslist/bash/malfind/YARA 20/20, `linux.sockstat`
+15/20 — see §2 note), and 1 real failure injection with recovery (`kill -9` of the fork's VMM
+mid-AVML, re-fork from the same point, retry acquisition OK). Rows are in `results/boxd/` and the
+generated table is `results/boxd/summary.md`. Raw per-trial logs live under
+`evidence/evidence-program/` (gitignored; no dumps, keys or tokens).
+
+The first full P0 run (N=1) also ran on `twin-a` on 2026-12-29 (raw bundle in `evidence/p0/`); its
+legacy rows are preserved in the CSVs with `trial_id` `p0-home324` (and `tf5-twinb` for the twin-b EFI
+rows 1–3). Replay/containment/remediation rows (E4–E6) in `results/boxd/{replay,containment,remediation}.csv`
+were produced by the twin-b P1 thread (commit `d1ec442`); their status is tracked by that report and
+is not re-verified here. The demo video (E15) and a public CI run URL (E12) remain `TODO(evidence)`.
 
 **Rule:** no number enters README/docs/video without N, host, CPU steal, and a link to a committed
 artifact. Unmeasured values stay `TODO(evidence)`. Vendor figures (virtax capture 0.118 s, start from
@@ -15,46 +28,84 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 
 | # | Requirement | Target | Status | Artifact |
 |---:|---|---|---|---|
-| E1 | Capture pause + point-ready + fork-to-running trials on boxd | N ≥ 100 | **N=1 measured** on twin-a (1 capture + 3 forks incl. controls; 5 / 1374 / 127·126·90 ms; steal 0.02%); N≥100 `TODO(evidence)` | `results/boxd/capture_fork.csv`, `evidence/p0/` |
-| E2 | In-fork acquisition + hash + copy-out + marker check | N ≥ 20 | **N=1 measured** on twin-a (1/1: AVML 0.21.0, 2,147,086,368 B, in==out sha256, marker 43×, other 0); N≥20 `TODO(evidence)` | `results/boxd/acquisition.csv`, `results/boxd/controls.log`, `evidence/p0/` |
-| E3 | Volatility 3 + YARA analysis matches ground truth | N ≥ 20 | **N=1 measured** on twin-a (1/1 ground truth; Vol3 2.28.2 OCI LA57; ISF/rules hashes; analyst host = twin-a); EFI stock path also 1/1; N≥20 `TODO(evidence)` | `results/boxd/analysis.csv`, `evidence/p0/analysis/`, `evidence/p0/efi-analyze-result.json` |
-| E4 | Branching replay differential (R1 vs R2 vs R1b) | N ≥ 20 | `TODO(evidence)` | `results/boxd/replay.csv` |
-| E5 | Containment checks (outbound cut, DNS, original health, same-network peer) | N ≥ 20 | `TODO(evidence)` | `results/boxd/containment.csv` |
-| E6 | Remediation proof (probe patched fails / unpatched passes / original untouched) | N ≥ 20 | `TODO(evidence)` | `results/boxd/remediation.csv` |
+| E1 | Capture pause + point-ready + fork-to-running trials on boxd | N ≥ 100 | **N=100 measured** on twin-a (2026-12-29/30; 100/100 captures, 100/100 forks; pause 5 / 8 / 9 ms, point ready 41 / 70 / 596 ms, fork 98 / 121 / 141 ms median/p95/worst; steal 0.02%); legacy P0 N=1 rows preserved | `results/boxd/capture_fork.csv`, `results/boxd/summary.md` |
+| E2 | In-fork acquisition + hash + copy-out + marker check | N ≥ 20 | **N=20 measured** on twin-a (20/20: AVML 0.21.0, 2,147,086,368 B each, in-fork == out-of-fork sha256, marker ok, la57 true; wall 30,666 / 33,571 / 33,995 ms median/p95/worst); legacy P0 + twin-b EFI rows preserved | `results/boxd/acquisition.csv`, `results/boxd/summary.md`, `results/boxd/controls.log` |
+| E3 | Volatility 3 + YARA analysis matches ground truth | N ≥ 20 | **N=20 measured** on twin-a (ground-truth match **15/20**; banner/pslist/bash/malfind/YARA 20/20; `linux.sockstat` 15/20 — 5 runs had no SYN_SENT socket at dump time, see §2; Vol3 2.28.2 OCI LA57, analyst host = twin-a; wall 70.6 / 84.6 / 85.4 s, peak RSS 2,061.9 MiB median/p95/worst); EFI stock path 1/1 | `results/boxd/analysis.csv`, `results/boxd/summary.md`, `evidence/p0/analysis/` |
+| E4 | Branching replay differential (R1 vs R2 vs R1b) | N ≥ 20 | rows committed by the twin-b P1 thread (commit `d1ec442`); not re-verified here | `results/boxd/replay.csv` |
+| E5 | Containment checks (outbound cut, DNS, original health, same-network peer) | N ≥ 20 | rows committed by the twin-b P1 thread (commit `d1ec442`); not re-verified here | `results/boxd/containment.csv` |
+| E6 | Remediation proof (probe patched fails / unpatched passes / original untouched) | N ≥ 20 | rows committed by the twin-b P1 thread (commit `d1ec442`); not re-verified here | `results/boxd/remediation.csv` |
 | E7 | Ledger tamper suite | 21 cases | **DONE — 21/21 pass** | `tests/tamper.rs`, `results/local/tamper-suite.txt` |
 | E8 | Clean-shell ledger + tamper demo | 19 checks | **DONE — 19/19 pass** | `scripts/demo.sh`, `results/local/demo-run.txt` |
 | E9 | Independent Python reference verifier cross-check | clean + edited + truncated | **DONE** | `scripts/verify_reference.py`, `tests/ledger_roundtrip.rs` |
-| E10 | Failure injection ≥ 1 real fault with recovery | ≥ 1 | `TODO(evidence)` | `results/boxd/failure_injection.log` |
-| E11 | Raw logs/CSVs committed under `results/` | — | local logs **DONE**; boxd N=1 logs **DONE** (`results/boxd/`, `evidence/p0/`); repeated-trial logs `TODO(evidence)` | `results/local/`, `results/boxd/`, `evidence/p0/` |
+| E10 | Failure injection ≥ 1 real fault with recovery | ≥ 1 | **DONE — 1 real fault + recovery** (SIGKILL fork VMM mid-AVML: acquisition rc=1, fork unreachable, original HTTP 200 + running, point intact, re-fork 7.2 s + retry acquisition 50.2 s, hash + marker OK; 4 mid-capture kill attempts completed capture before the kill; see §4) | `results/boxd/failure_injection.log` |
+| E11 | Raw logs/CSVs committed under `results/` | — | local logs **DONE**; boxd CSVs + failure log **DONE** (`results/boxd/`); raw per-trial logs on twin-a in `evidence/evidence-program/` (gitignored) | `results/local/`, `results/boxd/`, `evidence/p0/` |
 | E12 | Public CI green (fmt, clippy, test, tamper suite, demo, local bench) | — | workflow committed; run URL `TODO(evidence)` until pushed | `.github/workflows/ci.yml` |
-| E13 | `make bench` (local microbench real; boxd bench pending) | — | local **DONE**; boxd `TODO(evidence)` | `scripts/bench.sh`, `results/local/ledger-bench.txt` |
-| E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; P0 quickstart **DONE** on twin-a (`scripts/p0-quickstart.sh`, N=1 run log committed); fresh-host rerun `TODO(evidence)` | `scripts/demo.sh`, `scripts/p0-quickstart.sh`, `evidence/p0/logs/p0-twin-a-run.log` |
+| E13 | `make bench` (local microbench real; boxd bench) | — | local **DONE**; boxd evidence bench **DONE** (`scripts/bench-evidence.sh` / `make evidence`, `scripts/bench_emit.py`, `results/boxd/summary.md`) | `scripts/bench.sh`, `scripts/bench-evidence.sh`, `results/local/ledger-bench.txt` |
+| E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; P0 quickstart **DONE** on twin-a (`scripts/p0-quickstart.sh`); evidence bench **DONE** on twin-a (`scripts/bench-evidence.sh`); fresh-host rerun `TODO(evidence)` | `scripts/demo.sh`, `scripts/p0-quickstart.sh`, `scripts/bench-evidence.sh`, `evidence/p0/logs/p0-twin-a-run.log` |
 | E15 | Demo video ≤ 3:00 of a real run | ≤ 180 s | script ready; recording `TODO(evidence)` | `docs/demo-script.md` |
-| E16 | Negative/control tests on boxd | ≥ 4 | **22/22 PASS** on twin-a (N=1) + twin-b EFI controls | `results/boxd/controls.log` |
-| E17 | Environment + steal + disk/pool/RAM measurements | 1 run | **DONE** (twin-a: 16 vCPU / 32 GiB, steal 0.02%, pool 48 GiB free after cleanup; twin-b EFI environment) | `results/boxd/environment.txt`, `results/boxd/hour0.log` |
+| E16 | Negative/control tests on boxd | ≥ 4 | **22/22 PASS** on twin-a (N=1) + twin-b EFI controls; 100/100 fork isolation checks in E1 | `results/boxd/controls.log`, `results/boxd/capture_fork.csv` |
+| E17 | Environment + steal + disk/pool/RAM measurements | 1 run | **DONE** (twin-a: 16 vCPU / 32 GiB, steal 0.02% main run / 0.01% failure case, pool 48 GiB free after cleanup, per-trial pool + mem_avail in `capture_fork.csv` notes; twin-b EFI environment) | `results/boxd/environment.txt`, `results/boxd/hour0.log`, `results/boxd/capture_fork.csv` |
 
 ## 2. Headline numbers table (fill from `results/boxd/` only)
 
+All rows below are from `results/boxd/summary.md` (generated by `scripts/bench_emit.py summary` from
+the CSVs; statistics over the `trial_id` prefix `ep-` rows; p95 = nearest-rank
+`sorted[ceil(0.95*N)-1]`).
+
 | Metric | N | Median | p95 | Worst | Host / steal | Comparator / note | Status |
 |---|---:|---:|---:|---:|---|---|---|
-| Capture pause (ms) | ≥100 | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | virtax vendor figure 0.118 s (their hardware, not ours) | `TODO(evidence)` |
-| Point ready (ms) | ≥100 | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | — | `TODO(evidence)` |
-| Fork → running on fresh network, egress none (ms) | ≥100 | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | cold boot comparator `TODO(evidence)` | `TODO(evidence)` |
-| In-fork dump size (MiB) / throughput (MiB/s) | ≥20 | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | AVML v0.21.0 | `TODO(evidence)` |
-| Analysis wall time (s) / peak RSS (MiB) | ≥20 | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | `TODO(evidence)` | Vol3 + YARA | `TODO(evidence)` |
-| Ground-truth match | ≥20 | — | — | — | — | `X/Y` runs | `TODO(evidence)` |
-| Replay differential (R1 blocked / R2 answered / R1b same-network reached) | ≥20 | — | — | — | — | `X/Y` runs | `TODO(evidence)` |
-| Containment outbound cut verified | ≥20 | — | — | — | — | `X/Y` runs | `TODO(evidence)` |
-| Remediation probe differential | ≥20 | — | — | — | — | `X/Y` runs | `TODO(evidence)` |
+| Capture pause (ms) | 100 | 5 | 8 | 9 | twin-a (16 vCPU / 32 GiB, fra), steal 0.02% | virtax vendor figure 0.118 s (their hardware, not ours) | **DONE (N=100)** |
+| Point ready (ms) | 100 | 41 | 70 | 596 | same | worst = first trial after setup (`ep-cf-001`); min 33 ms | **DONE (N=100)** |
+| Point pin wait after ready (ms) | 100 | 2257 | 2268 | 10041 | same | `twin capture` pins the point on worker-0; first trial 10,041 ms, steady state ~2.26 s | **DONE (N=100)** |
+| Fork → running on fresh network, egress none (ms) | 100 | 98 | 121 | 141 | same | 100/100 forks; boot-disk copy median 8 ms; cold boot comparator `TODO(evidence)` | **DONE (N=100)** |
+| In-fork dump size (MiB) / throughput (MiB/s) | 20 | 2047.6 / 66.8 | 2047.6 / 68.0 | 2047.6 / 68.4 | same | AVML v0.21.0; LiME image of non-zero physical ranges; wall 30,666 / 33,571 / 33,995 ms median/p95/worst; copy-out 4,648 / 6,327 / 8,186 ms | **DONE (N=20)** |
+| Analysis wall time (s) / peak RSS (MiB) | 20 | 70.6 / 2061.9 | 84.6 / 2061.9 | 85.4 / 2061.9 | same | Vol3 2.28.2 (OCI LA57 via `vol5.py`) + YARA 4.5.0; analyst host = twin-a (not an isolated analyst machine) | **DONE (N=20)** |
+| Ground-truth match | 20 | — | — | — | same | **15/20** full match; banner 20/20, pslist 20/20, bash 20/20, malfind 20/20 (empty expected), YARA 20/20; `linux.sockstat` 15/20 (timing-sensitive, see note) | **DONE (N=20, 15/20)** |
+| Failure injection (E10) | 1 | — | — | — | twin-a, steal 0.01% (failure case) | SIGKILL fork VMM mid-AVML → acquire rc=1, no dump copied; original running/HTTP 200, point intact; recovery fork 7,166 ms, retry acquire 50,243 ms, retry hash + marker OK, data loss none | **DONE (1 fault + recovery)** |
+| Replay differential (R1 blocked / R2 answered / R1b same-network reached) | ≥20 | — | — | — | — | twin-b P1 rows in `results/boxd/replay.csv` (commit `d1ec442`); not re-verified here | see P1 report |
+| Containment outbound cut verified | ≥20 | — | — | — | — | twin-b P1 rows in `results/boxd/containment.csv` (commit `d1ec442`); not re-verified here | see P1 report |
+| Remediation probe differential | ≥20 | — | — | — | — | twin-b P1 rows in `results/boxd/remediation.csv` (commit `d1ec442`); not re-verified here | see P1 report |
 | Ledger tamper cases detected at exact entry | 21 | — | — | — | Apple M1 Pro (local) | 21/21 | **DONE** |
 | Local ledger append (ms/entry) | 1000 | 0.028 | 0.034 | 0.146 | Apple M1 Pro, local | local microbench only, not Tier-1 | **DONE (local)** |
 | Local ledger verify (ms/entry) | 1000 | 0.044 | — | — | Apple M1 Pro, local | 44.134 ms total for 1000 entries | **DONE (local)** |
+
+**Note on the 15/20 ground-truth match (honest failure rate).** In 5 of 20 runs `twin analyze`
+returned `ground_truth_match=false` because only `linux.sockstat` missed its expected
+`SYN_SENT` row toward the mock C2 (`10.64.0.2:4444`): in 2 runs (`ep-aa-016`, `ep-aa-017`) the
+beacon's socket was present in state `CLOSE`; in 3 runs (`ep-aa-004`, `ep-aa-005`, `ep-aa-019`) no
+beacon TCP socket was present in the dump at all. Everything else matched in all 20 runs (banner,
+pslist 77–78 rows, bash 7 rows, malfind 0 rows expected, YARA rule `Twin_Benign_Beacon_Strings`
+with 48–121 string hits). The cause is the controlled scenario, not Volatility: the benign beacon's
+blocking `connect()` to the unreachable cross-network mock C2 cycles (SYN_SENT → timeout/close →
+retry), and the dump is taken ~33 s after the fork starts from a point captured from a victim whose
+beacon socket is in some phase of that cycle. `linux.sockstat` reported the true state; the
+expectation `SYN_SENT` is timing-sensitive across forks. We did not weaken the check or drop the
+failed rows: the real success rate is **15/20** for the full ground-truth predicate, **20/20** for
+banner/pslist/bash/malfind/YARA, and **20/20** for acquisition hash-match and provenance marker.
+
+### Measured evidence-program run on twin-a (N=100 / N=20 / 1 fault, 2026-12-29/30, controlled scenario)
+
+Host `twin-a` (boxd 16 vCPU / 32 GiB, fra), CPU steal 0.02% (60 s probe), stock virtax 0.1.26,
+kernel 6.18.0-boxd6, guest kernel 6.18.66 with `la57` (2 `/proc/cpuinfo` lines). One case
+(`ep-1229222634`) holds the 100 capture/fork trials and 20 acquisition/analysis runs; a second case
+(`ep-fi1229235108`) holds the failure injection. Rows: `results/boxd/{capture_fork,acquisition,analysis}.csv`;
+generated table: `results/boxd/summary.md`; failure log: `results/boxd/failure_injection.log`; raw
+stage JSON/err logs on the host: `evidence/evidence-program/` (gitignored).
+
+| Stage | Result | Evidence |
+|---|---|---|
+| Capture (N=100) | 100/100 OK; pause 5 / 8 / 9 ms (median/p95/worst, min 4); point ready 41 / 70 / 596 ms (min 33); pin wait 2,257 / 2,268 / 10,041 ms; marker planted + read back every trial; held.json guard checked (0 collisions, `target_unsure=false`); guest la57 true 100/100; per-trial pool + `MemAvailable` recorded | `results/boxd/capture_fork.csv` (`trial_id` `ep-cf-001`…`ep-cf-100`), `results/boxd/summary.md` |
+| Fork (N=100) | 100/100 OK; start latency 98 / 121 / 141 ms (min 74); boot-disk copy 8 / 11 / 14 ms; every fork on a fresh network with `--egress eth0=none`, `dns=FAIL`, `tcp_1.1.1.1:80=FAIL`, `tcp_1.1.1.1:443=FAIL`, local DVWA HTTP/1.1 200 OK; guest la57 true 100/100 | `results/boxd/capture_fork.csv` (`run_kind=fork`), `results/boxd/summary.md` |
+| Acquire (N=20) | 20/20 OK; AVML 0.21.0 (`e75597dc…4460`), dump 2,147,086,368 B each, 20 distinct sha256, in-fork == out-of-fork hash 20/20, provenance marker ok 20/20 (target token present, 0 other markers), la57 true 20/20; AVML wall 30,666 / 33,571 / 33,995 ms; copy-out 4,648 / 6,327 / 8,186 ms | `results/boxd/acquisition.csv` (`trial_id` `ep-aa-001`…`ep-aa-020`), `results/boxd/summary.md` |
+| Analyze (N=20) | 15/20 full ground-truth match (banner/pslist/bash/malfind/YARA 20/20; sockstat 15/20 as noted above); Vol3 2.28.2 OCI LA57 via `vol5.py`, ISF `2cb4b7d0…30d52`, rules `76aa63d9…e8d0`; wall 70.6 / 84.6 / 85.4 s; peak RSS 2,061.9 MiB; analyst host `twin-a` (not an isolated analyst machine) | `results/boxd/analysis.csv` (`trial_id` `ep-aa-001`…`ep-aa-020`), `results/boxd/summary.md` |
+| Failure injection (1 fault + recovery) | Fork VMM `pid 542799` SIGKILLed 1.2 s into AVML (30,969,856 B written): `twin acquire` rc=1 (`avml acquire failed in fork (exit 125)`), no dump copied out; fork exec fails rc=125; `vx machine get` still reported `running` (stale); original victim running, same id/address, HTTP 200, marker files present; point still `ready=true` pinned on worker-0; worker active; re-fork from the same point 7,166 ms after the kill (`start_ms=95`); retry acquire rc=0, sha256 `d5a9eb67…e6b`, hash_match + marker_ok true, 50,243 ms after the kill; ledger `failure.injected` seq 7 + `acquisition.retry` seq 8 | `results/boxd/failure_injection.log` |
+| Mid-capture kill attempts (4) | Attempted `SIGKILL` of a disposable 512 MiB machine's VMM 2–30 ms after starting `vx machine capture` (pid resolved from the worker journal before the capture). Every capture completed first (capture RPC → `captured point` ≈ 10 ms; pause ≈ 5 ms): `vx machine capture` rc=0, point created, machine then stopped by the kill, no `unsure` region in `held.json`, victim still capturable afterwards (rc=0). We did not manage to land the kill inside the ~10 ms capture window; no corrupt point or poisoned held region was observed | `results/boxd/failure_injection.log` (`RESULT experiment2 …`), raw `midcap-*` in `evidence/evidence-program/fi1229235108/failure/` |
 
 ### Measured P0 run on twin-a (N=1, 2026-12-29, controlled scenario)
 
 Single run, host `twin-a` (boxd 16 vCPU / 32 GiB, fra), CPU steal 0.02%, stock virtax 0.1.26, kernel
 6.18.0-boxd6. Raw bundle: `evidence/p0/`; logs: `results/boxd/hour0.log`, `results/boxd/controls.log`.
-These are N=1 observations — not medians/p95 and not reliability claims.
+These are N=1 observations (legacy rows in the CSVs with `trial_id` `p0-home324`).
 
 | Metric | Value | Artifact |
 |---|---|---|
@@ -74,32 +125,46 @@ These are N=1 observations — not medians/p95 and not reliability claims.
 ## 3. Artifact schemas (`results/boxd/`)
 
 All CSVs are committed raw with a header row. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`). No tokens,
-API keys, dumps or personal data in any file. `results/boxd/acquisition.csv` merges twin-b EFI rows
-(1–3) and the twin-a P0 row (4); `results/boxd/controls.log` and `results/boxd/hour0.log` append the
-twin-a P0 section after the twin-b EFI section. The full twin-a P0 raw bundle (ledger, checkpoint,
-pubkey, stage JSONs, verify/tamper outputs, analysis outputs, trimmed mock-C2 sample, run log) is in
-`evidence/p0/`; the case signing key and the 2.1 GB dump are not committed.
+API keys, dumps or personal data in any file. Every row carries a `trial_id` column: legacy rows keep
+`p0-home324` (twin-a P0) or `tf5-twinb` (twin-b EFI rows 1–3 in `acquisition.csv`); evidence-program
+rows use `ep-cf-NNN` (capture + fork rows of one trial share the id) and `ep-aa-NNN` (acquisition +
+analysis rows of one run share the id). Rows are appended idempotently by `scripts/bench_emit.py
+append` (existing rows and legacy values are preserved). `results/boxd/summary.md` is generated from
+the CSVs by `scripts/bench_emit.py summary`. `results/boxd/controls.log` and
+`results/boxd/hour0.log` keep the twin-b EFI section followed by the twin-a P0 section. The full
+twin-a P0 raw bundle is in `evidence/p0/`; the case signing key and the 2.1 GB dumps are not committed.
 
 ### `capture_fork.csv` (E1, N ≥ 100 trials)
 
-`trial,run_kind,machine,point_id,fork_id,capture_pause_ms,point_ready_ms,fork_start_ms,host,cpu_steal_pct,notes`
+`trial_id,trial,run_kind,machine,point_id,fork_id,capture_pause_ms,point_ready_ms,fork_start_ms,host,cpu_steal_pct,notes`
 
 - `run_kind` ∈ `capture`, `fork`; capture rows fill `capture_pause_ms` and `point_ready_ms`; fork rows
   fill `fork_start_ms` (from `vx machine create --point ... --wait` start to the machine answering).
-- `host`: boxd machine id/name; `cpu_steal_pct`: measured during the trial (60 s steal probe);
+- `notes` carries `status=ok|fail`, `wall_ms`, `pinned_wait_ms`, `marker_pid`, `marker_readback`,
+  `guest_la57`, `held_guard`, `pool_before`/`pool_after` (or `pool_after_fork`), `mem_avail_mib` for
+  capture rows; `disk_copy_ms`, `address`, `network`, `egress`, `guest_la57`, `dns`,
+  `tcp_1.1.1.1:80`, `tcp_1.1.1.1:443`, `local_service`, `pool_after_fork`, `mem_avail_mib` for fork rows.
+- `host`: boxd machine id/name; `cpu_steal_pct`: measured once per case (60 s steal probe);
   `notes`: anomalies (e.g. #3051 slow first writes, #2966 marker result).
 - Report median, p95, worst, N and steal in the table above; `X/Y` valid trials.
 
 ### `acquisition.csv` (E2, N ≥ 20)
 
-`run,trial_at,fork_id,tool,tool_version,tool_sha256,dump_size_bytes,sha256_in_fork,sha256_out_of_fork,hash_match,proc_version,la57_flag,provenance_marker_ok,started_at,ended_at,wall_ms,notes`
+`trial_id,run,trial_at,fork_id,tool,tool_version,tool_sha256,dump_size_bytes,sha256_in_fork,sha256_out_of_fork,hash_match,proc_version,la57_flag,provenance_marker_ok,started_at,ended_at,wall_ms,notes`
+
+`run` is assigned sequentially on append (legacy twin-b EFI rows 1–3, P0 row 4, evidence-program
+runs 5–24). `notes` carries `status=ok|fail`, `capture_pause_ms`, `point_ready_ms`, `pinned_wait_ms`,
+`fork_start_ms`, `copyout_ms`, `upload_ms`, `in_fork_path`, marker token/occurrences and other-marker
+counts, `la57_lines`.
 
 ### `analysis.csv` (E3, N ≥ 20)
 
-`run,analyst_machine_id,volatility_version,isf_sha256,rules_sha256,banner_match,plugins_run,pslist_match,bash_match,sockstat_match,malfind_expected,yara_hits,yara_rule,ground_truth_match,wall_ms,peak_rss_kb,notes`
+`trial_id,run,analyst_machine_id,volatility_version,isf_sha256,rules_sha256,banner_match,plugins_run,pslist_match,bash_match,sockstat_match,malfind_expected,yara_hits,yara_rule,ground_truth_match,wall_ms,peak_rss_kb,notes`
 
 `ground_truth_match` is `true` only when the expected findings in `scenario/ground_truth.json` are all
-present (or honestly absent, e.g. `malfind` empty for the userland beacon).
+present (or honestly absent, e.g. `malfind` empty for the userland beacon). `notes` carries
+`status=ok|fail`, `rc`, `path`, `capture_pause_ms`, `fork_start_ms`, `avml_wall_ms`, `copyout_ms`,
+plugin row counts and `yara_rule_hits`; the analyst host is recorded (`twin-a`).
 
 ### `replay.csv` (E4, N ≥ 20)
 
@@ -129,6 +194,11 @@ Free-form timestamped log with the fault, recovery and measured outcome. Require
 4. Append a `failure.injected` + `acquisition.retry` ledger entry pair with the hashes.
 5. Record whether the original's point/memory was affected (must be no).
 
+The log also carries `RESULT` lines parsed into `summary.md`, and a note on the discarded first
+attempt of 2026-12-29 23:42 UTC (a script copy error selected the original victim's VMM and then the
+worker process; systemd restarted the worker; the run was discarded and re-executed with the
+journal-based VMM mapping).
+
 ### `marker_check.log` (E2/T-F9)
 
 Two machines on one worker with unique in-memory markers; restart worker/box; capture machine A;
@@ -150,22 +220,48 @@ point → acquisition succeeds → original untouched (HTTP health + API state +
 both attempts. Measure recovery time and data loss (0: the original is untouched; the failed dump is
 discarded, not used).
 
+**Measured on twin-a (2026-12-29 23:56 UTC, case `ep-fi1229235108`; `results/boxd/failure_injection.log`):**
+
+- Fault: fork `mch_68ad2613294102151ba1` (from point `pnt_837293d8372bccc0b2ad`), AVML running for
+  1.2 s (30,969,856 B written to `/mem-twin.lime`), fork VMM `pid 542799`
+  (`vmm.18f5dec43d125426.sock`, resolved from the worker journal as the spare consumed at fork start)
+  SIGKILLed with `sudo -n kill -9 542799`.
+- Effect: worker logged `a vmm was ended by a signal this worker did not send … signal=9`; `twin
+  acquire` returned rc=1 (`avml acquire failed in fork (exit 125): the machine's worker, or init in
+  the machine, does not answer`); no dump was copied out; `vx machine exec` on the fork failed rc=125
+  while `vx machine get` still reported `phase=running` (stale control-plane state); the worker
+  marked the fork's VMM gone. The original victim stayed `running` with the same id/address, HTTP 200
+  and its marker files; `vx point get` showed the point still `ready=true`, pinned on `worker-0`; the
+  worker service stayed active.
+- Recovery: re-fork from the same point 7,166 ms after the kill (`start_ms=95`), `twin acquire` rc=0,
+  dump 2,147,086,368 B, sha256 `d5a9eb67be842c06bd023975644bcdb159c5383212e76c044b0c354b4a957e6b`,
+  `hash_match=true`, `provenance_marker_ok=true`, 50,243 ms after the kill; ledger entries
+  `failure.injected` (seq 7) and `acquisition.retry` (seq 8) appended and the 10-entry ledger verified
+  offline (`OK (unanchored)`).
+- Data loss: none on the original or the point; the failed attempt produced no host dump (discarded
+  by construction). Mid-capture kill attempts (4, 2–30 ms delays) all completed the capture first
+  (~10 ms capture RPC) — recorded honestly in the log.
+
 ## 5. CI and reproducibility
 
 - `.github/workflows/ci.yml` runs on push/PR: `cargo fmt --check`, `cargo clippy --all-targets
   --all-features -- -D warnings`, `cargo test --all-targets`, the explicit tamper suite, the
   clean-shell `scripts/demo.sh`, `make bench`, and uploads `results/local/`.
 - Live boxd E2E cannot run on a GitHub-hosted runner (needs a boxd machine with nested KVM and the
-  virtax 0.1.26 install). It is a gated manual/scripted job: `scripts/p0-quickstart.sh` on the boxd
-  machine runs the P0 loop (capture → fork acq-1 → acquire → analyze → control forks → checkpoint →
-  verify/tamper/truncation → cleanup → emit). The 2026-12-29 N=1 run on `twin-a` is committed under
-  `results/boxd/` and `evidence/p0/`; a fresh-host rerun and repeated trials remain `TODO(evidence)`.
+  virtax 0.1.26 install). It is a scripted job: `scripts/p0-quickstart.sh` on the boxd machine runs
+  the P0 loop (capture → fork acq-1 → acquire → analyze → control forks → checkpoint →
+  verify/tamper/truncation → cleanup → emit), and `scripts/bench-evidence.sh` runs the evidence
+  program (`MODE=all|setup|capture-fork|acquire-analyze|failure|summarize|cleanup`; `CF_N=100`,
+  `AA_N=20`, `CF_START`/`AA_START` to resume). `make evidence` calls it. It writes rows to
+  `results/boxd/{capture_fork,acquisition,analysis}.csv` via `scripts/bench_emit.py append`, writes
+  `results/boxd/failure_injection.log`, regenerates `results/boxd/summary.md`, and keeps raw stage
+  JSON/err logs under `evidence/evidence-program/<run>/` (gitignored; no dumps or keys).
 - `make bench` runs `scripts/bench.sh` (local ledger microbenchmark, labelled
-  `scope: local-microbench:not-tier1-evidence`). The boxd bench is `TODO(evidence)`:
-  `scripts/bench_boxd.sh` will wrap the `capture_fork.csv` loop once Gate F fixes the exact CLI flags.
+  `scope: local-microbench:not-tier1-evidence`).
 - Clean-shell repro: `./scripts/demo.sh` (ledger + tamper + reference verifier, 19/19 checks) works
   today on a clean checkout. The boxd one-command quickstart is `scripts/p0-quickstart.sh` (N=1 run
-  log in `evidence/p0/logs/p0-twin-a-run.log`).
+  log in `evidence/p0/logs/p0-twin-a-run.log`); the evidence bench is `scripts/bench-evidence.sh`.
+- A fresh-host rerun of `make evidence` remains `TODO(evidence)`.
 
 ## 6. Video
 

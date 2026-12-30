@@ -26,6 +26,7 @@ dumps/
 /cluster/
 /evidence/gate-f/
 /evidence/tf5/
+/evidence/evidence-program/
 
 # python bytecode
 __pycache__/
