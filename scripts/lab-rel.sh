@@ -11,7 +11,8 @@
 #   VICTIM_MACHINE (p1-victim), POINT (capture once if unset), CASE, TWIN_BIN,
 #   VX, RESULTS_DIR (results/boxd/rel), CSV_MATCHED (results/boxd/fork_vs_cold.csv),
 #   CSV_C1 (results/boxd/rel/point_proof.csv), PROBE_PORT (8080), PROBE_PATH (/login.php),
-#   TWIN_TRANSPORT (auto|vx|ssh), TWIN_SSH_KEY, TWIN_SSH_USER, COLD_READY_TIMEOUT_S (120).
+#   TWIN_TRANSPORT (auto|vx|ssh), TWIN_SSH_KEY, TWIN_SSH_USER, COLD_READY_TIMEOUT_S (120),
+#   COLD_APP_TIMEOUT_S (120).
 #
 # Idempotent: a re-run with the same CASE reuses its key/ledger/point, writes a
 # fresh run directory under results/boxd/rel/run-<UTC timestamp>/ and atomically
@@ -22,9 +23,13 @@
 #   - mode=fork: fork from POINT on a fresh network, egress eth0=none, app probe.
 #   - mode=cold: fresh vx machine create from a copy of the same boot disk with
 #     NO --point (cold boot, fresh anonymous memory), fresh network, egress
-#     eth0=none, guest ready wait, then the same app probe.
+#     eth0=none, guest ready wait, then the same app probe. On an EFI cold boot
+#     ssh can answer before the guest app is servable (apache2/mariadb still
+#     starting), so the app probe is retried every 0.5 s until HTTP 200 or
+#     COLD_APP_TIMEOUT_S elapses (the wait and attempt count are logged per trial).
 #   ready_ms = disk copy + machine create + guest ready (measured); app_http_ms
-#   is the measured in-guest HTTP probe time; ok = probe returned HTTP 200.
+#   is the measured in-guest HTTP probe time (the successful probe when ok); ok =
+#   probe returned HTTP 200.
 set -euo pipefail
 
 MODE="matched"
@@ -83,6 +88,7 @@ TRANSPORT="${TWIN_TRANSPORT:-auto}"
 SSH_KEY="${TWIN_SSH_KEY:-$HOME/.ssh/twin_efi}"
 SSH_USER="${TWIN_SSH_USER:-twin}"
 COLD_READY_TIMEOUT_S="${COLD_READY_TIMEOUT_S:-120}"
+COLD_APP_TIMEOUT_S="${COLD_APP_TIMEOUT_S:-120}"
 
 if [ "$DRY_RUN" = "1" ]; then
   echo "lab-rel dry-run: mode=$MODE n_matched=$N_MATCHED n_c1=$N_C1"
@@ -97,7 +103,7 @@ if [ "$DRY_RUN" = "1" ]; then
   echo "  matched plan:  ensure_case + ensure_point + ensure_proof (twin point-proof once if no valid point.proof in ledger), then for i in 1..$N_MATCHED:"
   echo "    fork arm: twin fork --point <point> --name rel-fork-$TS-\$i --network rel-iso-fork-$TS-\$i --egress eth0=none --probe-port $PROBE_PORT --probe-path $PROBE_PATH --ledger $LEDGER --key $KEY --state $STATE --vx $VX --json"
   echo "    cold arm: vx network create + vx disk copy <boot> + vx disk wait + vx machine create <copy> --name rel-cold-$TS-\$i [--kind efi] --cpus N --memory MM --block seed=<copy> --net eth0=<net> --egress eth0=none --wait --json (no --point)"
-  echo "    probe:    in-guest HTTP GET 127.0.0.1:$PROBE_PORT$PROBE_PATH (HTTP 200 = ok); cleanup machine/disks/network each trial"
+  echo "    probe:    in-guest HTTP GET 127.0.0.1:$PROBE_PORT$PROBE_PATH (HTTP 200 = ok; cold arm retries up to ${COLD_APP_TIMEOUT_S}s after guest ready); cleanup machine/disks/network each trial"
   echo "  c1 plan:       for i in 1..$N_C1:"
   echo "    twin point-proof --point <point> --network rel-proof-iso-$TS-\$i --case $CASE --ledger $LEDGER --key $KEY --state $STATE --vx $VX --json"
   echo "dry-run: no commands executed, no files written"
@@ -410,9 +416,20 @@ run_matched() {
         rt1=$(now_ms)
         guest_ready_ms=$(( rt1 - rt0 ))
         if [ "$ready" = "true" ]; then
-          probe_app "$cmach" "$caddr" "$PROBE_PORT" "$PROBE_PATH"
-          chttp="$PROBE_MS"
-          cok="$PROBE_OK"
+          local at0 at1 app_wait_ms=0 attempts=0
+          at0=$(now_ms)
+          while :; do
+            probe_app "$cmach" "$caddr" "$PROBE_PORT" "$PROBE_PATH"
+            chttp="$PROBE_MS"
+            attempts=$(( attempts + 1 ))
+            if [ "$PROBE_OK" = "true" ]; then cok=true; break; fi
+            at1=$(now_ms)
+            if [ $(( at1 - at0 )) -ge $(( COLD_APP_TIMEOUT_S * 1000 )) ]; then break; fi
+            sleep 0.5
+          done
+          at1=$(now_ms)
+          app_wait_ms=$(( at1 - at0 ))
+          log "matched cold trial $i app_wait_ms=$app_wait_ms attempts=$attempts"
         fi
         cready=$(( copy_ms + create_ms + guest_ready_ms ))
       fi
