@@ -207,7 +207,7 @@ if [ "$1" = "machine" ] && [ "$2" = "exec" ]; then
       echo "${FAKE_VX_AVML_SHA:-}  /tmp/avml"
       exit 0 ;;
     *"sha256sum /tmp/twin-memcap"*)
-      echo "${FAKE_VX_AVML_SHA:-}  /tmp/twin-memcap"
+      echo "${FAKE_VX_MEMCAP_SHA:-${FAKE_VX_AVML_SHA:-}}  /tmp/twin-memcap"
       exit 0 ;;
     *"acquire --source"*|*"twin-memcap acquire"*)
       exit 0 ;;
@@ -1086,6 +1086,9 @@ fn acquire_witness_markers_pass_and_refuse_post_marker() {
         let avml = h.dir.path().join("avml");
         fs::write(&avml, b"#!/bin/sh\necho fake avml\n").unwrap();
         let (avml_sha, _) = sha256_file(&avml).unwrap();
+        let memcap = h.dir.path().join("twin-memcap");
+        fs::write(&memcap, b"#!/bin/sh\necho fake memcap\n").unwrap();
+        let (memcap_sha, _) = sha256_file(&memcap).unwrap();
         let out_dir = h.dir.path().join(format!("out-{tag}"));
         let args = vec![
             "acquire".to_string(),
@@ -1097,6 +1100,8 @@ fn acquire_witness_markers_pass_and_refuse_post_marker() {
             out_dir.display().to_string(),
             "--avml".into(),
             avml.display().to_string(),
+            "--memcap".into(),
+            memcap.display().to_string(),
             "--state".into(),
             h.state.display().to_string(),
             "--ledger".into(),
@@ -1115,6 +1120,7 @@ fn acquire_witness_markers_pass_and_refuse_post_marker() {
             ("FAKE_VX_DUMP_SHA", &dump_sha),
             ("FAKE_VX_DUMP_SIZE", &dump_size_s),
             ("FAKE_VX_AVML_SHA", &avml_sha),
+            ("FAKE_VX_MEMCAP_SHA", &memcap_sha),
         ]);
         let out = run_with_env(&args, &envs);
         (h, out, out_dir)
