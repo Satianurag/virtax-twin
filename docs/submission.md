@@ -67,7 +67,7 @@ logs are in [results/boxd/](../results/boxd/); the generated table is
 
 - **Repository URL:** [https://github.com/Satianurag/virtax-twin](https://github.com/Satianurag/virtax-twin) — public, branch `main`.
 - **Video URL:** [https://github.com/Satianurag/virtax-twin/blob/main/docs/media/virtax-twin-demo.mp4](https://github.com/Satianurag/virtax-twin/blob/main/docs/media/virtax-twin-demo.mp4) — raw download: [https://raw.githubusercontent.com/Satianurag/virtax-twin/main/docs/media/virtax-twin-demo.mp4](https://raw.githubusercontent.com/Satianurag/virtax-twin/main/docs/media/virtax-twin-demo.mp4).
-- **Public CI run:** [https://github.com/Satianurag/virtax-twin/actions/runs/52681455871](https://github.com/Satianurag/virtax-twin/actions/runs/52681455871) — workflow `ci`, job `fmt + clippy + tests + ledger tamper suite`, conclusion success.
+- **Public CI run:** [https://github.com/Satianurag/virtax-twin/actions/runs/52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956) — workflow `ci`, job `fmt + clippy + tests + ledger tamper suite`, conclusion success.
 - **Video file (in repo):** [docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4) —
   **178.0 s (2:58, ≤180 s)**, **1280x720**, H.264 High / yuv420p, 10 fps, faststart,
   2,327,047 B (2.22 MiB), sha256 `9a3b17cd31c3faba473f0949abcc5601e2459c21c131defcabb9b2c68eb22116`.
