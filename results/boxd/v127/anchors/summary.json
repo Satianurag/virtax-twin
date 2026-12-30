@@ -1,0 +1,141 @@
+{
+ "primary": {
+  "rc": "0",
+  "tsr_present": true,
+  "manifest_present": true,
+  "gen_time": "2026-12-30T10:28:48Z",
+  "gen_time_unix": 1798626528,
+  "tsa_url": "https://timestamp.sectigo.com",
+  "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37",
+  "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+  "token_sha256": "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+  "token_bytes": 6637,
+  "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+  "hash_alg": "sha256",
+  "kind": "rfc3161",
+  "openssl_verify_ok": true,
+  "anchored": true
+ },
+ "fallback_tsas": {
+  "digicert": {
+   "rc": "0",
+   "tsr_present": true,
+   "manifest_present": true,
+   "gen_time": "2026-12-30T10:28:48Z",
+   "gen_time_unix": 1798626528,
+   "tsa_url": "http://timestamp.digicert.com",
+   "tsa_subject": "C = US, O = \"DigiCert, Inc.\", CN = DigiCert SHA256 RSA4096 Timestamp Responder 2026 1",
+   "policy_oid": "2.16.840.1.114412.7.1",
+   "token_sha256": "f06a492ba9bd39bfedc52c3d3cb9e6491ff1e0ccd9df93dac31406730e259094",
+   "token_bytes": 6006,
+   "tsa_root_sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+   "hash_alg": "sha256",
+   "kind": "rfc3161",
+   "openssl_verify_ok": true,
+   "anchored": true
+  },
+  "freetsa": {
+   "rc": "0",
+   "tsr_present": true,
+   "manifest_present": true,
+   "gen_time": "2026-12-30T10:28:49Z",
+   "gen_time_unix": 1798626529,
+   "tsa_url": "https://freetsa.org/tsr",
+   "tsa_subject": "O = Free TSA, OU = TSA, description = This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN = www.freetsa.org, emailAddress = busilezas@mailbox.org, L = Wuerzburg, C = DE, ST = Bayern",
+   "policy_oid": "tsa_policy1",
+   "token_sha256": "2d659ffe45f93e572264be4c4bcf3b91d931c233f57c4c68c28806dd922ae014",
+   "token_bytes": 4663,
+   "tsa_root_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+   "hash_alg": "sha256",
+   "kind": "rfc3161",
+   "openssl_verify_ok": true,
+   "anchored": true
+  }
+ },
+ "verify_anchored": {
+  "rc": "0",
+  "ok": true,
+  "anchored": true,
+  "externally_anchored": true,
+  "anchor": {
+   "checkpoint_hash": "d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940",
+   "gen_time": "2026-12-30T10:28:48Z",
+   "gen_time_unix": 1798626528,
+   "hash_alg": "sha256",
+   "kind": "rfc3161",
+   "manifest_checked": true,
+   "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+   "token_bytes": 6637,
+   "token_sha256": "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+   "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+   "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+  }
+ },
+ "verify_offline_unshare": {
+  "note": "unshare_available=true",
+  "rc": "0",
+  "ok": true,
+  "externally_anchored": true
+ },
+ "verify_checkpoint_only": {
+  "rc": "0",
+  "ok": true,
+  "anchored": true,
+  "externally_anchored": false,
+  "warnings": [
+   "external_anchor_absent: no --anchor supplied; the checkpoint is signed but not externally timestamped (pass --anchor <checkpoint.tsr> or --require-anchor)"
+  ]
+ },
+ "manifest_check_ok": true,
+ "manifest_check_rc": "0",
+ "tamper_cases": [
+  {
+   "case": "mutated_token",
+   "rc": "1",
+   "code": "anchor_signature_invalid",
+   "expected_code": "anchor_signature_invalid",
+   "match": true
+  },
+  {
+   "case": "unpinned_root_pem",
+   "rc": "1",
+   "code": "anchor_chain_untrusted",
+   "expected_code": "anchor_chain_untrusted",
+   "match": true
+  },
+  {
+   "case": "unpinned_tsa_fixture",
+   "rc": "1",
+   "code": "anchor_chain_untrusted",
+   "expected_code": "anchor_chain_untrusted",
+   "match": true
+  },
+  {
+   "case": "resigned_checkpoint_old_anchor",
+   "rc": "1",
+   "code": "anchor_message_imprint_mismatch",
+   "expected_code": "anchor_message_imprint_mismatch",
+   "match": true
+  },
+  {
+   "case": "missing_anchor_require_anchor",
+   "rc": "3",
+   "code": "anchor_missing",
+   "expected_code": "anchor_missing",
+   "match": true
+  },
+  {
+   "case": "manifest_mismatch",
+   "rc": "1",
+   "code": "anchor_manifest_mismatch",
+   "expected_code": "anchor_manifest_mismatch",
+   "match": true
+  }
+ ],
+ "tamper_ok": true,
+ "anchored_ok": true,
+ "checkpoint_only_ok": true,
+ "fallback_ok": true,
+ "pass": true,
+ "verdict": "PASS"
+}

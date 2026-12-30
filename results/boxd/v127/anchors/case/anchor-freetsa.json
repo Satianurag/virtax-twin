@@ -1,0 +1,31 @@
+{
+  "anchor": {
+    "checkpoint_hash": "d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940",
+    "gen_time": "2026-12-30T10:28:49Z",
+    "gen_time_unix": 1798626529,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "manifest_checked": false,
+    "policy_oid": "tsa_policy1",
+    "token_bytes": 4663,
+    "token_sha256": "2d659ffe45f93e572264be4c4bcf3b91d931c233f57c4c68c28806dd922ae014",
+    "tsa_root_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "tsa_subject": "O = Free TSA, OU = TSA, description = This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN = www.freetsa.org, emailAddress = busilezas@mailbox.org, L = Wuerzburg, C = DE, ST = Bayern"
+  },
+  "manifest": {
+    "checkpoint_hash": "d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940",
+    "gen_time": "2026-12-30T10:28:49Z",
+    "gen_time_unix": 1798626529,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "policy_oid": "tsa_policy1",
+    "query_sha256": "24702a999fdef765c2f7cf0ee4487f4185e1b85c64780ed5739f7f24bace1a51",
+    "token_bytes": 4663,
+    "token_sha256": "2d659ffe45f93e572264be4c4bcf3b91d931c233f57c4c68c28806dd922ae014",
+    "tsa_root_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "tsa_subject": "O = Free TSA, OU = TSA, description = This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN = www.freetsa.org, emailAddress = busilezas@mailbox.org, L = Wuerzburg, C = DE, ST = Bayern",
+    "tsa_url": "https://freetsa.org/tsr",
+    "v": 1
+  },
+  "out": "checkpoint-freetsa.tsr"
+}

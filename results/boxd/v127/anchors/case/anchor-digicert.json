@@ -1,0 +1,31 @@
+{
+  "anchor": {
+    "checkpoint_hash": "d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940",
+    "gen_time": "2026-12-30T10:28:48Z",
+    "gen_time_unix": 1798626528,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "manifest_checked": false,
+    "policy_oid": "2.16.840.1.114412.7.1",
+    "token_bytes": 6006,
+    "token_sha256": "f06a492ba9bd39bfedc52c3d3cb9e6491ff1e0ccd9df93dac31406730e259094",
+    "tsa_root_sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+    "tsa_subject": "C = US, O = \"DigiCert, Inc.\", CN = DigiCert SHA256 RSA4096 Timestamp Responder 2026 1"
+  },
+  "manifest": {
+    "checkpoint_hash": "d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940",
+    "gen_time": "2026-12-30T10:28:48Z",
+    "gen_time_unix": 1798626528,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "policy_oid": "2.16.840.1.114412.7.1",
+    "query_sha256": "f5d2cf9af86977d2505e2143458848a4dc404e827548c304e0ca57aa0b48568c",
+    "token_bytes": 6006,
+    "token_sha256": "f06a492ba9bd39bfedc52c3d3cb9e6491ff1e0ccd9df93dac31406730e259094",
+    "tsa_root_sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+    "tsa_subject": "C = US, O = \"DigiCert, Inc.\", CN = DigiCert SHA256 RSA4096 Timestamp Responder 2026 1",
+    "tsa_url": "http://timestamp.digicert.com",
+    "v": 1
+  },
+  "out": "checkpoint-digicert.tsr"
+}

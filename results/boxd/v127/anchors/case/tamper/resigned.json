@@ -1,0 +1,20 @@
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "v127-anchor-case",
+  "checkpoint_tree_size": 2,
+  "entries": 2,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_message_imprint_mismatch",
+    "line": null,
+    "message": "TSA token messageImprint d317077a91ed8417f143b3d2f9be310acf2c97df82cca6ed88a5b1d9419d1940 (sha256) does not match checkpoint_hash 66b0532313a458ac71116676e6eb3be75cae664b4509496e5a31ae3224c2d7f5",
+    "seq": null
+  },
+  "head_hash": "7ea5c2cf7696554cd31561c12b42482d773baf119044b9f944138693ff49fd6c",
+  "merkle_root": "01aa80eb2a51f66181c9f53bb20b2b5a85ff5e9957c10fbce41a966c426f4d64",
+  "ok": false,
+  "pinned_key_fingerprint": "0f06a0558b118e67",
+  "warnings": []
+}

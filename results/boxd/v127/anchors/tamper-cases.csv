@@ -1,0 +1,7 @@
+case,rc,code,expected_code,match
+mutated_token,1,anchor_signature_invalid,anchor_signature_invalid,True
+unpinned_root_pem,1,anchor_chain_untrusted,anchor_chain_untrusted,True
+unpinned_tsa_fixture,1,anchor_chain_untrusted,anchor_chain_untrusted,True
+resigned_checkpoint_old_anchor,1,anchor_message_imprint_mismatch,anchor_message_imprint_mismatch,True
+missing_anchor_require_anchor,3,anchor_missing,anchor_missing,True
+manifest_mismatch,1,anchor_manifest_mismatch,anchor_manifest_mismatch,True

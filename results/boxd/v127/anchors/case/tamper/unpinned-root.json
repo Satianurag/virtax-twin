@@ -1,0 +1,20 @@
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "v127-anchor-case",
+  "checkpoint_tree_size": 2,
+  "entries": 2,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_chain_untrusted",
+    "line": null,
+    "message": "TSA root tamper/unpinned.pem has sha256 e39b3948c564cb5384db0ae5d3dd04482e9aa6ba1619c5729bbe6aa6209adb53, which is not pinned (pinned: e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2, 552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988, 3e9099b5015e8f486c00bcea9d111ee721faba355a89bcf1df69561e3dc6325c, a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc)",
+    "seq": null
+  },
+  "head_hash": "7ea5c2cf7696554cd31561c12b42482d773baf119044b9f944138693ff49fd6c",
+  "merkle_root": "01aa80eb2a51f66181c9f53bb20b2b5a85ff5e9957c10fbce41a966c426f4d64",
+  "ok": false,
+  "pinned_key_fingerprint": "0f06a0558b118e67",
+  "warnings": []
+}
