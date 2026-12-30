@@ -1,0 +1,5 @@
+checked_at=2026-12-30T10:14:01Z
+host=twin-a
+kernel=6.18.0-boxd7
+modsrc=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+build=c4473dc9b62ba4b2 rules=15 borrowed_warnings=0

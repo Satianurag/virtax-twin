@@ -1,0 +1,315 @@
+2026-12-30T10:28:03Z
+== host
+twin-a
+Linux twin-a 6.18.0-boxd7 #1 SMP PREEMPT_DYNAMIC Wed Dec 30 08:13:14 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Ubuntu 24.04.5 LTS
+crw-rw---- 1 root kvm 10, 232 Dec 30 09:58 /dev/kvm
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       4.1Gi        11Gi       407Mi        17Gi        27Gi
+Swap:          1.0Gi          0B       1.0Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda         98G   23G   71G  25% /
+== virtax
+vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.
+{
+  "commit": "8b14ca6b60289398feee5ab58a68d2617f6577f2",
+  "release": "0.1.27"
+}
+The cluster runs build c4473dc9b62ba4b2.
+It applies changes by rules 15.
+{"build":"c4473dc9b62ba4b2","differing":[],"rules":15}
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 c4473dc9b62ba4b2  5-15
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   c4473dc9b62ba4b2  5-15
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   c4473dc9b62ba4b2  5-15
+-- installed-server-version-control
+0.1.27
+aee40a2717cb19b1d3cd73d71d78f12a7008f29885076654034561258043cecf  /usr/local/bin/virtax-control
+1cde33e882c9c6d69fc8bd2093629d71f24358c71dca5393a5ffdfa4e4ab2e60  /usr/local/bin/virtax-console
+64f1eac883469ec8127b5aa66f676e6ccedbb79a0f445a8d02a27b699cbe9527  /etc/systemd/system/virtax-control.service
+6c0a95a576f41b1ce34d03d3349d36f798c54ca5e828951f9bbe5f00d62692b7  /etc/systemd/system/virtax-console.service
+c5de4c54fb3ca2572efef3de97188243c36ff3ccfc7ca98ff33496f8b3fb2eb2  /usr/local/bin/virtax-ingress
+-- installed-server-version-worker
+0.1.27
+f5998eb04ea4fdaa3b9299d74c1ff0914dff318771db831a5cfea991f6c97a30  /etc/systemd/system/virtax-unanswered.service
+42f60e45f5575847db87f15096a8b522de49068c0b9c8eb43e538a9c00da4518  /usr/local/bin/virtax-worker
+1a25c3547373bd1b68bed46350145299a66ea63ef4ff571169ecbb945b2d5ae1  /usr/local/bin/virtax-vmm
+6957ef6c3a6e2d68db4d880bcf5e249e6707f65ea82b3a57e805c517fb87c90b  /etc/systemd/system/virtax-storage.service
+37d8693e9a68ebbb8adeb1de3c4422f469e5fc7bde5e341afbd17560557e2fbc  /etc/systemd/system/virtax-worker.service
+c5de4c54fb3ca2572efef3de97188243c36ff3ccfc7ca98ff33496f8b3fb2eb2  /usr/local/bin/virtax-ingress
+-- installed-server-version-ingress
+0.1.27
+f5998eb04ea4fdaa3b9299d74c1ff0914dff318771db831a5cfea991f6c97a30  /etc/systemd/system/virtax-unanswered.service
+c5de4c54fb3ca2572efef3de97188243c36ff3ccfc7ca98ff33496f8b3fb2eb2  /usr/local/bin/virtax-ingress
+bf15c0315b8199e6a2c16ceeff304032f14ab4126026b3f0b7967ae1b917ed08  /etc/systemd/system/virtax-ingress.service
+3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+0.1.27
+active
+active
+active
+active
+active
+== leader borrowed-point warnings
+NO_BORROWED_POINT_WARNINGS
+0
+== vx objects before any trial
+{
+  "machines": [
+    {
+      "id": "mch_a5dd11721630ffa488c0",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.082224063Z",
+      "name": "p1-c2",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_9235727bfc11f69b973e",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dd7b1fcb858ace0c83ba",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.2",
+            "egress": false,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    },
+    {
+      "id": "mch_e631b5e5404d71b384a3",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.150084978Z",
+      "name": "p1-victim",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_ba4eb175ed11a3aa6cc3",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dbc97790a0eb9ac93f9e",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    }
+  ]
+}
+{
+  "points": []
+}
+{
+  "networks": [
+    {
+      "id": "net_13c90b3e47b941b02908",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.074858387Z",
+      "name": "p1-open",
+      "tags": []
+    }
+  ]
+}
+{
+  "disks": [
+    {
+      "frozen": false,
+      "id": "dsk_d09e007d56b49cfa9a84",
+      "labels": {},
+      "made": "2026-12-30T10:16:47.205145821Z",
+      "name": "p1-efi-base",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_af52b18aae82dc50f8b0",
+      "labels": {},
+      "made": "2026-12-30T10:19:54.886875095Z",
+      "name": "p1-efi-seed-base",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_ba4eb175ed11a3aa6cc3",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.037196450Z",
+      "name": "p1-victim-boot",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_9235727bfc11f69b973e",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.042584736Z",
+      "name": "p1-c2-boot",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_dbc97790a0eb9ac93f9e",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.056363989Z",
+      "name": "p1-victim-seed",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_dd7b1fcb858ace0c83ba",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.063426076Z",
+      "name": "p1-c2-seed",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    }
+  ]
+}
+{
+  "ports": []
+}
+== tools
+avml 0.22.0
+6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5  /home/boxd/bin/avml
+4.6.0
+ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704  /home/boxd/bin/yara
+yara-x-cli 1.25.0
+5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3  /home/boxd/bin/yr
+twin-memcap 1.0.0
+1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f  /home/boxd/bin/twin-memcap
+Name: volatility3
+Version: 2.28.2
+n/a
+09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6  /home/boxd/evidence/vol5.py
+dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3  /home/boxd/tf5/isf/6.12.122+deb13-cloud-amd64.json
+5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a  /home/boxd/virtax-twin/target/release/twin
+76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0  /home/boxd/virtax-twin/scenario/rules/twin_beacon.yar
+460013ee0ba0e3ad680e0e18cc620880c4b140b8316e3c0527e9130ee9d5afd5  /home/boxd/p1/www/debian-13-efi.raw
+a08023f9ca151bf980f35ff5a03e32aa8ec1094fb5fc3525a7113b879e345555  /home/boxd/p1/www/seed.iso
+fcd55dbed13ded90cd92d7145471076013b10c70a3f1bc823722f9ab6030d976  /home/boxd/p1/bin/beacon
+83a79f2ecb805117ef04f946d1e8b96332307073a3fa46d321ad07cc9a840b09  /home/boxd/p1/dvwa-2.5.tar.gz
+1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443  /home/boxd/p1/scenario/mock_c2/mock_c2.py
+36873b5af0b6b33d102a97f572df5e84124c19578b31e7de22b38904ebb8e4d7  /home/boxd/p1/scenario/persistence/persistence.sh
+b52fae9cd8dcf49285f0337cd815deca13fedd31f653bf07f61579451517e18c  /home/boxd/virtax-twin/certs/tsa/digicert-assured-id-root-ca.pem
+ce7d6b44f5d510391be98c8d76b18709400a30cd87659bfebe1c6f97ff5181ee  /home/boxd/virtax-twin/certs/tsa/digicert-trusted-root-g4.pem
+2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438  /home/boxd/virtax-twin/certs/tsa/freetsa-root.pem
+8a3dbcb92ab1c6277647fe2ab8536b5c982abbfdb1f1df5728e01b906aba953a  /home/boxd/virtax-twin/certs/tsa/sectigo-usertrust-rsa.pem
+== twin --help
+Virtax Twin — live incident-response twins on stock virtax: capture, fork, acquire, analyze, replay, contain, remediate, ledger and offline verifier
+
+Usage: twin <COMMAND>
+
+Commands:
+  keygen        Generate an Ed25519 case key pair: <out>.key (0600 seed) and <out>.pub
+  pubkey        Print the public key and fingerprint derived from a key file
+  verify        Verify a ledger offline against a pinned public key and optional checkpoint
+  ledger        Ledger operations (real): init, append, checkpoint, show, proof, verify, bench
+  capture       Capture a point of a live machine: plant a provenance marker, capture, wait, pin, seal
+  fork          Fork a twin from a point on a fresh network with explicit --egress eth0=none
+  acquire       Acquire memory inside the fork (AVML), copy out, verify hashes and provenance marker
+  analyze       Analyse a dump with Volatility 3 (OCI LA57 via vol5.py, or EFI stock) + YARA
+  marker-check  Check a dump for the target machine's provenance marker and no other machine's
+  replay        Branching replay: fork R1/R2/R1b from a point and record the behavioural differential
+  contain       Contain the original machine's outbound internet egress (outbound-only, not lateral isolation)
+  remediate     Prove a remediation in a twin (patch, proof fork, rollback fork, original untouched)
+  incident      One-command end-to-end incident run: capture → fork → acquire → analyze → replay → contain → remediate → verify
+  help          Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+== twin verify --help
+Verify a ledger offline against a pinned public key and optional checkpoint
+
+Usage: twin verify [OPTIONS] --ledger <LEDGER> --pubkey <PUBKEY>
+
+Options:
+      --ledger <LEDGER>
+          Ledger file (JSONL)
+      --pubkey <PUBKEY>
+          Pinned Ed25519 public key: 64 lowercase hex chars, or @path to a file holding it
+      --checkpoint <CHECKPOINT>
+          Signed Merkle checkpoint file (needed to detect tail truncation and history rewrites)
+      --case <CASE>
+          Expected case id
+      --allow-unanchored
+          Exit 0 even when no checkpoint is supplied (chain intact, truncation undetectable)
+      --anchor <ANCHOR>
+          RFC 3161 timestamp token (checkpoint.tsr) over checkpoint_hash (verified offline)
+      --tsa-root <TSA_ROOT>
+          Pinned TSA root PEM (must match a pinned fingerprint in certs/tsa)
+      --anchor-manifest <ANCHOR_MANIFEST>
+          Anchor manifest JSON to cross-check against the token
+      --require-anchor
+          Fail closed unless a valid RFC 3161 anchor is supplied (exit 3 anchor_missing)
+      --json
+          Emit the machine-readable report as JSON
+  -h, --help
+          Print help
+== twin ledger anchor --help
+Obtain an RFC 3161 timestamp token over a checkpoint hash (pinned TSA roots)
+
+Usage: twin ledger anchor [OPTIONS] --checkpoint <CHECKPOINT> --out <OUT>
+
+Options:
+      --checkpoint <CHECKPOINT>  Signed checkpoint JSON whose checkpoint_hash is timestamped
+      --tsa <TSA>                TSA endpoint URL (default: pinned fallback list Sectigo HTTPS, DigiCert HTTP, FreeTSA HTTPS)
+      --out <OUT>                Output RFC 3161 TimeStampResp (.tsr)
+      --manifest <MANIFEST>      Output anchor manifest JSON (default: <out>.anchor.json)
+      --tsa-root <TSA_ROOT>      Pinned TSA root PEM (default: bundled certs/tsa pinned roots)
+      --json                     
+  -h, --help                     Print help

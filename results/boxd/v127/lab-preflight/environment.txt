@@ -1,0 +1,19 @@
+host=twin-a
+kernel=6.18.0-boxd7
+os=Ubuntu 24.04.5 LTS
+kvm=crw-rw---- 1 root kvm 10, 232 Dec 30 09:58 /dev/kvm
+cpu=AMD EPYC
+cpus=16
+mem_total_kb=32887700
+disk_root=105089261568 bytes total, 75355361280 bytes avail
+virtax_version=vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.
+cluster_version_json={"build":"c4473dc9b62ba4b2","differing":[],"rules":15}
+node_version_control=0.1.27
+node_version_worker=0.1.27
+node_version_ingress=0.1.27
+host_module_source=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+host_module_version=0.1.27
+host_module_vermagic=6.18.0-boxd7 SMP preempt mod_unload modversions 
+boxd_kernel_note=boxd 6.18.0-boxd7 (CONFIG_NF_CT_NETLINK=y builtin); boxd6 lacked it
+services=active,active,active,active,active
+tsa_root_sha256=b52fae9cd8dcf49285f0337cd815deca13fedd31f653bf07f61579451517e18c  /home/boxd/virtax-twin/certs/tsa/digicert-assured-id-root-ca.pem;ce7d6b44f5d510391be98c8d76b18709400a30cd87659bfebe1c6f97ff5181ee  /home/boxd/virtax-twin/certs/tsa/digicert-trusted-root-g4.pem;2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438  /home/boxd/virtax-twin/certs/tsa/freetsa-root.pem;8a3dbcb92ab1c6277647fe2ab8536b5c982abbfdb1f1df5728e01b906aba953a  /home/boxd/virtax-twin/certs/tsa/sectigo-usertrust-rsa.pem

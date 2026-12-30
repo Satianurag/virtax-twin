@@ -1,0 +1,73 @@
+v127-lab: APPLY (commands run)
+  machine=twin-a.boxd version=0.1.27 pool=48GiB boxd=twin-a
+  work_dir=/Users/Apple/virtax-one-v127 repo_dir=/Users/Apple/.capy/work/wt-v127lab
+  steps: wipe=yes tools=run scenario=run incident=run
+
+=== Phase 1 — wipe old virtax state on twin-a.boxd [2026-12-30T09:15:09Z] ===
+
+--- wipe twin-a.boxd (keeps boxd VM, ssh, ~/.ssh/twin_efi, kernel and headers) ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+sudo systemctl disable --now virtax-control virtax-worker virtax-storage virtax-ingress virtax-console virtax-single-node 2>/dev/null || true
+sudo rmmod virtax_host 2>/dev/null || true
+sudo apt-get purge -y virtax-host-dkms 2>/dev/null || true
+sudo rm -f /etc/systemd/system/virtax-*.service
+sudo rm -rf /etc/systemd/system/virtax-*.service.d /etc/systemd/system/multi-user.target.wants/virtax-*
+sudo systemctl daemon-reload
+sudo ip netns del vx-ingress 2>/dev/null || true
+sudo rm -rf /etc/virtax /var/lib/virtax /usr/local/bin/virtax-* /usr/src/virtax-host-* /var/log/virtax* 2>/dev/null || true
+rm -rf "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/hard" "$HOME/bin" "$HOME/tf5" \
+  "$HOME/evidence" "$HOME/vol" "$HOME/.cargo" "$HOME/.rustup" "$HOME/.local/bin/vx" \
+  "$HOME/.virtax-api-key" "$HOME/virtax-one"* "$HOME/v127" "$HOME/v127-preflight" 2>/dev/null || true
+docker image prune -af 2>/dev/null || true
+rm -rf /tmp/virtax* /tmp/twin* /tmp/mem*.lime /tmp/p1-* /tmp/avml* /tmp/yara* /tmp/v127-* 2>/dev/null || true
+echo "wipe commands done"
+EOF
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following package was automatically installed and is no longer required:
+  dkms
+Use 'sudo apt autoremove' to remove it.
+The following packages will be REMOVED:
+  virtax-host-dkms*
+0 upgraded, 0 newly installed, 1 to remove and 6 not upgraded.
+After this operation, 2711 kB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 98545 files and directories currently installed.)
+Removing virtax-host-dkms (0.1.26) ...
+Module virtax-host-0.1.26 for kernel 6.18.0-boxd6 (x86_64).
+Before uninstall, this module version was ACTIVE on this kernel.
+
+virtax_host.ko:
+ - Uninstallation
+   - Deleting from: /lib/modules/6.18.0-boxd6/updates/dkms/
+ - Original module
+   - No original module was found for this module on this kernel.
+   - Use the dkms install command to reinstall any previous module version.
+depmod...
+Deleting module virtax-host-0.1.26 completely from the DKMS tree.
+Total reclaimed space: 0B
+wipe commands done
+
+--- verify twin-a.boxd is clean for a fresh v0.1.27 lab ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -uo pipefail
+dirty=0
+note() { echo "dirty: $*"; dirty=1; }
+if systemctl list-unit-files 'virtax-*' --no-legend 2>/dev/null | grep -q .; then note "virtax systemd unit files present"; fi
+if lsmod 2>/dev/null | grep -q '^virtax_host'; then note "virtax_host module loaded"; fi
+if [ -e /etc/virtax ] || [ -e /var/lib/virtax ]; then note "/etc/virtax or /var/lib/virtax exists"; fi
+if dpkg-query -W -f='${Status}' virtax-host-dkms 2>/dev/null | grep -q 'install ok installed'; then note "virtax-host-dkms package installed"; fi
+if command -v vx >/dev/null 2>&1 || [ -x "$HOME/.local/bin/vx" ]; then note "vx installed"; fi
+if [ -e "$HOME/.virtax-api-key" ]; then note "$HOME/.virtax-api-key exists"; fi
+for d in "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/bin" "$HOME/tf5" "$HOME/evidence" "$HOME/vol" "$HOME/hard" "$HOME/v127" "$HOME/v127-preflight"; do
+  if [ -e "$d" ]; then note "$d exists"; fi
+done
+if [ "$dirty" -ne 0 ]; then
+  echo "host is not clean for a fresh lab: re-run with --wipe (or wipe it by hand per docs/v0.1.27-lab.md 3.2)" >&2
+  exit 1
+fi
+echo "host is clean for a fresh v0.1.27 lab"
+EOF
+dirty: virtax_host module loaded
+host is not clean for a fresh lab: re-run with --wipe (or wipe it by hand per docs/v0.1.27-lab.md 3.2)

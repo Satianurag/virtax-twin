@@ -1,0 +1,622 @@
+v127-lab: DRY-RUN (no ssh/network; pass --apply to run)
+  machine=twin-a.boxd version=0.1.27 pool=48GiB boxd=twin-a
+  work_dir=/Users/Apple/virtax-one-v127 repo_dir=/Users/Apple/.capy/work/wt-v127lab
+  steps: wipe=yes tools=run scenario=run incident=run
+
+=== Phase 1 — wipe old virtax state on twin-a.boxd [2026-12-30T09:14:33Z] ===
+
+--- wipe twin-a.boxd (keeps boxd VM, ssh, ~/.ssh/twin_efi, kernel and headers) ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+sudo systemctl disable --now virtax-control virtax-worker virtax-storage virtax-ingress virtax-console virtax-single-node 2>/dev/null || true
+sudo rmmod virtax_host 2>/dev/null || true
+sudo apt-get purge -y virtax-host-dkms 2>/dev/null || true
+sudo rm -f /etc/systemd/system/virtax-*.service
+sudo rm -rf /etc/systemd/system/virtax-*.service.d /etc/systemd/system/multi-user.target.wants/virtax-*
+sudo systemctl daemon-reload
+sudo ip netns del vx-ingress 2>/dev/null || true
+sudo rm -rf /etc/virtax /var/lib/virtax /usr/local/bin/virtax-* /usr/src/virtax-host-* /var/log/virtax* 2>/dev/null || true
+rm -rf "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/hard" "$HOME/bin" "$HOME/tf5" \
+  "$HOME/evidence" "$HOME/vol" "$HOME/.cargo" "$HOME/.rustup" "$HOME/.local/bin/vx" \
+  "$HOME/.virtax-api-key" "$HOME/virtax-one"* "$HOME/v127" "$HOME/v127-preflight" 2>/dev/null || true
+docker image prune -af 2>/dev/null || true
+rm -rf /tmp/virtax* /tmp/twin* /tmp/mem*.lime /tmp/p1-* /tmp/avml* /tmp/yara* /tmp/v127-* 2>/dev/null || true
+echo "wipe commands done"
+EOF
+
+--- verify twin-a.boxd is clean for a fresh v0.1.27 lab ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -uo pipefail
+dirty=0
+note() { echo "dirty: $*"; dirty=1; }
+if systemctl list-unit-files 'virtax-*' --no-legend 2>/dev/null | grep -q .; then note "virtax systemd unit files present"; fi
+if lsmod 2>/dev/null | grep -q '^virtax_host'; then note "virtax_host module loaded"; fi
+if [ -e /etc/virtax ] || [ -e /var/lib/virtax ]; then note "/etc/virtax or /var/lib/virtax exists"; fi
+if dpkg-query -W -f='${Status}' virtax-host-dkms 2>/dev/null | grep -q 'install ok installed'; then note "virtax-host-dkms package installed"; fi
+if command -v vx >/dev/null 2>&1 || [ -x "$HOME/.local/bin/vx" ]; then note "vx installed"; fi
+if [ -e "$HOME/.virtax-api-key" ]; then note "$HOME/.virtax-api-key exists"; fi
+for d in "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/bin" "$HOME/tf5" "$HOME/evidence" "$HOME/vol" "$HOME/hard" "$HOME/v127" "$HOME/v127-preflight"; do
+  if [ -e "$d" ]; then note "$d exists"; fi
+done
+if [ "$dirty" -ne 0 ]; then
+  echo "host is not clean for a fresh lab: re-run with --wipe (or wipe it by hand per docs/v0.1.27-lab.md 3.2)" >&2
+  exit 1
+fi
+echo "host is clean for a fresh v0.1.27 lab"
+EOF
+
+# previous phase took 0s
+
+=== Phase 2 — host prerequisites (kernel >= 6.17, KVM, headers, conntrack, DOCKER-USER rules) [2026-12-30T09:14:33Z] ===
+
+--- host prerequisites ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+echo "== host: $(hostname) $(lsb_release -ds 2>/dev/null || head -1 /etc/os-release) kernel $(uname -r)"
+ls -l /dev/kvm
+free -h | head -2
+df -h / | tail -1
+sudo -n true && echo "sudo-ok"
+
+krel="$(uname -r)"
+kver="${krel%%-*}"
+IFS=. read -r kmaj kmin _ <<<"$kver"
+if [ "$kmaj" -lt 6 ] || { [ "$kmaj" -eq 6 ] && [ "$kmin" -lt 17 ]; }; then
+  echo "kernel $krel is older than 6.17 (virtax 0.1.27 needs >= 6.17); see docs/v0.1.27-lab.md section 6" >&2
+  exit 1
+fi
+echo "kernel-ok $krel"
+
+if modinfo nf_conntrack_netlink >/dev/null 2>&1; then
+  echo "nf_conntrack_netlink-ok"
+else
+  echo "nf_conntrack_netlink-missing (virtax-install up will refuse; see docs/v0.1.27-lab.md section 6)" >&2
+  exit 1
+fi
+
+sudo apt-get update -qq
+if [ ! -d "/lib/modules/$krel/build" ]; then
+  echo "headers missing for $krel; installing linux-headers-$krel"
+  sudo apt-get install -y -qq "linux-headers-$krel"
+fi
+[ -d "/lib/modules/$krel/build" ] || { echo "kernel headers still missing at /lib/modules/$krel/build" >&2; exit 1; }
+echo "headers-ok"
+
+command -v jq >/dev/null 2>&1 || sudo apt-get install -y -qq jq
+command -v conntrack >/dev/null 2>&1 || sudo apt-get install -y -qq conntrack || true
+
+# Docker sets FORWARD to DROP; allow the cluster's machine addresses on the host (idempotent).
+sudo iptables -C DOCKER-USER -s 10.64.0.0/10 -j ACCEPT 2>/dev/null || sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+sudo iptables -C DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+sudo iptables -S DOCKER-USER
+
+ip -4 -o addr show scope global
+ip route get 1.1.1.1
+EOF
+
+# previous phase took 0s
+
+=== Phase 2b — host address and outside interface [2026-12-30T09:14:33Z] ===
+$ ssh twin-a.boxd "ip -4 route get 1.1.1.1"   # -> HOST_IP=<src>, OUTSIDE=<dev> when omitted
+# using HOST_IP=10.45.223.14 OUTSIDE=eth0
+
+# previous phase took 0s
+
+=== Phase 3 — virtax-install 0.1.27 (pinned download + sha256) [2026-12-30T09:14:33Z] ===
+# pinned virtax-install-darwin-arm64 sha256: 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f
+$ mkdir -p /Users/Apple/virtax-one-v127
+$ cd /Users/Apple/virtax-one-v127 && VIRTAX_VERSION=0.1.27 sh -c 'curl -fsSL https://storage.googleapis.com/virtax-releases/install-virtax-install.sh | sh'
+$ cd /Users/Apple/virtax-one-v127 && curl -fsSL --retry 3 -o SHA256SUMS https://storage.googleapis.com/virtax-releases/releases/0.1.27/SHA256SUMS && curl -fsSL --retry 3 -o manifest.json https://storage.googleapis.com/virtax-releases/releases/0.1.27/manifest.json
+# verify virtax-install sha256 == 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f (/Users/Apple/virtax-one-v127/virtax-install)
+# verify SHA256SUMS sha256 == fb4ce89289288e3e00716a6a765e964d38b2868724fa990170ef9a9a20b11e4c (/Users/Apple/virtax-one-v127/SHA256SUMS)
+# verify manifest.json sha256 == 888a26a306494d219105eb9e7c6469098f666bdeb050ae4ed48c004d23a263ed (/Users/Apple/virtax-one-v127/manifest.json)
+$ awk '$2 == "virtax-install-darwin-arm64" { print $1; exit }' /Users/Apple/virtax-one-v127/SHA256SUMS   # must equal 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f
+
+# previous phase took 0s
+
+=== Phase 4 — cluster.toml (v0.1.27) and virtax-install up [2026-12-30T09:14:33Z] ===
+$ cd /Users/Apple/virtax-one-v127
+$ [ -f cluster.toml ] || ./virtax-install init --example single-node
+
+# patch cluster.toml (idempotent, python3):
+#   [release] version = "0.1.27"
+#   [cluster] ssh = "twin-a.boxd", at = "10.45.223.14"
+#   [[cluster.ranges]] blocks = ["10.45.223.14/32"] (both ranges)
+#   [[ingress]] addresses = ["10.45.223.14"]
+#   [cluster.worker] outside = "eth0"
+#   [worker.storage.pools.local] size = "48GiB"
+# (dry-run: cluster.toml is not written; pass --apply to write)
+$ cd /Users/Apple/virtax-one-v127 && ./virtax-install up cluster.toml --dry-run
+
+$ cd /Users/Apple/virtax-one-v127 && ./virtax-install up cluster.toml
+# known boxd rough edge (0.1.26 validation, not listed fixed in 0.1.27): up may exit 1 after ~120 s with
+#   ingress 'ingress-0' did not listen on <ip>:7402 within 120 s ...
+# Continue ONLY when the output ends with that exact ingress-0 timeout AND control+worker+storage are active;
+# any other non-zero exit is a real failure.
+
+# previous phase took 0s
+
+=== Phase 5 — API key to host (0600, via stdin), vx 0.1.27, cluster verification [2026-12-30T09:14:33Z] ===
+$ ssh twin-a.boxd 'umask 077 && cat > ~/.virtax-api-key' < /Users/Apple/virtax-one-v127/.virtax-state/api-key   # secret via stdin, never printed
+
+--- install vx 0.1.27 and verify the cluster ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+VERSION=0.1.27
+CLUSTER_BUILD=c4473dc9b62ba4b2
+RULES_EXPECTED=15
+HOST_MODULE_SOURCE=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+RELEASE_COMMIT_PREFIX=8b14ca6
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+if ! vx version --json 2>/dev/null | jq -e --arg v "$VERSION" --arg c "$RELEASE_COMMIT_PREFIX" '.release == $v and (.commit | startswith($c))' >/dev/null 2>&1; then
+  VIRTAX_VERSION="$VERSION" sh -c 'curl -fsSL https://storage.googleapis.com/virtax-releases/install-vx.sh | sh'
+fi
+vx version
+vx version --json
+mkdir -p "$HOME/v127-preflight"
+vx version --json > "$HOME/v127-preflight/vx-version.json"
+
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+for role in control worker ingress; do
+  v="$(cat "/var/lib/virtax/installed-server-version-$role")"
+  echo "installed-server-version-$role=$v"
+  [ "$v" = "$VERSION" ] || { echo "unexpected $role version: $v (expected $VERSION)" >&2; exit 1; }
+done
+
+modsrc="$(modinfo -F virtax_source virtax_host)"
+echo "modinfo virtax_source=$modsrc"
+[ "$modsrc" = "$HOST_MODULE_SOURCE" ] || { echo "host module source mismatch: $modsrc (expected $HOST_MODULE_SOURCE)" >&2; exit 1; }
+echo "modinfo version=$(modinfo -F version virtax_host)"
+
+for svc in virtax-control virtax-worker virtax-storage virtax-ingress; do
+  systemctl is-active "$svc" || { echo "$svc is not active" >&2; exit 1; }
+done
+systemctl is-active virtax-console || true
+
+build=""; rules=""
+for _ in $(seq 1 60); do
+  cv="$(vx cluster version --json 2>/dev/null || true)"
+  build="$(printf '%s' "$cv" | jq -r '.build // empty' 2>/dev/null || true)"
+  rules="$(printf '%s' "$cv" | jq -r '.rules // empty' 2>/dev/null || true)"
+  if [ "$build" = "$CLUSTER_BUILD" ] && [ "$rules" = "$RULES_EXPECTED" ]; then break; fi
+  sleep 2
+done
+echo "cluster build=$build rules=$rules"
+[ "$build" = "$CLUSTER_BUILD" ] || { echo "cluster build mismatch: $build (expected $CLUSTER_BUILD)" >&2; exit 1; }
+[ "$rules" = "$RULES_EXPECTED" ] || { echo "cluster rules mismatch: $rules (expected $RULES_EXPECTED)" >&2; exit 1; }
+vx cluster version --json | tee "$HOME/v127-preflight/cluster-version.json"
+vx cluster version
+vx node list
+
+borrowed="$(sudo journalctl -u virtax-control --no-pager 2>/dev/null | grep -cE 'holds memory of another machine|may hold memory of another machine' || true)"
+echo "leader borrowed-point warnings=$borrowed"
+[ "$borrowed" = "0" ] || { echo "leader named borrowed points on a fresh cluster ($borrowed warnings); remove the named points per docs/v0.1.27-lab.md 1.2 and re-check" >&2; exit 1; }
+
+{
+  echo "checked_at=$(date -u +%FT%TZ)"
+  echo "host=$(hostname)"
+  echo "kernel=$(uname -r)"
+  echo "modsrc=$modsrc"
+  echo "build=$build rules=$rules borrowed_warnings=$borrowed"
+} > "$HOME/v127-preflight/01-cluster.txt"
+EOF
+
+# previous phase took 0s
+
+=== Phase 6 — archive repository to host, rustup, cargo build --release [2026-12-30T09:14:33Z] ===
+# repo /Users/Apple/.capy/work/wt-v127lab HEAD 908587373866e942ec20784afb7e7fdb0d30bfd8
+$ git -C /Users/Apple/.capy/work/wt-v127lab archive --format=tar HEAD | ssh twin-a.boxd 'rm -rf ~/virtax-twin.src && mkdir -p ~/virtax-twin.src && tar -x -C ~/virtax-twin.src'
+$ ssh twin-a.boxd 'rm -rf ~/virtax-twin && mv ~/virtax-twin.src ~/virtax-twin'
+
+--- rustup + cargo build --release + hardening CLI check ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+REPO_HEAD=908587373866e942ec20784afb7e7fdb0d30bfd8
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/bin:$PATH"
+if ! command -v cargo >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+fi
+# shellcheck disable=SC1091
+. "$HOME/.cargo/env"
+cd "$HOME/virtax-twin"
+cargo build --release
+mkdir -p "$HOME/v127-preflight"
+printf 'repo_head=%s\n' "$REPO_HEAD" > "$HOME/v127-preflight/repo-head.txt"
+{
+  echo "=== twin --help"
+  ./target/release/twin --help
+  for sub in ledger verify contain acquire remediate incident fork capture analyze marker-check replay; do
+    echo
+    echo "=== twin $sub --help"
+    ./target/release/twin "$sub" --help 2>&1 || true
+  done
+} > "$HOME/v127-preflight/cli.txt" 2>&1
+./target/release/twin ledger anchor --help >/dev/null 2>&1 || { echo "twin ledger anchor missing: the hardening commit is not in the archive (repo HEAD $REPO_HEAD)" >&2; exit 1; }
+for pat in --isolate --require-anchor --yara-x --memcap; do
+  grep -q -- "$pat" "$HOME/v127-preflight/cli.txt" || { echo "twin help lacks hardening flag $pat: the hardening commit is not in the archive (repo HEAD $REPO_HEAD)" >&2; exit 1; }
+done
+sha256sum ./target/release/twin | tee "$HOME/v127-preflight/twin-binary.txt"
+echo "twin built from $REPO_HEAD; CLI help saved to ~/v127-preflight/cli.txt"
+EOF
+
+# previous phase took 0s
+
+=== Phase 7 — analysis tools (setup-efi-tools.sh + AVML 0.22.0, YARA 4.6.0, YARA-X 1.25.0, twin-memcap 1.0.0) [2026-12-30T09:14:33Z] ===
+
+--- install pinned analysis tools ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+REPO_HEAD=908587373866e942ec20784afb7e7fdb0d30bfd8
+AVML_VERSION=0.22.0
+AVML_TARBALL_SHA=8566ffc3459dc4f504d9c50859d8f8ae459dc970a4a1333d93f28cd24937a584
+AVML_BIN_SHA=8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4
+YARA_VERSION=4.6.0
+YARA_TARBALL_SHA=61ab80084e3f83e1b73a95057058e2ae1db5f87f291e32654e191d410297f0e5
+YARA_BIN_SHA=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+YARA_X_VERSION=1.25.0
+YARA_X_TARBALL_SHA=d41f47bf8f22fd68c70ca4d72c1d26276a81b247b23afb48acc19944ac2a3cd8
+YARA_X_BIN_SHA=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+MEMCAP_VERSION=1.0.0
+MEMCAP_SRC_SHA=4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10
+MEMCAP_BIN_SHA=1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/bin:$PATH"
+mkdir -p "$HOME/bin" "$HOME/v127-preflight"
+cd "$HOME/virtax-twin"
+
+# Base toolchain: dwarf2json 0.9.0, Volatility 3 2.28.2, Debian 6.12.122 dbgsym ISF,
+# apt yara 4.5.0 (replaced below) and AVML 0.21.0 (replaced below).
+scripts/setup-efi-tools.sh
+
+# AVML 0.22.0 built from source (v0.22.0 publishes no Linux binary asset).
+if [ ! -x "$HOME/bin/avml" ] || ! "$HOME/bin/avml" --version 2>/dev/null | grep -q "$AVML_VERSION"; then
+  sudo apt-get install -y -qq musl-dev musl-tools musl
+  rustup target add x86_64-unknown-linux-musl
+  curl -fsSL --retry 3 -o /tmp/avml-0.22.0.tar.gz https://github.com/microsoft/avml/archive/refs/tags/v0.22.0.tar.gz
+  echo "$AVML_TARBALL_SHA  /tmp/avml-0.22.0.tar.gz" | sha256sum -c -
+  rm -rf /tmp/avml-0.22.0
+  tar -xzf /tmp/avml-0.22.0.tar.gz -C /tmp
+  (cd /tmp/avml-0.22.0 && cargo build --release --target x86_64-unknown-linux-musl)
+  install -m 755 /tmp/avml-0.22.0/target/x86_64-unknown-linux-musl/release/avml "$HOME/bin/avml"
+fi
+avml_ver="$("$HOME/bin/avml" --version | head -1)"
+avml_sha="$(sha256sum "$HOME/bin/avml" | awk '{print $1}')"
+echo "avml: $avml_ver sha256=$avml_sha"
+printf '%s' "$avml_ver" | grep -q "$AVML_VERSION" || { echo "AVML is not $AVML_VERSION: $avml_ver" >&2; exit 1; }
+if [ "$avml_sha" != "$AVML_BIN_SHA" ]; then
+  echo "NOTE: AVML binary sha256 $avml_sha differs from the HOME-332 host build $AVML_BIN_SHA (rustc toolchain); record the measured hash in the ledger/preflight and use it in claims"
+fi
+
+# YARA 4.6.0 built from source (v4.6.0 publishes only Windows binaries).
+if [ ! -x "$HOME/bin/yara" ] || ! "$HOME/bin/yara" --version 2>/dev/null | grep -q "^$YARA_VERSION"; then
+  sudo apt-get install -y -qq autoconf automake libtool make gcc pkg-config libjansson-dev libssl-dev bison
+  curl -fsSL --retry 3 -o /tmp/yara-4.6.0.tar.gz https://github.com/VirusTotal/yara/archive/refs/tags/v4.6.0.tar.gz
+  echo "$YARA_TARBALL_SHA  /tmp/yara-4.6.0.tar.gz" | sha256sum -c -
+  rm -rf /tmp/yara-4.6.0
+  tar -xzf /tmp/yara-4.6.0.tar.gz -C /tmp
+  (cd /tmp/yara-4.6.0 && ./bootstrap.sh && ./configure --disable-cuckoo --disable-magic && make -j"$(nproc)")
+  install -m 755 /tmp/yara-4.6.0/yara "$HOME/bin/yara"
+fi
+yara_ver="$("$HOME/bin/yara" --version | head -1)"
+yara_sha="$(sha256sum "$HOME/bin/yara" | awk '{print $1}')"
+echo "yara: $yara_ver sha256=$yara_sha"
+[ "$yara_ver" = "$YARA_VERSION" ] || { echo "YARA is not $YARA_VERSION: $yara_ver" >&2; exit 1; }
+if [ "$yara_sha" != "$YARA_BIN_SHA" ]; then
+  echo "NOTE: YARA binary sha256 $yara_sha differs from the HOME-332 host build $YARA_BIN_SHA (compiler/flags); record the measured hash in the ledger/preflight and use it in claims"
+fi
+
+# YARA-X 1.25.0 official release binary (pinned sha256, must match).
+if [ ! -x "$HOME/bin/yr" ] || ! "$HOME/bin/yr" --version 2>/dev/null | grep -q "$YARA_X_VERSION"; then
+  curl -fsSL --retry 3 -o /tmp/yara-x-1.25.0.tar.gz https://github.com/VirusTotal/yara-x/releases/download/v1.25.0/yara-x-v1.25.0-x86_64-unknown-linux-gnu.tar.gz
+  echo "$YARA_X_TARBALL_SHA  /tmp/yara-x-1.25.0.tar.gz" | sha256sum -c -
+  rm -rf /tmp/yara-x-1.25.0 && mkdir -p /tmp/yara-x-1.25.0
+  tar -xzf /tmp/yara-x-1.25.0.tar.gz -C /tmp/yara-x-1.25.0
+  install -m 755 /tmp/yara-x-1.25.0/yr "$HOME/bin/yr"
+fi
+yr_ver="$("$HOME/bin/yr" --version | head -1)"
+yr_sha="$(sha256sum "$HOME/bin/yr" | awk '{print $1}')"
+echo "yr: $yr_ver sha256=$yr_sha"
+printf '%s' "$yr_ver" | grep -q "$YARA_X_VERSION" || { echo "YARA-X is not $YARA_X_VERSION: $yr_ver" >&2; exit 1; }
+[ "$yr_sha" = "$YARA_X_BIN_SHA" ] || { echo "YARA-X binary sha256 mismatch: expected $YARA_X_BIN_SHA, got $yr_sha" >&2; exit 1; }
+
+# twin-memcap 1.0.0 built from the archived repository.
+[ -x "$HOME/virtax-twin/tools/twin-memcap/build.sh" ] || { echo "tools/twin-memcap/build.sh missing from the archived repo (repo HEAD $REPO_HEAD); twin-memcap $MEMCAP_VERSION is required" >&2; exit 1; }
+memcap_src="$(sha256sum "$HOME/virtax-twin/tools/twin-memcap/twin_memcap.c" | awk '{print $1}')"
+memcap_sha="$(sha256sum "$HOME/bin/twin-memcap" 2>/dev/null | awk '{print $1}' || true)"
+if [ ! -x "$HOME/bin/twin-memcap" ] || [ "$memcap_sha" != "$MEMCAP_BIN_SHA" ]; then
+  (cd "$HOME/virtax-twin/tools/twin-memcap" && ./build.sh "$HOME/bin/twin-memcap")
+fi
+memcap_ver="$("$HOME/bin/twin-memcap" --version)"
+memcap_sha="$(sha256sum "$HOME/bin/twin-memcap" | awk '{print $1}')"
+echo "twin-memcap: $memcap_ver sha256=$memcap_sha (source sha256=$memcap_src)"
+printf '%s' "$memcap_ver" | grep -q "$MEMCAP_VERSION" || { echo "twin-memcap is not $MEMCAP_VERSION: $memcap_ver" >&2; exit 1; }
+if [ "$memcap_src" = "$MEMCAP_SRC_SHA" ]; then
+  [ "$memcap_sha" = "$MEMCAP_BIN_SHA" ] || { echo "twin-memcap sha256 mismatch for the pinned source: expected $MEMCAP_BIN_SHA, got $memcap_sha" >&2; exit 1; }
+else
+  echo "NOTE: twin_memcap.c sha256 $memcap_src differs from the WIP pin $MEMCAP_SRC_SHA (HOME-332 changed it before landing); recording measured binary sha $memcap_sha and leaving the pin to update"
+fi
+
+{
+  echo "== tools $(date -u +%FT%TZ) repo_head=$REPO_HEAD"
+  echo "avml: $avml_ver sha256=$avml_sha"
+  echo "yara: $yara_ver sha256=$yara_sha"
+  echo "yr: $yr_ver sha256=$yr_sha"
+  echo "twin-memcap: $memcap_ver sha256=$memcap_sha source=$memcap_src"
+  "$HOME/bin/dwarf2json" --version; sha256sum "$HOME/bin/dwarf2json"
+  "$HOME/tf5/venv/bin/pip" show volatility3 | grep -E '^(Name|Version):'
+  sha256sum "$HOME/tf5/isf/6.12.122+deb13-cloud-amd64.json"
+} | tee "$HOME/v127-preflight/02-tools.txt"
+EOF
+
+# previous phase took 0s
+
+=== Phase 7b — vol5.py (OCI LA57 analysis only; the EFI incident does not need it) [2026-12-30T09:14:33Z] ===
+# vol5.py: /Users/Apple/Desktop/virtax-twin/evidence/gate-f/vol5.py sha256=09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6
+# matches recorded 09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6
+$ ssh twin-a.boxd 'mkdir -p ~/evidence && cat > ~/evidence/vol5.py' < /Users/Apple/Desktop/virtax-twin/evidence/gate-f/vol5.py
+
+# previous phase took 0s
+
+=== Phase 8a — EFI image, seed, scenario inputs, local HTTP server [2026-12-30T09:14:33Z] ===
+
+--- stage EFI image, seed and scenario inputs ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+AVML_VERSION=0.22.0
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+cd "$HOME/virtax-twin"
+mkdir -p "$HOME/p1/www" "$HOME/p1/bin" "$HOME/p1/scenario/mock_c2" "$HOME/p1/scenario/persistence" "$HOME/p1/out/logs" "$HOME/v127-preflight"
+
+if [ ! -f "$HOME/p1/www/debian-13-efi.raw" ]; then
+  if [ ! -f "$HOME/p1/www/debian-13-genericcloud-amd64.raw" ]; then
+    echo "downloading Debian 13 genericcloud raw image"
+    curl -fsSL --retry 3 -o "$HOME/p1/www/debian-13-genericcloud-amd64.raw" https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.raw
+  fi
+  curl -fsSL https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS | grep 'debian-13-genericcloud-amd64.raw' | (cd "$HOME/p1/www" && sha512sum -c -)
+  echo "baking EFI image with AVML $AVML_VERSION"
+  sudo scripts/build-efi-image.sh "$HOME/p1/www/debian-13-genericcloud-amd64.raw" "$HOME/bin/avml" scripts/efi-collector.sh
+  mv "$HOME/p1/www/debian-13-genericcloud-amd64.raw" "$HOME/p1/www/debian-13-efi.raw"
+fi
+
+[ -f "$HOME/.ssh/twin_efi" ] || ssh-keygen -t ed25519 -f "$HOME/.ssh/twin_efi" -N '' -C twin-efi
+if [ ! -f "$HOME/p1/www/seed.iso" ]; then
+  scripts/build-efi-seed.sh "$HOME/.ssh/twin_efi.pub" "$HOME/p1/www/seed.iso"
+fi
+
+cp scenario/mock_c2/mock_c2.py "$HOME/p1/scenario/mock_c2/"
+cp scenario/persistence/persistence.sh "$HOME/p1/scenario/persistence/"
+if [ ! -x "$HOME/p1/bin/beacon" ]; then
+  make -C scenario/beacon
+  cp scenario/beacon/beacon "$HOME/p1/bin/beacon"
+fi
+if [ ! -f "$HOME/p1/dvwa-2.5.tar.gz" ]; then
+  curl -fsSL --retry 3 -o "$HOME/p1/dvwa-2.5.tar.gz" https://github.com/digininja/DVWA/archive/refs/tags/2.5.tar.gz
+fi
+
+mock_sha=$(sha256sum "$HOME/p1/scenario/mock_c2/mock_c2.py" | awk '{print $1}')
+[ "$mock_sha" = "1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443" ] || { echo "mock_c2.py sha256 mismatch: $mock_sha" >&2; exit 1; }
+rules_sha=$(sha256sum scenario/rules/twin_beacon.yar | awk '{print $1}')
+[ "$rules_sha" = "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0" ] || { echo "twin_beacon.yar sha256 mismatch: $rules_sha" >&2; exit 1; }
+dvwa_sha=$(sha256sum "$HOME/p1/dvwa-2.5.tar.gz" | awk '{print $1}')
+case "$dvwa_sha" in
+  83a79f2e*) echo "dvwa-2.5.tar.gz sha256 $dvwa_sha (matches recorded 83a79f2e...)" ;;
+  *) echo "NOTE: dvwa-2.5.tar.gz sha256 $dvwa_sha differs from the recorded 83a79f2e...; record the measured hash" ;;
+esac
+
+{
+  echo "== scenario inputs $(date -u +%FT%TZ)"
+  sha256sum "$HOME/p1/www/debian-13-efi.raw" "$HOME/p1/www/seed.iso" "$HOME/p1/bin/beacon" "$HOME/p1/dvwa-2.5.tar.gz" "$HOME/p1/scenario/mock_c2/mock_c2.py" "$HOME/p1/scenario/persistence/persistence.sh" scenario/rules/twin_beacon.yar
+  echo "avml_in_image=$("$HOME/bin/avml" --version)"
+} | tee "$HOME/v127-preflight/03-scenario.txt"
+
+cd "$HOME/p1/www"
+if [ -f /tmp/p1-http.pid ] && kill -0 "$(cat /tmp/p1-http.pid)" 2>/dev/null; then
+  echo "http server already running (pid $(cat /tmp/p1-http.pid))"
+else
+  nohup python3 -m http.server 18080 --bind 0.0.0.0 >/tmp/p1-http.log 2>&1 &
+  echo $! > /tmp/p1-http.pid
+fi
+sleep 1
+curl -fsSI http://127.0.0.1:18080/seed.iso | head -1
+echo "http server on :18080 pid $(cat /tmp/p1-http.pid)"
+EOF
+
+# previous phase took 0s
+
+=== Phase 8b — expose host :18080 with a boxd raw proxy (laptop) [2026-12-30T09:14:33Z] ===
+$ /Users/Apple/.local/bin/boxd machine proxy add --vm twin-a --port 18080 --raw --json
+# IMAGE_BASE_URL=http://<PROXY_DNS>:<PUBLIC_PORT>
+
+# previous phase took 0s
+
+=== Phase 8c — efi-scenario-up.sh and p1-setup-scenario.sh [2026-12-30T09:14:33Z] ===
+
+--- create EFI scenario machines and install the benign scenario ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+IMAGE_BASE_URL='http://<PROXY_DNS>:<PUBLIC_PORT>'
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+cd "$HOME/virtax-twin"
+curl -fsSI "$IMAGE_BASE_URL/seed.iso" | head -1
+IMAGE_BASE_URL="$IMAGE_BASE_URL" scripts/efi-scenario-up.sh
+scripts/p1-setup-scenario.sh
+# shellcheck disable=SC1091
+. "$HOME/p1/state.env"
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$VIP:8080/login.php")"
+echo "victim_http=$code (p1-victim=$V VIP=$VIP p1-c2=$C2 C2IP=$C2IP net=$NET_OPEN)"
+[ "$code" = "200" ] || { echo "victim HTTP is not 200 (got $code)" >&2; exit 1; }
+EOF
+
+# previous phase took 0s
+
+=== Phase 8d — stop the HTTP server and remove the boxd raw proxy [2026-12-30T09:14:33Z] ===
+$ ssh twin-a.boxd 'kill "$(cat /tmp/p1-http.pid)" 2>/dev/null || true; rm -f /tmp/p1-http.pid'
+$ /Users/Apple/.local/bin/boxd machine proxy remove --vm twin-a 18080
+
+# previous phase took 0s
+
+=== Phase 9 — one anchored incident (twin incident --scenario dvwa-beacon --replay-runs 1; cold-boot proof on) [2026-12-30T09:14:33Z] ===
+
+--- run twin incident and verify offline ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+cd "$HOME/virtax-twin"
+mkdir -p "$HOME/cases" "$HOME/v127/incident"
+case_dir="$HOME/cases/v127-inc-1"
+rm -rf "$case_dir"
+set +e
+./target/release/twin incident --scenario dvwa-beacon --case "$case_dir" --replay-runs 1 > "$HOME/v127/incident/inc-1.log" 2>&1
+rc=$?
+set -e
+echo "twin incident exit=$rc"
+tail -n 30 "$HOME/v127/incident/inc-1.log" || true
+[ "$rc" -eq 0 ] || { echo "twin incident failed (exit $rc); see $HOME/v127/incident/inc-1.log" >&2; exit "$rc"; }
+cd "$case_dir"
+cat summary.md
+jq -e '.pass == true and .ledger.verify.ok == true and .ledger.verify.externally_anchored == true' summary.json >/dev/null || { echo "incident summary did not pass/verify externally anchored" >&2; exit 1; }
+~/virtax-twin/target/release/twin verify --ledger ledger.jsonl --pubkey @case.pub \
+  --checkpoint checkpoint.json --anchor checkpoint.tsr --anchor-manifest checkpoint.anchor.json \
+  --require-anchor --json > verify-anchored.json || { echo "twin verify --require-anchor failed; see verify-anchored.json" >&2; cat verify-anchored.json >&2; exit 1; }
+echo "twin verify --require-anchor OK"
+python3 ~/virtax-twin/scripts/verify_reference.py --ledger ledger.jsonl --pubkey @case.pub \
+  --checkpoint checkpoint.json --json > verify-reference.json || { echo "verify_reference.py failed; see verify-reference.json" >&2; cat verify-reference.json >&2; exit 1; }
+echo "verify_reference.py OK"
+CH="$(python3 -c 'import json;print(json.load(open("checkpoint.json"))["checkpoint_hash"])')"
+GT="$(python3 -c 'import json;print(int(json.load(open("checkpoint.anchor.json"))["gen_time_unix"]))')"
+ok=0
+for root in ~/virtax-twin/certs/tsa/*.pem; do
+  if openssl ts -verify -in checkpoint.tsr -digest "$CH" -CAfile "$root" -attime "$GT" >/tmp/v127-ts-verify.txt 2>&1; then
+    echo "openssl ts -verify OK with $(basename "$root")"
+    ok=1
+    break
+  fi
+done
+if [ "$ok" -ne 1 ]; then cat /tmp/v127-ts-verify.txt >&2; echo "openssl ts -verify failed with every pinned TSA root" >&2; exit 1; fi
+rm -rf "$HOME/v127/incident/v127-inc-1"
+mkdir -p "$HOME/v127/incident/v127-inc-1"
+tar -C "$HOME/cases" --exclude='case.key' --exclude='*.lime' --exclude='*.lime.gz' -cf - v127-inc-1 | tar -C "$HOME/v127/incident" -xf -
+cp "$HOME/v127/incident/inc-1.log" "$HOME/v127/incident/v127-inc-1/incident.log"
+ls -la "$HOME/v127/incident/v127-inc-1"
+echo "incident anchored and copied to ~/v127/incident/v127-inc-1 (no case.key, no dumps)"
+EOF
+
+# previous phase took 0s
+
+=== Phase 10 — final verification (versions, hashes, services, leader log) [2026-12-30T09:14:33Z] ===
+
+--- final verification (fails non-zero on any mismatch) ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+VERSION=0.1.27
+CLUSTER_BUILD=c4473dc9b62ba4b2
+RULES_EXPECTED=15
+HOST_MODULE_SOURCE=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+RELEASE_COMMIT_PREFIX=8b14ca6
+TOOLS=1
+SCENARIO=1
+INCIDENT=1
+AVML_VERSION=0.22.0
+YARA_VERSION=4.6.0
+YARA_X_VERSION=1.25.0
+MEMCAP_VERSION=1.0.0
+YARA_X_BIN_SHA=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/bin:$PATH"
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+fail=0
+check() { if [ "$1" = 1 ]; then echo "ok: $2"; else echo "FAIL: $2"; fail=1; fi; }
+
+for role in control worker ingress; do
+  v="$(cat "/var/lib/virtax/installed-server-version-$role" 2>/dev/null || true)"
+  if [ "$v" = "$VERSION" ]; then check 1 "installed-server-version-$role=$v"; else check 0 "installed-server-version-$role=$v (want $VERSION)"; fi
+done
+
+vx version --json > /tmp/v127-vx.json
+if jq -e --arg v "$VERSION" --arg c "$RELEASE_COMMIT_PREFIX" '.release == $v and (.commit | startswith($c))' /tmp/v127-vx.json >/dev/null; then check 1 "vx version $VERSION from $RELEASE_COMMIT_PREFIX..."; else check 0 "vx version ($(cat /tmp/v127-vx.json))"; fi
+
+cv="$(vx cluster version --json)"
+build="$(printf '%s' "$cv" | jq -r '.build // empty')"
+rules="$(printf '%s' "$cv" | jq -r '.rules // empty')"
+diffn="$(printf '%s' "$cv" | jq -r '(.differing // []) | length')"
+if [ "$build" = "$CLUSTER_BUILD" ]; then check 1 "cluster build=$build"; else check 0 "cluster build=$build (want $CLUSTER_BUILD)"; fi
+if [ "$rules" = "$RULES_EXPECTED" ]; then check 1 "cluster rules=$rules"; else check 0 "cluster rules=$rules (want $RULES_EXPECTED)"; fi
+if [ "$diffn" = "0" ]; then check 1 "cluster differing nodes=0"; else check 0 "cluster differing nodes=$diffn (want 0)"; fi
+
+modsrc="$(modinfo -F virtax_source virtax_host 2>/dev/null || true)"
+if [ "$modsrc" = "$HOST_MODULE_SOURCE" ]; then check 1 "host module source=$modsrc"; else check 0 "host module source=$modsrc (want $HOST_MODULE_SOURCE)"; fi
+
+for svc in virtax-control virtax-worker virtax-storage virtax-ingress; do
+  if systemctl is-active --quiet "$svc"; then check 1 "$svc active"; else check 0 "$svc active"; fi
+done
+
+borrowed="$(sudo journalctl -u virtax-control --no-pager 2>/dev/null | grep -cE 'holds memory of another machine|may hold memory of another machine' || true)"
+if [ "$borrowed" = "0" ]; then check 1 "leader borrowed-point warnings=0"; else check 0 "leader borrowed-point warnings=$borrowed (want 0)"; fi
+
+if [ "$TOOLS" = 1 ]; then
+  av="$("$HOME/bin/avml" --version 2>/dev/null | head -1 || true)"
+  if printf '%s' "$av" | grep -q "$AVML_VERSION"; then check 1 "avml $av"; else check 0 "avml $av (want $AVML_VERSION)"; fi
+  ya="$("$HOME/bin/yara" --version 2>/dev/null | head -1 || true)"
+  if [ "$ya" = "$YARA_VERSION" ]; then check 1 "yara $ya"; else check 0 "yara $ya (want $YARA_VERSION)"; fi
+  yr="$("$HOME/bin/yr" --version 2>/dev/null | head -1 || true)"
+  yrs="$(sha256sum "$HOME/bin/yr" | awk '{print $1}')"
+  if printf '%s' "$yr" | grep -q "$YARA_X_VERSION"; then check 1 "yr $yr"; else check 0 "yr $yr (want $YARA_X_VERSION)"; fi
+  if [ "$yrs" = "$YARA_X_BIN_SHA" ]; then check 1 "yr binary sha256=$yrs"; else check 0 "yr binary sha256=$yrs (want $YARA_X_BIN_SHA)"; fi
+  mc="$("$HOME/bin/twin-memcap" --version 2>/dev/null | head -1 || true)"
+  if printf '%s' "$mc" | grep -q "$MEMCAP_VERSION"; then check 1 "twin-memcap $mc"; else check 0 "twin-memcap $mc (want $MEMCAP_VERSION)"; fi
+  volv="$("$HOME/tf5/venv/bin/pip" show volatility3 2>/dev/null | awk '/^Version:/{print $2}' || true)"
+  if [ "$volv" = "2.28.2" ]; then check 1 "volatility3 $volv"; else check 0 "volatility3 $volv (want 2.28.2)"; fi
+  if [ -f "$HOME/tf5/isf/6.12.122+deb13-cloud-amd64.json" ]; then check 1 "EFI ISF present"; else check 0 "EFI ISF present"; fi
+  if [ -f "$HOME/evidence/vol5.py" ]; then
+    echo "info: vol5.py sha256=$(sha256sum "$HOME/evidence/vol5.py" | awk '{print $1}') (recorded 09051f9f...)"
+  fi
+fi
+
+if [ "$SCENARIO" = 1 ]; then
+  if [ -f "$HOME/p1/state.env" ]; then check 1 "scenario state.env present"; else check 0 "scenario state.env present"; fi
+  if [ -f "$HOME/p1/state.env" ]; then
+    # shellcheck disable=SC1091
+    . "$HOME/p1/state.env"
+    st="$(vx machine get "$V" --json 2>/dev/null | jq -r '.phase // .machine.phase // empty' || true)"
+    echo "info: p1-victim id=$V ip=$VIP phase=$st; p1-c2 id=$C2 ip=$C2IP"
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$VIP:8080/login.php" || true)"
+    if [ "$code" = "200" ]; then check 1 "victim HTTP 200"; else check 0 "victim HTTP 200 (got $code)"; fi
+    c2id="$(vx machine get "$C2" --json 2>/dev/null | jq -r '.id // empty' || true)"
+    if [ -n "$c2id" ]; then check 1 "mock C2 machine present ($c2id)"; else check 0 "mock C2 machine present"; fi
+  fi
+fi
+
+if [ "$INCIDENT" = 1 ]; then
+  if [ -f "$HOME/cases/v127-inc-1/summary.json" ]; then check 1 "incident summary.json present"; else check 0 "incident summary.json present"; fi
+  if jq -e '.pass == true and .ledger.verify.ok == true and .ledger.verify.externally_anchored == true' "$HOME/cases/v127-inc-1/summary.json" >/dev/null 2>&1; then
+    check 1 "incident pass + verify externally anchored"
+  else
+    check 0 "incident pass + verify externally anchored"
+  fi
+  if [ -s "$HOME/cases/v127-inc-1/checkpoint.tsr" ] && [ -s "$HOME/cases/v127-inc-1/checkpoint.anchor.json" ]; then
+    check 1 "checkpoint.tsr and checkpoint.anchor.json present"
+  else
+    check 0 "checkpoint.tsr and checkpoint.anchor.json present"
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "final verification FAILED" >&2
+  exit 1
+fi
+echo "final verification OK"
+EOF
+
+# previous phase took 0s
+
+=== Done [2026-12-30T09:14:33Z] ===
+total time: 0s
+Dry-run complete: nothing was executed. Re-run with --apply (and --wipe for a fresh lab).

@@ -1,0 +1,11 @@
+== tools 2026-12-30T10:16:18Z repo_head=6aeb9d5c873c4af64d07b296b954372b76a94ec4
+avml: avml 0.22.0 sha256=6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5
+yara: 4.6.0 sha256=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+yr: yara-x-cli 1.25.0 sha256=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+twin-memcap: twin-memcap 1.0.0 sha256=1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f source=4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10
+dwarf2json 0.9.0
+output schema 6.2.0
+e2e75ba5bc9c22bc38a48edffbb050456d089d54998d54f46cb580223d9fbc6b  /home/boxd/bin/dwarf2json
+Name: volatility3
+Version: 2.28.2
+dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3  /home/boxd/tf5/isf/6.12.122+deb13-cloud-amd64.json
