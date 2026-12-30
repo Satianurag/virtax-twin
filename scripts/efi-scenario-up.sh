@@ -3,8 +3,10 @@
 # from a public HTTP location serving the customized Debian 13 EFI image +
 # cloud-init seed:
 #
-#   debian-13-efi.raw  (scripts/build-efi-image.sh; sha256 7da0709b... for the
-#                       2026-12-29 Debian 13 image + AVML 0.21.0)
+#   debian-13-efi.raw  (scripts/build-efi-image.sh from Debian 13
+#                       genericcloud; the sha256 depends on the Debian image
+#                       snapshot and build: 7da0709b... on 2026-12-29,
+#                       a15d9740... on 2026-12-30)
 #   seed.iso           (scripts/build-efi-seed.sh: user `twin`, passwordless
 #                       sudo, SSH key matching ~/.ssh/twin_efi; the sha256
 #                       depends on your key)

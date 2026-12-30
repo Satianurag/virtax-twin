@@ -1,0 +1,40 @@
+Fresh-host quickstart standalone tool checks — twin-a, 2026-12-30 UTC
+
+1) scripts/efi-analyze.sh on the incident acquisition dump (2,109,784,032 B,
+   sha256 1e3cda0014113cadfa50229b756cd483efe2a326d5737a9c0a5652f873360f45)
+   with ~/tf5/isf (6.12.122+deb13-cloud-amd64.json, sha256
+   dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3) and
+   scenario/rules/twin_beacon.yar (sha256
+   76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0):
+
+banners rc=0 wall=0:25.61 rss_kb=323072
+pslist rc=0 wall=0:05.18 rss_kb=510568
+psaux rc=0 wall=0:04.97 rss_kb=510040
+bash rc=0 wall=0:04.94 rss_kb=509900
+sockstat rc=0 wall=0:13.90 rss_kb=795388
+malfind rc=0 wall=0:27.42 rss_kb=833980
+envars rc=0 wall=0:04.89 rss_kb=510432
+yara rc=0 wall=0:03.08 rss_kb=2075008
+
+pslist: beacon (pid 13450), apache2 (6), mariadbd (1)
+bash: 4/4 ground-truth lines present (wget /tmp/beacon, bash /tmp/persistence.sh,
+      /opt/beacon/beacon --host 10.64.0.2 --port 4444 --attempts 3, cat /etc/cron.d/twin-beacon)
+sockstat: 32 TCP rows
+malfind: header only (0 rows; expected empty for a userland beacon)
+yara: 1 rule hit — Twin_Benign_Beacon_Strings
+
+2) scripts/efi-collector.sh installed at /usr/local/bin/twin-collector in the
+   EFI image, run inside p1-victim (10.64.0.3) after the incident:
+
+hostname=p1-victim
+kernel=Linux version 6.12.122+deb13-cloud-amd64 ... #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15)
+cmdline=BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl
+no5lvl=true
+la57_lines=0
+avml_sha256=e75597dcdcaaa8475fdc61643effb050f72aaa9cff677c7271386a9781bf4460
+avml_rc=0
+dump_size_bytes=2109784032
+dump_sha256=4a3b2ad2963933a952493b0fccf75de9b860ca26ad640c14702cb5c3d2955e89
+avml_wall_ms=46111
+finished_at=2026-12-30T01:46:41Z
+(guest dump deleted after copying collector.log + acquisition.json; not committed)

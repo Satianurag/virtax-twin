@@ -76,12 +76,17 @@ sed -i.bak \
 ./virtax-install up cluster.toml
 ```
 
+`init` writes a 64 GiB pool file (`[worker.storage.pools.local] size = "64GiB"`);
+the worker also keeps 20 GiB free beside it, so a host with less than ~84 GiB
+free should set `size = "48GiB"` (the 2026-12-29 Gate F install used 48 GiB).
+
 Known rough edge on boxd's `6.18.0-boxd6` image: `up` can exit 1 after ~120 s
 with `ingress 'ingress-0' did not listen on 10.255.255.250:7402 within 120 s`
 (`setting the network namespace "vx-ingress" failed: Invalid argument`) even
 though `virtax-control`, `virtax-worker`, `virtax-storage` and `virtax-ingress`
-are active. The incident path does not use ingress; confirm control + worker in
-step 2 below.
+are active. The incident path does not use ingress; if and only if the output
+ends with that exact ingress-0 timeout, continue (do not treat any other
+non-zero exit as ignorable) and confirm control + worker in step 2 below.
 
 Copy the operator API key to the host (0600, never commit it):
 
@@ -165,9 +170,9 @@ sha256 is recorded in the incident preflight (`scenario_beacon_sha_match`).
 through a boxd raw TCP proxy:
 
 ```bash
-ssh twin-a.boxd 'cd ~/p1/www && nohup python3 -m http.server 18080 --bind 0.0.0.0 >/tmp/p1-http.log 2>&1 &'
+ssh twin-a.boxd 'cd ~/p1/www && (nohup python3 -m http.server 18080 --bind 0.0.0.0 >/tmp/p1-http.log 2>&1 & echo $! > /tmp/p1-http.pid)'
 ~/.local/bin/boxd machine proxy add --vm twin-a --port 18080 --raw --json
-# note address:port from the output, e.g. twin-a.boxd.sh:53123
+# note dns and public_port from the output, e.g. {"dns":"twin-a.boxd.sh","public_port":53123,...}
 export IMAGE_BASE_URL=http://twin-a.boxd.sh:53123
 curl -sI "$IMAGE_BASE_URL/seed.iso" | head -1   # HTTP/1.0 200 OK
 ```
@@ -195,8 +200,8 @@ truth and the mock C2 listener.
 Stop the HTTP server and remove the raw proxy after the base disks exist:
 
 ```bash
-ssh twin-a.boxd 'pkill -f "http.server 18080" || true'
-~/.local/bin/boxd machine proxy remove --vm twin-a --port 18080   # or by id from list
+ssh twin-a.boxd 'kill "$(cat /tmp/p1-http.pid)" 2>/dev/null || true; rm -f /tmp/p1-http.pid'
+~/.local/bin/boxd machine proxy remove --vm twin-a 18080
 ```
 
 ## 7. Run the one-command incident and verify offline
@@ -229,15 +234,19 @@ ssh twin-a.boxd 'bash -s' <<'EOF'
 export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 export VIRTAX_API=10.45.223.14
 export VIRTAX_API_KEY="$(cat ~/.virtax-api-key)"
-vx machine remove p1-c2 p1-victim 2>/dev/null || true
-for n in $(vx network list --json | jq -r '.[].id'); do vx network remove "$n"; done
-for d in $(vx disk list --json | jq -r '.[].id'); do vx disk remove "$d"; done
-rm -f ~/cases/inc-1/evidence/*.lime ~/p1/www/*.raw ~/p1/dvwa-2.5.tar.gz
+for m in $(vx machine list --json | jq -r '.machines[].id'); do
+  vx machine stop "$m" --wait
+  vx machine remove "$m"
+done
+for p in $(vx point list --json | jq -r '.points[].id'); do vx point remove "$p"; done
+for n in $(vx network list --json | jq -r '.networks[].id'); do vx network remove "$n"; done
+for d in $(vx disk list --json | jq -r '.disks[].id'); do vx disk remove "$d"; done
+rm -rf ~/cases/inc-1 ~/p1/efi-analyze-out ~/p1/www/*.raw ~/p1/www/seed.iso ~/p1/dvwa-2.5.tar.gz
 EOF
 ```
 
-Never delete `~/cases/inc-1/case.key` into the repository; keep it 0600 on the
-host if you retain the case, or remove the case directory when done.
+`case.key` (0600) and memory dumps stay on the host only; never copy them into
+the repository. Delete the case directory if you do not need to re-verify it.
 
 Measured timings and remaining gaps for the 2026-12-30 fresh-host run on
 `twin-a` are in [docs/quickstart-validation.md](quickstart-validation.md) and

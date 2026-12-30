@@ -276,8 +276,10 @@ Gate F ran on boxd machines with stock virtax 0.1.26. `capture`, `fork`, `acquir
 N=100 capture/fork and N=20 acquisition/analysis on `twin-a` 2026-12-29/30); `replay`, `contain` and
 `remediate` are wired in `src/p1.rs` (N=20 each on `twin-b` EFI Debian 13, 2026-12-29/30); the
 one-command loop is `src/incident.rs` (`twin incident --scenario dvwa-beacon --case <dir>`, twin-b
-EFI). Raw logs/CSVs under `results/boxd/`, raw P0 bundle under `evidence/p0/`. Remaining
-`TODO(evidence)`: OCI image packaging, public CI URL, demo video, fresh-host rerun. Keep secrets
+EFI). Raw logs/CSVs under `results/boxd/`, raw P0 bundle under `evidence/p0/`. The clean-host
+rerun is done (wiped `twin-a` → verified 8-entry incident PASS in 21m59s on 2026-12-30; see
+`docs/fresh-host-quickstart.md`, `docs/quickstart-validation.md`, `results/boxd/quickstart.log`).
+Remaining `TODO(evidence)`: OCI image packaging, public CI URL, demo video. Keep secrets
 (API key, tokens, signing key) out of every file.
 
 **EFI control channel (twin-b):** EFI machines have no virtax guest channel, so `src/guest.rs` uses
