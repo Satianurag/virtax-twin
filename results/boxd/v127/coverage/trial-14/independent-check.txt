@@ -1,0 +1,33 @@
+PASS records_inside_system_ram 3 records vs 3 System RAM ranges
+PASS inspect_ranges_match_coverage inspect=3 coverage=3
+PASS records_inside_inspect_ram 
+PASS coverage_lime_records_match parsed=3 coverage=3
+PASS record_count 3 vs 3
+PASS bytes_emitted 2143334400 vs 2143334400
+PASS headers_bytes 96 vs 96
+PASS system_ram_bytes_sum 2143334400 vs 2143334400
+PASS dump_size_bytes 2143334496 vs 2143334496
+PASS omitted_ranges_empty []
+PASS zero_chunks_elided_empty []
+PASS bytes_emitted_eq_system_ram 2143334400 vs 2143334400
+PASS size_eq_ram_plus_headers 2143334496 vs 2143334496
+PASS omitted_nonzero_false False
+PASS coverage_ok True
+PASS acq_coverage_ok 
+PASS acq_coverage_kind every_byte_of_system_ram_including_zero_pages
+PASS acq_omitted_ranges_count 
+PASS acq_zero_chunks_elided_count 
+PASS acq_omitted_nonzero_false 
+PASS coverage_sha256_matches_file 0f3f945923985b4c27892b93e5956eb075eb2d4d982ef6dc0149f9eebe3a80a2 vs 0f3f945923985b4c27892b93e5956eb075eb2d4d982ef6dc0149f9eebe3a80a2
+PASS hash_match 
+PASS sha256_out_matches_dump 5f7ec7a99776cabd40bc9bcfcd7a37aec18eb93bb9291f8eeca8e9d689fd510b vs 5f7ec7a99776cabd40bc9bcfcd7a37aec18eb93bb9291f8eeca8e9d689fd510b
+PASS sha256_in_eq_out 
+PASS size_matches_dump 
+PASS provenance_marker_ok 
+PASS marker_occurrences_ge_1 4
+PASS other_marker_occurrences_0 0
+PASS tool_recorded twin-memcap 1.0.0 1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f
+PASS ledger_coverage_sha256 0f3f945923985b4c27892b93e5956eb075eb2d4d982ef6dc0149f9eebe3a80a2 vs 0f3f945923985b4c27892b93e5956eb075eb2d4d982ef6dc0149f9eebe3a80a2
+PASS ledger_tool_fields 
+PASS ledger_marker_ok 
+independent-coverage-check: PASS records=3 size=2143334496 ram=2143334400 sha=5f7ec7a99776cabd...

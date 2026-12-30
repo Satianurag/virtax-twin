@@ -1,0 +1,84 @@
+{
+  "disks": [
+    {
+      "frozen": false,
+      "id": "dsk_d09e007d56b49cfa9a84",
+      "labels": {},
+      "made": "2026-12-30T10:16:47.205145821Z",
+      "name": "p1-efi-base",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_af52b18aae82dc50f8b0",
+      "labels": {},
+      "made": "2026-12-30T10:19:54.886875095Z",
+      "name": "p1-efi-seed-base",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_ba4eb175ed11a3aa6cc3",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.037196450Z",
+      "name": "p1-victim-boot",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_9235727bfc11f69b973e",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.042584736Z",
+      "name": "p1-c2-boot",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_dbc97790a0eb9ac93f9e",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.056363989Z",
+      "name": "p1-victim-seed",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    },
+    {
+      "frozen": false,
+      "id": "dsk_dd7b1fcb858ace0c83ba",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.063426076Z",
+      "name": "p1-c2-seed",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    },
+    {
+      "frozen": true,
+      "id": "dsk_87e0c22ae1a121ac9dc8",
+      "labels": {},
+      "made": "2026-12-30T11:46:13.167570286Z",
+      "name": "",
+      "ready": true,
+      "size": 6442450944,
+      "tags": []
+    },
+    {
+      "frozen": true,
+      "id": "dsk_abd7efd2b16feb731b2e",
+      "labels": {},
+      "made": "2026-12-30T11:46:13.167570286Z",
+      "name": "",
+      "ready": true,
+      "size": 374784,
+      "tags": []
+    }
+  ]
+}

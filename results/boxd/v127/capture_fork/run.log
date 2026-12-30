@@ -1,0 +1,42 @@
+[2026-12-30T10:28:57Z] trial 1 start
+[2026-12-30T10:29:31Z] trial 1 done crc=0 frc=0 point=pnt_a19f0a14e662840285d9 fip=10.64.0.4 dur=26715ms
+[2026-12-30T10:29:31Z] all done
+[2026-12-30T10:29:37Z] trial 2 start
+[2026-12-30T10:30:11Z] trial 2 done crc=0 frc=0 point=pnt_73ed2a05c8321bd5d266 fip=10.64.0.4 dur=27088ms
+[2026-12-30T10:30:11Z] trial 3 start
+[2026-12-30T10:30:41Z] trial 3 done crc=0 frc=0 point=pnt_1f0c841366dccc71baf7 fip=10.64.0.4 dur=23033ms
+[2026-12-30T10:30:41Z] trial 4 start
+[2026-12-30T10:31:11Z] trial 4 done crc=0 frc=0 point=pnt_0aec260ff89146e2fe4c fip=10.64.0.4 dur=22882ms
+[2026-12-30T10:31:11Z] trial 5 start
+[2026-12-30T10:31:41Z] trial 5 done crc=0 frc=0 point=pnt_a8c1a5a2ebd7b2f2fb5d fip=10.64.0.4 dur=22836ms
+[2026-12-30T10:31:41Z] trial 6 start
+[2026-12-30T10:32:11Z] trial 6 done crc=0 frc=0 point=pnt_9b6fff057bcaad846827 fip=10.64.0.4 dur=22952ms
+[2026-12-30T10:32:11Z] trial 7 start
+[2026-12-30T10:32:51Z] trial 7 done crc=0 frc=0 point=pnt_2ad53640bfcaa8c77d68 fip=10.64.0.4 dur=32775ms
+[2026-12-30T10:32:51Z] trial 8 start
+[2026-12-30T10:33:21Z] trial 8 done crc=0 frc=0 point=pnt_0c63575860d2cf37dc5a fip=10.64.0.4 dur=22986ms
+[2026-12-30T10:33:21Z] trial 9 start
+[2026-12-30T10:33:51Z] trial 9 done crc=0 frc=0 point=pnt_59de485839727b693aa1 fip=10.64.0.4 dur=23019ms
+[2026-12-30T10:33:51Z] trial 10 start
+[2026-12-30T10:34:21Z] trial 10 done crc=0 frc=0 point=pnt_4dcb65627ec38cfa814a fip=10.64.0.4 dur=22976ms
+[2026-12-30T10:34:21Z] trial 11 start
+[2026-12-30T10:35:01Z] trial 11 done crc=0 frc=0 point=pnt_d368fc92e96d4b38bdb7 fip=10.64.0.4 dur=32793ms
+[2026-12-30T10:35:01Z] trial 12 start
+[2026-12-30T10:35:41Z] trial 12 done crc=0 frc=0 point=pnt_a4e2a7c2aab340c94502 fip=10.64.0.4 dur=32726ms
+[2026-12-30T10:35:41Z] trial 13 start
+[2026-12-30T10:36:11Z] trial 13 done crc=0 frc=0 point=pnt_4e5737462a789fc3ee7f fip=10.64.0.4 dur=23191ms
+[2026-12-30T10:36:11Z] trial 14 start
+[2026-12-30T10:36:51Z] trial 14 done crc=0 frc=0 point=pnt_c26fc8f659e6dd992600 fip=10.64.0.4 dur=32815ms
+[2026-12-30T10:36:51Z] trial 15 start
+[2026-12-30T10:37:31Z] trial 15 done crc=0 frc=0 point=pnt_185fd2a3724e8584127d fip=10.64.0.4 dur=32819ms
+[2026-12-30T10:37:31Z] trial 16 start
+[2026-12-30T10:38:01Z] trial 16 done crc=0 frc=0 point=pnt_a82353a4d559049ba241 fip=10.64.0.4 dur=22775ms
+[2026-12-30T10:38:01Z] trial 17 start
+[2026-12-30T10:38:31Z] trial 17 done crc=0 frc=0 point=pnt_c950451ed42a14a1442d fip=10.64.0.4 dur=22980ms
+[2026-12-30T10:38:31Z] trial 18 start
+[2026-12-30T10:39:01Z] trial 18 done crc=0 frc=0 point=pnt_91ebda17822e2c3157e7 fip=10.64.0.4 dur=23010ms
+[2026-12-30T10:39:01Z] trial 19 start
+[2026-12-30T10:39:41Z] trial 19 done crc=0 frc=0 point=pnt_6d5548b30f3222dc4675 fip=10.64.0.4 dur=32710ms
+[2026-12-30T10:39:41Z] trial 20 start
+[2026-12-30T10:40:11Z] trial 20 done crc=0 frc=0 point=pnt_f2be94b43de1e5a8b000 fip=10.64.0.4 dur=23093ms
+[2026-12-30T10:40:11Z] all done

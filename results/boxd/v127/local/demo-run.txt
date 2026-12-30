@@ -1,0 +1,27 @@
+== 1. keygen, init, append, checkpoint ==
+PASS  clean ledger verifies anchored (exit 0)
+PASS  clean ledger output says VERIFIED
+== 2. tamper: edit one payload byte (seq 2, line 3) ==
+PASS  edited payload fails with exit 1
+PASS  failure names line=3 seq=2
+PASS  failure code is payload_hash_mismatch
+== 3. tamper: reorder entries ==
+PASS  reordered ledger fails with exit 1
+PASS  failure code is seq_mismatch
+== 4. tamper: truncate the tail ==
+PASS  truncated tail fails with exit 1
+PASS  failure code is tail_truncation
+PASS  failure names the missing seq range
+PASS  truncated tail without checkpoint is UNANCHORED (exit 3)
+PASS  UNANCHORED output explains truncation is undetectable
+== 5. attack: re-sign the edited chain with a wrong key ==
+PASS  re-signed chain fails under the pinned original key
+PASS  failure is at line=1 seq=0
+PASS  failure code is key_mismatch
+== 6. independent Python reference verifier agrees ==
+PASS  reference verifier accepts the clean ledger
+PASS  reference verifier output says REFERENCE-VERIFIED
+PASS  reference verifier rejects the edited ledger
+PASS  reference verifier names line=3 seq=2
+
+DEMO RESULT: 19 passed, 0 failed (local ledger + verifier; boxd stages are TODO(evidence))

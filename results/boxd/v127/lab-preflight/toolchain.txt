@@ -1,0 +1,37 @@
+== toolchain 2026-12-30T10:28:08Z
+virtax_version=vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.
+vx_version=vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.
+vx_version_json={"commit":"8b14ca6b60289398feee5ab58a68d2617f6577f2","release":"0.1.27"}
+cluster_version_json={"build":"c4473dc9b62ba4b2","differing":[],"rules":15}
+node_version_control=0.1.27
+node_version_worker=0.1.27
+node_version_ingress=0.1.27
+host_module_source=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+host_module_version=0.1.27
+avml_version=avml 0.22.0
+avml_sha256=6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5
+yara_version=4.6.0
+yara_sha256=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+yr_version=yara-x-cli 1.25.0
+yr_sha256=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+memcap_version=twin-memcap 1.0.0
+memcap_sha256=1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f
+memcap_source_sha256=4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10
+volatility3=2.28.2
+vol5_sha256=09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6
+efi_isf_sha256=dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3
+rules_sha256=76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0
+twin_sha256=5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a
+dwarf2json=dwarf2json 0.9.0
+tsa_roots:
+b52fae9cd8dcf49285f0337cd815deca13fedd31f653bf07f61579451517e18c  /home/boxd/virtax-twin/certs/tsa/digicert-assured-id-root-ca.pem
+ce7d6b44f5d510391be98c8d76b18709400a30cd87659bfebe1c6f97ff5181ee  /home/boxd/virtax-twin/certs/tsa/digicert-trusted-root-g4.pem
+2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438  /home/boxd/virtax-twin/certs/tsa/freetsa-root.pem
+8a3dbcb92ab1c6277647fe2ab8536b5c982abbfdb1f1df5728e01b906aba953a  /home/boxd/virtax-twin/certs/tsa/sectigo-usertrust-rsa.pem
+scenario_inputs:
+460013ee0ba0e3ad680e0e18cc620880c4b140b8316e3c0527e9130ee9d5afd5  /home/boxd/p1/www/debian-13-efi.raw
+a08023f9ca151bf980f35ff5a03e32aa8ec1094fb5fc3525a7113b879e345555  /home/boxd/p1/www/seed.iso
+fcd55dbed13ded90cd92d7145471076013b10c70a3f1bc823722f9ab6030d976  /home/boxd/p1/bin/beacon
+83a79f2ecb805117ef04f946d1e8b96332307073a3fa46d321ad07cc9a840b09  /home/boxd/p1/dvwa-2.5.tar.gz
+1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443  /home/boxd/p1/scenario/mock_c2/mock_c2.py
+36873b5af0b6b33d102a97f572df5e84124c19578b31e7de22b38904ebb8e4d7  /home/boxd/p1/scenario/persistence/persistence.sh

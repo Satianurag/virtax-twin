@@ -1,0 +1,6 @@
+rc_check: OK want=1 got=1
+pattern_check: OK /victim nonexistent-victim/
+pattern_check: OK /not found|no address|no such machine/
+absent_check: OK /tmp/v127-neg-3a absent
+absent_check: OK /tmp/v127-neg-3a/ledger.jsonl absent
+objects_unchanged: true

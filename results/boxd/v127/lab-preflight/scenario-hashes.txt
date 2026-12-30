@@ -1,0 +1,8 @@
+== scenario inputs 2026-12-30T10:28:10Z
+460013ee0ba0e3ad680e0e18cc620880c4b140b8316e3c0527e9130ee9d5afd5  /home/boxd/p1/www/debian-13-efi.raw
+a08023f9ca151bf980f35ff5a03e32aa8ec1094fb5fc3525a7113b879e345555  /home/boxd/p1/www/seed.iso
+fcd55dbed13ded90cd92d7145471076013b10c70a3f1bc823722f9ab6030d976  /home/boxd/p1/bin/beacon
+83a79f2ecb805117ef04f946d1e8b96332307073a3fa46d321ad07cc9a840b09  /home/boxd/p1/dvwa-2.5.tar.gz
+1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443  /home/boxd/p1/scenario/mock_c2/mock_c2.py
+36873b5af0b6b33d102a97f572df5e84124c19578b31e7de22b38904ebb8e4d7  /home/boxd/p1/scenario/persistence/persistence.sh
+76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0  /home/boxd/virtax-twin/scenario/rules/twin_beacon.yar

@@ -1,0 +1,6 @@
+case: case-4a
+desc: analyze --path bogus rejected (usage)
+started_at: 2026-12-30T12:21:20Z
+cmd: /home/boxd/virtax-twin/target/release/twin analyze --dump /home/boxd/v127/keep/cold-01.lime --isf /home/boxd/tf5/isf/6.12.122+deb13-cloud-amd64.json --rules /home/boxd/virtax-twin/scenario/rules/twin_beacon.yar --yara-bin /home/boxd/bin/yara --yara-x /home/boxd/bin/yr --path bogus --out /home/boxd/v127/negative/case-4a/out
+error: --path must be oci, efi or auto; got "bogus"
+rc=2

@@ -1,0 +1,20 @@
+{
+  "anchor": null,
+  "anchored": true,
+  "case": "v127-anchor-case",
+  "checkpoint_tree_size": 2,
+  "entries": 2,
+  "exit_code": 3,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_missing",
+    "line": null,
+    "message": "--require-anchor: no RFC 3161 anchor supplied (pass --anchor <checkpoint.tsr>)",
+    "seq": null
+  },
+  "head_hash": "7ea5c2cf7696554cd31561c12b42482d773baf119044b9f944138693ff49fd6c",
+  "merkle_root": "01aa80eb2a51f66181c9f53bb20b2b5a85ff5e9957c10fbce41a966c426f4d64",
+  "ok": false,
+  "pinned_key_fingerprint": "0f06a0558b118e67",
+  "warnings": []
+}

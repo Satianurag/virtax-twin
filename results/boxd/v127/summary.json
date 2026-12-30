@@ -1,0 +1,42 @@
+{
+ "lab": "fresh virtax v0.1.27 on twin-a (boxd machine efe554e2-7b42-4d75-ac63-e8ef1b76a6a9)",
+ "generated_at": "2026-12-30T12:37:09Z",
+ "items": {
+  "A_capture_fork": {
+   "verdict": "PASS",
+   "n": 20,
+   "pass_count": 20
+  },
+  "B_coverage": {
+   "verdict": "PASS",
+   "n": 20,
+   "pass_count": 20
+  },
+  "C_isolation_controls_containment": {
+   "verdict": "PASS",
+   "iso": 20,
+   "controls": 9,
+   "containment": 20
+  },
+  "D_anchors": {
+   "verdict": "PASS",
+   "tamper_ok": true
+  },
+  "E_cold_boot": {
+   "verdict": "PASS",
+   "n": 20,
+   "pass_count": 20
+  },
+  "F_toolchain": {
+   "verdict": "PASS"
+  },
+  "G_local_incident": {
+   "verdict": "FAIL"
+  },
+  "H_negative": {
+   "verdict": "PASS",
+   "n": 19,
+   "pass_count": 19
+  }
+ }
+}

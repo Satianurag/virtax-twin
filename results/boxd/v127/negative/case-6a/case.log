@@ -1,0 +1,15 @@
+case: case-6a
+desc: marker-check refuses cold-boot dump with wrong token (exit 5)
+started_at: 2026-12-30T12:22:03Z
+cmd: /home/boxd/virtax-twin/target/release/twin marker-check --dump /home/boxd/v127/keep/cold-01.lime --state /home/boxd/v127/keep/coverage-trial20.state.json --token TWINPROV_958cf74679e1a59cf94525d77d0237dc --json
+{
+  "dump_path": "/home/boxd/v127/keep/cold-01.lime",
+  "machine": "token",
+  "marker_occurrences": 0,
+  "marker_token": "TWINPROV_958cf74679e1a59cf94525d77d0237dc",
+  "other_marker_occurrences": 0,
+  "other_markers_checked": 1,
+  "other_markers_found": [],
+  "provenance_marker_ok": false
+}
+rc=5

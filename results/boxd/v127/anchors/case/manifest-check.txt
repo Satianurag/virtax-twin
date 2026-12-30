@@ -1,0 +1,19 @@
+{
+ "checks": {
+  "checkpoint_hash_matches": true,
+  "gen_time_utc": true,
+  "token_sha256_matches": true,
+  "token_bytes_matches": true,
+  "tsa_subject_present": true,
+  "policy_oid_present": true,
+  "hash_alg_sha256": true,
+  "tsa_root_sha256_present": true,
+  "kind_rfc3161": true,
+  "tsa_root_matches_pinned_pem": true
+ },
+ "ok": true,
+ "matching_pinned_root": "sectigo-usertrust-rsa.pem",
+ "token_sha256": "fc83b395d64ba7240e880f93099644543feb245ff1caf5d584f1ed03a3db0078",
+ "token_bytes": 6637
+}
+manifest-check: PASS sectigo-usertrust-rsa.pem

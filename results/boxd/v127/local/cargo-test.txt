@@ -1,0 +1,197 @@
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-query v1.1.6
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling cpufeatures v0.2.17
+   Compiling anstyle v1.0.15
+   Compiling colorchoice v1.0.6
+   Compiling clap_lex v1.1.2
+   Compiling libc v0.2.192
+   Compiling serde_core v1.0.230
+   Compiling signature v2.2.0
+   Compiling subtle v2.6.1
+   Compiling strsim v0.11.1
+   Compiling zeroize v1.9.2
+   Compiling zmij v1.0.23
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling anstyle-parse v1.0.1
+   Compiling ed25519 v2.2.3
+   Compiling hex v0.4.3
+   Compiling bitflags v2.13.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling anstream v1.0.1
+   Compiling clap_builder v4.6.10
+   Compiling rustix v1.1.7
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.2.17
+   Compiling getrandom v0.4.4
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling rand_core v0.6.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling curve25519-dalek v4.1.4
+   Compiling tempfile v3.27.0
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling ed25519-dalek v2.2.0
+   Compiling clap v4.6.10
+   Compiling virtax-twin v0.1.0 (/home/boxd/virtax-twin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.17s
+     Running unittests src/lib.rs (target/debug/build/virtax-twin/b9e64a780636f059/out/virtax_twin-b9e64a780636f059)
+
+running 42 tests
+test canonical::tests::escapes_control_characters_and_keeps_unicode_raw ... ok
+test canonical::tests::rejects_floats ... ok
+test canonical::tests::sorts_object_keys_by_utf8_bytes ... ok
+test canonical::tests::nested_structures_have_no_whitespace ... ok
+test canonical::tests::rejects_integers_outside_safe_range ... ok
+test canonical::tests::is_deterministic_regardless_of_insertion_order ... ok
+test coverage::tests::build_coverage_accepts_elided_zero_chunk_only_when_marked_zero ... ok
+test coverage::tests::omitted_ranges_empty_when_full_zero ... ok
+test coverage::tests::build_coverage_rejects_record_outside_system_ram ... ok
+test coverage::tests::omitted_ranges_finds_gaps_inside_system_ram ... ok
+test guest::tests::extracts_eth0_address_from_machine_shape ... ok
+test guest::tests::quotes_shell_words ... ok
+test incident::tests::url_path_extracts_path ... ok
+test incident::tests::renders_summary_markdown ... ok
+test crypto::tests::rejects_uppercase_and_short_hex ... ok
+test marker::tests::token_is_random_and_valid ... ok
+test merkle::tests::empty_and_single ... ok
+test merkle::tests::tampered_proof_node_fails ... ok
+test crypto::tests::rfc8032_test_vector_1 ... ok
+test marker::tests::provenance_requires_target_and_no_other ... ok
+test crypto::tests::seed_roundtrip_is_deterministic ... ok
+test merkle::tests::two_leaves_is_node_of_leaf_hashes ... ok
+test p1::tests::c2_hit_count_filters_peer_and_time ... ok
+test merkle::tests::three_leaves_splits_2_1 ... ok
+test p1::tests::sample_parses_kv_lines ... ok
+test p1::tests::differential_rule_matches_p1 ... ok
+test time::tests::formats_known_dates ... ok
+test time::tests::validates_timestamps ... ok
+test p1::tests::curl_and_dns_classification ... ok
+test p1::tests::probe_matching_requires_all_tokens ... ok
+test ledger::tests::payload_hash_is_domain_separated_and_canonical ... ok
+test p1::tests::scope_statement_is_explicit ... ok
+test yara_x::tests::parses_yara_x_json_matches_and_strings ... ok
+test verify::tests::empty_ledger_fails ... ok
+test scenario::tests::loads_repo_scenario_profile ... ok
+test merkle::tests::inclusion_proofs_verify_for_all_small_trees ... ok
+test verify::tests::case_option_is_enforced ... ok
+test marker::tests::bmh_counts_across_boundaries ... ok
+test ledger::tests::append_refuses_tampered_ledger ... ok
+test crypto::tests::sign_and_verify_roundtrip ... ok
+test verify::tests::checkpoint_on_prefix_rejects_extended_ledger ... ok
+test ledger::tests::entry_chain_and_checkpoint_roundtrip_in_memory ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/main.rs (target/debug/build/virtax-twin/7d74f2a1a7974c7b/out/twin-7d74f2a1a7974c7b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_roundtrip.rs (target/debug/build/virtax-twin/014cbe2a0db3eef1/out/ledger_roundtrip-014cbe2a0db3eef1)
+
+running 5 tests
+test marker_check_accepts_target_and_refuses_missing_or_other ... ok
+test stages_are_real_fork_guard_refuses_open_egress_and_p1_is_real ... ok
+test ledger_bench_reports_local_scope ... ok
+test cli_roundtrip_and_show_and_proof ... ok
+test reference_verifier_accepts_clean_ledger_and_rejects_tamper ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+
+     Running tests/merkle_vectors.rs (target/debug/build/virtax-twin/7bce0677184f4b3b/out/merkle_vectors-7bce0677184f4b3b)
+
+running 2 tests
+test roots_match_independent_python_vectors ... ok
+test inclusion_proofs_match_independent_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tamper.rs (target/debug/build/virtax-twin/d1ae03793be7e7b8/out/tamper-d1ae03793be7e7b8)
+
+running 27 tests
+test case_option_mismatch_fails ... ok
+test append_refuses_tampered_ledger ... ok
+test float_payload_is_rejected_on_append ... ok
+test edit_kind_byte_fails_at_exact_entry ... ok
+test delete_middle_entry_fails_at_gap ... ok
+test corrupt_json_line_fails_at_exact_line ... ok
+test edit_payload_byte_fails_at_exact_entry ... ok
+test edit_signature_byte_fails_at_exact_entry ... ok
+test reorder_entries_fails_at_first_out_of_order_line ... ok
+test json_report_on_failure_is_machine_readable ... ok
+test duplicate_last_entry_fails_at_exact_line ... ok
+test wrong_pinned_pubkey_fails_at_entry_zero ... ok
+test checkpoint_from_longer_ledger_detects_truncation_naming_missing_seq ... ok
+test forged_append_signed_with_wrong_key_fails_at_exact_line ... ok
+test anchor_old_token_vs_resigned_checkpoint_fails_message_imprint_mismatch ... ok
+test anchor_missing_with_require_anchor_fails_closed ... ok
+test anchor_mutated_token_fails_anchor_signature_invalid ... ok
+test anchor_fixture_verifies_offline_externally_anchored ... FAILED
+test anchor_manifest_mismatch_fails ... ok
+test resign_with_wrong_key_fails_at_entry_zero_and_pinning_is_why ... ok
+test truncate_tail_fails_with_checkpoint ... ok
+test clean_ledger_verifies_anchored ... ok
+test truncate_tail_without_checkpoint_is_unanchored ... ok
+test anchor_unpinned_root_and_unpinned_tsa_fail_chain_untrusted ... ok
+test ledger_longer_than_checkpoint_is_rejected ... ok
+test tampered_checkpoint_body_and_signature_fail ... ok
+test tamper_and_resign_with_real_key_is_caught_by_checkpoint ... ok
+
+failures:
+
+---- anchor_fixture_verifies_offline_externally_anchored stdout ----
+
+thread 'anchor_fixture_verifies_offline_externally_anchored' (104948) panicked at tests/tamper.rs:649:5:
+assertion `left == right` failed: stdout={
+  "anchor": {
+    "checkpoint_hash": "2f18efd6f151b05bd3692ed7ac436c2ffaf1bd9ff0401f69875f0cd498037f2a",
+    "gen_time": "2026-12-30T06:56:42Z",
+    "gen_time_unix": 1798613802,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "manifest_checked": false,
+    "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+    "token_bytes": 6636,
+    "token_sha256": "07ba5d8df4ca374c2a33a5b172f09dde02acfa61825c856c365a58a74ee4992a",
+    "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+  },
+  "anchored": true,
+  "case": "anchor-fixture",
+  "checkpoint_tree_size": 6,
+  "entries": 6,
+  "exit_code": 1,
+  "externally_anchored": false,
+  "failure": {
+    "code": "anchor_manifest_mismatch",
+    "line": null,
+    "message": "anchor manifest does not match the token: tsa_subject=\"C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37\"",
+    "seq": null
+  },
+  "head_hash": "a04e523e9828658f2ba4278f62cec188d955299cf3dd62bc409fbdb7dc86989c",
+  "merkle_root": "766b8f9019653b193c21e201069976df2f3f3baedebc5fbf70115322a81e195c",
+  "ok": false,
+  "pinned_key_fingerprint": "18259c19f5051103",
+  "warnings": []
+}
+ stderr=
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    anchor_fixture_verifies_offline_externally_anchored
+
+test result: FAILED. 26 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `--test tamper`

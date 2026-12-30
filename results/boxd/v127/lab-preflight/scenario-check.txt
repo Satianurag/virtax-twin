@@ -1,0 +1,10 @@
+checked_at=2026-12-30T10:28:06Z
+V=mch_e631b5e5404d71b384a3 VIP=10.64.0.3 C2=mch_a5dd11721630ffa488c0 C2IP=10.64.0.2 NET_OPEN=net_13c90b3e47b941b02908
+victim_phase=running
+victim_http=200
+victim_beacon_pid=13437
+victim_kernel=6.12.122+deb13-cloud-amd64
+victim_cmdline=BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl
+c2_listen=LISTEN 0      5            0.0.0.0:4444      0.0.0.0:*   
+c2_sha=1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443
+victim_beacon_sha=fcd55dbed13ded90cd92d7145471076013b10c70a3f1bc823722f9ab6030d976  /opt/beacon/beacon;c5cc2d3cb172970dbc847606a29b01c338b5decfc0110287a3a35f1d8f6b8d49  /etc/cron.d/twin-beacon

@@ -1,0 +1,1528 @@
+v127-lab: APPLY (commands run)
+  machine=twin-a.boxd version=0.1.27 pool=48GiB boxd=twin-a
+  work_dir=/Users/Apple/virtax-one-v127 repo_dir=/Users/Apple/.capy/work/wt-v127lab
+  steps: wipe=yes tools=run scenario=run incident=run
+
+=== Phase 1 — wipe old virtax state on twin-a.boxd [2026-12-30T10:03:54Z] ===
+
+--- wipe twin-a.boxd (keeps boxd VM, ssh, ~/.ssh/twin_efi, kernel and headers) ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+sudo systemctl disable --now virtax-control virtax-worker virtax-storage virtax-ingress virtax-console virtax-single-node 2>/dev/null || true
+# Stopping the units can leave orphan virtax-vmm processes holding virtax_host (seen on 0.1.26 -> 0.1.27 wipe);
+# kill them before unloading so the module refcount drops to 0.
+sudo pkill -9 -f '/usr/local/bin/virtax-vmm' 2>/dev/null || true
+sleep 1
+sudo rmmod virtax_host 2>/dev/null || true
+sudo apt-get purge -y virtax-host-dkms 2>/dev/null || true
+sudo rm -f /etc/systemd/system/virtax-*.service
+sudo rm -rf /etc/systemd/system/virtax-*.service.d /etc/systemd/system/multi-user.target.wants/virtax-*
+sudo systemctl daemon-reload
+sudo ip netns del vx-ingress 2>/dev/null || true
+sudo rm -rf /etc/virtax /var/lib/virtax /usr/local/bin/virtax-* /usr/src/virtax-host-* /var/log/virtax* /run/virtax 2>/dev/null || true
+rm -rf "$HOME/virtax-twin" "$HOME/virtax-twin-src" "$HOME/p1" "$HOME/cases" "$HOME/hard" "$HOME/bin" "$HOME/tf5" \
+  "$HOME/evidence" "$HOME/vol" "$HOME/.cargo" "$HOME/.rustup" "$HOME/.local/bin/vx" \
+  "$HOME/.virtax-api-key" "$HOME/virtax-one"* "$HOME/v127" "$HOME/v127-preflight" 2>/dev/null || true
+docker image prune -af 2>/dev/null || true
+rm -rf /tmp/virtax* /tmp/twin* /tmp/mem*.lime /tmp/p1-* /tmp/avml* /tmp/yara* /tmp/v127-* 2>/dev/null || true
+echo "wipe commands done"
+EOF
+bash: line 5:  8409 Killed                  sudo pkill -9 -f '/usr/local/bin/virtax-vmm' 2> /dev/null
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Total reclaimed space: 0B
+wipe commands done
+
+$ rm -rf /Users/Apple/virtax-one-v127/.virtax-state   # fresh operator API key for the fresh cluster
+
+--- verify twin-a.boxd is clean for a fresh v0.1.27 lab ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -uo pipefail
+dirty=0
+note() { echo "dirty: $*"; dirty=1; }
+if systemctl list-unit-files 'virtax-*' --no-legend 2>/dev/null | grep -q .; then note "virtax systemd unit files present"; fi
+if lsmod 2>/dev/null | grep -q '^virtax_host'; then note "virtax_host module loaded"; fi
+if [ -e /etc/virtax ] || [ -e /var/lib/virtax ]; then note "/etc/virtax or /var/lib/virtax exists"; fi
+if dpkg-query -W -f='${Status}' virtax-host-dkms 2>/dev/null | grep -q 'install ok installed'; then note "virtax-host-dkms package installed"; fi
+if command -v vx >/dev/null 2>&1 || [ -x "$HOME/.local/bin/vx" ]; then note "vx installed"; fi
+if [ -e "$HOME/.virtax-api-key" ]; then note "$HOME/.virtax-api-key exists"; fi
+for d in "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/bin" "$HOME/tf5" "$HOME/evidence" "$HOME/vol" "$HOME/hard" "$HOME/v127" "$HOME/v127-preflight"; do
+  if [ -e "$d" ]; then note "$d exists"; fi
+done
+if [ "$dirty" -ne 0 ]; then
+  echo "host is not clean for a fresh lab: re-run with --wipe (or wipe it by hand per docs/v0.1.27-lab.md 3.2)" >&2
+  exit 1
+fi
+echo "host is clean for a fresh v0.1.27 lab"
+EOF
+host is clean for a fresh v0.1.27 lab
+
+# previous phase took 7s
+
+=== Phase 2 — host prerequisites (kernel >= 6.17, KVM, headers, conntrack, DOCKER-USER rules) [2026-12-30T10:04:01Z] ===
+
+--- host prerequisites ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+echo "== host: $(hostname) $(lsb_release -ds 2>/dev/null || head -1 /etc/os-release) kernel $(uname -r)"
+ls -l /dev/kvm
+free -h | head -2
+df -h / | tail -1
+sudo -n true && echo "sudo-ok"
+
+krel="$(uname -r)"
+kver="${krel%%-*}"
+IFS=. read -r kmaj kmin _ <<<"$kver"
+if [ "$kmaj" -lt 6 ] || { [ "$kmaj" -eq 6 ] && [ "$kmin" -lt 17 ]; }; then
+  echo "kernel $krel is older than 6.17 (virtax 0.1.27 needs >= 6.17); see docs/v0.1.27-lab.md section 6" >&2
+  exit 1
+fi
+echo "kernel-ok $krel"
+
+sudo apt-get update -qq
+if [ ! -d "/lib/modules/$krel/build" ]; then
+  echo "headers missing for $krel; installing linux-headers-$krel"
+  sudo apt-get install -y -qq "linux-headers-$krel"
+fi
+[ -d "/lib/modules/$krel/build" ] || { echo "kernel headers still missing at /lib/modules/$krel/build" >&2; exit 1; }
+echo "headers-ok"
+
+# 0.1.27 needs nf_conntrack_netlink, either built in (boxd 6.18.0-boxd7+ has CONFIG_NF_CT_NETLINK=y)
+# or as an installed module; check after headers so /lib/modules/$krel and the .config exist.
+if modinfo nf_conntrack_netlink >/dev/null 2>&1; then
+  echo "nf_conntrack_netlink-ok"
+elif grep -qE '^CONFIG_NF_CT_NETLINK=(y|m)' "/usr/src/linux-headers-$krel/.config" 2>/dev/null || grep -q 'nf_conntrack_netlink' "/lib/modules/$krel/modules.builtin" 2>/dev/null; then
+  echo "nf_conntrack_netlink-ok (builtin)"
+else
+  echo "nf_conntrack_netlink-missing (virtax-install up will refuse; see docs/v0.1.27-lab.md section 6)" >&2
+  exit 1
+fi
+
+command -v jq >/dev/null 2>&1 || sudo apt-get install -y -qq jq
+command -v conntrack >/dev/null 2>&1 || sudo apt-get install -y -qq conntrack || true
+
+# Docker sets FORWARD to DROP; allow the cluster's machine addresses on the host (idempotent).
+sudo iptables -C DOCKER-USER -s 10.64.0.0/10 -j ACCEPT 2>/dev/null || sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+sudo iptables -C DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+sudo iptables -S DOCKER-USER
+
+ip -4 -o addr show scope global
+ip route get 1.1.1.1
+EOF
+== host: twin-a Ubuntu 24.04.5 LTS kernel 6.18.0-boxd7
+crw-rw---- 1 root kvm 10, 232 Dec 30 09:58 /dev/kvm
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       1.3Gi        29Gi       188Ki       1.2Gi        30Gi
+/dev/vda         98G  8.1G   85G   9% /
+sudo-ok
+kernel-ok 6.18.0-boxd7
+headers-ok
+nf_conntrack_netlink-ok
+-N DOCKER-USER
+-A DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+3: eth0    inet 10.45.223.14/16 scope global eth0\       valid_lft forever preferred_lft forever
+4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\       valid_lft forever preferred_lft forever
+7: virtax-net0    inet 10.64.0.1/32 scope global virtax-net0\       valid_lft forever preferred_lft forever
+1.1.1.1 via 10.45.0.1 dev eth0 src 10.45.223.14 uid 1000 
+    cache 
+
+# previous phase took 3s
+
+=== Phase 2b — host address and outside interface [2026-12-30T10:04:04Z] ===
+[v127-lab 2026-12-30T10:04:06Z] resolved HOST_IP=10.45.223.14 OUTSIDE=eth0 (from: 1.1.1.1 via 10.45.0.1 dev eth0 src 10.45.223.14 uid 1000 )
+
+# previous phase took 2s
+
+=== Phase 3 — virtax-install 0.1.27 (pinned download + sha256) [2026-12-30T10:04:06Z] ===
+# pinned virtax-install-darwin-arm64 sha256: 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f
+$ mkdir -p /Users/Apple/virtax-one-v127
+# virtax-install already present with the pinned sha256; skipping download
+$ cd /Users/Apple/virtax-one-v127 && curl -fsSL --retry 3 -o SHA256SUMS https://storage.googleapis.com/virtax-releases/releases/0.1.27/SHA256SUMS && curl -fsSL --retry 3 -o manifest.json https://storage.googleapis.com/virtax-releases/releases/0.1.27/manifest.json
+sha256 virtax-install OK (71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f)
+sha256 SHA256SUMS OK (fb4ce89289288e3e00716a6a765e964d38b2868724fa990170ef9a9a20b11e4c)
+sha256 manifest.json OK (888a26a306494d219105eb9e7c6469098f666bdeb050ae4ed48c004d23a263ed)
+SHA256SUMS lists virtax-install-darwin-arm64 = 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f (matches pin)
+
+# previous phase took 1s
+
+=== Phase 4 — cluster.toml (v0.1.27) and virtax-install up [2026-12-30T10:04:07Z] ===
+# cluster.toml already exists in /Users/Apple/virtax-one-v127; patching idempotently
+
+# patch cluster.toml (idempotent, python3):
+#   [release] version = "0.1.27"
+#   [cluster] ssh = "twin-a.boxd", at = "10.45.223.14"
+#   [[cluster.ranges]] blocks = ["10.45.223.14/32"] (both ranges)
+#   [[ingress]] addresses = ["10.45.223.14"]
+#   [cluster.worker] outside = "eth0"
+#   [worker.storage.pools.local] size = "48GiB"
+patched /Users/Apple/virtax-one-v127/cluster.toml: version=1, ssh=1, at=1, blocks=2, addresses=1, outside=1, size=1
+36:version = "0.1.27"
+48:ssh = "twin-a.boxd"
+52:at = "10.45.223.14"
+72:blocks = ["10.45.223.14/32"]
+80:blocks = ["10.45.223.14/32"]
+104:outside = "eth0"
+127:size = "48GiB"
+133:addresses = ["10.45.223.14"]
+$ cd /Users/Apple/virtax-one-v127 && ./virtax-install up cluster.toml --dry-run
+virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+virtax-install dry run succeeded!
+  release: https://storage.googleapis.com/virtax-releases (0.1.27)
+  state:   ./.virtax-state
+  control: 1 node(s)
+  worker:  1 node(s)
+  ingress: 1 node(s)
+  firewall: twin-a.boxd: not looked at in a dry run; every node is reached at this one target, and a single node's run says its firewall's lines from its own network
+  forward path: not looked at in a dry run; a worker's host whose iptables FORWARD policy is DROP (as Docker or ufw leaves it) forwards nothing machines send out until a rule lets it, which the run warns of and the worker says in its log; the lines, in DOCKER-USER where Docker is (else FORWARD): iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT; iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  forwarding: turned on where it is off on each worker's and ingress node's host (net.ipv4.ip_forward = 1, kept by /etc/sysctl.d/60-virtax-forward.conf); a host that forwards already is left as it is
+virtax-install: a dry run reaches no host: the hosts were not looked at, nor whether each service runs its file's program, and the cluster's rules were not asked, so whether the release can follow them is not known
+
+$ cd /Users/Apple/virtax-one-v127 && ./virtax-install up cluster.toml
+# known boxd rough edge (0.1.26 validation, not listed fixed in 0.1.27): up may exit 1 after ~120 s with
+#   ingress 'ingress-0' did not listen on <ip>:7402 within 120 s ...
+# Continue ONLY when the output ends with that exact ingress-0 timeout AND control+worker+storage are active;
+# any other non-zero exit is a real failure.
+virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+virtax-install: target release 0.1.27 (the host module built on each worker from virtax-host-dkms_0.1.27_all.deb)
+virtax-install: running preflight checks over SSH...
+  ok: ctl-0 (twin-a.boxd)
+  ok: ingress-0 (twin-a.boxd)
+  ok: worker-0 (twin-a.boxd)
+virtax-install: every node is on one host, a single node: each takes an address of its own from 10.255.255.248/29 (worker 10.255.255.249, ingress 10.255.255.250, control 10.255.255.251); the API is reached at 10.45.223.14:7400
+virtax-install: converging control node 'ctl-0' on twin-a.boxd (control.toml missing, console.env missing, server release not installed, control binaries missing, virtax-control.service runs another program than its file in place, /usr/local/bin/virtax-control, virtax-console.service runs another program than its file in place, /usr/local/bin/virtax-console)...
+  virtax-node[control]: downloading virtax-server-linux-x86_64.tar.gz
+  virtax-node[control]: the single node's network is made
+  virtax-node[control]: virtax-control.service restarted
+  virtax-node[control]: virtax-console.service restarted
+virtax-install: minting operator API key on 'ctl-0'...
+  saved operator API key to ./.virtax-state/api-key
+virtax-install: connected to control plane leader ctl-0
+virtax-install: adding worker node 'worker-0' on twin-a.boxd...
+  virtax-node[worker]: downloading manifest.json
+  virtax-node[worker]: downloading virtax-server-linux-x86_64.tar.gz
+  virtax-node[worker]: downloading virtax-host-dkms_0.1.27_all.deb
+  virtax-node[worker]: installing virtax-host-dkms_0.1.27_all.deb: DKMS builds the host module for kernel 6.18.0-boxd7
+  virtax-node[worker]: the host module DKMS built for kernel 6.18.0-boxd7 is loaded: ABI 2, source 3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+  virtax-node[worker]: this host forwards packets already: left as it is
+  virtax-node[worker]: downloading virtax-guest-x86_64.tar.gz
+  virtax-node[worker]: the single node's network is already up to date
+  virtax-node[worker]: virtax-storage and virtax-worker restarted
+  joined worker 'worker-0' to cluster
+  worker 'worker-0' is healthy and ready
+virtax-install: adding ingress node 'ingress-0' on twin-a.boxd...
+  virtax-node[ingress]: downloading virtax-server-linux-x86_64.tar.gz
+  virtax-node[ingress]: this host forwards packets already: left as it is
+  virtax-node[ingress]: the single node's network is already up to date
+  virtax-node[ingress]: virtax-ingress.service started
+  joined ingress 'ingress-0' to cluster
+  ingress 'ingress-0' is healthy and ready
+
+Virtax 0.1.27 is up!
+  control nodes: 1
+  joined learners: 2
+  state directory: ./.virtax-state
+  operator API key: ./.virtax-state/api-key
+  control API for callers: 10.45.223.14:7400
+  web console: http://10.255.255.251:7480
+
+# previous phase took 59s
+
+=== Phase 5 — API key to host (0600, via stdin), vx 0.1.27, cluster verification [2026-12-30T10:05:06Z] ===
+$ ssh twin-a.boxd 'umask 077 && cat > ~/.virtax-api-key' < /Users/Apple/virtax-one-v127/.virtax-state/api-key   # secret via stdin, never printed
+600 /home/boxd/.virtax-api-key
+
+--- install vx 0.1.27 and verify the cluster ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+VERSION=0.1.27
+CLUSTER_BUILD=c4473dc9b62ba4b2
+RULES_EXPECTED=15
+HOST_MODULE_SOURCE=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+RELEASE_COMMIT_PREFIX=8b14ca6
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+if ! vx version --json 2>/dev/null | jq -e --arg v "$VERSION" --arg c "$RELEASE_COMMIT_PREFIX" '.release == $v and (.commit | startswith($c))' >/dev/null 2>&1; then
+  VIRTAX_VERSION="$VERSION" sh -c 'curl -fsSL https://storage.googleapis.com/virtax-releases/install-vx.sh | sh'
+fi
+vx version
+vx version --json
+mkdir -p "$HOME/v127-preflight"
+vx version --json > "$HOME/v127-preflight/vx-version.json"
+
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+for role in control worker ingress; do
+  # v0.1.27 writes the version on line 1 and a sha256 manifest of installed files after it
+  v="$(head -n 1 "/var/lib/virtax/installed-server-version-$role")"
+  echo "installed-server-version-$role=$v"
+  [ "$v" = "$VERSION" ] || { echo "unexpected $role version: $v (expected $VERSION)" >&2; exit 1; }
+done
+
+modsrc="$(modinfo -F virtax_source virtax_host)"
+echo "modinfo virtax_source=$modsrc"
+[ "$modsrc" = "$HOST_MODULE_SOURCE" ] || { echo "host module source mismatch: $modsrc (expected $HOST_MODULE_SOURCE)" >&2; exit 1; }
+echo "modinfo version=$(modinfo -F version virtax_host)"
+
+for svc in virtax-control virtax-worker virtax-storage virtax-ingress; do
+  systemctl is-active "$svc" || { echo "$svc is not active" >&2; exit 1; }
+done
+systemctl is-active virtax-console || true
+
+build=""; rules=""
+for _ in $(seq 1 60); do
+  cv="$(vx cluster version --json 2>/dev/null || true)"
+  build="$(printf '%s' "$cv" | jq -r '.build // empty' 2>/dev/null || true)"
+  rules="$(printf '%s' "$cv" | jq -r '.rules // empty' 2>/dev/null || true)"
+  if [ "$build" = "$CLUSTER_BUILD" ] && [ "$rules" = "$RULES_EXPECTED" ]; then break; fi
+  sleep 2
+done
+echo "cluster build=$build rules=$rules"
+[ "$build" = "$CLUSTER_BUILD" ] || { echo "cluster build mismatch: $build (expected $CLUSTER_BUILD)" >&2; exit 1; }
+[ "$rules" = "$RULES_EXPECTED" ] || { echo "cluster rules mismatch: $rules (expected $RULES_EXPECTED)" >&2; exit 1; }
+vx cluster version --json | tee "$HOME/v127-preflight/cluster-version.json"
+vx cluster version
+vx node list
+
+borrowed="$(sudo journalctl -u virtax-control --no-pager 2>/dev/null | grep -cE 'holds memory of another machine|may hold memory of another machine' || true)"
+echo "leader borrowed-point warnings=$borrowed"
+[ "$borrowed" = "0" ] || { echo "leader named borrowed points on a fresh cluster ($borrowed warnings); remove the named points per docs/v0.1.27-lab.md 1.2 and re-check" >&2; exit 1; }
+
+{
+  echo "checked_at=$(date -u +%FT%TZ)"
+  echo "host=$(hostname)"
+  echo "kernel=$(uname -r)"
+  echo "modsrc=$modsrc"
+  echo "build=$build rules=$rules borrowed_warnings=$borrowed"
+} > "$HOME/v127-preflight/01-cluster.txt"
+EOF
+Installing vx 0.1.27 (linux-x86_64)...
+Installed vx to /home/boxd/.local/bin/vx
+
+This script checks the archive against the release's SHA256SUMS only. To check where it was built too, with the GitHub CLI:
+  curl -fsSLO https://storage.googleapis.com/virtax-releases/releases/0.1.27/vx-linux-x86_64.tar.gz
+  gh attestation verify vx-linux-x86_64.tar.gz --repo boxd-sh/virtax --signer-workflow boxd-sh/virtax/.github/workflows/release.yml --source-ref refs/heads/main
+
+Enable shell completions with:
+  vx completion --help
+vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.
+{
+  "commit": "8b14ca6b60289398feee5ab58a68d2617f6577f2",
+  "release": "0.1.27"
+}
+installed-server-version-control=0.1.27
+installed-server-version-worker=0.1.27
+installed-server-version-ingress=0.1.27
+modinfo virtax_source=3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7
+modinfo version=0.1.27
+active
+active
+active
+active
+active
+cluster build=c4473dc9b62ba4b2 rules=15
+{"build":"c4473dc9b62ba4b2","differing":[],"rules":15}
+The cluster runs build c4473dc9b62ba4b2.
+It applies changes by rules 15.
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 c4473dc9b62ba4b2  5-15
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   c4473dc9b62ba4b2  5-15
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   c4473dc9b62ba4b2  5-15
+leader borrowed-point warnings=0
+
+# previous phase took 9s
+
+=== Phase 6 — archive repository to host, rustup, cargo build --release [2026-12-30T10:05:15Z] ===
+# repo /Users/Apple/.capy/work/wt-v127lab HEAD 4bfe8fae05630b04c9d980cab1169dd0ad43ee26
+$ git -C /Users/Apple/.capy/work/wt-v127lab archive --format=tar HEAD | ssh twin-a.boxd 'rm -rf ~/virtax-twin.src && mkdir -p ~/virtax-twin.src && tar -x -C ~/virtax-twin.src'
+$ ssh twin-a.boxd 'rm -rf ~/virtax-twin && mv ~/virtax-twin.src ~/virtax-twin'
+
+--- rustup + cargo build --release + hardening CLI check ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+REPO_HEAD=4bfe8fae05630b04c9d980cab1169dd0ad43ee26
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/bin:$PATH"
+if ! command -v cargo >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+fi
+# shellcheck disable=SC1091
+. "$HOME/.cargo/env"
+cd "$HOME/virtax-twin"
+cargo build --release
+mkdir -p "$HOME/v127-preflight"
+printf 'repo_head=%s\n' "$REPO_HEAD" > "$HOME/v127-preflight/repo-head.txt"
+{
+  echo "=== twin --help"
+  ./target/release/twin --help
+  for sub in ledger verify contain acquire remediate incident fork capture analyze marker-check replay; do
+    echo
+    echo "=== twin $sub --help"
+    ./target/release/twin "$sub" --help 2>&1 || true
+  done
+} > "$HOME/v127-preflight/cli.txt" 2>&1
+./target/release/twin ledger anchor --help >/dev/null 2>&1 || { echo "twin ledger anchor missing: the hardening commit is not in the archive (repo HEAD $REPO_HEAD)" >&2; exit 1; }
+for pat in --isolate --require-anchor --yara-x --memcap; do
+  grep -q -- "$pat" "$HOME/v127-preflight/cli.txt" || { echo "twin help lacks hardening flag $pat: the hardening commit is not in the archive (repo HEAD $REPO_HEAD)" >&2; exit 1; }
+done
+sha256sum ./target/release/twin | tee "$HOME/v127-preflight/twin-binary.txt"
+echo "twin built from $REPO_HEAD; CLI help saved to ~/v127-preflight/cli.txt"
+EOF
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-12-24 for version 1.101.0 (4fe83d837 2026-12-22)
+info: downloading 3 components
+
+info: default toolchain set to stable-x86_64-unknown-linux-gnu
+  stable-x86_64-unknown-linux-gnu installed - rustc 1.101.0 (4fe83d837 2026-12-22)
+
+
+Rust is installed now. Great!
+
+To get started you may need to restart your current shell.
+This would reload your PATH environment variable to include
+Cargo's bin directory ($HOME/.cargo/bin).
+
+To configure your current shell, you need to source the
+corresponding env file under $HOME/.cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "$HOME/.cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CPPFLAGS
+CPPFLAGS = None
+cargo:rerun-if-env-changed=HOST_CPPFLAGS
+HOST_CPPFLAGS = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+CPPFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+CPPFLAGS_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded rustc_version v0.4.1
+  Downloaded anstyle-parse v1.0.1
+  Downloaded block-buffer v0.10.4
+  Downloaded cpufeatures v0.2.17
+  Downloaded anstyle v1.0.15
+  Downloaded crypto-common v0.1.7
+  Downloaded heck v0.5.0
+  Downloaded generic-array v0.14.7
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded anstyle-query v1.1.6
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded hex v0.4.3
+  Downloaded subtle v2.6.1
+  Downloaded anstream v1.0.1
+  Downloaded clap_lex v1.1.2
+  Downloaded signature v2.2.0
+  Downloaded utf8parse v0.2.2
+  Downloaded cfg-if v1.0.5
+  Downloaded colorchoice v1.0.6
+  Downloaded itoa v1.0.19
+  Downloaded base64ct v1.8.3
+  Downloaded ed25519 v2.2.3
+  Downloaded strsim v0.11.1
+  Downloaded version_check v0.9.5
+  Downloaded sha2 v0.10.9
+  Downloaded const-oid v0.9.6
+  Downloaded digest v0.10.7
+  Downloaded pkcs8 v0.10.2
+  Downloaded quote v1.0.47
+  Downloaded rand_core v0.6.4
+  Downloaded semver v1.0.28
+  Downloaded spki v0.7.3
+  Downloaded unicode-ident v1.0.27
+  Downloaded zeroize v1.9.2
+  Downloaded zmij v1.0.23
+  Downloaded clap_derive v4.6.9
+  Downloaded getrandom v0.2.17
+  Downloaded serde_core v1.0.230
+  Downloaded serde_derive v1.0.230
+  Downloaded clap v4.6.10
+  Downloaded der v0.7.10
+  Downloaded ed25519-dalek v2.2.0
+  Downloaded proc-macro2 v1.0.113
+  Downloaded serde v1.0.230
+  Downloaded memchr v2.8.4
+  Downloaded typenum v1.20.1
+  Downloaded syn v2.0.119
+  Downloaded clap_builder v4.6.10
+  Downloaded serde_json v1.0.157
+  Downloaded syn v3.0.12
+  Downloaded curve25519-dalek v4.1.4
+  Downloaded libc v0.2.192
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling semver v1.0.28
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.230
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-query v1.1.6
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.2.17
+   Compiling anstyle v1.0.15
+   Compiling colorchoice v1.0.6
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling strsim v0.11.1
+   Compiling serde v1.0.230
+   Compiling anstyle-parse v1.0.1
+   Compiling zeroize v1.9.2
+   Compiling serde_json v1.0.157
+   Compiling heck v0.5.0
+   Compiling clap_lex v1.1.2
+   Compiling rustc_version v0.4.1
+   Compiling subtle v2.6.1
+   Compiling signature v2.2.0
+   Compiling anstream v1.0.1
+   Compiling generic-array v0.14.7
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling hex v0.4.3
+   Compiling ed25519 v2.2.3
+   Compiling curve25519-dalek v4.1.4
+   Compiling clap_builder v4.6.10
+   Compiling syn v3.0.12
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling getrandom v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling rand_core v0.6.4
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling serde_derive v1.0.230
+   Compiling clap_derive v4.6.9
+   Compiling clap v4.6.10
+   Compiling ed25519-dalek v2.2.0
+   Compiling virtax-twin v0.1.0 (/home/boxd/virtax-twin)
+    Finished `release` profile [optimized] target(s) in 22.01s
+5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a  ./target/release/twin
+twin built from 4bfe8fae05630b04c9d980cab1169dd0ad43ee26; CLI help saved to ~/v127-preflight/cli.txt
+
+# previous phase took 39s
+
+=== Phase 7 — analysis tools (setup-efi-tools.sh + AVML 0.22.0, YARA 4.6.0, YARA-X 1.25.0, twin-memcap 1.0.0) [2026-12-30T10:05:54Z] ===
+
+--- install pinned analysis tools ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+REPO_HEAD=4bfe8fae05630b04c9d980cab1169dd0ad43ee26
+AVML_VERSION=0.22.0
+AVML_TARBALL_SHA=8566ffc3459dc4f504d9c50859d8f8ae459dc970a4a1333d93f28cd24937a584
+AVML_BIN_SHA=8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4
+YARA_VERSION=4.6.0
+YARA_TARBALL_SHA=61ab80084e3f83e1b73a95057058e2ae1db5f87f291e32654e191d410297f0e5
+YARA_BIN_SHA=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+YARA_X_VERSION=1.25.0
+YARA_X_TARBALL_SHA=d41f47bf8f22fd68c70ca4d72c1d26276a81b247b23afb48acc19944ac2a3cd8
+YARA_X_BIN_SHA=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+MEMCAP_VERSION=1.0.0
+MEMCAP_SRC_SHA=4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10
+MEMCAP_BIN_SHA=1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/bin:$PATH"
+mkdir -p "$HOME/bin" "$HOME/v127-preflight"
+cd "$HOME/virtax-twin"
+
+# Base toolchain: dwarf2json 0.9.0, Volatility 3 2.28.2, Debian 6.12.122 dbgsym ISF,
+# apt yara 4.5.0 (replaced below) and AVML 0.21.0 (replaced below).
+scripts/setup-efi-tools.sh
+
+# AVML 0.22.0 built from source (v0.22.0 publishes no Linux binary asset).
+if [ ! -x "$HOME/bin/avml" ] || ! "$HOME/bin/avml" --version 2>/dev/null | grep -q "$AVML_VERSION"; then
+  sudo apt-get install -y -qq musl-dev musl-tools musl
+  rustup target add x86_64-unknown-linux-musl
+  curl -fsSL --retry 3 -o /tmp/avml-0.22.0.tar.gz https://github.com/microsoft/avml/archive/refs/tags/v0.22.0.tar.gz
+  echo "$AVML_TARBALL_SHA  /tmp/avml-0.22.0.tar.gz" | sha256sum -c -
+  rm -rf /tmp/avml-0.22.0
+  tar -xzf /tmp/avml-0.22.0.tar.gz -C /tmp
+  (cd /tmp/avml-0.22.0 && cargo build --release --target x86_64-unknown-linux-musl)
+  install -m 755 /tmp/avml-0.22.0/target/x86_64-unknown-linux-musl/release/avml "$HOME/bin/avml"
+fi
+avml_ver="$("$HOME/bin/avml" --version | head -1)"
+avml_sha="$(sha256sum "$HOME/bin/avml" | awk '{print $1}')"
+echo "avml: $avml_ver sha256=$avml_sha"
+printf '%s' "$avml_ver" | grep -q "$AVML_VERSION" || { echo "AVML is not $AVML_VERSION: $avml_ver" >&2; exit 1; }
+if [ "$avml_sha" != "$AVML_BIN_SHA" ]; then
+  echo "NOTE: AVML binary sha256 $avml_sha differs from the HOME-332 host build $AVML_BIN_SHA (rustc toolchain); record the measured hash in the ledger/preflight and use it in claims"
+fi
+
+# YARA 4.6.0 built from source (v4.6.0 publishes only Windows binaries).
+if [ ! -x "$HOME/bin/yara" ] || ! "$HOME/bin/yara" --version 2>/dev/null | grep -q "^$YARA_VERSION"; then
+  sudo apt-get install -y -qq autoconf automake libtool make gcc pkg-config libjansson-dev libssl-dev bison
+  curl -fsSL --retry 3 -o /tmp/yara-4.6.0.tar.gz https://github.com/VirusTotal/yara/archive/refs/tags/v4.6.0.tar.gz
+  echo "$YARA_TARBALL_SHA  /tmp/yara-4.6.0.tar.gz" | sha256sum -c -
+  rm -rf /tmp/yara-4.6.0
+  tar -xzf /tmp/yara-4.6.0.tar.gz -C /tmp
+  (cd /tmp/yara-4.6.0 && ./bootstrap.sh && ./configure --disable-cuckoo --disable-magic && make -j"$(nproc)")
+  install -m 755 /tmp/yara-4.6.0/yara "$HOME/bin/yara"
+fi
+yara_ver="$("$HOME/bin/yara" --version | head -1)"
+yara_sha="$(sha256sum "$HOME/bin/yara" | awk '{print $1}')"
+echo "yara: $yara_ver sha256=$yara_sha"
+[ "$yara_ver" = "$YARA_VERSION" ] || { echo "YARA is not $YARA_VERSION: $yara_ver" >&2; exit 1; }
+if [ "$yara_sha" != "$YARA_BIN_SHA" ]; then
+  echo "NOTE: YARA binary sha256 $yara_sha differs from the HOME-332 host build $YARA_BIN_SHA (compiler/flags); record the measured hash in the ledger/preflight and use it in claims"
+fi
+
+# YARA-X 1.25.0 official release binary (pinned sha256, must match).
+if [ ! -x "$HOME/bin/yr" ] || ! "$HOME/bin/yr" --version 2>/dev/null | grep -q "$YARA_X_VERSION"; then
+  curl -fsSL --retry 3 -o /tmp/yara-x-1.25.0.tar.gz https://github.com/VirusTotal/yara-x/releases/download/v1.25.0/yara-x-v1.25.0-x86_64-unknown-linux-gnu.tar.gz
+  echo "$YARA_X_TARBALL_SHA  /tmp/yara-x-1.25.0.tar.gz" | sha256sum -c -
+  rm -rf /tmp/yara-x-1.25.0 && mkdir -p /tmp/yara-x-1.25.0
+  tar -xzf /tmp/yara-x-1.25.0.tar.gz -C /tmp/yara-x-1.25.0
+  install -m 755 /tmp/yara-x-1.25.0/yr "$HOME/bin/yr"
+fi
+yr_ver="$("$HOME/bin/yr" --version | head -1)"
+yr_sha="$(sha256sum "$HOME/bin/yr" | awk '{print $1}')"
+echo "yr: $yr_ver sha256=$yr_sha"
+printf '%s' "$yr_ver" | grep -q "$YARA_X_VERSION" || { echo "YARA-X is not $YARA_X_VERSION: $yr_ver" >&2; exit 1; }
+[ "$yr_sha" = "$YARA_X_BIN_SHA" ] || { echo "YARA-X binary sha256 mismatch: expected $YARA_X_BIN_SHA, got $yr_sha" >&2; exit 1; }
+
+# twin-memcap 1.0.0 built from the archived repository.
+[ -x "$HOME/virtax-twin/tools/twin-memcap/build.sh" ] || { echo "tools/twin-memcap/build.sh missing from the archived repo (repo HEAD $REPO_HEAD); twin-memcap $MEMCAP_VERSION is required" >&2; exit 1; }
+memcap_src="$(sha256sum "$HOME/virtax-twin/tools/twin-memcap/twin_memcap.c" | awk '{print $1}')"
+memcap_sha="$(sha256sum "$HOME/bin/twin-memcap" 2>/dev/null | awk '{print $1}' || true)"
+if [ ! -x "$HOME/bin/twin-memcap" ] || [ "$memcap_sha" != "$MEMCAP_BIN_SHA" ]; then
+  (cd "$HOME/virtax-twin/tools/twin-memcap" && ./build.sh "$HOME/bin/twin-memcap")
+fi
+memcap_ver="$("$HOME/bin/twin-memcap" --version)"
+memcap_sha="$(sha256sum "$HOME/bin/twin-memcap" | awk '{print $1}')"
+echo "twin-memcap: $memcap_ver sha256=$memcap_sha (source sha256=$memcap_src)"
+printf '%s' "$memcap_ver" | grep -q "$MEMCAP_VERSION" || { echo "twin-memcap is not $MEMCAP_VERSION: $memcap_ver" >&2; exit 1; }
+if [ "$memcap_src" = "$MEMCAP_SRC_SHA" ]; then
+  [ "$memcap_sha" = "$MEMCAP_BIN_SHA" ] || { echo "twin-memcap sha256 mismatch for the pinned source: expected $MEMCAP_BIN_SHA, got $memcap_sha" >&2; exit 1; }
+else
+  echo "NOTE: twin_memcap.c sha256 $memcap_src differs from the WIP pin $MEMCAP_SRC_SHA (HOME-332 changed it before landing); recording measured binary sha $memcap_sha and leaving the pin to update"
+fi
+
+{
+  echo "== tools $(date -u +%FT%TZ) repo_head=$REPO_HEAD"
+  echo "avml: $avml_ver sha256=$avml_sha"
+  echo "yara: $yara_ver sha256=$yara_sha"
+  echo "yr: $yr_ver sha256=$yr_sha"
+  echo "twin-memcap: $memcap_ver sha256=$memcap_sha source=$memcap_src"
+  "$HOME/bin/dwarf2json" --version; sha256sum "$HOME/bin/dwarf2json"
+  "$HOME/tf5/venv/bin/pip" show volatility3 | grep -E '^(Name|Version):'
+  sha256sum "$HOME/tf5/isf/6.12.122+deb13-cloud-amd64.json"
+} | tee "$HOME/v127-preflight/02-tools.txt"
+EOF
+setup-efi-tools: ok
+  avml:       avml 0.21.0 (e75597dcdcaaa8475fdc61643effb050f72aaa9cff677c7271386a9781bf4460)
+  dwarf2json: dwarf2json 0.9.0 (e2e75ba5bc9c22bc38a48edffbb050456d089d54998d54f46cb580223d9fbc6b)
+  yara:       4.5.0
+  vol:        volatility3 2.28.2
+  isf:        /home/boxd/tf5/isf/6.12.122+deb13-cloud-amd64.json (dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3)
+info: downloading component rust-std
+/tmp/avml-0.22.0.tar.gz: OK
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:9:12
+   |
+ 9 | homepage = "https://github.com/microsoft/avml"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 | repository = "https://github.com/microsoft/avml"
+   |              -----------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `avml` (manifest) generated 1 warning
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded async-stream v0.3.6
+  Downloaded openssl-probe v0.2.2
+  Downloaded azure_storage_common v1.0.0
+  Downloaded async-lock v3.5.0
+  Downloaded atomic-waker v1.1.2
+  Downloaded http-body-util v0.1.5
+  Downloaded async-trait v0.1.92
+  Downloaded futures v0.3.34
+  Downloaded anstyle v1.0.14
+  Downloaded azure_core v1.1.0
+  Downloaded base64 v0.22.1
+  Downloaded base64 v0.23.1
+  Downloaded cc v1.11.1
+  Downloaded tower-http v0.6.11
+  Downloaded icu_locale_core v2.4.0
+  Downloaded time-macros v0.2.32
+  Downloaded tinystr v0.8.5
+  Downloaded yoke v0.8.4
+  Downloaded tower-layer v0.3.3
+  Downloaded uuid v1.29.2
+  Downloaded want v0.3.2
+  Downloaded yoke-derive v0.8.4
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded byteorder v1.5.0
+  Downloaded utf8_iter v1.1.0
+  Downloaded utf_types v1.0.0
+  Downloaded typespec v1.1.0
+  Downloaded writeable v0.6.4
+  Downloaded zeroize v1.9.1
+  Downloaded zerovec-derive v0.11.7
+  Downloaded futures-task v0.3.34
+  Downloaded httparse v1.10.1
+  Downloaded tower v0.5.3
+  Downloaded url v2.5.9
+  Downloaded tower-service v0.3.3
+  Downloaded zerofrom v0.1.8
+  Downloaded openssl-macros v0.1.1
+  Downloaded tokio-native-tls v0.3.1
+  Downloaded tracing-attributes v0.1.31
+  Downloaded tracing-core v0.1.36
+  Downloaded bitflags v2.13.2
+  Downloaded icu_collections v2.4.0
+  Downloaded tokio-macros v2.7.2
+  Downloaded try-lock v0.2.5
+  Downloaded tokio-util v0.7.20
+  Downloaded zerovec v0.11.9
+  Downloaded typespec_macros v1.0.0
+  Downloaded zerotrie v0.2.5
+  Downloaded vcpkg v0.2.15
+  Downloaded typespec_client_core v1.1.0
+  Downloaded azure_core_macros v1.0.0
+  Downloaded shlex v2.0.1
+  Downloaded event-listener v5.4.2
+  Downloaded displaydoc v0.2.7
+  Downloaded idna_adapter v1.2.2
+  Downloaded parking v2.2.1
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded dyn-clone v1.0.20
+  Downloaded foreign-types v0.3.2
+  Downloaded num-conv v0.2.2
+  Downloaded tracing v0.1.44
+  Downloaded foreign-types-shared v0.1.1
+  Downloaded cpufeatures v0.3.1
+  Downloaded tokio v1.54.1
+  Downloaded futures-core v0.3.34
+  Downloaded log v0.4.35
+  Downloaded potential_utf v0.1.6
+  Downloaded async-stream-impl v0.3.6
+  Downloaded clap_lex v1.1.1
+  Downloaded form_urlencoded v1.2.3
+  Downloaded futures-sink v0.3.34
+  Downloaded powerfmt v0.2.1
+  Downloaded time-core v0.1.9
+  Downloaded futures-io v0.3.34
+  Downloaded sync_wrapper v1.0.2
+  Downloaded event-listener-strategy v0.5.4
+  Downloaded http-body v1.1.0
+  Downloaded futures-macro v0.3.34
+  Downloaded hyper-tls v0.6.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded pin-project-lite v0.2.17
+  Downloaded rand_core v0.10.1
+  Downloaded deranged v0.5.9
+  Downloaded find-msvc-tools v0.1.15
+  Downloaded futures-channel v0.3.34
+  Downloaded native-tls v0.2.18
+  Downloaded pkg-config v0.3.34
+  Downloaded once_cell v1.21.4
+  Downloaded pin-project-internal v1.1.13
+  Downloaded slab v0.4.12
+  Downloaded smallvec v1.16.5
+  Downloaded synstructure v0.14.0
+  Downloaded thiserror v2.0.21
+  Downloaded thiserror-impl v2.0.21
+  Downloaded chacha20 v0.10.2
+  Downloaded futures-executor v0.3.34
+  Downloaded icu_provider v2.4.0
+  Downloaded ipnet v2.12.2
+  Downloaded litemap v0.8.3
+  Downloaded serde_core v1.0.229
+  Downloaded serde_derive v1.0.229
+  Downloaded getrandom v0.4.3
+  Downloaded http v1.5.0
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded icu_properties v2.4.0
+  Downloaded openssl-sys v0.9.118
+  Downloaded proc-macro2 v1.0.107
+  Downloaded snap v1.1.2
+  Downloaded elf v0.8.0
+  Downloaded pin-project v1.1.13
+  Downloaded rand v0.10.4
+  Downloaded serde v1.0.229
+  Downloaded socket2 v0.6.5
+  Downloaded memchr v2.8.3
+  Downloaded bytes v1.12.1
+  Downloaded hyper-util v0.1.21
+  Downloaded idna v1.1.0
+  Downloaded mio v1.2.4
+  Downloaded icu_properties_data v2.4.0
+  Downloaded reqwest v0.13.5
+  Downloaded hyper v1.12.0
+  Downloaded serde_json v1.0.154
+  Downloaded futures-util v0.3.34
+  Downloaded azure_storage_blob v1.1.0
+  Downloaded quick-xml v0.41.0
+  Downloaded time v0.3.55
+  Downloaded syn v3.0.10
+  Downloaded openssl v0.10.82
+  Downloaded icu_normalizer v2.4.0
+  Downloaded libc v0.2.191
+  Downloaded openssl-src v300.6.1+3.6.3
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling pin-project-lite v0.2.17
+   Compiling stable_deref_trait v1.2.1
+   Compiling futures-core v0.3.34
+   Compiling bytes v1.12.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling memchr v2.8.3
+   Compiling futures-sink v0.3.34
+   Compiling litemap v0.8.3
+   Compiling itoa v1.0.19
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling smallvec v1.16.5
+   Compiling pkg-config v0.3.34
+   Compiling vcpkg v0.2.15
+   Compiling futures-channel v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling cc v1.11.1
+   Compiling icu_properties_data v2.4.0
+   Compiling futures-io v0.3.34
+   Compiling icu_normalizer_data v2.4.0
+   Compiling slab v0.4.12
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.229
+   Compiling percent-encoding v2.3.2
+   Compiling utf8_iter v1.1.0
+   Compiling foreign-types-shared v0.1.1
+   Compiling bitflags v2.13.2
+   Compiling openssl v0.10.82
+   Compiling httparse v1.10.1
+   Compiling foreign-types v0.3.2
+   Compiling tower-service v0.3.3
+   Compiling once_cell v1.21.4
+   Compiling try-lock v0.2.5
+   Compiling native-tls v0.2.18
+   Compiling form_urlencoded v1.2.3
+   Compiling want v0.3.2
+   Compiling atomic-waker v1.1.2
+   Compiling semver v1.0.28
+   Compiling zmij v1.0.23
+   Compiling http v1.5.0
+   Compiling tracing-core v0.1.36
+   Compiling rand_core v0.10.1
+   Compiling serde v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling openssl-probe v0.2.2
+   Compiling log v0.4.35
+   Compiling sync_wrapper v1.0.2
+   Compiling rustc_version v0.4.1
+   Compiling base64 v0.23.1
+   Compiling serde_json v1.0.154
+   Compiling ipnet v2.12.2
+   Compiling tower-layer v0.3.3
+   Compiling parking v2.2.1
+   Compiling cpufeatures v0.3.1
+   Compiling time-core v0.1.9
+   Compiling zeroize v1.9.1
+   Compiling num-conv v0.2.2
+   Compiling event-listener v5.4.2
+   Compiling chacha20 v0.10.2
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling rustls-pki-types v1.16.0
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling time-macros v0.2.32
+   Compiling base64 v0.22.1
+   Compiling powerfmt v0.2.1
+   Compiling event-listener-strategy v0.5.4
+   Compiling azure_core v1.1.0
+   Compiling dyn-clone v1.0.20
+   Compiling anstyle v1.0.14
+   Compiling async-lock v3.5.0
+   Compiling heck v0.5.0
+   Compiling clap_lex v1.1.1
+   Compiling snap v1.1.2
+   Compiling thiserror v2.0.21
+   Compiling byteorder v1.5.0
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.4
+   Compiling http-body v1.1.0
+   Compiling clap_builder v4.6.10
+   Compiling elf v0.8.0
+   Compiling http-body-util v0.1.5
+   Compiling rand v0.10.4
+   Compiling uuid v1.29.2
+   Compiling openssl-sys v0.9.118
+   Compiling deranged v0.5.9
+   Compiling time v0.3.55
+   Compiling synstructure v0.14.0
+   Compiling tracing-attributes v0.1.31
+   Compiling openssl-macros v0.1.1
+   Compiling pin-project-internal v1.1.13
+   Compiling typespec_macros v1.0.0
+   Compiling async-stream-impl v0.3.6
+   Compiling async-stream v0.3.6
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling futures-macro v0.3.34
+   Compiling serde_derive v1.0.229
+   Compiling async-trait v0.1.92
+   Compiling thiserror-impl v2.0.21
+   Compiling clap_derive v4.6.9
+   Compiling pin-project v1.1.13
+   Compiling tokio v1.54.1
+   Compiling tracing v0.1.44
+   Compiling futures-util v0.3.34
+   Compiling azure_core_macros v1.0.0
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling clap v4.6.10
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling quick-xml v0.41.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling futures-executor v0.3.34
+   Compiling futures v0.3.34
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling hyper v1.12.0
+   Compiling tower v0.5.3
+   Compiling tokio-util v0.7.20
+   Compiling typespec v1.1.0
+   Compiling tower-http v0.6.11
+   Compiling hyper-util v0.1.21
+   Compiling tokio-native-tls v0.3.1
+   Compiling hyper-tls v0.6.0
+   Compiling reqwest v0.13.5
+   Compiling typespec_client_core v1.1.0
+   Compiling azure_storage_common v1.0.0
+   Compiling azure_storage_blob v1.1.0
+   Compiling avml v0.22.0 (/tmp/avml-0.22.0)
+    Finished `release` profile [optimized] target(s) in 38.51s
+avml: avml 0.22.0 sha256=9f9ee60f89525bcfe3ce8748c753bd77d355f38b8f64684ca1a0785517281040
+NOTE: AVML binary sha256 9f9ee60f89525bcfe3ce8748c753bd77d355f38b8f64684ca1a0785517281040 differs from the HOME-332 host build 8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4 (rustc toolchain); record the measured hash in the ledger/preflight and use it in claims
+debconf: delaying package configuration, since apt-utils is not installed
+Selecting previously unselected package bison.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 108119 files and directories currently installed.)
+Preparing to unpack .../bison_2%3a3.8.2+dfsg-1ubuntu0.24.04.1_amd64.deb ...
+Unpacking bison (2:3.8.2+dfsg-1ubuntu0.24.04.1) ...
+Setting up bison (2:3.8.2+dfsg-1ubuntu0.24.04.1) ...
+update-alternatives: using /usr/bin/bison.yacc to provide /usr/bin/yacc (yacc) in auto mode
+Processing triggers for man-db (2.12.0-4build2) ...
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+/tmp/yara-4.6.0.tar.gz: OK
+libtoolize: putting auxiliary files in AC_CONFIG_AUX_DIR, 'build-aux'.
+libtoolize: copying file 'build-aux/ltmain.sh'
+libtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.
+libtoolize: copying file 'm4/libtool.m4'
+libtoolize: copying file 'm4/ltoptions.m4'
+libtoolize: copying file 'm4/ltsugar.m4'
+libtoolize: copying file 'm4/ltversion.m4'
+libtoolize: copying file 'm4/lt~obsolete.m4'
+configure.ac:23: warning: AC_PROG_LEX without either yywrap or noyywrap is obsolete
+./lib/autoconf/programs.m4:716: _AC_PROG_LEX is expanded from...
+./lib/autoconf/programs.m4:709: AC_PROG_LEX is expanded from...
+aclocal.m4:1072: AM_PROG_LEX is expanded from...
+configure.ac:23: the top level
+configure.ac:98: warning: The macro `AC_LANG_C' is obsolete.
+configure.ac:98: You should run autoupdate.
+./lib/autoconf/c.m4:72: AC_LANG_C is expanded from...
+m4/acx_pthread.m4:63: ACX_PTHREAD is expanded from...
+configure.ac:98: the top level
+configure.ac:98: warning: The macro `AC_TRY_LINK' is obsolete.
+configure.ac:98: You should run autoupdate.
+./lib/autoconf/general.m4:2920: AC_TRY_LINK is expanded from...
+m4/acx_pthread.m4:63: ACX_PTHREAD is expanded from...
+configure.ac:98: the top level
+configure.ac:416: warning: AC_C_BIGENDIAN should be used with AC_CONFIG_HEADERS
+configure.ac:20: installing 'build-aux/ar-lib'
+configure.ac:20: installing 'build-aux/compile'
+configure.ac:33: installing 'build-aux/config.guess'
+configure.ac:33: installing 'build-aux/config.sub'
+configure.ac:8: installing 'build-aux/install-sh'
+configure.ac:8: installing 'build-aux/missing'
+Makefile.am: installing 'build-aux/depcomp'
+configure.ac: installing 'build-aux/ylwrap'
+parallel-tests: installing 'build-aux/test-driver'
+checking whether make supports nested variables... yes
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether build environment is sane... yes
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... gawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports the include directive... yes (GNU style)
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C11 features... none needed
+checking whether gcc understands -c and -o together... yes
+checking dependency style of gcc... gcc3
+checking for ar... ar
+checking the archiver (ar) interface... ar
+checking for gcc... (cached) gcc
+checking whether the compiler supports GNU C... (cached) yes
+checking whether gcc accepts -g... (cached) yes
+checking for gcc option to enable C11 features... (cached) none needed
+checking whether gcc understands -c and -o together... (cached) yes
+checking dependency style of gcc... (cached) gcc3
+checking for flex... no
+checking for lex... no
+checking for bison... bison -y
+checking for inline... inline
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking whether byte ordering is bigendian... no
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+checking how to print strings... printf
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for fgrep... /usr/bin/grep -F
+checking for ld used by gcc... /usr/bin/ld
+checking if the linker (/usr/bin/ld) is GNU ld... yes
+checking for BSD- or MS-compatible name lister (nm)... /usr/bin/nm -B
+checking the name lister (/usr/bin/nm -B) interface... BSD nm
+checking whether ln -s works... yes
+checking the maximum length of command line arguments... 1572864
+checking how to convert x86_64-pc-linux-gnu file names to x86_64-pc-linux-gnu format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-gnu file names to toolchain format... func_convert_file_noop
+checking for /usr/bin/ld option to reload object files... -r
+checking for file... file
+checking for objdump... objdump
+checking how to recognize dependent libraries... pass_all
+checking for dlltool... no
+checking how to associate runtime and link libraries... printf %s\n
+checking for archiver @FILE support... @
+checking for strip... strip
+checking for ranlib... ranlib
+checking command to parse /usr/bin/nm -B output from gcc object... ok
+checking for sysroot... no
+checking for a working dd... /usr/bin/dd
+checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
+checking for mt... mt
+checking if mt is a manifest tool... no
+checking for dlfcn.h... yes
+checking for objdir... .libs
+checking if gcc supports -fno-rtti -fno-exceptions... no
+checking for gcc option to produce PIC... -fPIC -DPIC
+checking if gcc PIC flag -fPIC -DPIC works... yes
+checking if gcc static flag -static works... yes
+checking if gcc supports -c -o file.o... yes
+checking if gcc supports -c -o file.o... (cached) yes
+checking whether the gcc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking whether -lc should be explicitly linked in... no
+checking dynamic linker characteristics... GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+checking whether stripping libraries is possible... yes
+checking if libtool supports shared libraries... yes
+checking whether to build shared libraries... yes
+checking whether to build static libraries... yes
+checking for the pthreads library -lpthreads... no
+checking whether pthreads work without any flags... yes
+checking for joinable pthread attribute... PTHREAD_CREATE_JOINABLE
+checking if more special flags are required for pthreads... no
+checking whether to check for GCC pthread/shared inconsistencies... yes
+checking whether -pthread is sufficient with -shared... yes
+checking for isnan in -lm... yes
+checking for log2 in -lm... yes
+checking for strlcpy... yes
+checking for strlcat... yes
+checking for memmem... yes
+checking for timegm... yes
+checking for _mkgmtime... no
+checking for clock_gettime... yes
+checking for stdbool.h... yes
+checking for pkg-config... /usr/bin/pkg-config
+checking pkg-config is at least version 0.9.0... yes
+checking for openssl/evp.h... yes
+checking for openssl/asn1.h... yes
+checking for openssl/crypto.h... yes
+checking for openssl/bio.h... yes
+checking for openssl/pkcs7.h... yes
+checking for openssl/x509.h... yes
+checking for openssl/safestack.h... yes
+checking for EVP_DigestInit in -lcrypto... yes
+checking for EVP_DigestUpdate in -lcrypto... yes
+checking for EVP_DigestFinal in -lcrypto... yes
+checking for EVP_md5 in -lcrypto... yes
+checking for EVP_sha1 in -lcrypto... yes
+checking for EVP_sha256 in -lcrypto... yes
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating yara.pc
+config.status: executing depfiles commands
+config.status: executing libtool commands
+make  all-am
+make[1]: Entering directory '/tmp/yara-4.6.0'
+  CC       cli/yarac.o
+  CC       cli/args.o
+  CC       cli/common.o
+  CC       cli/threading.o
+  CC       cli/yara.o
+  CC       libyara/modules/tests/la-tests.lo
+  CC       libyara/modules/elf/la-elf.lo
+  CC       libyara/modules/time/la-time.lo
+  CC       libyara/modules/math/la-math.lo
+  CC       libyara/modules/pe/la-pe.lo
+  CC       libyara/modules/pe/la-pe_utils.lo
+  CC       libyara/modules/string/la-string.lo
+  CC       libyara/modules/hash/la-hash.lo
+  CC       libyara/modules/console/la-console.lo
+  CC       libyara/modules/pe/authenticode-parser/la-authenticode.lo
+  CC       libyara/modules/dotnet/la-dotnet.lo
+  CC       libyara/modules/pe/authenticode-parser/la-certificate.lo
+  CC       libyara/modules/pe/authenticode-parser/la-helper.lo
+  CC       libyara/modules/pe/authenticode-parser/la-countersignature.lo
+  CC       libyara/modules/pe/authenticode-parser/la-structs.lo
+In file included from libyara/modules/elf/elf.c:42:
+./libyara/include/../exception.h:167:13: warning: ‘exception_handler’ defined but not used [-Wunused-function]
+  167 | static void exception_handler(int sig, siginfo_t * info, void *context)
+      |             ^~~~~~~~~~~~~~~~~
+  CC       libyara/la-grammar.lo
+  CC       libyara/la-ahocorasick.lo
+  CC       libyara/la-arena.lo
+  CC       libyara/la-atoms.lo
+  CC       libyara/la-base64.lo
+  CC       libyara/la-bitmask.lo
+  CC       libyara/la-compiler.lo
+libyara/atoms.c: In function ‘_yr_atoms_case_insensitive’:
+libyara/atoms.c:744:33: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  744 |         new_atom->atom.bytes[i] = atoms_cursor[i];
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+In file included from libyara/atoms.c:82:
+./libyara/include/yara/atoms.h:52:11: note: at offset 4 into destination object ‘bytes’ of size 4
+   52 |   uint8_t bytes[YR_MAX_ATOM_LENGTH];
+      |           ^~~~~
+libyara/atoms.c:745:32: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  745 |         new_atom->atom.mask[i] = 0xFF;
+      |         ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+./libyara/include/yara/atoms.h:53:11: note: at offset 4 into destination object ‘mask’ of size 4
+   53 |   uint8_t mask[YR_MAX_ATOM_LENGTH];
+      |           ^~~~
+libyara/atoms.c:744:33: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  744 |         new_atom->atom.bytes[i] = atoms_cursor[i];
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+./libyara/include/yara/atoms.h:52:11: note: at offset 5 into destination object ‘bytes’ of size 4
+   52 |   uint8_t bytes[YR_MAX_ATOM_LENGTH];
+      |           ^~~~~
+libyara/atoms.c:745:32: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  745 |         new_atom->atom.mask[i] = 0xFF;
+      |         ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+./libyara/include/yara/atoms.h:53:11: note: at offset 5 into destination object ‘mask’ of size 4
+   53 |   uint8_t mask[YR_MAX_ATOM_LENGTH];
+      |           ^~~~
+libyara/atoms.c:744:33: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  744 |         new_atom->atom.bytes[i] = atoms_cursor[i];
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+./libyara/include/yara/atoms.h:52:11: note: at offset 6 into destination object ‘bytes’ of size 4
+   52 |   uint8_t bytes[YR_MAX_ATOM_LENGTH];
+      |           ^~~~~
+libyara/atoms.c:745:32: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  745 |         new_atom->atom.mask[i] = 0xFF;
+      |         ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+./libyara/include/yara/atoms.h:53:11: note: at offset 6 into destination object ‘mask’ of size 4
+   53 |   uint8_t mask[YR_MAX_ATOM_LENGTH];
+      |           ^~~~
+  CC       libyara/la-endian.lo
+  CC       libyara/la-exec.lo
+  CC       libyara/la-exefiles.lo
+  CC       libyara/la-filemap.lo
+  CC       libyara/la-hash.lo
+  CC       libyara/la-hex_grammar.lo
+  CC       libyara/la-hex_lexer.lo
+  CC       libyara/la-lexer.lo
+  CC       libyara/la-libyara.lo
+libyara/atoms.c: In function ‘yr_atoms_extract_from_string’:
+libyara/atoms.c:1436:25: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 1436 |     item->atom.bytes[i] = string[i];
+      |     ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+./libyara/include/yara/atoms.h:52:11: note: at offset 4 into destination object ‘bytes’ of size 4
+   52 |   uint8_t bytes[YR_MAX_ATOM_LENGTH];
+      |           ^~~~~
+libyara/atoms.c:1437:24: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 1437 |     item->atom.mask[i] = 0xFF;
+      |     ~~~~~~~~~~~~~~~~~~~^~~~~~
+./libyara/include/yara/atoms.h:53:11: note: at offset 4 into destination object ‘mask’ of size 4
+   53 |   uint8_t mask[YR_MAX_ATOM_LENGTH];
+      |           ^~~~
+libyara/atoms.c:1436:25: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 1436 |     item->atom.bytes[i] = string[i];
+      |     ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+./libyara/include/yara/atoms.h:52:11: note: at offset 5 into destination object ‘bytes’ of size 4
+   52 |   uint8_t bytes[YR_MAX_ATOM_LENGTH];
+      |           ^~~~~
+libyara/atoms.c:1437:24: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 1437 |     item->atom.mask[i] = 0xFF;
+      |     ~~~~~~~~~~~~~~~~~~~^~~~~~
+./libyara/include/yara/atoms.h:53:11: note: at offset 5 into destination object ‘mask’ of size 4
+   53 |   uint8_t mask[YR_MAX_ATOM_LENGTH];
+      |           ^~~~
+libyara/atoms.c:1436:25: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 1436 |     item->atom.bytes[i] = string[i];
+      |     ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+./libyara/include/yara/atoms.h:52:11: note: at offset 6 into destination object ‘bytes’ of size 4
+   52 |   uint8_t bytes[YR_MAX_ATOM_LENGTH];
+      |           ^~~~~
+libyara/atoms.c:1437:24: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 1437 |     item->atom.mask[i] = 0xFF;
+      |     ~~~~~~~~~~~~~~~~~~~^~~~~~
+./libyara/include/yara/atoms.h:53:11: note: at offset 6 into destination object ‘mask’ of size 4
+   53 |   uint8_t mask[YR_MAX_ATOM_LENGTH];
+      |           ^~~~
+  CC       libyara/la-mem.lo
+  CC       libyara/la-modules.lo
+  CC       libyara/la-notebook.lo
+  CC       libyara/la-object.lo
+  CC       libyara/la-parser.lo
+  CC       libyara/la-proc.lo
+  CC       libyara/la-re.lo
+  CC       libyara/la-re_grammar.lo
+  CC       libyara/la-re_lexer.lo
+  CC       libyara/la-rules.lo
+  CC       libyara/la-scan.lo
+  CC       libyara/la-scanner.lo
+In file included from libyara/scanner.c:43:
+libyara/scanner.c: In function ‘yr_scanner_scan_mem_blocks’:
+libyara/exception.h:259:11: warning: unused variable ‘yr_debug_indent_before_jump’ [-Wunused-variable]
+  259 |       int yr_debug_indent_before_jump = YR_DEBUG_INDENT_INITIAL;      \
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+libyara/scanner.c:524:3: note: in expansion of macro ‘YR_TRYCATCH’
+  524 |   YR_TRYCATCH(
+      |   ^~~~~~~~~~~
+libyara/exception.h:259:11: warning: unused variable ‘yr_debug_indent_before_jump’ [-Wunused-variable]
+  259 |       int yr_debug_indent_before_jump = YR_DEBUG_INDENT_INITIAL;      \
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+libyara/scanner.c:572:3: note: in expansion of macro ‘YR_TRYCATCH’
+  572 |   YR_TRYCATCH(
+      |   ^~~~~~~~~~~
+  CC       libyara/la-simple_str.lo
+  CC       libyara/la-sizedstr.lo
+  CC       libyara/la-stack.lo
+  CC       libyara/la-stopwatch.lo
+  CC       libyara/la-strutils.lo
+  CC       libyara/la-stream.lo
+  CC       libyara/tlshc/la-tlsh.lo
+  CC       libyara/tlshc/la-tlsh_impl.lo
+  CC       libyara/tlshc/la-tlsh_util.lo
+  CC       libyara/la-threading.lo
+  CC       libyara/proc/la-linux.lo
+  CCLD     libyara.la
+copying selected object files to avoid basename conflicts...
+  CCLD     yarac
+  CCLD     yara
+make[1]: Leaving directory '/tmp/yara-4.6.0'
+yara: 4.6.0 sha256=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+/tmp/yara-x-1.25.0.tar.gz: OK
+yr: yara-x-cli 1.25.0 sha256=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+twin-memcap 1.0.0
+1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f  /home/boxd/bin/twin-memcap
+twin-memcap: twin-memcap 1.0.0 sha256=1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f (source sha256=4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10)
+== tools 2026-12-30T10:07:35Z repo_head=4bfe8fae05630b04c9d980cab1169dd0ad43ee26
+avml: avml 0.22.0 sha256=9f9ee60f89525bcfe3ce8748c753bd77d355f38b8f64684ca1a0785517281040
+yara: 4.6.0 sha256=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+yr: yara-x-cli 1.25.0 sha256=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+twin-memcap: twin-memcap 1.0.0 sha256=1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f source=4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10
+dwarf2json 0.9.0
+output schema 6.2.0
+e2e75ba5bc9c22bc38a48edffbb050456d089d54998d54f46cb580223d9fbc6b  /home/boxd/bin/dwarf2json
+Name: volatility3
+Version: 2.28.2
+dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3  /home/boxd/tf5/isf/6.12.122+deb13-cloud-amd64.json
+
+# previous phase took 101s
+
+=== Phase 7b — vol5.py (OCI LA57 analysis only; the EFI incident does not need it) [2026-12-30T10:07:35Z] ===
+# vol5.py: /Users/Apple/Desktop/virtax-twin/evidence/gate-f/vol5.py sha256=09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6
+# matches recorded 09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6
+$ ssh twin-a.boxd 'mkdir -p ~/evidence && cat > ~/evidence/vol5.py' < /Users/Apple/Desktop/virtax-twin/evidence/gate-f/vol5.py
+09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6  /home/boxd/evidence/vol5.py
+
+# previous phase took 4s
+
+=== Phase 8a — EFI image, seed, scenario inputs, local HTTP server [2026-12-30T10:07:39Z] ===
+
+--- stage EFI image, seed and scenario inputs ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+AVML_VERSION=0.22.0
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+cd "$HOME/virtax-twin"
+mkdir -p "$HOME/p1/www" "$HOME/p1/bin" "$HOME/p1/scenario/mock_c2" "$HOME/p1/scenario/persistence" "$HOME/p1/out/logs" "$HOME/v127-preflight"
+
+if [ ! -f "$HOME/p1/www/debian-13-efi.raw" ]; then
+  if [ ! -f "$HOME/p1/www/debian-13-genericcloud-amd64.raw" ]; then
+    echo "downloading Debian 13 genericcloud raw image"
+    curl -fsSL --retry 3 -o "$HOME/p1/www/debian-13-genericcloud-amd64.raw" https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.raw
+  fi
+  curl -fsSL https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS | grep 'debian-13-genericcloud-amd64.raw' | (cd "$HOME/p1/www" && sha512sum -c -)
+  echo "baking EFI image with AVML $AVML_VERSION"
+  sudo scripts/build-efi-image.sh "$HOME/p1/www/debian-13-genericcloud-amd64.raw" "$HOME/bin/avml" scripts/efi-collector.sh
+  mv "$HOME/p1/www/debian-13-genericcloud-amd64.raw" "$HOME/p1/www/debian-13-efi.raw"
+fi
+
+[ -f "$HOME/.ssh/twin_efi" ] || ssh-keygen -t ed25519 -f "$HOME/.ssh/twin_efi" -N '' -C twin-efi
+if [ ! -f "$HOME/p1/www/seed.iso" ]; then
+  scripts/build-efi-seed.sh "$HOME/.ssh/twin_efi.pub" "$HOME/p1/www/seed.iso"
+fi
+
+cp scenario/mock_c2/mock_c2.py "$HOME/p1/scenario/mock_c2/"
+cp scenario/persistence/persistence.sh "$HOME/p1/scenario/persistence/"
+if [ ! -x "$HOME/p1/bin/beacon" ]; then
+  make -C scenario/beacon
+  cp scenario/beacon/beacon "$HOME/p1/bin/beacon"
+fi
+if [ ! -f "$HOME/p1/dvwa-2.5.tar.gz" ]; then
+  curl -fsSL --retry 3 -o "$HOME/p1/dvwa-2.5.tar.gz" https://github.com/digininja/DVWA/archive/refs/tags/2.5.tar.gz
+fi
+
+mock_sha=$(sha256sum "$HOME/p1/scenario/mock_c2/mock_c2.py" | awk '{print $1}')
+[ "$mock_sha" = "1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443" ] || { echo "mock_c2.py sha256 mismatch: $mock_sha" >&2; exit 1; }
+rules_sha=$(sha256sum scenario/rules/twin_beacon.yar | awk '{print $1}')
+[ "$rules_sha" = "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0" ] || { echo "twin_beacon.yar sha256 mismatch: $rules_sha" >&2; exit 1; }
+dvwa_sha=$(sha256sum "$HOME/p1/dvwa-2.5.tar.gz" | awk '{print $1}')
+case "$dvwa_sha" in
+  83a79f2e*) echo "dvwa-2.5.tar.gz sha256 $dvwa_sha (matches recorded 83a79f2e...)" ;;
+  *) echo "NOTE: dvwa-2.5.tar.gz sha256 $dvwa_sha differs from the recorded 83a79f2e...; record the measured hash" ;;
+esac
+
+{
+  echo "== scenario inputs $(date -u +%FT%TZ)"
+  sha256sum "$HOME/p1/www/debian-13-efi.raw" "$HOME/p1/www/seed.iso" "$HOME/p1/bin/beacon" "$HOME/p1/dvwa-2.5.tar.gz" "$HOME/p1/scenario/mock_c2/mock_c2.py" "$HOME/p1/scenario/persistence/persistence.sh" scenario/rules/twin_beacon.yar
+  echo "avml_in_image=$("$HOME/bin/avml" --version)"
+} | tee "$HOME/v127-preflight/03-scenario.txt"
+
+cd "$HOME/p1/www"
+if [ -f /tmp/p1-http.pid ] && kill -0 "$(cat /tmp/p1-http.pid)" 2>/dev/null; then
+  echo "http server already running (pid $(cat /tmp/p1-http.pid))"
+else
+  nohup python3 -m http.server 18080 --bind 0.0.0.0 >/tmp/p1-http.log 2>&1 &
+  echo $! > /tmp/p1-http.pid
+fi
+sleep 1
+curl -fsSI http://127.0.0.1:18080/seed.iso | head -1
+echo "http server on :18080 pid $(cat /tmp/p1-http.pid)"
+EOF
+downloading Debian 13 genericcloud raw image
+debian-13-genericcloud-amd64.raw: OK
+baking EFI image with AVML 0.22.0
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-6.12.122+deb13-cloud-amd64
+Found initrd image: /boot/initrd.img-6.12.122+deb13-cloud-amd64
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+--- generated linux lines ---
+107:	linux	/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl 
+120:		linux	/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl 
+132:		linux	/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro single dis_ucode_ldr console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl
+--- installed files ---
+-rw-r--r-- 1 root root      48 Dec 30 10:08 /mnt/efiroot/etc/default/grub.d/99-no5lvl.cfg
+-rw-r--r-- 1 root root      39 Dec 30 10:08 /mnt/efiroot/etc/systemd/network/10-all-ether.network
+-rwxr-xr-x 1 root root 9105256 Dec 30 10:08 /mnt/efiroot/usr/local/bin/avml
+-rwxr-xr-x 1 root root    4965 Dec 30 10:08 /mnt/efiroot/usr/local/bin/twin-collector
+build-efi-image: done
+build-efi-seed: wrote /home/boxd/p1/www/seed.iso (374784 bytes, sha256 2d21b8b6b4b5b079d9e97ebd30c1c8dd5fbe4d88a58f4d9527b2e635649d159f)
+make: Entering directory '/home/boxd/virtax-twin/scenario/beacon'
+cc -O2 -Wall -Wextra -Werror -static -o beacon beacon.c
+/usr/bin/ld: /tmp/ccr4qWKJ.o: in function `attempt':
+beacon.c:(.text+0x54): warning: Using 'getaddrinfo' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+make: Leaving directory '/home/boxd/virtax-twin/scenario/beacon'
+dvwa-2.5.tar.gz sha256 83a79f2ecb805117ef04f946d1e8b96332307073a3fa46d321ad07cc9a840b09 (matches recorded 83a79f2e...)
+== scenario inputs 2026-12-30T10:08:01Z
+3ba42991c843d4cee54ef2471e6daf69e9af6606e590212ce55592873148a350  /home/boxd/p1/www/debian-13-efi.raw
+2d21b8b6b4b5b079d9e97ebd30c1c8dd5fbe4d88a58f4d9527b2e635649d159f  /home/boxd/p1/www/seed.iso
+fcd55dbed13ded90cd92d7145471076013b10c70a3f1bc823722f9ab6030d976  /home/boxd/p1/bin/beacon
+83a79f2ecb805117ef04f946d1e8b96332307073a3fa46d321ad07cc9a840b09  /home/boxd/p1/dvwa-2.5.tar.gz
+1c2260bb8020e2895b9262b3a28682a375b01eb9c82100018c8a88e235d53443  /home/boxd/p1/scenario/mock_c2/mock_c2.py
+36873b5af0b6b33d102a97f572df5e84124c19578b31e7de22b38904ebb8e4d7  /home/boxd/p1/scenario/persistence/persistence.sh
+76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0  scenario/rules/twin_beacon.yar
+avml_in_image=avml 0.22.0
+HTTP/1.0 200 OK
+http server on :18080 pid 34304
+
+# previous phase took 25s
+
+=== Phase 8b — expose host :18080 with a boxd raw proxy (laptop) [2026-12-30T10:08:04Z] ===
+$ /Users/Apple/.local/bin/boxd machine proxy add --vm twin-a --port 18080 --raw --json
+{"dns":"twin-a.boxd.sh","protocol":"tcp","public_port":41198,"vm_name":"twin-a","vm_port":18080}
+$ curl -sI http://twin-a.boxd.sh:41198/seed.iso | head -1
+HTTP/1.0 200 OK
+# IMAGE_BASE_URL=http://twin-a.boxd.sh:41198
+
+# previous phase took 2s
+
+=== Phase 8c — efi-scenario-up.sh and p1-setup-scenario.sh [2026-12-30T10:08:06Z] ===
+
+--- create EFI scenario machines and install the benign scenario ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+IMAGE_BASE_URL=http://twin-a.boxd.sh:41198
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+cd "$HOME/virtax-twin"
+curl -fsSI "$IMAGE_BASE_URL/seed.iso" | head -1
+IMAGE_BASE_URL="$IMAGE_BASE_URL" scripts/efi-scenario-up.sh
+scripts/p1-setup-scenario.sh
+# shellcheck disable=SC1091
+. "$HOME/p1/state.env"
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$VIP:8080/login.php")"
+echo "victim_http=$code (p1-victim=$V VIP=$VIP p1-c2=$C2 C2IP=$C2IP net=$NET_OPEN)"
+[ "$code" = "200" ] || { echo "victim HTTP is not 200 (got $code)" >&2; exit 1; }
+EOF
+HTTP/1.0 200 OK
+[2026-12-30T10:08:08Z] creating base disks from http://twin-a.boxd.sh:41198
+│ Waiting for the disk dsk_07418cd90f83e18448fb…
+The disk dsk_07418cd90f83e18448fb is ready.
+The disk dsk_07418cd90f83e18448fb is 6 GiB.
+│ Waiting for the disk dsk_469731b5ae7d5ff37203…
+The disk dsk_469731b5ae7d5ff37203 is ready.
+[2026-12-30T10:11:08Z] base=dsk_07418cd90f83e18448fb base_seed=dsk_469731b5ae7d5ff37203
+The disk dsk_2b3722ce104308b17738 is ready.
+│ Waiting for the disk dsk_2b3722ce104308b17738…
+The disk dsk_79ca6d92945fa94392d1 is ready.
+│ Waiting for the disk dsk_79ca6d92945fa94392d1…
+The disk dsk_1cf7ffbbc9cbf2531205 is ready.
+│ Waiting for the disk dsk_1cf7ffbbc9cbf2531205…
+│ Waiting for the disk dsk_39d8a6d95c2faf4a53d6…
+The disk dsk_39d8a6d95c2faf4a53d6 is ready.
+[2026-12-30T10:11:08Z] V_BOOT=dsk_2b3722ce104308b17738 C2_BOOT=dsk_79ca6d92945fa94392d1 V_SEED=dsk_1cf7ffbbc9cbf2531205 C2_SEED=dsk_39d8a6d95c2faf4a53d6 NET_OPEN=net_4bbdddcf71c583d2697c
+│ Creating machine mch_95abc1e8f9de47d82b52
+│ Creating machine mch_2ad9747ceadbb98bcc18
+[2026-12-30T10:11:08Z] C2=mch_95abc1e8f9de47d82b52 ip=10.64.0.2 V=mch_2ad9747ceadbb98bcc18 ip=10.64.0.3
+NET_OPEN=net_4bbdddcf71c583d2697c
+C2=mch_95abc1e8f9de47d82b52
+C2IP=10.64.0.2
+V=mch_2ad9747ceadbb98bcc18
+VIP=10.64.0.3
+C2_BOOT=dsk_79ca6d92945fa94392d1
+C2_SEED=dsk_39d8a6d95c2faf4a53d6
+V_BOOT=dsk_2b3722ce104308b17738
+V_SEED=dsk_1cf7ffbbc9cbf2531205
+[2026-12-30T10:11:24Z] ssh 10.64.0.2 ok=1
+p1
+BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl
+[2026-12-30T10:11:24Z] ssh 10.64.0.3 ok=1
+p1
+BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-cloud-amd64 root=PARTUUID=fa6159d0-1def-4585-9286-ac4187b0fdcd ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0 no5lvl
+[2026-12-30T10:11:25Z] EFI scenario machines ready; now run scripts/p1-setup-scenario.sh
+
+# previous phase took 199s
+
+=== Phase 8d — stop the HTTP server and remove the boxd raw proxy [2026-12-30T10:11:25Z] ===
+$ ssh twin-a.boxd 'kill "$(cat /tmp/p1-http.pid)" 2>/dev/null || true; rm -f /tmp/p1-http.pid'
+$ /Users/Apple/.local/bin/boxd machine proxy remove --vm twin-a 18080
+█ removed forward on port 18080 for twin-a
+
+# previous phase took 3s
+
+=== Phase 9 — one anchored incident (twin incident --scenario dvwa-beacon --replay-runs 1; cold-boot proof on) [2026-12-30T10:11:28Z] ===
+
+--- run twin incident and verify offline ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+HOST_IP=10.45.223.14
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export VIRTAX_API="$HOST_IP"
+export VIRTAX_API_KEY="$(cat "$HOME/.virtax-api-key")"
+cd "$HOME/virtax-twin"
+mkdir -p "$HOME/cases" "$HOME/v127/incident"
+case_dir="$HOME/cases/v127-inc-1"
+rm -rf "$case_dir"
+set +e
+./target/release/twin incident --scenario dvwa-beacon --case "$case_dir" --replay-runs 1 > "$HOME/v127/incident/inc-1.log" 2>&1
+rc=$?
+set -e
+echo "twin incident exit=$rc"
+tail -n 30 "$HOME/v127/incident/inc-1.log" || true
+[ "$rc" -eq 0 ] || { echo "twin incident failed (exit $rc); see $HOME/v127/incident/inc-1.log" >&2; exit "$rc"; }
+cd "$case_dir"
+cat summary.md
+jq -e '.pass == true and .ledger.verify.ok == true and .ledger.verify.externally_anchored == true' summary.json >/dev/null || { echo "incident summary did not pass/verify externally anchored" >&2; exit 1; }
+~/virtax-twin/target/release/twin verify --ledger ledger.jsonl --pubkey @case.pub \
+  --checkpoint checkpoint.json --anchor checkpoint.tsr --anchor-manifest checkpoint.anchor.json \
+  --require-anchor --json > verify-anchored.json || { echo "twin verify --require-anchor failed; see verify-anchored.json" >&2; cat verify-anchored.json >&2; exit 1; }
+echo "twin verify --require-anchor OK"
+python3 ~/virtax-twin/scripts/verify_reference.py --ledger ledger.jsonl --pubkey @case.pub \
+  --checkpoint checkpoint.json --json > verify-reference.json || { echo "verify_reference.py failed; see verify-reference.json" >&2; cat verify-reference.json >&2; exit 1; }
+echo "verify_reference.py OK"
+CH="$(python3 -c 'import json;print(json.load(open("checkpoint.json"))["checkpoint_hash"])')"
+GT="$(python3 -c 'import json;print(int(json.load(open("checkpoint.anchor.json"))["gen_time_unix"]))')"
+ok=0
+for root in ~/virtax-twin/certs/tsa/*.pem; do
+  if openssl ts -verify -in checkpoint.tsr -digest "$CH" -CAfile "$root" -attime "$GT" >/tmp/v127-ts-verify.txt 2>&1; then
+    echo "openssl ts -verify OK with $(basename "$root")"
+    ok=1
+    break
+  fi
+done
+if [ "$ok" -ne 1 ]; then cat /tmp/v127-ts-verify.txt >&2; echo "openssl ts -verify failed with every pinned TSA root" >&2; exit 1; fi
+rm -rf "$HOME/v127/incident/v127-inc-1"
+mkdir -p "$HOME/v127/incident/v127-inc-1"
+tar -C "$HOME/cases" --exclude='case.key' --exclude='*.lime' --exclude='*.lime.gz' -cf - v127-inc-1 | tar -C "$HOME/v127/incident" -xf -
+cp "$HOME/v127/incident/inc-1.log" "$HOME/v127/incident/v127-inc-1/incident.log"
+ls -la "$HOME/v127/incident/v127-inc-1"
+echo "incident anchored and copied to ~/v127/incident/v127-inc-1 (no case.key, no dumps)"
+EOF
+twin incident exit=1
+error: scenario preflight failed: {"mock_c2":{"ip":"10.64.0.2","machine_id":"mch_95abc1e8f9de47d82b52","name":"p1-c2","network":"p1-open","phase":"running","port":4444,"tcp_connect_from_host":"fail"},"preflight_ok":false,"rules_path":"scenario/rules/twin_beacon.yar","rules_sha256":"76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0","rules_sha256_matches_p1_recorded":false,"rules_sha256_matches_repo_recorded":true,"scenario_rules_sha_match":true,"victim":{"beacon_pid":"","beacon_process":"beacon","beacon_sha256":"","cron_sha256":"","guest_transport":"ssh","health_url":"http://10.64.0.3:8080/login.php","http_from_host":"000","ip":"10.64.0.3","machine_id":"mch_2ad9747ceadbb98bcc18","name":"p1-victim","phase":"running","scenario_beacon_sha_match":false,"scenario_cron_sha_match":false}}
+twin incident failed (exit 1); see /home/boxd/v127/incident/inc-1.log

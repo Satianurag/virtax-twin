@@ -1,0 +1,105 @@
+{
+ "n": 20,
+ "expected_n": 20,
+ "pass_count": 20,
+ "fail_count": 0,
+ "pass": true,
+ "verdict": "PASS",
+ "stats": {
+  "duration_s": {
+   "n": 20,
+   "min": 93.0,
+   "median": 108.0,
+   "p95": 113.0,
+   "max": 113.0
+  },
+  "marker_stop_ms": {
+   "n": 20,
+   "min": 3867.0,
+   "median": 4274.5,
+   "p95": 4900.0,
+   "max": 4982.0
+  },
+  "cold_disk_copy_ms": {
+   "n": 20,
+   "min": 15.0,
+   "median": 18.0,
+   "p95": 21.0,
+   "max": 23.0
+  },
+  "cold_create_ms": {
+   "n": 20,
+   "min": 82.0,
+   "median": 105.0,
+   "p95": 117.0,
+   "max": 120.0
+  },
+  "cold_guest_ready_ms": {
+   "n": 20,
+   "min": 11515.0,
+   "median": 12540.0,
+   "p95": 12935.0,
+   "max": 13136.0
+  },
+  "cold_probe_ms": {
+   "n": 20,
+   "min": 313.0,
+   "median": 1586.0,
+   "p95": 1669.0,
+   "max": 1761.0
+  },
+  "cold_avml_wall_ms": {
+   "n": 20,
+   "min": 29352.0,
+   "median": 42258.0,
+   "p95": 43549.0,
+   "max": 44177.0
+  },
+  "cold_copyout_ms": {
+   "n": 20,
+   "min": 5816.0,
+   "median": 6950.5,
+   "p95": 7582.0,
+   "max": 7973.0
+  },
+  "cold_yara_wall_ms": {
+   "n": 20,
+   "min": 1056.0,
+   "median": 1203.5,
+   "p95": 1274.0,
+   "max": 1309.0
+  },
+  "cold_yara_x_wall_ms": {
+   "n": 20,
+   "min": 123.0,
+   "median": 139.5,
+   "p95": 155.0,
+   "max": 156.0
+  },
+  "cold_pslist_rows": {
+   "n": 20,
+   "min": 99.0,
+   "median": 104.0,
+   "p95": 107.0,
+   "max": 107.0
+  }
+ },
+ "distinct_cold_dump_sha256": 20,
+ "checks": {
+  "probe_differential_ok": 20,
+  "original_untouched": 20,
+  "rollback_ok": 20,
+  "yara_proof_ok": 20,
+  "cold_yara_zero": 20,
+  "cold_yara_x_zero": 20,
+  "cold_pslist_beacon_zero": 20,
+  "marker_zero": 20,
+  "hash_match": 20,
+  "boot_id_changed": 20,
+  "network_members_one": 20,
+  "public_ports_zero": 20
+ },
+ "notes": [
+  "Cold-boot proof uses AVML 0.22.0 (zero-page elision): remediate cold_boot JSON carries no coverage manifest; the full-zero coverage manifest is proven for twin-memcap acquisitions in Item B."
+ ]
+}

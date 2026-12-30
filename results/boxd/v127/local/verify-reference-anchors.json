@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "anchored": true,
+  "entries": 2,
+  "case": "v127-anchor-case",
+  "head_hash": "7ea5c2cf7696554cd31561c12b42482d773baf119044b9f944138693ff49fd6c",
+  "merkle_root": "01aa80eb2a51f66181c9f53bb20b2b5a85ff5e9957c10fbce41a966c426f4d64",
+  "exit_code": 0
+}

@@ -1,0 +1,19 @@
+{
+ "machines": [
+  "mch_a5dd11721630ffa488c0",
+  "mch_e631b5e5404d71b384a3"
+ ],
+ "points": [],
+ "networks": [
+  "net_13c90b3e47b941b02908"
+ ],
+ "disks": [
+  "dsk_9235727bfc11f69b973e",
+  "dsk_af52b18aae82dc50f8b0",
+  "dsk_ba4eb175ed11a3aa6cc3",
+  "dsk_d09e007d56b49cfa9a84",
+  "dsk_dbc97790a0eb9ac93f9e",
+  "dsk_dd7b1fcb858ace0c83ba"
+ ],
+ "ports": []
+}

@@ -1,0 +1,130 @@
+{
+  "machines": [
+    {
+      "id": "mch_a5dd11721630ffa488c0",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.082224063Z",
+      "name": "p1-c2",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_9235727bfc11f69b973e",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dd7b1fcb858ace0c83ba",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.2",
+            "egress": false,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    },
+    {
+      "id": "mch_e631b5e5404d71b384a3",
+      "labels": {},
+      "made": "2026-12-30T10:19:56.150084978Z",
+      "name": "p1-victim",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_ba4eb175ed11a3aa6cc3",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dbc97790a0eb9ac93f9e",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    },
+    {
+      "id": "mch_957600d03795f51507eb",
+      "labels": {},
+      "made": "2026-12-30T10:42:43.145677911Z",
+      "name": "v127-ctrl-fork-freshall-1",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_3c7073c13f85922f9c2a",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_4ecdb40a9f6c60ab4133",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.4",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_d3891ce98844a22018b2"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    }
+  ]
+}

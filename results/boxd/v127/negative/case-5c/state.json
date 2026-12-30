@@ -1,0 +1,75 @@
+{
+  "markers": {
+    "mch_e631b5e5404d71b384a3": {
+      "machine": "mch_e631b5e5404d71b384a3",
+      "token": "TWINPROV_44ec85b9ddece6cffc32c0025efeb4a9",
+      "planted_at": "2026-12-30T12:21:44Z",
+      "pid": 26976,
+      "file": "/dev/shm/twin-provenance-TWINPROV_44ec85b9ddece6cffc32c0025efeb4a9",
+      "readback_ok": true
+    }
+  },
+  "points": {
+    "pnt_29ab054ce89c69d1b59b": {
+      "point_id": "pnt_29ab054ce89c69d1b59b",
+      "of_machine": "mch_e631b5e5404d71b384a3",
+      "name": "v127-neg-pt-5c",
+      "marker_token": "TWINPROV_44ec85b9ddece6cffc32c0025efeb4a9",
+      "made": "2026-12-30T12:21:45.005157182Z",
+      "ready": true,
+      "disks": [
+        "dsk_90bb0511643c6d932621",
+        "dsk_0855892688bc752f96c4"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_ba4eb175ed11a3aa6cc3",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_dbc97790a0eb9ac93f9e",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_13c90b3e47b941b02908"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-30T12:21:53Z",
+      "capture_pause_ms": 11,
+      "point_ready_ms": 76,
+      "event_anchor": {
+        "events_seen": 8,
+        "first_at": 5284,
+        "last_at": 5296,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      }
+    }
+  },
+  "forks": {},
+  "acquisitions": {},
+  "analyses": {},
+  "last_analysis": null
+}

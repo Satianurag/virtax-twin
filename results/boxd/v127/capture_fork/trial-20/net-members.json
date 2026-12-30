@@ -1,0 +1,46 @@
+{
+  "machines": [
+    {
+      "id": "mch_d56f91d5f8ce2ea797e4",
+      "labels": {},
+      "made": "2026-12-30T10:39:43.118935161Z",
+      "name": "v127-fork-20",
+      "needs": {
+        "architecture": "x86-64"
+      },
+      "on": "worker-0",
+      "phase": "running",
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_0ace7762c2d880c9c9b1",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_a86eec8daf82caf76f02",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.4",
+            "egress": false,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_09888f700ecddea41fa3"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "tags": [],
+      "wanted": "running"
+    }
+  ]
+}

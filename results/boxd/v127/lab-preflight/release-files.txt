@@ -1,0 +1,59 @@
+== local release files (virtax v0.1.27 installer workdir, sha256)
+888a26a306494d219105eb9e7c6469098f666bdeb050ae4ed48c004d23a263ed  /Users/Apple/virtax-one-v127/manifest.json
+fb4ce89289288e3e00716a6a765e964d38b2868724fa990170ef9a9a20b11e4c  /Users/Apple/virtax-one-v127/SHA256SUMS
+== vx entries in SHA256SUMS
+1183d1efccc5a0b89135a6517051acad36fc3fc95768f23131c6d93e2fd7bd7a  vx-darwin-arm64.tar.gz
+191b85f1d08ea003cdfcd48396d17ec439cd9c884813e736db3b6371b313502a  vx-linux-aarch64.tar.gz
+ca399501fcf9b8364fad522534290d08935079ad369d5fa97fb0ba3e8ff4679a  vx-linux-x86_64.tar.gz
+afc3fa4e1e2c7a4caa130b9cf740010e4ed385843a37964ed516b8bb8ad44432  vx-windows-x86_64.zip
+== manifest pins
+{
+ "version": "0.1.27",
+ "commit": "8b14ca6b60289398feee5ab58a68d2617f6577f2",
+ "source_ref": "main",
+ "cluster": "c4473dc9b62ba4b2",
+ "host_module_source": "3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7",
+ "host_module_deb": "virtax-host-dkms_0.1.27_all.deb",
+ "host_module_source_arm64": "a2fdc0be9056dfde83d5e38fd7951e80bf16f144552138f955fb82c01abb469e",
+ "guest_library": "e26742528299c72a6fbc5a334f23b2bee5c851763e629848560f6743a64e3de3",
+ "guest_source": "8cf190ffd09719e2aac5e36158980892c65e2b7c16047080a9333fd4667abe65",
+ "guest_files": "5356df2c4460a39abde7c18f5e5ff3fb8002db3c901a8fe4ed4db69fcb29e917",
+ "guest_change": "its source changed since 0.1.26: Cargo.lock Cargo.toml guest/init/src/files.rs guest/init/src/files/passwd.rs guest/init/src/files/user.rs guest/init/src/users.rs guest/kernel/c/main.c guest/kernel/zig/guest.zig",
+ "knows": [
+  "ranges.answers",
+  "ranges.largest_segment",
+  "common.raise_after",
+  "common.usage_reports",
+  "own.evpn",
+  "common.reserved",
+  "own.api_listen",
+  "common.registry_token_hosts"
+ ],
+ "applies": {
+  "from": 5,
+  "to": 15
+ },
+ "glibc": "2.34",
+ "architectures": {
+  "arm64": {
+   "server": "virtax-server-linux-aarch64.tar.gz",
+   "guest": "virtax-guest-aarch64.tar.gz",
+   "guest_kernel": "Image",
+   "guest_firmware": false,
+   "guest_library": "fe33da22854a33fa9594bea2cec3a41ff4d8f77098238853eb685269d5f6c6fb",
+   "guest_source": "7b890a73fe49f2b269114e9bc735d10e3648dc7a39e6cea3c0ce64b059c1f621",
+   "guest_files": "97a233ca2d5ab8916b98086c93c983bb544a714a6436f06a7e39f55863010e1e",
+   "guest_change": "its source changed since 0.1.26: Cargo.lock Cargo.toml guest/init/src/files.rs guest/init/src/files/passwd.rs guest/init/src/files/user.rs guest/init/src/users.rs guest/kernel/c/main.c guest/kernel/zig/guest.zig",
+   "glibc": "2.34",
+   "vx": "vx-linux-aarch64.tar.gz",
+   "installer": "virtax-install-linux-aarch64"
+  },
+  "x86-64": {
+   "server": "virtax-server-linux-x86_64.tar.gz",
+   "guest": "virtax-guest-x86_64.tar.gz",
+   "guest_kernel": "bzImage",
+   "guest_firmware": true,
+   "guest_library": "e26742528299c72a6fbc5a334f23b2bee5c851763e629848560f6743a64e3de3",
+   "guest_source": "8cf190ffd09719e2aac5e36158980892c65e2b7c16047080a9333fd4667abe65",
+   "guest_files": "5356df2c4460a39abde7c18f5e5ff3fb8002db3c901a8fe4ed4db69fcb29e917",
+   "guest_change": "its source changed since 0.1.26: Cargo.lock Cargo.toml guest/init/src/files.rs guest/init/src/files/passwd.rs guest/init/src/files/user.rs guest/

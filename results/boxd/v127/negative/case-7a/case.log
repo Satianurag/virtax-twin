@@ -1,0 +1,7 @@
+case: case-7a
+desc: EFI capture --transport vx fails closed (guard, exit 6)
+started_at: 2026-12-30T12:22:04Z
+cmd: /home/boxd/virtax-twin/target/release/twin capture --machine p1-victim --name v127-neg-transport-vx --state /home/boxd/v127/negative/case-7a/state.json --vx /home/boxd/.local/bin/vx --transport vx --json
+error: guard: marker plant failed: marker plant exec failed (exit 125): error: nothing of virtax runs inside an efi machine
+  machine: mch_e631b5e5404d71b384a3
+rc=6

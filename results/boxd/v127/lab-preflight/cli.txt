@@ -1,0 +1,450 @@
+=== twin --help
+Virtax Twin — live incident-response twins on stock virtax: capture, fork, acquire, analyze, replay, contain, remediate, ledger and offline verifier
+
+Usage: twin <COMMAND>
+
+Commands:
+  keygen        Generate an Ed25519 case key pair: <out>.key (0600 seed) and <out>.pub
+  pubkey        Print the public key and fingerprint derived from a key file
+  verify        Verify a ledger offline against a pinned public key and optional checkpoint
+  ledger        Ledger operations (real): init, append, checkpoint, show, proof, verify, bench
+  capture       Capture a point of a live machine: plant a provenance marker, capture, wait, pin, seal
+  fork          Fork a twin from a point on a fresh network with explicit --egress eth0=none
+  acquire       Acquire memory inside the fork (AVML), copy out, verify hashes and provenance marker
+  analyze       Analyse a dump with Volatility 3 (OCI LA57 via vol5.py, or EFI stock) + YARA
+  marker-check  Check a dump for the target machine's provenance marker and no other machine's
+  replay        Branching replay: fork R1/R2/R1b from a point and record the behavioural differential
+  contain       Contain the original machine's outbound internet egress (outbound-only, not lateral isolation)
+  remediate     Prove a remediation in a twin (patch, proof fork, rollback fork, original untouched)
+  incident      One-command end-to-end incident run: capture → fork → acquire → analyze → replay → contain → remediate → verify
+  help          Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+
+=== twin ledger --help
+Ledger operations (real): init, append, checkpoint, show, proof, verify, bench
+
+Usage: twin ledger <COMMAND>
+
+Commands:
+  init        Create a new ledger with its seq 0 `case.open` entry
+  append      Append one entry after re-verifying the existing chain
+  checkpoint  Sign a Merkle checkpoint over the current ledger head
+  show        List ledger entries
+  proof       Emit a Merkle inclusion proof for one entry
+  verify      Same as `twin verify`
+  anchor      Obtain an RFC 3161 timestamp token over a checkpoint hash (pinned TSA roots)
+  bench       Local ledger microbenchmark (not the boxd Tier-1 evidence)
+  help        Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+
+=== twin verify --help
+Verify a ledger offline against a pinned public key and optional checkpoint
+
+Usage: twin verify [OPTIONS] --ledger <LEDGER> --pubkey <PUBKEY>
+
+Options:
+      --ledger <LEDGER>
+          Ledger file (JSONL)
+      --pubkey <PUBKEY>
+          Pinned Ed25519 public key: 64 lowercase hex chars, or @path to a file holding it
+      --checkpoint <CHECKPOINT>
+          Signed Merkle checkpoint file (needed to detect tail truncation and history rewrites)
+      --case <CASE>
+          Expected case id
+      --allow-unanchored
+          Exit 0 even when no checkpoint is supplied (chain intact, truncation undetectable)
+      --anchor <ANCHOR>
+          RFC 3161 timestamp token (checkpoint.tsr) over checkpoint_hash (verified offline)
+      --tsa-root <TSA_ROOT>
+          Pinned TSA root PEM (must match a pinned fingerprint in certs/tsa)
+      --anchor-manifest <ANCHOR_MANIFEST>
+          Anchor manifest JSON to cross-check against the token
+      --require-anchor
+          Fail closed unless a valid RFC 3161 anchor is supplied (exit 3 anchor_missing)
+      --json
+          Emit the machine-readable report as JSON
+  -h, --help
+          Print help
+
+=== twin contain --help
+Contain the original machine's outbound internet egress (outbound-only, not lateral isolation)
+
+Usage: twin contain [OPTIONS] --machine <MACHINE>
+
+Options:
+      --machine <MACHINE>
+          Original machine id or name to contain
+      --net <NET>
+          [default: eth0]
+      --external-url <EXTERNAL_URL>
+          External URL probed before/after containment (must be reachable before) [default: http://1.1.1.1/]
+      --dns-name <DNS_NAME>
+          External DNS name probed (flush-caches + getent hosts) [default: example.com]
+      --local-health-url <LOCAL_HEALTH_URL>
+          Local service health URL inside the machine (must stay 200) [default: http://127.0.0.1:8080/login.php]
+      --beacon-process <BEACON_PROCESS>
+          Process expected to stay alive in the original (e.g. beacon)
+      --c2-machine <C2_MACHINE>
+          Same-network peer machine (mock C2) for the explicit not-lateral-isolation check
+      --c2-port <C2_PORT>
+          [default: 4444]
+      --c2-log <C2_LOG>
+          [default: /var/log/mock_c2.jsonl]
+      --peer-health-url <PEER_HEALTH_URL>
+          Health URL the peer curls on the original (e.g. http://<victim-ip>:8080/login.php)
+      --restore
+          Restore egress all after verification and verify recovery
+      --isolate
+          After the egress flip, also unplug the net device (full network isolation while running)
+      --ledger <LEDGER>
+          
+      --key <KEY>
+          
+      --actor <ACTOR>
+          [default: twin-cli]
+      --state <STATE>
+          
+      --vx <VX>
+          
+      --transport <TRANSPORT>
+          [default: auto]
+      --ssh-key <SSH_KEY>
+          
+      --ssh-user <SSH_USER>
+          [default: twin]
+      --json
+          
+  -h, --help
+          Print help
+
+=== twin acquire --help
+Acquire memory inside the fork (AVML), copy out, verify hashes and provenance marker
+
+Usage: twin acquire [OPTIONS] --fork <FORK>
+
+Options:
+      --fork <FORK>                  Fork id (from twin fork / state)
+      --tool <TOOL>                  Acquisition tool: auto (twin-memcap full-zero when available, else AVML 0.22.0), avml, or memcap [default: auto]
+      --out <OUT>                    Output directory on this host for the copied-out dump [default: evidence]
+      --avml <AVML>                  Local AVML 0.22.0 binary to upload into the fork (default $HOME/bin/avml)
+      --memcap <MEMCAP>              Local twin-memcap full-zero acquisition binary (default $HOME/bin/twin-memcap)
+      --full-zero                    Force the full-zero twin-memcap image (every byte of every System RAM range including zero pages)
+      --in-fork-path <IN_FORK_PATH>  Dump path inside the fork (root disk, not /tmp tmpfs) [default: /var/tmp/mem-twin.lime]
+      --ledger <LEDGER>              
+      --key <KEY>                    
+      --actor <ACTOR>                [default: twin-cli]
+      --state <STATE>                
+      --vx <VX>                      
+      --transport <TRANSPORT>        Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh [default: auto]
+      --ssh-key <SSH_KEY>            SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+      --ssh-user <SSH_USER>          SSH user for EFI guest control (default twin) [default: twin]
+      --json                         
+  -h, --help                         Print help
+
+=== twin remediate --help
+Prove a remediation in a twin (patch, proof fork, rollback fork, original untouched)
+
+Usage: twin remediate [OPTIONS] --point <POINT>
+
+Options:
+      --point <POINT>
+          Pre-fix point id (e.g. the incident point)
+      --machine <MACHINE>
+          Original machine id or name for untouched checks
+      --patch-script <PATCH_SCRIPT>
+          Patch script file run inside the fix fork (default: beacon removal + drop_caches)
+      --patch-description <PATCH_DESCRIPTION>
+          Patch description hashed into patch_diff_sha256 [default: "remove /opt/beacon/beacon; remove /etc/cron.d/twin-beacon; stop beacon; drop_caches"]
+      --probe-script <PROBE_SCRIPT>
+          Probe script file run in the proof and unpatched twins (default: beacon/app probe)
+      --patched-expect <PATCHED_EXPECT>
+          Substring expected in the patched probe output (repeatable)
+      --unpatched-expect <UNPATCHED_EXPECT>
+          Substring expected in the unpatched probe output (repeatable)
+      --patched-label <PATCHED_LABEL>
+          Label recorded for a matching patched probe [default: beacon_absent_app_200]
+      --unpatched-label <UNPATCHED_LABEL>
+          Label recorded for a matching unpatched probe [default: beacon_present_app_200]
+      --beacon-process <BEACON_PROCESS>
+          [default: beacon]
+      --beacon-path <BEACON_PATH>
+          [default: /opt/beacon/beacon]
+      --cron-path <CRON_PATH>
+          [default: /etc/cron.d/twin-beacon]
+      --original-health-url <ORIGINAL_HEALTH_URL>
+          Host-side URL for the original's health check (e.g. http://<victim-ip>:8080/login.php)
+      --c2-machine <C2_MACHINE>
+          Mock C2 machine id or name (original still receiving ACKs)
+      --c2-port <C2_PORT>
+          [default: 4444]
+      --c2-log <C2_LOG>
+          [default: /var/log/mock_c2.jsonl]
+      --yara-proof
+          Also prove YARA clean after a reboot of the patched proof twin
+      --warm-reboot-diagnostic
+          Run the warm-reboot YARA diagnostic (never a pass gate)
+      --rules <RULES>
+          
+      --yara-bin <YARA_BIN>
+          
+      --yara-x <YARA_X>
+          YARA-X binary (default $HOME/bin/yr or yr on PATH)
+      --vol-bin <VOL_BIN>
+          
+      --isf <ISF>
+          
+      --avml <AVML>
+          
+      --dumps-dir <DUMPS_DIR>
+          [default: evidence/remediation]
+      --keep-dumps
+          
+      --ledger <LEDGER>
+          
+      --key <KEY>
+          
+      --actor <ACTOR>
+          [default: twin-cli]
+      --state <STATE>
+          
+      --vx <VX>
+          
+      --transport <TRANSPORT>
+          [default: auto]
+      --ssh-key <SSH_KEY>
+          
+      --ssh-user <SSH_USER>
+          [default: twin]
+      --json
+          
+  -h, --help
+          Print help
+
+=== twin incident --help
+One-command end-to-end incident run: capture → fork → acquire → analyze → replay → contain → remediate → verify
+
+Usage: twin incident [OPTIONS] --case <CASE>
+
+Options:
+      --scenario <SCENARIO>
+          Scenario profile in scenario/ground_truth.json [default: dvwa-beacon]
+      --scenario-file <SCENARIO_FILE>
+          Scenario file (profiles.<name> drives the whole run) [default: scenario/ground_truth.json]
+      --case <CASE>
+          Case directory for ledger, checkpoint, evidence, analysis and summary
+      --replay-runs <REPLAY_RUNS>
+          Replay runs inside the incident (each forks R1/R2/R1b from the incident point) [default: 1]
+      --window-seconds <WINDOW_SECONDS>
+          Replay sample window in seconds (default: scenario value, 10)
+      --keep-dump
+          Keep memory dumps in the case directory (default: delete after hashing/analysis)
+      --no-reboot-proof
+          Skip the YARA-after-reboot proof in remediate
+      --avml <AVML>
+          
+      --memcap <MEMCAP>
+          
+      --vol-bin <VOL_BIN>
+          
+      --vol-python <VOL_PYTHON>
+          
+      --vol5 <VOL5>
+          
+      --isf <ISF>
+          ISF file or directory (default: $HOME/tf5/isf if present, else /opt/isf)
+      --rules <RULES>
+          YARA rules file (default: scenario yara.rule_file)
+      --yara-bin <YARA_BIN>
+          
+      --yara-x <YARA_X>
+          YARA-X binary (default $HOME/bin/yr or yr on PATH)
+      --transport <TRANSPORT>
+          [default: auto]
+      --ssh-key <SSH_KEY>
+          
+      --ssh-user <SSH_USER>
+          
+      --vx <VX>
+          
+      --analyst-machine-id <ANALYST_MACHINE_ID>
+          
+      --case-name <CASE_NAME>
+          Case id (default: <scenario>-<unix seconds>)
+      --json
+          
+  -h, --help
+          Print help
+
+=== twin fork --help
+Fork a twin from a point on a fresh network with explicit --egress eth0=none
+
+Usage: twin fork [OPTIONS] --point <POINT> --name <NAME> --network <NETWORK> --egress <EGRESS>
+
+Options:
+      --point <POINT>            Point id to fork from
+      --name <NAME>              Fork machine name
+      --network <NETWORK>        Fresh network name (created if missing) or existing net_... id
+      --egress <EGRESS>          Egress rule for eth0; must be `eth0=none` unless --allow-non-none (negative control)
+      --boot-disk <BOOT_DISK>    Boot disk to copy (default: the point's boot disk)
+      --allow-non-none           Allow an egress rule other than eth0=none (labelled negative control only)
+      --reuse-network            Reuse an existing network with this name (not fresh; controls only)
+      --probe-port <PROBE_PORT>  Port on 127.0.0.1 inside the twin to probe for the carried-over service
+      --probe-path <PROBE_PATH>  HTTP path for the local service probe (default /)
+      --check-peer <CHECK_PEER>  ip:port to probe from inside the twin (e.g. original machine, mock C2); repeatable
+      --ledger <LEDGER>          
+      --key <KEY>                
+      --actor <ACTOR>            [default: twin-cli]
+      --state <STATE>            
+      --vx <VX>                  
+      --transport <TRANSPORT>    Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh [default: auto]
+      --ssh-key <SSH_KEY>        SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+      --ssh-user <SSH_USER>      SSH user for EFI guest control (default twin) [default: twin]
+      --json                     
+  -h, --help                     Print help
+
+=== twin capture --help
+Capture a point of a live machine: plant a provenance marker, capture, wait, pin, seal
+
+Usage: twin capture [OPTIONS] --machine <MACHINE> --name <NAME>
+
+Options:
+      --machine <MACHINE>            Machine id or name to capture
+      --name <NAME>                  Point name
+      --ledger <LEDGER>              Case ledger (must be passed together with --key to seal)
+      --key <KEY>                    Case signing key (never committed)
+      --actor <ACTOR>                [default: twin-cli]
+      --state <STATE>                Stage state file (markers/points/forks); default twin-state.json or $TWIN_STATE
+      --vx <VX>                      vx CLI path; default $TWIN_VX, $HOME/bin/vx, then vx
+      --marker-token <MARKER_TOKEN>  Explicit marker token (default: random TWINPROV_<32 hex>)
+      --skip-held-guard              Skip the /var/lib/virtax/worker/held.json (#2966) guard (not recommended)
+      --transport <TRANSPORT>        Guest control transport: auto (vx exec for OCI, SSH for EFI), vx, or ssh [default: auto]
+      --ssh-key <SSH_KEY>            SSH key for EFI guest control (default $TWIN_SSH_KEY or ~/.ssh/twin_efi)
+      --ssh-user <SSH_USER>          SSH user for EFI guest control (default twin) [default: twin]
+      --json                         
+  -h, --help                         Print help
+
+=== twin analyze --help
+Analyse a dump with Volatility 3 (OCI LA57 via vol5.py, or EFI stock) + YARA
+
+Usage: twin analyze [OPTIONS] --dump <DUMP>
+
+Options:
+      --dump <DUMP>
+          Dump file on this host
+      --isf <ISF>
+          ISF directory or JSON file (6.18.66 for OCI/LA57; Debian dbgsym for EFI) [default: /opt/isf]
+      --rules <RULES>
+          YARA rules file [default: /opt/rules/twin_beacon.yar]
+      --out <OUT>
+          Output directory for per-plugin outputs + summary.json [default: analysis]
+      --path <PATH>
+          Analysis path: oci (LA57 + vol5.py), efi (stock Vol3), or auto [default: auto]
+      --vol-python <VOL_PYTHON>
+          Python with volatility3 for the LA57 patched runner (default $HOME/vol/bin/python)
+      --vol5 <VOL5>
+          vol5.py 5-level patch (default $HOME/evidence/vol5.py)
+      --vol-bin <VOL_BIN>
+          stock Volatility 3 launcher (default $HOME/vol/bin/vol)
+      --yara-bin <YARA_BIN>
+          YARA binary (default yara)
+      --yara-x <YARA_X>
+          YARA-X binary (default $HOME/bin/yr or yr on PATH)
+      --plugins <PLUGINS>
+          Comma-separated plugin list (default banners,linux.pslist,linux.psaux,linux.bash,linux.sockstat,linux.malfind)
+      --expect-banner <EXPECT_BANNER>
+          Expected kernel banner substring (e.g. "Linux version 6.18.66")
+      --expect-pslist <EXPECT_PSLIST>
+          Substring expected in pslist/psaux (repeatable)
+      --expect-bash <EXPECT_BASH>
+          Substring expected in linux.bash output (repeatable)
+      --expect-sockstat <EXPECT_SOCKSTAT>
+          Substring expected in linux.sockstat output (repeatable)
+      --malfind-expected <MALFIND_EXPECTED>
+          malfind expectation: empty or nonempty
+      --expect-yara-rule <EXPECT_YARA_RULE>
+          YARA rule name expected to match
+      --expect-yara-string <EXPECT_YARA_STRING>
+          YARA matched string expected in the output (repeatable)
+      --min-pslist-rows <MIN_PSLIST_ROWS>
+          Minimum pslist rows required (header-only output is always refused)
+      --analyst-machine-id <ANALYST_MACHINE_ID>
+          Analyst machine id recorded in the ledger (default: hostname)
+      --ledger <LEDGER>
+          
+      --key <KEY>
+          
+      --actor <ACTOR>
+          [default: twin-cli]
+      --state <STATE>
+          Stage state file (records the analysis summary for replay's static evidence)
+      --json
+          
+  -h, --help
+          Print help
+
+=== twin marker-check --help
+Check a dump for the target machine's provenance marker and no other machine's
+
+Usage: twin marker-check [OPTIONS] --dump <DUMP>
+
+Options:
+      --dump <DUMP>        Dump file to scan for provenance markers
+      --state <STATE>      Stage state file holding registered machine markers
+      --machine <MACHINE>  Target machine id whose marker must be present
+      --token <TOKEN>      Explicit target marker token (alternative to --machine)
+      --json               
+  -h, --help               Print help
+
+=== twin replay --help
+Branching replay: fork R1/R2/R1b from a point and record the behavioural differential
+
+Usage: twin replay [OPTIONS] --point <POINT> --control-network <CONTROL_NETWORK> --c2-machine <C2_MACHINE>
+
+Options:
+      --point <POINT>
+          Point id to fork the three branches from
+      --runs <RUNS>
+          Runs (each run forks R1, R2, R1b from the same point) [default: 1]
+      --isolated-prefix <ISOLATED_PREFIX>
+          Prefix for the fresh isolated network created per run [default: twin-iso]
+      --control-network <CONTROL_NETWORK>
+          Existing network containing the mock C2 (R2 and R1b fork onto it)
+      --control-egress <CONTROL_EGRESS>
+          Egress rule for the R2 negative-control branch [default: eth0=all]
+      --allow-non-none
+          Required opt-in for the R2 negative-control branch
+      --window-seconds <WINDOW_SECONDS>
+          Seconds to sample attempts in each branch [default: 10]
+      --c2-machine <C2_MACHINE>
+          Mock C2 machine id or name (its log gives ACK counts per fork IP)
+      --c2-port <C2_PORT>
+          [default: 4444]
+      --c2-log <C2_LOG>
+          [default: /var/log/mock_c2.jsonl]
+      --beacon-log <BEACON_LOG>
+          [default: /var/log/twin-beacon.log]
+      --ledger <LEDGER>
+          
+      --key <KEY>
+          
+      --actor <ACTOR>
+          [default: twin-cli]
+      --state <STATE>
+          
+      --vx <VX>
+          
+      --transport <TRANSPORT>
+          [default: auto]
+      --ssh-key <SSH_KEY>
+          
+      --ssh-user <SSH_USER>
+          [default: twin]
+      --json
+          
+  -h, --help
+          Print help

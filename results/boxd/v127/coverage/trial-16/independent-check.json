@@ -1,0 +1,172 @@
+{
+ "ok": true,
+ "failures": [],
+ "checks": {
+  "records_inside_system_ram": {
+   "ok": true,
+   "detail": "3 records vs 3 System RAM ranges"
+  },
+  "inspect_ranges_match_coverage": {
+   "ok": true,
+   "detail": "inspect=3 coverage=3"
+  },
+  "records_inside_inspect_ram": {
+   "ok": true,
+   "detail": ""
+  },
+  "coverage_lime_records_match": {
+   "ok": true,
+   "detail": "parsed=3 coverage=3"
+  },
+  "record_count": {
+   "ok": true,
+   "detail": "3 vs 3"
+  },
+  "bytes_emitted": {
+   "ok": true,
+   "detail": "2143334400 vs 2143334400"
+  },
+  "headers_bytes": {
+   "ok": true,
+   "detail": "96 vs 96"
+  },
+  "system_ram_bytes_sum": {
+   "ok": true,
+   "detail": "2143334400 vs 2143334400"
+  },
+  "dump_size_bytes": {
+   "ok": true,
+   "detail": "2143334496 vs 2143334496"
+  },
+  "omitted_ranges_empty": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "zero_chunks_elided_empty": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "bytes_emitted_eq_system_ram": {
+   "ok": true,
+   "detail": "2143334400 vs 2143334400"
+  },
+  "size_eq_ram_plus_headers": {
+   "ok": true,
+   "detail": "2143334496 vs 2143334496"
+  },
+  "omitted_nonzero_false": {
+   "ok": true,
+   "detail": "False"
+  },
+  "coverage_ok": {
+   "ok": true,
+   "detail": "True"
+  },
+  "acq_coverage_ok": {
+   "ok": true,
+   "detail": ""
+  },
+  "acq_coverage_kind": {
+   "ok": true,
+   "detail": "every_byte_of_system_ram_including_zero_pages"
+  },
+  "acq_omitted_ranges_count": {
+   "ok": true,
+   "detail": ""
+  },
+  "acq_zero_chunks_elided_count": {
+   "ok": true,
+   "detail": ""
+  },
+  "acq_omitted_nonzero_false": {
+   "ok": true,
+   "detail": ""
+  },
+  "coverage_sha256_matches_file": {
+   "ok": true,
+   "detail": "d0f6bc492904fdba86c65edfa619f34c2bfd7c44b0058fc84d48ad032b9d4f09 vs d0f6bc492904fdba86c65edfa619f34c2bfd7c44b0058fc84d48ad032b9d4f09"
+  },
+  "hash_match": {
+   "ok": true,
+   "detail": ""
+  },
+  "sha256_out_matches_dump": {
+   "ok": true,
+   "detail": "e0a25534da58ab919506117cac57e1d907a37542eb7a9d184ebc6e3c994a40a6 vs e0a25534da58ab919506117cac57e1d907a37542eb7a9d184ebc6e3c994a40a6"
+  },
+  "sha256_in_eq_out": {
+   "ok": true,
+   "detail": ""
+  },
+  "size_matches_dump": {
+   "ok": true,
+   "detail": ""
+  },
+  "provenance_marker_ok": {
+   "ok": true,
+   "detail": ""
+  },
+  "marker_occurrences_ge_1": {
+   "ok": true,
+   "detail": "8"
+  },
+  "other_marker_occurrences_0": {
+   "ok": true,
+   "detail": "0"
+  },
+  "tool_recorded": {
+   "ok": true,
+   "detail": "twin-memcap 1.0.0 1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f"
+  },
+  "ledger_coverage_sha256": {
+   "ok": true,
+   "detail": "d0f6bc492904fdba86c65edfa619f34c2bfd7c44b0058fc84d48ad032b9d4f09 vs d0f6bc492904fdba86c65edfa619f34c2bfd7c44b0058fc84d48ad032b9d4f09"
+  },
+  "ledger_tool_fields": {
+   "ok": true,
+   "detail": ""
+  },
+  "ledger_marker_ok": {
+   "ok": true,
+   "detail": ""
+  }
+ },
+ "dump_sha256": "e0a25534da58ab919506117cac57e1d907a37542eb7a9d184ebc6e3c994a40a6",
+ "dump_size_bytes": 2143334496,
+ "coverage_sha256": "d0f6bc492904fdba86c65edfa619f34c2bfd7c44b0058fc84d48ad032b9d4f09",
+ "record_count": 3,
+ "records": [
+  {
+   "start": 4096,
+   "end": 655359,
+   "bytes": 651264
+  },
+  {
+   "start": 1048576,
+   "end": 2131685375,
+   "bytes": 2130636800
+  },
+  {
+   "start": 2134896640,
+   "end": 2146942975,
+   "bytes": 12046336
+  }
+ ],
+ "system_ram_ranges": [
+  [
+   4096,
+   655359
+  ],
+  [
+   1048576,
+   2131685375
+  ],
+  [
+   2134896640,
+   2146942975
+  ]
+ ],
+ "system_ram_bytes": 2143334400,
+ "coverage": "every_byte_of_system_ram_including_zero_pages",
+ "marker_occurrences": 8
+}

@@ -1,0 +1,4 @@
+rc_check: OK want=1 got=1
+pattern_check: OK /has no mock_c2\.name/
+absent_check: OK /tmp/v127-neg-2d absent
+objects_unchanged: true

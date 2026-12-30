@@ -1,0 +1,4 @@
+Using configuration from /usr/lib/ssl/openssl.cnf
+Verification: OK
+matching_root=digicert-trusted-root-g4.pem
+rc=0

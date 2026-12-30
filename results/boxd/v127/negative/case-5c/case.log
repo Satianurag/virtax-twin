@@ -1,0 +1,6 @@
+case: case-5c
+desc: fork onto existing non-empty network by name without --reuse-network fails closed
+started_at: 2026-12-30T12:21:44Z
+cmd: /home/boxd/virtax-twin/target/release/twin fork --point pnt_29ab054ce89c69d1b59b --name v127-neg-fork-5c --network p1-open --egress eth0=none --state /home/boxd/v127/negative/case-5c/state.json --vx /home/boxd/.local/bin/vx --transport auto --json
+error: network "p1-open" already exists (net_13c90b3e47b941b02908); pick a fresh network name for an isolated twin (or pass --reuse-network)
+rc=1

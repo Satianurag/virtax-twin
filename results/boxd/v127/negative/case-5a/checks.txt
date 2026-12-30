@@ -1,0 +1,4 @@
+rc_check: OK want=2 got=2
+pattern_check: OK /unsupported acquisition tool/
+absent_check: OK /home/boxd/v127/negative/case-5a/out absent
+objects_unchanged: true

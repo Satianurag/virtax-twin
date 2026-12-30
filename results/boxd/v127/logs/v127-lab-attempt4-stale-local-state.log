@@ -1,0 +1,229 @@
+v127-lab: APPLY (commands run)
+  machine=twin-a.boxd version=0.1.27 pool=48GiB boxd=twin-a
+  work_dir=/Users/Apple/virtax-one-v127 repo_dir=/Users/Apple/.capy/work/wt-v127lab
+  steps: wipe=yes tools=run scenario=run incident=run
+
+=== Phase 1 — wipe old virtax state on twin-a.boxd [2026-12-30T10:02:39Z] ===
+
+--- wipe twin-a.boxd (keeps boxd VM, ssh, ~/.ssh/twin_efi, kernel and headers) ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+sudo systemctl disable --now virtax-control virtax-worker virtax-storage virtax-ingress virtax-console virtax-single-node 2>/dev/null || true
+# Stopping the units can leave orphan virtax-vmm processes holding virtax_host (seen on 0.1.26 -> 0.1.27 wipe);
+# kill them before unloading so the module refcount drops to 0.
+sudo pkill -9 -f '/usr/local/bin/virtax-vmm' 2>/dev/null || true
+sleep 1
+sudo rmmod virtax_host 2>/dev/null || true
+sudo apt-get purge -y virtax-host-dkms 2>/dev/null || true
+sudo rm -f /etc/systemd/system/virtax-*.service
+sudo rm -rf /etc/systemd/system/virtax-*.service.d /etc/systemd/system/multi-user.target.wants/virtax-*
+sudo systemctl daemon-reload
+sudo ip netns del vx-ingress 2>/dev/null || true
+sudo rm -rf /etc/virtax /var/lib/virtax /usr/local/bin/virtax-* /usr/src/virtax-host-* /var/log/virtax* /run/virtax 2>/dev/null || true
+rm -rf "$HOME/virtax-twin" "$HOME/virtax-twin-src" "$HOME/p1" "$HOME/cases" "$HOME/hard" "$HOME/bin" "$HOME/tf5" \
+  "$HOME/evidence" "$HOME/vol" "$HOME/.cargo" "$HOME/.rustup" "$HOME/.local/bin/vx" \
+  "$HOME/.virtax-api-key" "$HOME/virtax-one"* "$HOME/v127" "$HOME/v127-preflight" 2>/dev/null || true
+docker image prune -af 2>/dev/null || true
+rm -rf /tmp/virtax* /tmp/twin* /tmp/mem*.lime /tmp/p1-* /tmp/avml* /tmp/yara* /tmp/v127-* 2>/dev/null || true
+echo "wipe commands done"
+EOF
+bash: line 5:  6461 Killed                  sudo pkill -9 -f '/usr/local/bin/virtax-vmm' 2> /dev/null
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages were automatically installed and are no longer required:
+  dkms grub-common grub-gfxpayload-lists grub-pc grub-pc-bin grub2-common
+  libefiboot1t64 libefivar1t64 linux-modules-6.17.0-42-generic os-prober
+Use 'sudo apt autoremove' to remove them.
+The following packages will be REMOVED:
+  virtax-host-dkms*
+0 upgraded, 0 newly installed, 1 to remove and 6 not upgraded.
+After this operation, 2731 kB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 108117 files and directories currently installed.)
+Removing virtax-host-dkms (0.1.27) ...
+Module virtax-host-0.1.27 for kernel 6.18.0-boxd6 (x86_64).
+Before uninstall, this module version was ACTIVE on this kernel.
+
+virtax_host.ko:
+ - Uninstallation
+   - Deleting from: /lib/modules/6.18.0-boxd6/updates/dkms/
+ - Original module
+   - No original module was found for this module on this kernel.
+   - Use the dkms install command to reinstall any previous module version.
+depmod...
+Module virtax-host-0.1.27 for kernel 6.18.0-boxd7 (x86_64).
+Before uninstall, this module version was ACTIVE on this kernel.
+
+virtax_host.ko:
+ - Uninstallation
+   - Deleting from: /lib/modules/6.18.0-boxd7/updates/dkms/
+ - Original module
+   - No original module was found for this module on this kernel.
+   - Use the dkms install command to reinstall any previous module version.
+depmod...
+Deleting module virtax-host-0.1.27 completely from the DKMS tree.
+Total reclaimed space: 0B
+wipe commands done
+
+--- verify twin-a.boxd is clean for a fresh v0.1.27 lab ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -uo pipefail
+dirty=0
+note() { echo "dirty: $*"; dirty=1; }
+if systemctl list-unit-files 'virtax-*' --no-legend 2>/dev/null | grep -q .; then note "virtax systemd unit files present"; fi
+if lsmod 2>/dev/null | grep -q '^virtax_host'; then note "virtax_host module loaded"; fi
+if [ -e /etc/virtax ] || [ -e /var/lib/virtax ]; then note "/etc/virtax or /var/lib/virtax exists"; fi
+if dpkg-query -W -f='${Status}' virtax-host-dkms 2>/dev/null | grep -q 'install ok installed'; then note "virtax-host-dkms package installed"; fi
+if command -v vx >/dev/null 2>&1 || [ -x "$HOME/.local/bin/vx" ]; then note "vx installed"; fi
+if [ -e "$HOME/.virtax-api-key" ]; then note "$HOME/.virtax-api-key exists"; fi
+for d in "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/bin" "$HOME/tf5" "$HOME/evidence" "$HOME/vol" "$HOME/hard" "$HOME/v127" "$HOME/v127-preflight"; do
+  if [ -e "$d" ]; then note "$d exists"; fi
+done
+if [ "$dirty" -ne 0 ]; then
+  echo "host is not clean for a fresh lab: re-run with --wipe (or wipe it by hand per docs/v0.1.27-lab.md 3.2)" >&2
+  exit 1
+fi
+echo "host is clean for a fresh v0.1.27 lab"
+EOF
+host is clean for a fresh v0.1.27 lab
+
+# previous phase took 12s
+
+=== Phase 2 — host prerequisites (kernel >= 6.17, KVM, headers, conntrack, DOCKER-USER rules) [2026-12-30T10:02:51Z] ===
+
+--- host prerequisites ---
+$ ssh twin-a.boxd bash -s <<'EOF'
+set -euo pipefail
+echo "== host: $(hostname) $(lsb_release -ds 2>/dev/null || head -1 /etc/os-release) kernel $(uname -r)"
+ls -l /dev/kvm
+free -h | head -2
+df -h / | tail -1
+sudo -n true && echo "sudo-ok"
+
+krel="$(uname -r)"
+kver="${krel%%-*}"
+IFS=. read -r kmaj kmin _ <<<"$kver"
+if [ "$kmaj" -lt 6 ] || { [ "$kmaj" -eq 6 ] && [ "$kmin" -lt 17 ]; }; then
+  echo "kernel $krel is older than 6.17 (virtax 0.1.27 needs >= 6.17); see docs/v0.1.27-lab.md section 6" >&2
+  exit 1
+fi
+echo "kernel-ok $krel"
+
+sudo apt-get update -qq
+if [ ! -d "/lib/modules/$krel/build" ]; then
+  echo "headers missing for $krel; installing linux-headers-$krel"
+  sudo apt-get install -y -qq "linux-headers-$krel"
+fi
+[ -d "/lib/modules/$krel/build" ] || { echo "kernel headers still missing at /lib/modules/$krel/build" >&2; exit 1; }
+echo "headers-ok"
+
+# 0.1.27 needs nf_conntrack_netlink, either built in (boxd 6.18.0-boxd7+ has CONFIG_NF_CT_NETLINK=y)
+# or as an installed module; check after headers so /lib/modules/$krel and the .config exist.
+if modinfo nf_conntrack_netlink >/dev/null 2>&1; then
+  echo "nf_conntrack_netlink-ok"
+elif grep -qE '^CONFIG_NF_CT_NETLINK=(y|m)' "/usr/src/linux-headers-$krel/.config" 2>/dev/null || grep -q 'nf_conntrack_netlink' "/lib/modules/$krel/modules.builtin" 2>/dev/null; then
+  echo "nf_conntrack_netlink-ok (builtin)"
+else
+  echo "nf_conntrack_netlink-missing (virtax-install up will refuse; see docs/v0.1.27-lab.md section 6)" >&2
+  exit 1
+fi
+
+command -v jq >/dev/null 2>&1 || sudo apt-get install -y -qq jq
+command -v conntrack >/dev/null 2>&1 || sudo apt-get install -y -qq conntrack || true
+
+# Docker sets FORWARD to DROP; allow the cluster's machine addresses on the host (idempotent).
+sudo iptables -C DOCKER-USER -s 10.64.0.0/10 -j ACCEPT 2>/dev/null || sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+sudo iptables -C DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+sudo iptables -S DOCKER-USER
+
+ip -4 -o addr show scope global
+ip route get 1.1.1.1
+EOF
+== host: twin-a Ubuntu 24.04.5 LTS kernel 6.18.0-boxd7
+crw-rw---- 1 root kvm 10, 232 Dec 30 09:58 /dev/kvm
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       1.3Gi        29Gi       172Ki       1.2Gi        30Gi
+/dev/vda         98G  8.1G   85G   9% /
+sudo-ok
+kernel-ok 6.18.0-boxd7
+headers-ok
+nf_conntrack_netlink-ok
+-N DOCKER-USER
+-A DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+3: eth0    inet 10.45.223.14/16 scope global eth0\       valid_lft forever preferred_lft forever
+4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\       valid_lft forever preferred_lft forever
+7: virtax-net0    inet 10.64.0.1/32 scope global virtax-net0\       valid_lft forever preferred_lft forever
+1.1.1.1 via 10.45.0.1 dev eth0 src 10.45.223.14 uid 1000 
+    cache 
+
+# previous phase took 4s
+
+=== Phase 2b — host address and outside interface [2026-12-30T10:02:55Z] ===
+[v127-lab 2026-12-30T10:02:57Z] resolved HOST_IP=10.45.223.14 OUTSIDE=eth0 (from: 1.1.1.1 via 10.45.0.1 dev eth0 src 10.45.223.14 uid 1000 )
+
+# previous phase took 2s
+
+=== Phase 3 — virtax-install 0.1.27 (pinned download + sha256) [2026-12-30T10:02:57Z] ===
+# pinned virtax-install-darwin-arm64 sha256: 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f
+$ mkdir -p /Users/Apple/virtax-one-v127
+# virtax-install already present with the pinned sha256; skipping download
+$ cd /Users/Apple/virtax-one-v127 && curl -fsSL --retry 3 -o SHA256SUMS https://storage.googleapis.com/virtax-releases/releases/0.1.27/SHA256SUMS && curl -fsSL --retry 3 -o manifest.json https://storage.googleapis.com/virtax-releases/releases/0.1.27/manifest.json
+sha256 virtax-install OK (71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f)
+sha256 SHA256SUMS OK (fb4ce89289288e3e00716a6a765e964d38b2868724fa990170ef9a9a20b11e4c)
+sha256 manifest.json OK (888a26a306494d219105eb9e7c6469098f666bdeb050ae4ed48c004d23a263ed)
+SHA256SUMS lists virtax-install-darwin-arm64 = 71133a6de5db19d456b679b6639c0dfaf9c0e300dcefe9221bd3989546cf6f2f (matches pin)
+
+# previous phase took 0s
+
+=== Phase 4 — cluster.toml (v0.1.27) and virtax-install up [2026-12-30T10:02:57Z] ===
+# cluster.toml already exists in /Users/Apple/virtax-one-v127; patching idempotently
+
+# patch cluster.toml (idempotent, python3):
+#   [release] version = "0.1.27"
+#   [cluster] ssh = "twin-a.boxd", at = "10.45.223.14"
+#   [[cluster.ranges]] blocks = ["10.45.223.14/32"] (both ranges)
+#   [[ingress]] addresses = ["10.45.223.14"]
+#   [cluster.worker] outside = "eth0"
+#   [worker.storage.pools.local] size = "48GiB"
+patched /Users/Apple/virtax-one-v127/cluster.toml: version=1, ssh=1, at=1, blocks=2, addresses=1, outside=1, size=1
+36:version = "0.1.27"
+48:ssh = "twin-a.boxd"
+52:at = "10.45.223.14"
+72:blocks = ["10.45.223.14/32"]
+80:blocks = ["10.45.223.14/32"]
+104:outside = "eth0"
+127:size = "48GiB"
+133:addresses = ["10.45.223.14"]
+$ cd /Users/Apple/virtax-one-v127 && ./virtax-install up cluster.toml --dry-run
+virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+virtax-install dry run succeeded!
+  release: https://storage.googleapis.com/virtax-releases (0.1.27)
+  state:   ./.virtax-state
+  control: 1 node(s)
+  worker:  1 node(s)
+  ingress: 1 node(s)
+  firewall: twin-a.boxd: not looked at in a dry run; every node is reached at this one target, and a single node's run says its firewall's lines from its own network
+  forward path: not looked at in a dry run; a worker's host whose iptables FORWARD policy is DROP (as Docker or ufw leaves it) forwards nothing machines send out until a rule lets it, which the run warns of and the worker says in its log; the lines, in DOCKER-USER where Docker is (else FORWARD): iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT; iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  forwarding: turned on where it is off on each worker's and ingress node's host (net.ipv4.ip_forward = 1, kept by /etc/sysctl.d/60-virtax-forward.conf); a host that forwards already is left as it is
+virtax-install: a dry run reaches no host: the hosts were not looked at, nor whether each service runs its file's program, and the cluster's rules were not asked, so whether the release can follow them is not known
+
+$ cd /Users/Apple/virtax-one-v127 && ./virtax-install up cluster.toml
+# known boxd rough edge (0.1.26 validation, not listed fixed in 0.1.27): up may exit 1 after ~120 s with
+#   ingress 'ingress-0' did not listen on <ip>:7402 within 120 s ...
+# Continue ONLY when the output ends with that exact ingress-0 timeout AND control+worker+storage are active;
+# any other non-zero exit is a real failure.
+virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+virtax-install: target release 0.1.27 (the host module built on each worker from virtax-host-dkms_0.1.27_all.deb)
+virtax-install: running preflight checks over SSH...
+  ok: ctl-0 (twin-a.boxd)
+  ok: ingress-0 (twin-a.boxd)
+  ok: worker-0 (twin-a.boxd)
+virtax-install: every node is on one host, a single node: each takes an address of its own from 10.255.255.248/29 (worker 10.255.255.249, ingress 10.255.255.250, control 10.255.255.251); the API is reached at 10.45.223.14:7400
+virtax-install: converging control node 'ctl-0' on twin-a.boxd (control.toml missing, console.env missing, server release not installed, control binaries missing, virtax-control.service inactive, virtax-console.service inactive)...
+  virtax-node[control]: downloading virtax-server-linux-x86_64.tar.gz
+  virtax-node[control]: the single node's network is made
+  virtax-node[control]: virtax-control.service started
+  virtax-node[control]: virtax-console.service started
+2026-12-30T10:03:16.297264Z ERROR virtax_install: control node 'ctl-0' refused the installer's API key (Cluster/Nodes RPC failed: code: 'The caller does not have permission to execute the specified operation', message: "the call does not prove who is calling"), and the cluster file names no other control node to ask: the state's api-key is not one that node takes
+v127-lab: virtax-install up failed (exit 1) without the exact ingress-0 timeout at the end of its output; see /Users/Apple/virtax-one-v127/up.log

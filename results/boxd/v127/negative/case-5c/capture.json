@@ -1,0 +1,84 @@
+{
+  "capture_pause_ms": 11,
+  "disks": [
+    {
+      "disk": "dsk_90bb0511643c6d932621",
+      "name": "boot"
+    },
+    {
+      "disk": "dsk_0855892688bc752f96c4",
+      "name": "seed"
+    }
+  ],
+  "event_anchor": {
+    "events_seen": 8,
+    "first_at": 5284,
+    "last_at": 5296,
+    "last_what": "changed",
+    "source": "vx cluster events --json"
+  },
+  "guard": {
+    "held_guard": {
+      "checked": true,
+      "machines": 2,
+      "path": "/var/lib/virtax/worker/held.json",
+      "region_collisions": 0,
+      "target_regions": 1,
+      "target_unsure": false
+    },
+    "host_module_reloads": 0,
+    "one_marked_machine_per_worker": true,
+    "other_marked_running": [],
+    "running_machines": 2
+  },
+  "guest_transport": "ssh",
+  "made": "2026-12-30T12:21:45.005157182Z",
+  "marker_file": "/dev/shm/twin-provenance-TWINPROV_44ec85b9ddece6cffc32c0025efeb4a9",
+  "marker_pid": 26976,
+  "marker_planted": true,
+  "marker_readback_ok": true,
+  "marker_token": "TWINPROV_44ec85b9ddece6cffc32c0025efeb4a9",
+  "name": "v127-neg-pt-5c",
+  "of_machine": "mch_e631b5e5404d71b384a3",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "pinned_wait_ms": 7861,
+  "point_id": "pnt_29ab054ce89c69d1b59b",
+  "point_ready_ms": 76,
+  "point_wait_call_ms": 65,
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_ba4eb175ed11a3aa6cc3",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "disk": "dsk_dbc97790a0eb9ac93f9e",
+        "kind": "block",
+        "name": "seed"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_13c90b3e47b941b02908"
+      }
+    ],
+    "kind": "efi",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "worker": "worker-0"
+}

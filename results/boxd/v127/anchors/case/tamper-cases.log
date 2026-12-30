@@ -1,0 +1,6 @@
+CASE mutated_token: rc=1 code=anchor_signature_invalid externally_anchored=False expected_code=anchor_signature_invalid match=True stderr=''
+CASE unpinned_root_pem: rc=1 code=anchor_chain_untrusted externally_anchored=False expected_code=anchor_chain_untrusted match=True stderr=''
+CASE unpinned_tsa_fixture: rc=1 code=anchor_chain_untrusted externally_anchored=False expected_code=anchor_chain_untrusted match=True stderr=''
+CASE resigned_checkpoint_old_anchor: rc=1 code=anchor_message_imprint_mismatch externally_anchored=False expected_code=anchor_message_imprint_mismatch match=True stderr=''
+CASE missing_anchor_require_anchor: rc=3 code=anchor_missing externally_anchored=False expected_code=anchor_missing match=True stderr=''
+CASE manifest_mismatch: rc=1 code=anchor_manifest_mismatch externally_anchored=False expected_code=anchor_manifest_mismatch match=True stderr=''

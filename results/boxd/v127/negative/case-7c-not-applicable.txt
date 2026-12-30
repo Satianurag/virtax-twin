@@ -1,0 +1,5 @@
+case-7c: OCI machine with --transport ssh and no sshd/key — NOT RUN in the fresh v0.1.27 lab.
+Reason: the fresh lab's scenario (scripts/efi-scenario-up.sh) creates only EFI guests (p1-victim, p1-c2);
+there is no OCI guest machine in this lab. The EFI side of the transport-mismatch guard is covered by
+case-7a (EFI + --transport vx -> exit 6 guard) and case-7b (EFI + --transport ssh missing key -> exit 6 guard).
+Status: INCONCLUSIVE / not applicable for this lab (recorded, not claimed as passed).

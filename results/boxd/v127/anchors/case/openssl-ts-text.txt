@@ -1,0 +1,20 @@
+Using configuration from /usr/lib/ssl/openssl.cnf
+Status info:
+Status: Granted.
+Status description: unspecified
+Failure info: unspecified
+
+TST info:
+Version: 1
+Policy OID: 1.3.6.1.4.1.6449.2.1.1
+Hash Algorithm: sha256
+Message data:
+    0000 - d3 17 07 7a 91 ed 84 17-f1 43 b3 d2 f9 be 31 0a   ...z.....C....1.
+    0010 - cf 2c 97 df 82 cc a6 ed-88 a5 b1 d9 41 9d 19 40   .,..........A..@
+Serial number: 0xEA344918F211B35E3BD79C124898CE9B13CE1101
+Time stamp: Dec 30 10:28:48 2026 GMT
+Accuracy: unspecified
+Ordering: no
+Nonce: 0xE288A42C0A9BF868
+TSA: DirName:/C=GB/ST=Greater London/O=Sectigo Limited/CN=Sectigo Public Time Stamping Signer R37
+Extensions:

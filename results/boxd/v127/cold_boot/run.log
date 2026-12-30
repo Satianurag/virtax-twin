@@ -1,0 +1,44 @@
+[2026-12-30T11:46:23Z] pre-fix point=pnt_8d84d6c828090f46ed5f capture_rc=0
+[2026-12-30T11:46:23Z] trial 1 start
+[2026-12-30T11:47:57Z] trial 1 done rc=0 dur=93s
+[2026-12-30T11:47:57Z] all cold-boot trials done
+[2026-12-30T11:48:31Z] pre-fix point=pnt_8d84d6c828090f46ed5f capture_rc=0
+[2026-12-30T11:48:32Z] trial 2 start
+[2026-12-30T11:48:32Z] trial 3 start
+[2026-12-30T11:50:25Z] trial 3 done rc=0 dur=113s
+[2026-12-30T11:50:25Z] trial 2 done rc=0 dur=113s
+[2026-12-30T11:50:26Z] trial 4 start
+[2026-12-30T11:50:26Z] trial 5 start
+[2026-12-30T11:52:12Z] trial 4 done rc=0 dur=106s
+[2026-12-30T11:52:12Z] trial 6 start
+[2026-12-30T11:52:15Z] trial 5 done rc=0 dur=109s
+[2026-12-30T11:52:16Z] trial 7 start
+[2026-12-30T11:54:02Z] trial 7 done rc=0 dur=106s
+[2026-12-30T11:54:02Z] trial 8 start
+[2026-12-30T11:54:04Z] trial 6 done rc=0 dur=112s
+[2026-12-30T11:54:04Z] trial 9 start
+[2026-12-30T11:55:50Z] trial 9 done rc=0 dur=106s
+[2026-12-30T11:55:51Z] trial 10 start
+[2026-12-30T11:55:51Z] trial 8 done rc=0 dur=109s
+[2026-12-30T11:55:53Z] trial 11 start
+[2026-12-30T11:57:37Z] trial 10 done rc=0 dur=106s
+[2026-12-30T11:57:37Z] trial 12 start
+[2026-12-30T11:57:41Z] trial 11 done rc=0 dur=108s
+[2026-12-30T11:57:43Z] trial 13 start
+[2026-12-30T11:59:26Z] trial 12 done rc=0 dur=109s
+[2026-12-30T11:59:27Z] trial 14 start
+[2026-12-30T11:59:29Z] trial 13 done rc=0 dur=106s
+[2026-12-30T11:59:29Z] trial 15 start
+[2026-12-30T12:01:16Z] trial 14 done rc=0 dur=109s
+[2026-12-30T12:01:17Z] trial 16 start
+[2026-12-30T12:01:18Z] trial 15 done rc=0 dur=109s
+[2026-12-30T12:01:19Z] trial 17 start
+[2026-12-30T12:03:06Z] trial 17 done rc=0 dur=107s
+[2026-12-30T12:03:06Z] trial 18 start
+[2026-12-30T12:03:06Z] trial 16 done rc=0 dur=109s
+[2026-12-30T12:03:08Z] trial 19 start
+[2026-12-30T12:04:52Z] trial 18 done rc=0 dur=106s
+[2026-12-30T12:04:52Z] trial 20 start
+[2026-12-30T12:04:56Z] trial 19 done rc=0 dur=108s
+[2026-12-30T12:06:25Z] trial 20 done rc=0 dur=93s
+[2026-12-30T12:06:25Z] all cold-boot trials done

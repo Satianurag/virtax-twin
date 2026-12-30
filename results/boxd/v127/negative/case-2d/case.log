@@ -1,0 +1,6 @@
+case: case-2d
+desc: profile missing mock_c2.name
+started_at: 2026-12-30T12:21:19Z
+cmd: /home/boxd/virtax-twin/target/release/twin incident --scenario-file /tmp/v127-noc2.json --scenario dvwa-beacon --case /tmp/v127-neg-2d
+error: scenario profile "dvwa-beacon" has no mock_c2.name
+rc=1

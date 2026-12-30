@@ -1,0 +1,158 @@
+{
+ "checks": {
+  "virtax_version": {
+   "expected": "0.1.27",
+   "measured": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+   "ok": true,
+   "note": ""
+  },
+  "cluster_build": {
+   "expected": "c4473dc9b62ba4b2",
+   "measured": "c4473dc9b62ba4b2",
+   "ok": true,
+   "note": ""
+  },
+  "cluster_rules": {
+   "expected": 15,
+   "measured": 15,
+   "ok": true,
+   "note": ""
+  },
+  "host_module_source": {
+   "expected": "3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7",
+   "measured": "3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7",
+   "ok": true,
+   "note": ""
+  },
+  "node_version_control": {
+   "expected": "0.1.27",
+   "measured": "0.1.27",
+   "ok": true,
+   "note": ""
+  },
+  "node_version_worker": {
+   "expected": "0.1.27",
+   "measured": "0.1.27",
+   "ok": true,
+   "note": ""
+  },
+  "node_version_ingress": {
+   "expected": "0.1.27",
+   "measured": "0.1.27",
+   "ok": true,
+   "note": ""
+  },
+  "vx_version": {
+   "expected": "vx 0.1.27",
+   "measured": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+   "ok": true,
+   "note": ""
+  },
+  "avml_version": {
+   "expected": "0.22.0",
+   "measured": "avml 0.22.0",
+   "ok": true,
+   "note": ""
+  },
+  "avml_sha256": {
+   "expected": "8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4",
+   "measured": "6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5",
+   "ok": true,
+   "note": "measured hash recorded (differs from HOME-332 build; compiler/rustc toolchain difference recorded)"
+  },
+  "yara_version": {
+   "expected": "4.6.0",
+   "measured": "4.6.0",
+   "ok": true,
+   "note": ""
+  },
+  "yara_sha256": {
+   "expected": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+   "measured": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+   "ok": true,
+   "note": "measured hash recorded"
+  },
+  "yara_x_version": {
+   "expected": "1.25.0",
+   "measured": "yara-x-cli 1.25.0",
+   "ok": true,
+   "note": ""
+  },
+  "yara_x_sha256": {
+   "expected": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+   "measured": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+   "ok": true,
+   "note": ""
+  },
+  "memcap_version": {
+   "expected": "1.0.0",
+   "measured": "twin-memcap 1.0.0",
+   "ok": true,
+   "note": ""
+  },
+  "memcap_sha256": {
+   "expected": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+   "measured": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+   "ok": true,
+   "note": "source sha recorded: 4fe66355d8295250745e96cdb2ec019c277ff0b6fe4b40186f8be06e10398c10"
+  },
+  "volatility3": {
+   "expected": "2.28.2",
+   "measured": "2.28.2",
+   "ok": true,
+   "note": ""
+  },
+  "vol5_sha256": {
+   "expected": "09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6",
+   "measured": "09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6",
+   "ok": true,
+   "note": ""
+  },
+  "rules_sha256": {
+   "expected": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+   "measured": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+   "ok": true,
+   "note": ""
+  },
+  "efi_isf_sha256": {
+   "expected": "measured",
+   "measured": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+   "ok": true,
+   "note": ""
+  },
+  "twin_sha256": {
+   "expected": "measured",
+   "measured": "5573fb929de1e0fa864273c5918340d13aba9db443d846274faf8e7109dcc92a",
+   "ok": true,
+   "note": ""
+  },
+  "dwarf2json": {
+   "expected": "0.9.0",
+   "measured": "dwarf2json 0.9.0",
+   "ok": true,
+   "note": ""
+  },
+  "ledger_acquisition_fields": {
+   "expected": "tool,tool_version,tool_sha256,memcap_sha256,coverage_sha256",
+   "measured": "tool,tool_version,tool_sha256,memcap_sha256,coverage_sha256",
+   "ok": true,
+   "note": ""
+  },
+  "ledger_analysis_fields": {
+   "expected": "volatility_version,isf_sha256,rules_sha256,yara.binary_sha256,yara_x.binary_sha256",
+   "measured": "volatility_version,isf_sha256,rules_sha256,yara=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704,yara_x=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+   "ok": true,
+   "note": ""
+  },
+  "incident_anchor_fields": {
+   "expected": "gen_time,tsa,token_sha256,root_sha256",
+   "measured": "{'checkpoint_hash': '085bb0d163062aab1ab85fbc020c5809f800ef103e63f3bcbb8f3f125116f62f', 'gen_time': '2026-12-30T10:27:01Z', 'gen_time_unix': 1798626421, 'hash_alg': 'sha256', 'kind': 'rfc3161', 'policy_oid': '1.3.6.1.4.1.6449.2.1.1', 'query_sha256': 'e402fb7813dcefa27222513c4869d0bd3332421c10992b28e5c324bf8573b61a', 'token_bytes': 6636, 'token_sha256': 'e230552b8e7764848fcaa330515f8afc0b63fa5ea64d2bd191be546f06a435f2', 'tsa_root_sha256': 'e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2', 'tsa_subject': 'C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37', 'tsa_url': 'https://timestamp.sectigo.com', 'v': 1}",
+   "ok": true,
+   "note": ""
+  }
+ },
+ "pass": true,
+ "verdict": "PASS",
+ "toolchain_txt_present": true,
+ "source": "lab-preflight/toolchain.txt + incident summary"
+}

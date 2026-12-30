@@ -1,0 +1,34 @@
+cleaned_at=2026-12-30T12:37:20Z
+removed_machines=0
+removed_points=0
+removed_networks=0
+removed_disks=0
+removed_dump_bytes=3162597408
+scenario_victim=mch_e631b5e5404d71b384a3 scenario_c2=mch_a5dd11721630ffa488c0 scenario_network=net_13c90b3e47b941b02908
+machines_left=2
+points_left=0
+networks_left=1
+disks_left=6
+ports_left=0
+victim_phase=running
+c2_phase=running
+victim_http=200
+--- vx machines after ---
+ID                        NAME       KIND  PHASE    CPUS  MEMORY  WORKER
+mch_a5dd11721630ffa488c0  p1-c2      efi   running  2     2 GiB   worker-0
+mch_e631b5e5404d71b384a3  p1-victim  efi   running  2     2 GiB   worker-0
+--- vx networks after ---
+ID                        NAME     CONNECTED  LEARNED
+net_13c90b3e47b941b02908  p1-open
+--- vx disks after ---
+ID                        NAME              SIZE     STATE  IMAGE
+dsk_d09e007d56b49cfa9a84  p1-efi-base       6 GiB    ready
+dsk_af52b18aae82dc50f8b0  p1-efi-seed-base  366 KiB  ready
+dsk_ba4eb175ed11a3aa6cc3  p1-victim-boot    6 GiB    ready
+dsk_9235727bfc11f69b973e  p1-c2-boot        6 GiB    ready
+dsk_dbc97790a0eb9ac93f9e  p1-victim-seed    366 KiB  ready
+dsk_dd7b1fcb858ace0c83ba  p1-c2-seed        366 KiB  ready
+--- vx points after ---
+No points.
+--- vx ports after ---
+No public ports.

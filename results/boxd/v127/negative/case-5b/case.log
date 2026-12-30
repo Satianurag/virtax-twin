@@ -1,0 +1,6 @@
+case: case-5b
+desc: fork egress eth0=all without --allow-non-none refused
+started_at: 2026-12-30T12:21:44Z
+cmd: /home/boxd/virtax-twin/target/release/twin fork --point pt-bogus --name v127-neg-fork --network v127-neg-net --egress eth0=all --state /home/boxd/v127/negative/case-5b/state.json --vx /home/boxd/.local/bin/vx
+error: refusing to fork with egress rule "eth0=all": pass `--egress eth0=none` explicitly (a fork inherits the point's egress when the flag is omitted, and egress rules are outbound-internet only — see docs/isolation.md); use --allow-non-none only for a labelled negative-control twin
+rc=2

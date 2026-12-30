@@ -1,0 +1,6 @@
+case: case-7b
+desc: EFI capture --transport ssh with missing key fails closed (guard, exit 6)
+started_at: 2026-12-30T12:22:04Z
+cmd: /home/boxd/virtax-twin/target/release/twin capture --machine p1-victim --name v127-neg-transport-ssh --state /home/boxd/v127/negative/case-7b/state.json --vx /home/boxd/.local/bin/vx --transport ssh --ssh-key /nonexistent/v127-key --json
+error: guard: guest control channel failed: ssh key not found: /nonexistent/v127-key
+rc=6

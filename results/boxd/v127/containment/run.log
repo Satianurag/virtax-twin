@@ -1,0 +1,42 @@
+[2026-12-30T11:20:52Z] contain 1 start vip=10.64.0.3
+[2026-12-30T11:21:20Z] contain 1 done rc=0 dur=24648ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:21:20Z] all containment done
+[2026-12-30T11:21:36Z] contain 2 start vip=10.64.0.3
+[2026-12-30T11:22:04Z] contain 2 done rc=0 dur=24484ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:22:04Z] contain 3 start vip=10.64.0.3
+[2026-12-30T11:22:32Z] contain 3 done rc=0 dur=24257ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:22:32Z] contain 4 start vip=10.64.0.3
+[2026-12-30T11:22:59Z] contain 4 done rc=0 dur=24359ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:23:00Z] contain 5 start vip=10.64.0.3
+[2026-12-30T11:23:27Z] contain 5 done rc=0 dur=24319ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:23:28Z] contain 6 start vip=10.64.0.3
+[2026-12-30T11:23:55Z] contain 6 done rc=0 dur=24240ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:23:55Z] contain 7 start vip=10.64.0.3
+[2026-12-30T11:24:23Z] contain 7 done rc=0 dur=24261ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:24:23Z] contain 8 start vip=10.64.0.3
+[2026-12-30T11:24:51Z] contain 8 done rc=0 dur=24270ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:24:51Z] contain 9 start vip=10.64.0.3
+[2026-12-30T11:25:18Z] contain 9 done rc=0 dur=24090ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:25:18Z] contain 10 start vip=10.64.0.3
+[2026-12-30T11:25:46Z] contain 10 done rc=0 dur=24260ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:25:46Z] contain 11 start vip=10.64.0.3
+[2026-12-30T11:26:14Z] contain 11 done rc=0 dur=24240ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:26:14Z] contain 12 start vip=10.64.0.3
+[2026-12-30T11:26:42Z] contain 12 done rc=0 dur=24337ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:26:42Z] contain 13 start vip=10.64.0.3
+[2026-12-30T11:27:10Z] contain 13 done rc=0 dur=24379ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:27:10Z] contain 14 start vip=10.64.0.3
+[2026-12-30T11:27:37Z] contain 14 done rc=0 dur=24261ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:27:38Z] contain 15 start vip=10.64.0.3
+[2026-12-30T11:28:05Z] contain 15 done rc=0 dur=24164ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:28:05Z] contain 16 start vip=10.64.0.3
+[2026-12-30T11:28:33Z] contain 16 done rc=0 dur=24232ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:28:33Z] contain 17 start vip=10.64.0.3
+[2026-12-30T11:29:00Z] contain 17 done rc=0 dur=24156ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:29:01Z] contain 18 start vip=10.64.0.3
+[2026-12-30T11:29:28Z] contain 18 done rc=0 dur=24215ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:29:28Z] contain 19 start vip=10.64.0.3
+[2026-12-30T11:29:56Z] contain 19 done rc=0 dur=24106ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:29:56Z] contain 20 start vip=10.64.0.3
+[2026-12-30T11:30:23Z] contain 20 done rc=0 dur=24225ms old=10.64.0.3 new=10.64.0.3 mb_ok=true mb_ip=10.64.0.3
+[2026-12-30T11:30:23Z] all containment done

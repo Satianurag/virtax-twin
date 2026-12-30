@@ -1,0 +1,77 @@
+{
+ "n": 20,
+ "expected_n": 20,
+ "pass_count": 20,
+ "fail_count": 0,
+ "pass": true,
+ "verdict": "PASS",
+ "stats": {
+  "duration_ms": {
+   "n": 20,
+   "min": 22775.0,
+   "median": 23063.0,
+   "p95": 32815.0,
+   "max": 32819.0
+  },
+  "capture_pause_ms": {
+   "n": 20,
+   "min": 4.0,
+   "median": 5.0,
+   "p95": 8.0,
+   "max": 8.0
+  },
+  "point_ready_ms": {
+   "n": 20,
+   "min": 49.0,
+   "median": 56.5,
+   "p95": 91.0,
+   "max": 114.0
+  },
+  "point_wait_call_ms": {
+   "n": 20,
+   "min": 43.0,
+   "median": 50.0,
+   "p95": 85.0,
+   "max": 107.0
+  },
+  "pinned_wait_ms": {
+   "n": 20,
+   "min": 619.0,
+   "median": 827.5,
+   "p95": 10622.0,
+   "max": 10625.0
+  },
+  "fork_start_latency_ms": {
+   "n": 20,
+   "min": 118.0,
+   "median": 138.5,
+   "p95": 156.0,
+   "max": 160.0
+  },
+  "fork_disk_copy_ms": {
+   "n": 20,
+   "min": 13.0,
+   "median": 14.5,
+   "p95": 16.0,
+   "max": 17.0
+  },
+  "fork_guest_ready_ms": {
+   "n": 20,
+   "min": 1384.0,
+   "median": 1441.5,
+   "p95": 1498.0,
+   "max": 1511.0
+  },
+  "capture_events_seen": {
+   "n": 20,
+   "min": 7.0,
+   "median": 7.0,
+   "p95": 8.0,
+   "max": 8.0
+  }
+ },
+ "notes": [
+  "EFI lab: guest_transport=ssh; local_service probe via SSH inside the fork.",
+  "capture JSON has no marker_occurrences field; marker_occurrences is recorded by acquire/remediate (Item B/E)."
+ ]
+}

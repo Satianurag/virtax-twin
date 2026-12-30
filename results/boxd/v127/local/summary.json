@@ -1,0 +1,374 @@
+{
+ "present": true,
+ "local": {
+  "fmt": {
+   "rc": "0"
+  },
+  "clippy": {
+   "rc": "0"
+  },
+  "cargo-test": {
+   "rc": "101",
+   "passed": 75,
+   "failed": 1
+  },
+  "tamper-suite": {
+   "rc": "101",
+   "passed": 26,
+   "failed": 1,
+   "tamper_tests": 27
+  },
+  "check_claims": {
+   "rc": "0"
+  },
+  "demo-run": {
+   "rc": "0"
+  },
+  "demo-pass-lines": 19,
+  "demo-fail-lines": 0
+ },
+ "incidents": {
+  "v127-inc-1": {
+   "present": true,
+   "pass": true,
+   "replay_runs": 1,
+   "replay_differential_runs": "1/1",
+   "entries": 8,
+   "anchor": {
+    "checkpoint_hash": "085bb0d163062aab1ab85fbc020c5809f800ef103e63f3bcbb8f3f125116f62f",
+    "gen_time": "2026-12-30T10:27:01Z",
+    "gen_time_unix": 1798626421,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+    "query_sha256": "e402fb7813dcefa27222513c4869d0bd3332421c10992b28e5c324bf8573b61a",
+    "token_bytes": 6636,
+    "token_sha256": "e230552b8e7764848fcaa330515f8afc0b63fa5ea64d2bd191be546f06a435f2",
+    "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37",
+    "tsa_url": "https://timestamp.sectigo.com",
+    "v": 1
+   },
+   "verify": {
+    "anchor": {
+     "checkpoint_hash": "085bb0d163062aab1ab85fbc020c5809f800ef103e63f3bcbb8f3f125116f62f",
+     "gen_time": "2026-12-30T10:27:01Z",
+     "gen_time_unix": 1798626421,
+     "hash_alg": "sha256",
+     "kind": "rfc3161",
+     "manifest_checked": true,
+     "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+     "token_bytes": 6636,
+     "token_sha256": "e230552b8e7764848fcaa330515f8afc0b63fa5ea64d2bd191be546f06a435f2",
+     "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+     "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+    },
+    "anchor_manifest_path": "/home/boxd/cases/v127-inc-1/checkpoint.anchor.json",
+    "anchor_tsr_path": "/home/boxd/cases/v127-inc-1/checkpoint.tsr",
+    "anchored": true,
+    "case": "dvwa-beacon-1798626113",
+    "checkpoint_tree_size": 8,
+    "entries": 8,
+    "exit_code": 0,
+    "externally_anchored": true,
+    "failure": null,
+    "head_hash": "01e6263df3975e5e2a22f26cb3d18efecf08564134e8f01ae69c4b158d781463",
+    "key_fp": "541bb4d7f8ba8b8a",
+    "merkle_root": "637b40a9367823ccb3e2501eebd18bea4e1793695cda2c8b399ac9736df408f8",
+    "ok": true,
+    "pubkey": "0586b6d367e6cd30f0622b800f8e74cb0e6875d7d1a565ec7fdd699c61cc4c2d",
+    "warnings": []
+   },
+   "tamper_checks": {
+    "tampered_line": 2,
+    "tamper_detected": true,
+    "tamper_failure": {
+     "code": "payload_hash_mismatch",
+     "line": 2,
+     "message": "payload was modified after sealing (recomputed b050708d631c29f5daad03d4f6df9a0e022f00502b229b6697ceb02a0713b958 != recorded 914f740ce7e091df7abbd1a1709ae9d179c2933fcb83471c0fcb1883160d9069)",
+     "seq": 1
+    },
+    "truncation_detected": true,
+    "truncation_failure": {
+     "code": "tail_truncation",
+     "line": null,
+     "message": "tail truncation: ledger has 7 entries (last seq 6), checkpoint commits to 8 entries (missing seq 7..7)",
+     "seq": 7
+    }
+   },
+   "stages_present": [
+    "capture",
+    "fork_acquisition",
+    "acquire",
+    "analyze",
+    "replay",
+    "contain",
+    "remediate"
+   ],
+   "acquire_coverage": {
+    "bytes_emitted": 2143334400,
+    "coverage": "every_byte_of_system_ram_including_zero_pages",
+    "headers_bytes": 96,
+    "kcore_segments": [
+     [
+      4096,
+      655359
+     ],
+     [
+      1048576,
+      2131685375
+     ],
+     [
+      1795162112,
+      1841496063
+     ],
+     [
+      2134896640,
+      2146942975
+     ]
+    ],
+    "omitted_nonzero": false,
+    "omitted_ranges_count": 0,
+    "record_count": 3,
+    "system_ram_bytes": 2143334400,
+    "system_ram_ranges": [
+     [
+      4096,
+      655359
+     ],
+     [
+      1048576,
+      2131685375
+     ],
+     [
+      2134896640,
+      2146942975
+     ]
+    ],
+    "zero_chunks_elided_count": 0
+   },
+   "analyze_versions": {
+    "volatility": "2.28.2",
+    "isf_sha256": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+    "rules_sha256": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+    "yara": "4.6.0",
+    "yara_sha": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+    "yara_x": "1.25.0",
+    "yara_x_sha": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+    "agreement": true
+   },
+   "remediate": {
+    "pass": true,
+    "boot_kind": "cold",
+    "point_id": null,
+    "memory_backing": "fresh_anonymous",
+    "cold_probe": "pid=none bin=no cron=no app=200",
+    "cold_avml_sha256": "6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5",
+    "cold_dump_sha256": "4726a97771debe644327f03a54546fc08cd7523daf5fce64ad96f414a8a24eb0"
+   },
+   "contain": {
+    "flip_ms": 5,
+    "curl_result": "blocked_timeout",
+    "dns_result": "nxdomain",
+    "original_http_health": "200",
+    "same_network_peer_reachable": true,
+    "egress_restored": true
+   },
+   "capture": {
+    "capture_pause_ms": 4,
+    "point_ready_ms": 1694,
+    "marker_readback_ok": true
+   },
+   "fork_acquisition": {
+    "network_fresh": true,
+    "network_members": 1,
+    "public_port_count": 0
+   },
+   "cleanup": {
+    "acquisition_fork_removed": true,
+    "dump_kept": false,
+    "dump_removed_after_analysis": true,
+    "incident_point": "pnt_c9fb3513d45977bb16d6",
+    "incident_point_removed": true,
+    "machines_left": 2,
+    "networks_left": 1,
+    "points_left": 0
+   },
+   "failure_reasons": [],
+   "pass_checks": true
+  },
+  "v127-inc-2": {
+   "present": true,
+   "pass": true,
+   "replay_runs": 2,
+   "replay_differential_runs": "2/2",
+   "entries": 8,
+   "anchor": {
+    "checkpoint_hash": "1ac0ab654d197bf88fef47f5734073dc5fcf4b07ecf23103907c8685a2b53938",
+    "gen_time": "2026-12-30T12:35:57Z",
+    "gen_time_unix": 1798634157,
+    "hash_alg": "sha256",
+    "kind": "rfc3161",
+    "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+    "query_sha256": "1458fd82d552f0c20fd3270a924716317fdc832c91f827ed51d42bbcc94f219e",
+    "token_bytes": 6635,
+    "token_sha256": "cb1a65cf9b306868eaed3c96b20c90eadb9f6aac658fa714fae84ce061d96845",
+    "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+    "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37",
+    "tsa_url": "https://timestamp.sectigo.com",
+    "v": 1
+   },
+   "verify": {
+    "anchor": {
+     "checkpoint_hash": "1ac0ab654d197bf88fef47f5734073dc5fcf4b07ecf23103907c8685a2b53938",
+     "gen_time": "2026-12-30T12:35:57Z",
+     "gen_time_unix": 1798634157,
+     "hash_alg": "sha256",
+     "kind": "rfc3161",
+     "manifest_checked": true,
+     "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+     "token_bytes": 6635,
+     "token_sha256": "cb1a65cf9b306868eaed3c96b20c90eadb9f6aac658fa714fae84ce061d96845",
+     "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+     "tsa_subject": "C = GB, ST = Greater London, O = Sectigo Limited, CN = Sectigo Public Time Stamping Signer R37"
+    },
+    "anchor_manifest_path": "/home/boxd/cases/v127-inc-2/checkpoint.anchor.json",
+    "anchor_tsr_path": "/home/boxd/cases/v127-inc-2/checkpoint.tsr",
+    "anchored": true,
+    "case": "dvwa-beacon-1798633801",
+    "checkpoint_tree_size": 8,
+    "entries": 8,
+    "exit_code": 0,
+    "externally_anchored": true,
+    "failure": null,
+    "head_hash": "2beb45441d52022cb6ad17350f67b81e2df4b2b5d67d74c59fa1588c833bee8b",
+    "key_fp": "55c4ec94e6128ac6",
+    "merkle_root": "001f391e3d689847e10618f815012dc4fec92e7e37684c5320c73a0279bc2d7f",
+    "ok": true,
+    "pubkey": "71dc6ebb118595ce217ecfe3d04167059dcf8e4642b891e558b81e9398231455",
+    "warnings": []
+   },
+   "tamper_checks": {
+    "tampered_line": 2,
+    "tamper_detected": true,
+    "tamper_failure": {
+     "code": "payload_hash_mismatch",
+     "line": 2,
+     "message": "payload was modified after sealing (recomputed 6c2e1f9fafd2d1de064662e25ef3d20078a4a69fbdab7de0e6188ca280d59bc2 != recorded 70c970774e243ae0b4ca3fe43f72debec9d331349225c005c8a617ba8bdbb99a)",
+     "seq": 1
+    },
+    "truncation_detected": true,
+    "truncation_failure": {
+     "code": "tail_truncation",
+     "line": null,
+     "message": "tail truncation: ledger has 7 entries (last seq 6), checkpoint commits to 8 entries (missing seq 7..7)",
+     "seq": 7
+    }
+   },
+   "stages_present": [
+    "capture",
+    "fork_acquisition",
+    "acquire",
+    "analyze",
+    "replay",
+    "contain",
+    "remediate"
+   ],
+   "acquire_coverage": {
+    "bytes_emitted": 2143334400,
+    "coverage": "every_byte_of_system_ram_including_zero_pages",
+    "headers_bytes": 96,
+    "kcore_segments": [
+     [
+      4096,
+      655359
+     ],
+     [
+      1048576,
+      2131685375
+     ],
+     [
+      1795162112,
+      1841496063
+     ],
+     [
+      2134896640,
+      2146942975
+     ]
+    ],
+    "omitted_nonzero": false,
+    "omitted_ranges_count": 0,
+    "record_count": 3,
+    "system_ram_bytes": 2143334400,
+    "system_ram_ranges": [
+     [
+      4096,
+      655359
+     ],
+     [
+      1048576,
+      2131685375
+     ],
+     [
+      2134896640,
+      2146942975
+     ]
+    ],
+    "zero_chunks_elided_count": 0
+   },
+   "analyze_versions": {
+    "volatility": "2.28.2",
+    "isf_sha256": "dff0c8ea8c075b4502d333caa4f2687e3250f7c83ec25c32c00bfefc730670b3",
+    "rules_sha256": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+    "yara": "4.6.0",
+    "yara_sha": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+    "yara_x": "1.25.0",
+    "yara_x_sha": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+    "agreement": true
+   },
+   "remediate": {
+    "pass": true,
+    "boot_kind": "cold",
+    "point_id": null,
+    "memory_backing": "fresh_anonymous",
+    "cold_probe": "pid=none bin=no cron=no app=200",
+    "cold_avml_sha256": "6a8d375bf4d72046cdf40a9f81412b177f316d1f2197fcc2da81dae8d61931e5",
+    "cold_dump_sha256": "fff5ddeb488e07d9b29a265ec3e8c0102f3d2604794a824a9809b1031a7dc537"
+   },
+   "contain": {
+    "flip_ms": 5,
+    "curl_result": "blocked_timeout",
+    "dns_result": "nxdomain",
+    "original_http_health": "200",
+    "same_network_peer_reachable": true,
+    "egress_restored": true
+   },
+   "capture": {
+    "capture_pause_ms": 7,
+    "point_ready_ms": 88,
+    "marker_readback_ok": true
+   },
+   "fork_acquisition": {
+    "network_fresh": true,
+    "network_members": 1,
+    "public_port_count": 0
+   },
+   "cleanup": {
+    "acquisition_fork_removed": true,
+    "dump_kept": false,
+    "dump_removed_after_analysis": true,
+    "incident_point": "pnt_d24520886fd72f6caf00",
+    "incident_point_removed": true,
+    "machines_left": 2,
+    "networks_left": 1,
+    "points_left": 0
+   },
+   "failure_reasons": [],
+   "pass_checks": true
+  }
+ },
+ "local_ok": false,
+ "incidents_ok": true,
+ "pass": false,
+ "verdict": "FAIL"
+}
