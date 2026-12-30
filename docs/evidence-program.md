@@ -24,8 +24,10 @@ runs (**20/20 differential**), N=20 containment runs (**20/20 pass**), N=20 reme
 (**20/20 differential, 20/20 original untouched, 20/20 rollback**), plus one-command `twin incident`
 runs (see `results/boxd/incident/` and `results/boxd/p1-*.txt`). Rows are in
 `results/boxd/{replay,containment,remediation}.csv`; the scenario values are folded into
-`scenario/ground_truth.json` under `profiles.dvwa-beacon`. The demo video (E15) and a public CI run URL
-(E12) remain `TODO(evidence)`.
+`scenario/ground_truth.json` under `profiles.dvwa-beacon`. The demo video (E15) is recorded:
+[docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4) (174.0 s, 1280x720, H.264, sha256
+`e1eda6f5a7005f3144e3243581a13c584a9963134f54ab79a7155002a2fc93bb`; poster
+[docs/media/poster.png](media/poster.png)); a public CI run URL (E12) remains `TODO(evidence)`.
 
 **Rule:** no number enters README/docs/video without N, host, CPU steal, and a link to a committed
 artifact. Unmeasured values stay `TODO(evidence)`. Vendor figures (virtax capture 0.118 s, start from
@@ -49,7 +51,7 @@ a point 0.087 s on their hardware) are cited as *virtax's published figures*, ne
 | E12 | Public CI green (fmt, clippy, test, tamper suite, demo, local bench) | — | workflow committed; run URL `TODO(evidence)` until pushed | `.github/workflows/ci.yml` |
 | E13 | `make bench` (local microbench real; boxd bench) | — | local **DONE**; boxd evidence bench **DONE** (`scripts/bench-evidence.sh` / `make evidence`, `scripts/bench_emit.py`, `results/boxd/summary.md`) | `scripts/bench.sh`, `scripts/bench-evidence.sh`, `results/local/ledger-bench.txt` |
 | E14 | One-command clean-shell repro on the boxd machine | 1 command | ledger demo **DONE**; P0 quickstart **DONE** on twin-a (`scripts/p0-quickstart.sh`); evidence bench **DONE** on twin-a (`scripts/bench-evidence.sh`); **one-command incident loop DONE**: `twin incident --scenario dvwa-beacon --case <dir>` on twin-b EFI (capture → fork → acquire → analyze → replay → contain → remediate → checkpoint → offline verify → tamper/truncation self-checks → `summary.json`/`summary.md`; see `results/boxd/incident/`); scenario bring-up `scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh`; **fresh-host quickstart DONE** on a wiped `twin-a` 2026-12-30: clean host → verified 8-entry incident PASS in 21m59s (25m32s incl. standalone `efi-analyze.sh`/`efi-collector.sh` + cleanup), deviations fixed, gaps recorded | `scripts/demo.sh`, `scripts/p0-quickstart.sh`, `scripts/bench-evidence.sh`, `scripts/efi-scenario-up.sh`, `scripts/p1-setup-scenario.sh`, `scripts/setup-efi-tools.sh`, `scripts/build-efi-seed.sh`, `docs/fresh-host-quickstart.md`, `docs/quickstart-validation.md`, `results/boxd/quickstart.log`, `results/boxd/quickstart/`, `results/boxd/incident/`, `evidence/p0/logs/p0-twin-a-run.log` |
-| E15 | Demo video ≤ 3:00 of a real run | ≤ 180 s | script ready; recording `TODO(evidence)` | `docs/demo-script.md` |
+| E15 | Demo video ≤ 3:00 of a real run | ≤ 180 s | **DONE — 174.0 s (2:54), 1280x720, H.264 High / yuv420p, 10 fps, faststart, 2,192,129 B (2.09 MiB), sha256 `e1eda6f5a7005f3144e3243581a13c584a9963134f54ab79a7155002a2fc93bb`; rendered from real boxd evidence with claim-checked on-screen text (317 strings); poster `docs/media/poster.png` (sha256 `411f849e…f5cf7`); beat sheet `docs/media/beat-sheet.md`; regenerate with `make video`** | `docs/media/virtax-twin-demo.mp4`, `docs/media/poster.png`, `docs/media/beat-sheet.md`, `docs/demo-script.md` |
 | E16 | Negative/control tests on boxd | ≥ 4 | **22/22 PASS** on twin-a (N=1) + twin-b EFI controls; 100/100 fork isolation checks in E1 | `results/boxd/controls.log`, `results/boxd/capture_fork.csv` |
 | E17 | Environment + steal + disk/pool/RAM measurements | 1 run | **DONE** (twin-a: 16 vCPU / 32 GiB, steal 0.02% main run / 0.01% failure case, pool 48 GiB free after cleanup, per-trial pool + mem_avail in `capture_fork.csv` notes; twin-b EFI environment) | `results/boxd/environment.txt`, `results/boxd/hour0.log`, `results/boxd/capture_fork.csv` |
 
@@ -292,9 +294,7 @@ discarded, not used).
 
 ## 6. Video
 
-Script and timing: `docs/demo-script.md` (≤ 3:00, hard cap 180 s). Record a real run on the boxd
-machine, show the timer and on-screen numbers filled from the table above, and commit the raw logs
-referenced in the video. `TODO(evidence)` until recorded.
+Script and timing: `docs/demo-script.md` (≤ 3:00, hard cap 180 s). **Recorded:** `docs/media/virtax-twin-demo.mp4` — 174.0 s (2:54), 1280x720, H.264 High / yuv420p, 10 fps, faststart, 2,192,129 B (2.09 MiB), sha256 `e1eda6f5a7005f3144e3243581a13c584a9963134f54ab79a7155002a2fc93bb`; poster `docs/media/poster.png`; beat sheet `docs/media/beat-sheet.md`. Rendered from the real boxd evidence above (12 beats: hook + exact HOME-117 §6 claim + qualifier, problem/status quo, controlled scenario, capture/fork, acquisition + failure injection, analysis, replay, containment, remediation, ledger verify/tamper, numbers table, limits/closing; host, N, steal, date UTC and commit on screen). On-screen text lives in `scripts/video_content.py` and every string passes `scripts/check_claims.py`; regenerate with `make video` (`scripts/make-video.py`, ImageMagick frames + ffmpeg). The raw logs referenced in the video are committed under `results/boxd/`.
 
 ## 7. Negative / control tests (must appear in the evidence)
 

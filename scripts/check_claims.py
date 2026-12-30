@@ -28,6 +28,7 @@ PUBLIC_DOCS = [
     "docs/scenario.md",
     "docs/fresh-host-quickstart.md",
     "docs/quickstart-validation.md",
+    "docs/submission.md",
 ]
 
 FORBIDDEN = [
@@ -106,6 +107,19 @@ REQUIRED = [
         "tri-licence wording (kernel)",
     ),
     ("README.md", "TODO(evidence)", "honest placeholders present"),
+    (
+        "docs/submission.md",
+        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-29 we found no shipping product that does this full loop, though adjacent tools cover parts of it.",
+        "HOME-117 §6 exact claim sentence (submission sheet)",
+    ),
+    (
+        "docs/submission.md",
+        "agentless on the original; acquisition runs inside the fork",
+        "qualifier wording for agentless (submission sheet)",
+    ),
+    ("docs/submission.md", "PolyForm Noncommercial 1.0.0", "tri-licence wording (core, submission sheet)"),
+    ("docs/submission.md", "GPL-2.0-only", "tri-licence wording (kernel, submission sheet)"),
+    ("docs/submission.md", "Built during the hackathon", "built-during-hackathon statement"),
     ("NOTICE", "Azin Tech Operating Company B.V.", "upstream required notice"),
     ("NOTICE", "PolyForm Noncommercial 1.0.0", "tri-licence wording (core)"),
     ("NOTICE", "GPL-2.0-only", "tri-licence wording (kernel)"),
@@ -144,6 +158,19 @@ def main() -> int:
         normalized = re.sub(r"\s+", " ", text)
         if re.sub(r"\s+", " ", needle) not in normalized:
             problems.append(f"{rel}: missing required {label}: {needle[:80]!r}")
+
+    # Submission sheet: short/long "what you built" length limits (form caps).
+    sub_path = ROOT / "docs/submission.md"
+    if sub_path.exists():
+        sub_text = sub_path.read_text(encoding="utf-8")
+        for marker, limit in (("short", 400), ("long", 1500)):
+            m = re.search(rf"<!-- {marker}:start -->\n(.*?)\n<!-- {marker}:end -->", sub_text, re.S)
+            if not m:
+                problems.append(f"docs/submission.md: missing {marker}:start/end markers")
+            else:
+                n = len(m.group(1).strip())
+                if n > limit:
+                    problems.append(f"docs/submission.md: {marker} text is {n} chars (limit {limit})")
 
     # Demo video on-screen text (scripts/video_content.py -> rendered by scripts/make-video.py).
     video_lines = [s for s in video_content.all_screen_text() if isinstance(s, str)]
