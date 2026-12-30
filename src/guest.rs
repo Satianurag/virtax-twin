@@ -272,7 +272,8 @@ impl Guest {
             Transport::Ssh => {
                 let t0 = Instant::now();
                 let script = format!(
-                    "sudo tee {} >/dev/null && sudo chmod {} {}",
+                    "sudo rm -f {} && sudo tee {} >/dev/null && sudo chmod {} {}",
+                    sh_quote(remote),
                     sh_quote(remote),
                     mode,
                     sh_quote(remote)

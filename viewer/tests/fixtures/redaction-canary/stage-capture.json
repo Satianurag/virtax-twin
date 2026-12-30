@@ -1,0 +1,82 @@
+{
+  "capture_pause_ms": 5,
+  "disks": [
+    {
+      "disk": "dsk_d74f962dfda1f633b26a",
+      "name": "boot"
+    }
+  ],
+  "event_anchor": {
+    "events_seen": 6,
+    "first_at": 1265,
+    "last_at": 1281,
+    "last_what": "changed",
+    "source": "vx cluster events --json"
+  },
+  "guard": {
+    "held_guard": {
+      "checked": true,
+      "machines": 2,
+      "path": "/var/lib/virtax/worker/held.json",
+      "region_collisions": 0,
+      "target_regions": 1,
+      "target_unsure": false
+    },
+    "host_module_reloads": 0,
+    "one_marked_machine_per_worker": true,
+    "other_marked_running": [],
+    "running_machines": 2
+  },
+  "ledger": {
+    "entry_hash": "242333f8c3fef3044943ae3d0ecdec5e632b32b2b7c4b1e5cadfdd5c176d49c3",
+    "kind": "point.captured",
+    "payload_hash": "819087801757d408d552451f94497d03009b443211f96113f5025cbda215af46",
+    "seq": 1
+  },
+  "made": "2026-12-29T21:56:50.366863868Z",
+  "marker_file": "/dev/shm/twin-provenance-TWINPROV_4412e0d5ac93ddfa090c7a43536571c1",
+  "marker_pid": 398,
+  "marker_planted": true,
+  "marker_readback_ok": true,
+  "marker_token": "TWINPROV_4412e0d5ac93ddfa090c7a43536571c1",
+  "name": "incident-1",
+  "of_machine": "mch_360a72b985ef881a6878",
+  "pinned": {
+    "on": [
+      "worker-0"
+    ],
+    "workers": 1
+  },
+  "pinned_wait_ms": 7375,
+  "point_id": "pnt_372464d4a2409b82fbdc",
+  "point_ready_ms": 1374,
+  "point_wait_call_ms": 1368,
+  "ready": true,
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_519766dee45ff8853682",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_cfbf07243ba73031d6ce"
+      }
+    ],
+    "kind": "oci",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "worker": "worker-0",
+  "operator_note": "operator note: password=CANARY_REDACT_PASSWORD_7f3a keep benign TWIN_BENIGN_BEACON_MARKER_7f3a9c",
+  "token": "CANARY_REDACT_TOKEN_9c2e"
+}

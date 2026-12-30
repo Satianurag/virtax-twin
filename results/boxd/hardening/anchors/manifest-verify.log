@@ -1,0 +1,49 @@
+# Virtax Twin anchor-manifest verification with canonical DN comparison (2026-12-30)
+# openssl version: OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+# host: Darwin arm64; binary: ./target/debug/twin (local build of this worktree)
+# Canonical DN: whitespace around '=' and ',' trimmed, attribute types uppercased; tsa_subject in
+# committed manifests regenerated to canonical form. Manifest check also compares policy_oid,
+# tsa_url (must be a known pinned endpoint whose root validated the token) and query_sha256
+# (DER TimeStampReq rebuilt from checkpoint_hash + the nonce echoed in the token TSTInfo).
+
+=== inc-4
+$ ./target/debug/twin verify --ledger results/boxd/incident/inc-4/ledger.jsonl --pubkey @results/boxd/incident/inc-4/case.pub --checkpoint results/boxd/incident/inc-4/checkpoint.json --anchor results/boxd/incident/inc-4/checkpoint.tsr --anchor-manifest results/boxd/incident/inc-4/checkpoint.anchor.json --require-anchor --json
+rc=0 ok=True anchored=True externally_anchored=True manifest_checked=True
+tsa_subject='C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37'
+policy_oid=1.3.6.1.4.1.6449.2.1.1 tsa_root_sha256=e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2 token_sha256=e8dee3241c494ffc60ac3c4169db5c06c1acc3b0601f66bb64a2ba86b72870f9 token_bytes=6635
+failure=None
+
+=== inc-5
+$ ./target/debug/twin verify --ledger results/boxd/incident/inc-5/ledger.jsonl --pubkey @results/boxd/incident/inc-5/case.pub --checkpoint results/boxd/incident/inc-5/checkpoint.json --anchor results/boxd/incident/inc-5/checkpoint.tsr --anchor-manifest results/boxd/incident/inc-5/checkpoint.anchor.json --require-anchor --json
+rc=0 ok=True anchored=True externally_anchored=True manifest_checked=True
+tsa_subject='C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37'
+policy_oid=1.3.6.1.4.1.6449.2.1.1 tsa_root_sha256=e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2 token_sha256=8dc09c9e9d37b74a8290c1078a4e59d1bcb4bce5d7b7ac5deedd64f92036c1b0 token_bytes=6636
+failure=None
+
+=== p0
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --anchor results/boxd/hardening/anchors/p0/checkpoint.tsr --anchor-manifest results/boxd/hardening/anchors/p0/checkpoint.anchor.json --require-anchor --json
+rc=0 ok=True anchored=True externally_anchored=True manifest_checked=True
+tsa_subject='C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37'
+policy_oid=1.3.6.1.4.1.6449.2.1.1 tsa_root_sha256=e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2 token_sha256=b3d1bfb48b1d2668fc3fd21dd6e523be2b11b618907e882f54f4f9a5e1240fdc token_bytes=6637
+failure=None
+
+=== digicert
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --anchor results/boxd/hardening/anchors/digicert/checkpoint.tsr --anchor-manifest results/boxd/hardening/anchors/digicert/checkpoint.anchor.json --require-anchor --json
+rc=0 ok=True anchored=True externally_anchored=True manifest_checked=True
+tsa_subject='C=US, O=DigiCert, Inc., CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1'
+policy_oid=2.16.840.1.114412.7.1 tsa_root_sha256=552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988 token_sha256=a73ae5e596e0289b335ae2db384e61e34874756892e2b3fd677dbd1f3c1c0506 token_bytes=6007
+failure=None
+
+=== freetsa
+$ ./target/debug/twin verify --ledger evidence/p0/ledger.jsonl --pubkey @evidence/p0/case.pub --checkpoint evidence/p0/checkpoint.json --anchor results/boxd/hardening/anchors/freetsa/checkpoint.tsr --anchor-manifest results/boxd/hardening/anchors/freetsa/checkpoint.anchor.json --require-anchor --json
+rc=0 ok=True anchored=True externally_anchored=True manifest_checked=True
+tsa_subject='O=Free TSA, OU=TSA, DESCRIPTION=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services, CN=www.freetsa.org, EMAILADDRESS=busilezas@mailbox.org, L=Wuerzburg, C=DE, ST=Bayern'
+policy_oid=tsa_policy1 tsa_root_sha256=a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc token_sha256=338fc5bb16cde17414d121520132f025d93b5d9c9a3e4b55700b77bf0ece2fe7 token_bytes=4662
+failure=None
+
+=== fixture
+$ ./target/debug/twin verify --ledger tests/fixtures/anchor/ledger.jsonl --pubkey @tests/fixtures/anchor/case.pub --checkpoint tests/fixtures/anchor/checkpoint.json --anchor tests/fixtures/anchor/checkpoint.tsr --anchor-manifest tests/fixtures/anchor/checkpoint.anchor.json --require-anchor --json
+rc=0 ok=True anchored=True externally_anchored=True manifest_checked=True
+tsa_subject='C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37'
+policy_oid=1.3.6.1.4.1.6449.2.1.1 tsa_root_sha256=e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2 token_sha256=07ba5d8df4ca374c2a33a5b172f09dde02acfa61825c856c365a58a74ee4992a token_bytes=6636
+failure=None

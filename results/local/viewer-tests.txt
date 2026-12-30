@@ -1,0 +1,69 @@
+== viewer test suite (offline)
+
+== 1. build all fixtures into viewer/tests/out/ and verify with Python + JavaScript
+  clean              valid      ok                     entries=7
+  unanchored         unanchored anchor_absent          entries=7
+  tail-truncated     invalid    tail_truncation        entries=0
+  altered-entry      invalid    payload_hash_mismatch  entries=0
+  wrong-key          invalid    key_mismatch           entries=0
+  missing-artifact   incomplete missing_ledger         entries=0
+  anchor-mismatch    invalid    anchor_manifest_mismatch entries=8
+  anchor-token-mismatch invalid    anchor_message_imprint_mismatch entries=8
+  forged-key         invalid    pubkey_pin_mismatch    entries=0
+  forged-tsa         invalid    anchor_chain_untrusted entries=7
+  hostile-XSS        valid      ok                     entries=7
+  redaction-canary   valid      ok                     entries=7
+  anchor-mismatch / anchor-token-mismatch: real anchored inc-4 tampered -> invalid, anchor stage fail
+  forged-key / forged-tsa / missing-pin / wrong-pin / policy_oid tamper rejected in Python + JavaScript
+
+== 2. schema validation
+  validated 12 fixture bundles + negative cases
+
+== 3. TCJ, Merkle and Ed25519 vectors in both languages
+  TCJ / Merkle / Ed25519 vectors agree in Python and JavaScript
+
+== 4. clean anchored fixture: CMS + RFC 3161 verification + openssl cross-check
+  openssl ts -verify: OK
+  clean anchored fixture verified: CMS signature + chain to pinned test root + manifest
+
+== 5. unanchored fixture must never be reported as valid
+
+== 6. redaction canaries and sealed-field preservation
+  24 canaries absent; 20 redactions; 3 files skipped; sealed fields byte-exact + warnings
+
+== 7. hostile-XSS escaping and zero-network HTML checks
+  hostile payloads escaped; all 12 fixture HTML files have CSP, 3 inline scripts and zero network APIs
+
+== 8. verify.py CLI exit codes
+  exit codes: valid=0 invalid=1 usage=2 unanchored=3 incomplete=4 unknown=5; pins enforced (hex|file, restrictive --tsa-root)
+
+== 9. bundle.json -> build.py roundtrip
+  build.py accepted <id>.bundle.json with out-of-band pins and re-emitted a valid bundle + safe HTML
+
+== 10. committed real-case outputs in viewer/dist/
+  p0-1229215503-279870: valid (ok) entries=7 anchored=True
+  dvwa-beacon-1798618788: valid (ok) entries=8 anchored=True
+  dvwa-beacon-1798619110: valid (ok) entries=8 anchored=True
+  dvwa-beacon-1798592155: unanchored (anchor_absent) entries=8 anchored=False
+  dvwa-beacon-1798592588: unanchored (anchor_absent) entries=8 anchored=False
+
+== 10b. --anchor-dir attaches external anchor files without modifying the case dir
+  --anchor-dir: p0 + results/boxd/hardening/anchors/p0 -> valid; case dir untouched
+
+== 11. fixtures / outputs hygiene
+  no private keys in fixtures outputs; canary files are clearly fake
+
+712/712 checks passed
+== JavaScript syntax checks
+  node --check viewer/verify.js viewer/ui/app.js: OK
+== headless browser smoke test (optional; Chrome found)
+- case-p0-1229215503-279870.html (expect valid)
+- case-p0-1229215503-279870.html (expect valid)
+- case-dvwa-beacon-1798618788.html (expect invalid)
+- case-p0-1229215503-279870.html (expect invalid)
+- case-dvwa-beacon-1798618788.html (expect valid)
+- case-dvwa-beacon-1798619110.html (expect valid)
+- case-p0-1229215503-279870.html (expect valid)
+- case-dvwa-beacon-1798592155.html (expect unanchored)
+browser smoke OK (8 pages)
+== all viewer tests passed

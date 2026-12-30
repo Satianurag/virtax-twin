@@ -1,0 +1,50 @@
+{
+  "acq_iso": {
+    "dns_example_com": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "FAIL",
+    "peer_10.64.0.3:80": "FAIL",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "analysis_peak_rss_kb": 2111404,
+  "analysis_wall_ms": 71122,
+  "avml_wall_ms": 31759,
+  "c2_lines": "35427",
+  "capture_pause_ms": 5,
+  "case_dir": "/home/boxd/twin-cases/p0-1229215503-279870",
+  "case_id": "p0-1229215503-279870",
+  "copyout_ms": 5442,
+  "dump_sha256": "68b4c6c2f24dfe0683502b7765d03838e34fa57200555fbef2ec5666af1021a8",
+  "dump_size_bytes": 2147086368,
+  "fork_id": "mch_d23ead9aea4e9997a9a8",
+  "fork_start_ms": 127,
+  "ground_truth_match": true,
+  "marker_check_c2_rc_ok": true,
+  "marker_occurrences": 43,
+  "open1_iso": {
+    "dns_example_com": "OK 2606:4700:10::ac42:93f3 example.com",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "OK",
+    "peer_10.64.0.3:80": "FAIL",
+    "tcp_1.1.1.1:443": "OK",
+    "tcp_1.1.1.1:80": "OK"
+  },
+  "point_id": "pnt_372464d4a2409b82fbdc",
+  "point_ready_ms": 1374,
+  "r1b_iso": {
+    "dns_example_com": "FAIL",
+    "local_service": "OK HTTP/1.1 200 OK",
+    "peer_10.64.0.2:4444": "OK",
+    "peer_10.64.0.3:80": "FAIL",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "steal_pct": "0.02",
+  "tamper_code": "payload_hash_mismatch",
+  "tamper_line": 4,
+  "tamper_seq": 3,
+  "trunc_code": "tail_truncation",
+  "verify_ok": true,
+  "yara_string_hits": 137
+}

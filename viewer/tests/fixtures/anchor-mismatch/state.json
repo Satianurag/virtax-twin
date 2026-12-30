@@ -1,0 +1,149 @@
+{
+  "markers": {
+    "mch_f2803f3e902f7cb7a5de": {
+      "machine": "mch_f2803f3e902f7cb7a5de",
+      "token": "TWINPROV_9e098efff899287c240728fab6d3e1d9",
+      "planted_at": "2026-12-30T08:19:49Z",
+      "pid": 20815,
+      "file": "/dev/shm/twin-provenance-TWINPROV_9e098efff899287c240728fab6d3e1d9",
+      "readback_ok": true
+    }
+  },
+  "points": {
+    "pnt_14485c23359929fdf774": {
+      "point_id": "pnt_14485c23359929fdf774",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "incident-1798618788",
+      "marker_token": "TWINPROV_9e098efff899287c240728fab6d3e1d9",
+      "made": "2026-12-30T08:19:49.329820281Z",
+      "ready": true,
+      "disks": [
+        "dsk_f12e094e49de04fda15f",
+        "dsk_5ca0c0ab7a1b801fd13f"
+      ],
+      "shape": {
+        "cpus": 2,
+        "devices": [
+          {
+            "disk": "dsk_1a0ef973e5e2e5919c37",
+            "kind": "block",
+            "name": "boot"
+          },
+          {
+            "disk": "dsk_6552d45c9d1e6b5c2fcc",
+            "kind": "block",
+            "name": "seed"
+          },
+          {
+            "address": "10.64.0.3",
+            "egress": true,
+            "kind": "net",
+            "name": "eth0",
+            "names": [],
+            "network": "net_ac8aa2ccad3936ac84b9"
+          }
+        ],
+        "kind": "efi",
+        "memory": 2147483648,
+        "most": {
+          "cpus": 2,
+          "memory": 2147483648
+        }
+      },
+      "pinned": {
+        "on": [
+          "worker-0"
+        ],
+        "workers": 1
+      },
+      "captured_at": "2026-12-30T08:19:53Z",
+      "capture_pause_ms": 4,
+      "point_ready_ms": 100,
+      "event_anchor": {
+        "events_seen": 7,
+        "first_at": 10899,
+        "last_at": 10909,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      }
+    }
+  },
+  "forks": {
+    "mch_e661f9087b858099fbd1": {
+      "fork_id": "mch_e661f9087b858099fbd1",
+      "point_id": "pnt_14485c23359929fdf774",
+      "of_machine": "mch_f2803f3e902f7cb7a5de",
+      "name": "twin-acq-1798618788",
+      "network_id": "net_d86426060462ba6a4e7d",
+      "network_name": "twin-acq-iso-1798618788",
+      "egress": "eth0=none",
+      "boot_disk_id": "dsk_f12e094e49de04fda15f",
+      "start_latency_ms": 251,
+      "isolation_checks": {
+        "dns_example_com": "FAIL",
+        "gateway": "10.64.0.1",
+        "gateway_ping": "FAIL",
+        "gateway_tcp_22": "FAIL",
+        "gateway_tcp_443": "FAIL",
+        "gateway_tcp_80": "FAIL",
+        "local_service": "OK HTTP/1.1 200 OK",
+        "peer_10.64.0.2:4444": "FAIL",
+        "tcp_1.1.1.1:443": "FAIL",
+        "tcp_1.1.1.1:80": "FAIL"
+      },
+      "event_anchor": {
+        "events_seen": 4,
+        "first_at": 10914,
+        "last_at": 10918,
+        "last_what": "changed",
+        "source": "vx cluster events --json"
+      },
+      "created_at": "2026-12-30T08:20:11Z",
+      "address": "10.64.0.4",
+      "worker": "worker-0",
+      "allow_non_none": false,
+      "network_fresh": true,
+      "network_members": 1
+    }
+  },
+  "acquisitions": {
+    "mch_e661f9087b858099fbd1": {
+      "fork_id": "mch_e661f9087b858099fbd1",
+      "point_id": "pnt_14485c23359929fdf774",
+      "dump_path": "/home/boxd/cases/inc-4/evidence/mem.lime",
+      "sha256": "51517f21a6d784088edf707e160e3246b9787ec8f7f70fe9b0803751cb7fff01",
+      "size_bytes": 2143334496,
+      "marker_occurrences": 4,
+      "provenance_marker_ok": true,
+      "acquired_at": "2026-12-30T08:21:14Z"
+    }
+  },
+  "analyses": {
+    "51517f21a6d784088edf707e160e3246b9787ec8f7f70fe9b0803751cb7fff01": {
+      "dump_sha256": "51517f21a6d784088edf707e160e3246b9787ec8f7f70fe9b0803751cb7fff01",
+      "dump_size_bytes": 2143334496,
+      "path": "efi-stock",
+      "volatility_version": "2.28.2",
+      "isf_sha256": "a4c9265a256f2c3b2da6f3b443ecd408c66d4146b0642c3c65315ca6a64054e7",
+      "rules_sha256": "76aa63d9cffaaf09781155c37142808b3a10006d69b3d828850dcaef36f8e8d0",
+      "pslist_rows": 111,
+      "bash_rows": 8,
+      "sockstat_rows": 231,
+      "malfind_rows": 0,
+      "yara_rule_hits": 1,
+      "yara_string_hits": 10816,
+      "yara_rules_matched": [
+        "Twin_Benign_Beacon_Strings"
+      ],
+      "ground_truth_match": true,
+      "ground_truth_evaluated": true,
+      "banner_match": true,
+      "wall_ms": 71025,
+      "peak_rss_kb": 2115944,
+      "analyst_machine_id": "twin-b",
+      "summary_path": "/home/boxd/cases/inc-4/analysis/summary.json",
+      "analyzed_at": "2026-12-30T08:22:27Z"
+    }
+  },
+  "last_analysis": "51517f21a6d784088edf707e160e3246b9787ec8f7f70fe9b0803751cb7fff01"
+}

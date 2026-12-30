@@ -123,6 +123,17 @@ by sha256 in the script). These are the default paths `twin incident` resolves.
 ssh twin-a.boxd 'cd ~/virtax-twin && scripts/setup-efi-tools.sh'
 ```
 
+**Hardening tools (2026-12-30, required for the current full-zero acquisition, dual YARA scan and
+cold-boot proof):** `tools/twin-memcap/build.sh` builds `twin-memcap` 1.0.0 (`~/bin/twin-memcap`,
+sha256 `1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f`, 929,160 B static); install
+AVML 0.22.0 (`~/bin/avml`, sha256 `8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4`),
+YARA 4.6.0 (`~/bin/yara`, sha256 `ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704`) and
+YARA-X 1.25.0 (`~/bin/yr`, sha256 `5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3`);
+the `twin` binary resolves `~/bin/yara`, `~/bin/yr`, `~/bin/avml` and `~/bin/twin-memcap` by default
+(exact provenance and pinned TSA roots are in [NOTICE](../NOTICE)). The quickstart validation below
+was recorded on 2026-12-30 with the earlier toolchain (AVML 0.21.0 / YARA 4.5.0); its numbers are
+preserved as historical and the hardening runs use the versions above.
+
 ## 4. EFI Debian image, cloud-init seed, and scenario inputs
 
 On the host:
@@ -162,7 +173,7 @@ EOF
 
 The DVWA tarball sha256 is `83a79f2e…` and `mock_c2.py` is `1c2260bb…`
 (`scenario/ground_truth.json`). The beacon build is `gcc -static -O2`; its
-sha256 is recorded in the incident preflight (`scenario_beacon_sha_match`).
+sha256 is recorded in the incident preflight (`preflight.victim.scenario_beacon_sha_match`).
 
 ## 5. Serve image + seed on a public URL
 

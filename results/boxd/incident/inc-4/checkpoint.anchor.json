@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "kind": "rfc3161",
+  "checkpoint_hash": "65f25ef6629ac23764997f4fc809273da47df31873ca9d09abd62e322bfe77a6",
+  "tsa_url": "https://timestamp.sectigo.com",
+  "gen_time": "2026-12-30T08:25:08Z",
+  "gen_time_unix": 1798619108,
+  "policy_oid": "1.3.6.1.4.1.6449.2.1.1",
+  "hash_alg": "sha256",
+  "token_sha256": "e8dee3241c494ffc60ac3c4169db5c06c1acc3b0601f66bb64a2ba86b72870f9",
+  "token_bytes": 6635,
+  "tsa_root_sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+  "tsa_subject": "C=GB, ST=Greater London, O=Sectigo Limited, CN=Sectigo Public Time Stamping Signer R37",
+  "query_sha256": "b6486c5fbb60529ebcbbbbfe8ae7ddeb244c00551104526c9b8f7a509b7fe0c3"
+}

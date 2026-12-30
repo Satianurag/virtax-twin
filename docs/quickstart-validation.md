@@ -9,6 +9,11 @@ pre-run wipe of the previous cluster). No hidden state from the earlier Gate F
 install was used; the previous cluster, packages, Rust toolchain, repo copy,
 tools and Docker images were removed first.
 
+**Historical note (2026-12-30 hardening):** this validation was recorded with AVML 0.21.0 and YARA
+4.5.0. The current loop defaults to `twin-memcap` 1.0.0 full-zero, AVML 0.22.0 (cold-boot proof),
+YARA 4.6.0 + YARA-X 1.25.0 dual scan and RFC 3161 anchoring; tool hashes are in
+[NOTICE](../NOTICE) and the hardening evidence is under [results/boxd/hardening/](../results/boxd/hardening/).
+
 Raw command log: [results/boxd/quickstart.log](../results/boxd/quickstart.log).
 Committed case evidence: [results/boxd/quickstart/](../results/boxd/quickstart/)
 (summary, ledger, checkpoint, verify, stage JSONs, tamper copies, case.pub; no
@@ -50,16 +55,16 @@ windows (phases 5, 9, 10) are included in the spans and in the total.
 
 | Stage | Result | Key measured values |
 |---|---|---|
-| preflight | OK | victim `p1-victim` `10.64.0.3` running HTTP 200, beacon pid 13450, transport `ssh`; mock C2 `p1-c2` `10.64.0.2:4444` running, TCP connect ok; rules repo sha `76aa63d9…` matches `repo_sha256`; cron sha `c5cc2d3c…` matches; beacon sha `fcd55dbe…` (1,057,256 B) differs from the twin-b-recorded `ee17247a…` → `scenario_beacon_sha_match=false` (recorded, non-gating) |
+| preflight | OK | victim `p1-victim` `10.64.0.3` running HTTP 200, beacon pid 13450, transport `ssh`; mock C2 `p1-c2` `10.64.0.2:4444` running, TCP connect ok; rules repo sha `76aa63d9…` matches `repo_sha256`; cron sha `c5cc2d3c…` matches; beacon sha `fcd55dbe…` (1,057,256 B) differs from the twin-b-recorded `ee17247a…` → `preflight.victim.scenario_beacon_sha_match=false` (recorded, non-gating) |
 | capture | point `pnt_6e2189f6bff9cc6c0fa5` | pause **8 ms**, point ready **7,371 ms**, marker `TWINPROV_efb5144207fe14a838ef48786367020c` readback true, held guard checked |
 | fork | `mch_26b10170367a7b2adca9` on `twin-acq-iso-1798594586` eth0=none | start **193 ms**, address 10.64.0.4, guest ready 1,442 ms, isolation DNS/TCP/peer FAIL, local service OK 200 |
 | acquire | AVML 0.21.0 | dump **2,109,784,032 B** sha256 `1e3cda0014113cadfa50229b756cd483efe2a326d5737a9c0a5652f873360f45` (in==out), AVML **51,616 ms**, copy-out **9,053 ms**, provenance marker 8 / other 0, `provenance_ok=true` |
 | analyze | Vol3 2.28.2 + YARA 4.5.0 | wall **77,001 ms**, peak RSS 2,074,956 KiB; banner match true, pslist 110 rows, bash 8 rows, sockstat 231 rows, malfind 0 (expected empty), YARA **1 rule / 160 string hits**, `ground_truth_match=true`; ISF sha `dff0c8ea…` |
 | replay | differential **1/1** | R1 3 attempts / 0 answered; R2 5 / 8; R1b 6 / 7; `conntrack -F` rc=1 (table emptied; documented belt-and-braces); attempt log sha `2be7ba96…` |
 | contain | flip **6 ms** → `eth0=none` | curl `blocked_timeout`, DNS `nxdomain`, local HTTP 200, same-network peer reachable true, original running true, beacon pid 13450, egress restored true; outbound-internet only, not lateral isolation |
-| remediate | patched `beacon_absent_app_200` / unpatched `beacon_present_app_200` | probe differential true, original untouched true, rollback true, patch sha `996fb589f2bdf63aa75b66c022db16ff2f69114a38a01dafbf3924347b63c8f4`; YARA pre-fix 1 / patched in-memory **0** / after reboot **1** (reboot 16,562 ms, boot id changed, pslist beacon 0, probe after reboot `pid=none bin=no cron=no app=200`) — recorded as measured, not a pass gate |
+| remediate | patched `beacon_absent_app_200` / unpatched `beacon_present_app_200` | probe differential true, original untouched true, rollback true, incident patch sha `996fb589f2bdf63aa75b66c022db16ff2f69114a38a01dafbf3924347b63c8f4`; YARA pre-fix 1 rule hit / 160 string hits, patched in-memory **0** rule / **0** string hits, after warm reboot **1** rule hit / **1** string hit (reboot 16,562 ms, boot id changed, pslist beacon 0, probe after reboot `pid=none bin=no cron=no app=200`) — recorded as measured, not a pass gate |
 | ledger | **8 entries**, verified anchored | head `d5edef1bf9a0afbfe3008cc816f652b6dcc7ecde580238e8b11613b1aadd4dd1`, Merkle root `301372e65c3a5e1a23db09ca6450dc41b4ab8d087d18540019d2eb2caae786dd`, checkpoint tree_size 8, pubkey `fa19f584eead1c381cfe3fbff277536c32140bd0588cecd46635db7834f4b259`, key fp `4b207ba0aa267c3b`; `verify.json` `ok=true anchored=true exit=0`; tamper at line 2 detected `payload_hash_mismatch`; tail truncation detected `tail_truncation` |
-| cleanup | 2 machines / 0 points / 1 network / 6 disks left (scenario bases) | acquisition fork and incident point removed; `--keep-dump` kept the dump for phase 12, then removed manually; after phase 14: 0 machines / 0 points / 0 networks / 0 disks |
+| cleanup | summary.json `cleanup`: 2 machines / 0 points / 1 network left | acquisition fork and incident point removed; `--keep-dump` kept the dump for phase 12, then removed manually; phase 14 removed 6 disks and left 0 machines / 0 points / 0 disks / 0 networks (`quickstart.log`) |
 
 Case file hashes (committed under `results/boxd/quickstart/`):
 
@@ -87,7 +92,7 @@ Case file hashes (committed under `results/boxd/quickstart/`):
 | Artifact | This clean build (2026-12-30) | Recorded (twin-b, 2026-12-29/30) | Notes |
 |---|---|---|---|
 | Customized EFI image | `a15d9740…df867` (3,221,225,472 B) | `7da0709b…6b6f5` | same kernel `6.12.122+deb13-cloud-amd64`, same AVML/collector/no5lvl; source is `trixie/latest` (mutable) |
-| Static beacon | `fcd55dbe…0d976` (1,057,256 B) | `ee17247a…6a2d3` | same source/Makefile/gcc 13.3.0/size; ELF build differs; preflight records `scenario_beacon_sha_match=false` (non-gating) |
+| Static beacon | `fcd55dbe…0d976` (1,057,256 B) | `ee17247a…6a2d3` | same source/Makefile/gcc 13.3.0/size; ELF build differs; preflight records `preflight.victim.scenario_beacon_sha_match=false` (non-gating) |
 | ISF 6.12.122 | `dff0c8ea…670b3` (49,989,870 B) | `a4c9265a…054e7` (49,989,871 B) | same dbgsym sha `c357a073…`, same vmlinux sha `fb730410…`, same dwarf2json 0.9.0; metadata validated, Vol3 parses and matches GT |
 | Seed ISO | `cd544b60…0fcef` (374,784 B) | `6c00a958…cc1b0` | expected: contains this run's `~/.ssh/twin_efi.pub` |
 | YARA rules | `76aa63d9…e8d0` | `6dabc219…64bb` (twin-b P1 copy) | repo copy used; matches `repo_sha256` and `scenario_rules_sha_match=true` |
@@ -147,7 +152,7 @@ hashes.
   incident path). A `set -e` script must special-case this exact error; docs
   now say so.
 - **Rebuilt hashes differ from twin-b recorded values** (image, beacon, ISF;
-  table above). `preflight.scenario_beacon_sha_match` is `false` and the
+  table above). `preflight.victim.scenario_beacon_sha_match` is `false` and the
   analysis `isf_sha256` is `dff0c8ea…` rather than `a4c9265a…`; both are
   recorded, non-gating, and functional ground truth passes. Root cause of the
   beacon/ISF byte differences was not established; a strict reproducibility
@@ -156,9 +161,10 @@ hashes.
   the 2026-12-30 `latest` (kernel `6.12.122-1`); if Debian publishes a new
   kernel, the pinned dbgsym/ISF and expected banner will drift. Pinning a dated
   image URL is the durable fix.
-- **YARA after warm reboot can still hit freed-page copies** (1 rule hit here,
-  as in both twin-b incident runs); remediation passes on probe differential +
-  original untouched + rollback + pslist beacon 0, and the hit is recorded as
+- **YARA after warm reboot can still hit freed-page copies** (1 rule hit / 1 string hit here;
+  inc-2 on twin-b had 1 rule hit / 12 string hits in patched memory and 1 rule hit / 24 string hits
+  after warm reboot; inc-3 ran `--no-reboot-proof`, no YARA proof); remediation passes on probe
+  differential + original untouched + rollback + pslist beacon 0, and the hit is recorded as
   measured, not hidden.
 - **Analysis runs on the boxd host, not an isolated analyst machine**
   (pre-existing `TODO(evidence)`).
@@ -166,4 +172,6 @@ hashes.
   dumps; the default incident run deletes the acquisition dump after analysis.
   The validation run used `--keep-dump` to exercise `efi-analyze.sh` and
   `efi-collector.sh`, then removed the dumps.
-- **No CI run URL / OCI packaging / demo video** remain `TODO(evidence)`.
+- **Only OCI packaging** remains `TODO(evidence)`; the public CI run
+  ([52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956)) is green and the
+  demo video is recorded ([docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4)).

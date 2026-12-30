@@ -1,0 +1,30 @@
+[2026-12-30T07:39:29Z] iso 1 rc=0 dur=18655ms
+[2026-12-30T07:40:04Z] iso 2 rc=0 dur=18644ms
+[2026-12-30T07:40:39Z] iso 3 rc=0 dur=18654ms
+[2026-12-30T07:41:14Z] iso 4 rc=0 dur=18637ms
+[2026-12-30T07:41:49Z] iso 5 rc=0 dur=18636ms
+[2026-12-30T07:42:24Z] iso 6 rc=0 dur=18639ms
+[2026-12-30T07:42:59Z] iso 7 rc=0 dur=18656ms
+[2026-12-30T07:43:34Z] iso 8 rc=0 dur=18617ms
+[2026-12-30T07:44:09Z] iso 9 rc=0 dur=18621ms
+[2026-12-30T07:44:44Z] iso 10 rc=0 dur=18624ms
+[2026-12-30T07:45:19Z] iso 11 rc=0 dur=18637ms
+[2026-12-30T07:45:54Z] iso 12 rc=0 dur=18624ms
+[2026-12-30T07:46:29Z] iso 13 rc=0 dur=18637ms
+[2026-12-30T07:47:04Z] iso 14 rc=0 dur=18650ms
+[2026-12-30T07:47:39Z] iso 15 rc=0 dur=18621ms
+[2026-12-30T07:48:14Z] iso 16 rc=0 dur=18612ms
+[2026-12-30T07:48:50Z] iso 17 rc=0 dur=18802ms
+[2026-12-30T07:49:30Z] iso 18 rc=0 dur=19073ms
+[2026-12-30T07:50:08Z] iso 19 rc=0 dur=21511ms
+[2026-12-30T07:50:44Z] iso 20 rc=0 dur=18947ms
+[2026-12-30T07:51:08Z] ctrl r1b 1 rc=0 dur=12844ms
+[2026-12-30T07:51:25Z] ctrl r2 1 rc=0 dur=6697ms
+[2026-12-30T07:51:54Z] ctrl freshall 1 rc=0 dur=12984ms
+[2026-12-30T07:52:18Z] ctrl r1b 2 rc=0 dur=12820ms
+[2026-12-30T07:52:35Z] ctrl r2 2 rc=0 dur=6703ms
+[2026-12-30T07:53:04Z] ctrl freshall 2 rc=0 dur=12905ms
+[2026-12-30T07:53:28Z] ctrl r1b 3 rc=0 dur=13780ms
+[2026-12-30T07:53:46Z] ctrl r2 3 rc=0 dur=6741ms
+[2026-12-30T07:54:15Z] ctrl freshall 3 rc=0 dur=12882ms
+[2026-12-30T07:54:15Z] all done

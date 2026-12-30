@@ -88,8 +88,13 @@ NEGATIONS = [
 REQUIRED = [
     (
         "README.md",
-        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-29 we found no shipping product that does this full loop, though adjacent tools cover parts of it.",
-        "HOME-117 §6 exact claim sentence",
+        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 155 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.",
+        "HOME-134 §4 exact claim sentence",
+    ),
+    (
+        "README.md",
+        "results/prior-art/virtax-repos-scan-2026-12-30.json",
+        "prior-art field-scan artifact link",
     ),
     (
         "README.md",
@@ -109,8 +114,8 @@ REQUIRED = [
     ("README.md", "TODO(evidence)", "honest placeholders present"),
     (
         "docs/submission.md",
-        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-29 we found no shipping product that does this full loop, though adjacent tools cover parts of it.",
-        "HOME-117 §6 exact claim sentence (submission sheet)",
+        "Virtax Twin turns a live virtax point into an egress-isolated forensic fork, acquires and analyses memory inside it, replays the attack on branches, contains the original, proves the fix in a patched twin, and verifies the evidence offline; as of 2026-12-30, our sweep of vendor documentation, release notes and 155 public virtax repositories found no shipping product and no other public entry that performs all eight stages, though adjacent platforms and public virtax projects cover parts of the loop.",
+        "HOME-134 §4 exact claim sentence (submission sheet)",
     ),
     (
         "docs/submission.md",
@@ -188,7 +193,7 @@ def main() -> int:
                 start = idx + len(phrase)
     joined = re.sub(r"\s+", " ", " ".join(video_lines))
     if re.sub(r"\s+", " ", video_content.CLAIM_SENTENCE) not in joined:
-        problems.append("video: missing the HOME-117 §6 exact claim sentence")
+        problems.append("video: missing the HOME-134 §4 exact claim sentence")
     if video_content.QUALIFIER.lower() not in joined.lower():
         problems.append("video: missing the qualifier 'agentless on the original; acquisition runs inside the fork'")
     for line in video_lines:

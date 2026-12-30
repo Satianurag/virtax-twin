@@ -1,0 +1,52 @@
+{
+  "address": "10.64.0.4",
+  "allow_non_none": false,
+  "boot_disk_id": "dsk_ab2a985f85e5d0972c03",
+  "control_plane_eth0_egress": false,
+  "disk_copy_id": "dsk_8ee66bb6d994179dd9df",
+  "disk_copy_ids": {
+    "boot": "dsk_8ee66bb6d994179dd9df"
+  },
+  "disk_copy_ms": 8,
+  "egress": "eth0=none",
+  "event_anchor": {
+    "events_seen": 2,
+    "first_at": 2696,
+    "last_at": 2697,
+    "last_what": "machine-phase",
+    "source": "vx cluster events --json"
+  },
+  "guest_ready_ms": 24,
+  "guest_transport": "vx-exec",
+  "isolation_checks": {
+    "dns_example_com": "FAIL",
+    "gateway": "10.64.0.1",
+    "gateway_ping": "FAIL",
+    "gateway_tcp_22": "FAIL",
+    "gateway_tcp_443": "FAIL",
+    "gateway_tcp_80": "FAIL",
+    "local_service": "OK HTTP/1.0 200 OK",
+    "tcp_1.1.1.1:443": "FAIL",
+    "tcp_1.1.1.1:80": "FAIL"
+  },
+  "ledger": {
+    "entry_hash": "44d8143448e83d578ed8707a02d6d00a7225b6fc40e47b9dc120be482a7a399b",
+    "kind": "fork.created",
+    "payload_hash": "99b5b639c3c1517f8aa109993d0b8e7d5dec54de8c05b6bbf3a5d75a1453d28b",
+    "seq": 2
+  },
+  "network_created": true,
+  "network_fresh": true,
+  "network_id": "net_6d5caf6ac0b6447f7325",
+  "network_member_ids": [
+    "mch_3419d93e79981ea88573"
+  ],
+  "network_members": 1,
+  "network_name": "yara-oci-net-1798618190",
+  "point_id": "pnt_ba3dcc3cb623d364612e",
+  "public_port_count": 0,
+  "public_ports": [],
+  "start_latency_ms": 96,
+  "twin_id": "mch_3419d93e79981ea88573",
+  "worker": "worker-0"
+}

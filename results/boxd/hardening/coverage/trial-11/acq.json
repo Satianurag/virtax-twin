@@ -1,0 +1,84 @@
+{
+  "copyout_ms": 15191,
+  "coverage": {
+    "bytes_emitted": 2147085312,
+    "coverage": "every_byte_of_system_ram_including_zero_pages",
+    "headers_bytes": 96,
+    "kcore_segments": [
+      [
+        4096,
+        651263
+      ],
+      [
+        1048576,
+        2147483647
+      ],
+      [
+        1990197248,
+        2038628351
+      ]
+    ],
+    "omitted_nonzero": false,
+    "omitted_ranges_count": 0,
+    "record_count": 3,
+    "system_ram_bytes": 2147085312,
+    "system_ram_ranges": [
+      [
+        4096,
+        654335
+      ],
+      [
+        1048576,
+        2147483647
+      ]
+    ],
+    "zero_chunks_elided_count": 0
+  },
+  "coverage_bytes": 1020,
+  "coverage_ok": true,
+  "coverage_path": "/home/boxd/hard/cov/trial-11/out/coverage.json",
+  "coverage_sha256": "0d18ec057aa8e3a50ea62a76a3fec8dc3c7ff1c67237523de460a729d68c105c",
+  "dump_path": "/home/boxd/hard/cov/trial-11/out/mem.lime",
+  "ended_at": "2026-12-30T07:55:28Z",
+  "fork_id": "mch_66d86d78ac34032712ad",
+  "full_zero": true,
+  "guest_ready_ms": 8,
+  "guest_transport": "vx-exec",
+  "hash_match": true,
+  "in_fork_path": "/var/tmp/mem-twin.lime",
+  "inspect_path": "/home/boxd/hard/cov/trial-11/out/inspect.json",
+  "inspect_sha256": "92b283265b52b56052ff8e5717f96b776482bce0b387c4173a689007f18e51d9",
+  "la57_flag": true,
+  "la57_lines": 2,
+  "ledger": {
+    "entry_hash": "3fb81af9302211ae01c6359d591ddcaa924c74b6c0f371d5011e273d23d1c009",
+    "kind": "acquisition",
+    "payload_hash": "217eeeaf2b161a5650479a97ba09d0b7524a0fc0aaa0e56bdb2597b06b7e69f1",
+    "seq": 2
+  },
+  "marker_counts": {
+    "TWINPROV_75454854e1a1f64ad0957abd7d5a8205": 29
+  },
+  "marker_occurrences": 29,
+  "marker_token": "TWINPROV_75454854e1a1f64ad0957abd7d5a8205",
+  "memcap_sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+  "other_marker_occurrences": 0,
+  "other_markers_checked": 0,
+  "other_markers_found": [],
+  "point_id": "pnt_b752597a004dc9ffbaab",
+  "proc_version": "Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Mon Nov 30 11:54:05 UTC 2026",
+  "provenance_marker_ok": true,
+  "sha256_in_fork": "bb472fee93d77e9e329a76859a0f7bfcd2fc8f566ce0b752c1b4a9a7b56845e3",
+  "sha256_out_of_fork": "bb472fee93d77e9e329a76859a0f7bfcd2fc8f566ce0b752c1b4a9a7b56845e3",
+  "size_bytes": 2147085408,
+  "size_in_fork_bytes": 2147085408,
+  "source": "/proc/kcore",
+  "started_at": "2026-12-30T07:54:47Z",
+  "tool": "twin-memcap",
+  "tool_sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+  "tool_size_bytes": 929160,
+  "tool_version": "1.0.0",
+  "upload_ms": 74,
+  "wall_ms": 40982,
+  "worker": "worker-0"
+}

@@ -5,7 +5,9 @@
 //! The ledger format is specified in `docs/ledger.md`. Every public function
 //! here is used by both the `twin` CLI and the integration tests.
 
+pub mod anchor;
 pub mod canonical;
+pub mod coverage;
 pub mod crypto;
 pub mod guest;
 pub mod incident;
@@ -19,3 +21,4 @@ pub mod state;
 pub mod time;
 pub mod verify;
 pub mod vx;
+pub mod yara_x;

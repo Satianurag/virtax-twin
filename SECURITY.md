@@ -2,12 +2,17 @@
 
 ## Status and scope
 
-This repository is a working implementation (2026-12-30): the evidence ledger, offline verifier and
-all boxd/virtax stages `capture`, `fork`, `acquire`, `analyze`, `marker-check`, `replay`, `contain`
-and `remediate` are real, plus the one-command `twin incident` loop. One controlled loop ran on
-boxd machine `twin-a` (N=1, 2026-12-29; `results/boxd/`, `evidence/p0/`); N=20 replay, containment
-and remediation runs plus one-command incident runs ran on `twin-b` (EFI Debian 13 victim,
-2026-12-29/30; `results/boxd/replay.csv`, `containment.csv`, `remediation.csv`, `results/boxd/incident/`).
+This repository is a working implementation (2026-12-30): the evidence ledger, offline verifier,
+RFC 3161 anchor client/verifier, `twin-memcap` full-zero acquisition (AVML 0.22.0 coverage mode as
+fallback), dual YARA 4.6.0 + YARA-X 1.25.0 analysis and all boxd/virtax stages `capture`, `fork`,
+`acquire`, `analyze`, `marker-check`, `replay`, `contain`, `remediate` are real, plus the
+one-command `twin incident` loop. One controlled loop ran on boxd machine `twin-a` (N=1, 2026-12-29;
+`results/boxd/`, `evidence/p0/`); N=20 replay, containment and remediation runs plus one-command
+incident runs ran on `twin-b` (EFI Debian 13 victim, 2026-12-29/30; `results/boxd/replay.csv`,
+`containment.csv`, `remediation.csv`, `results/boxd/incident/`). Hardening runs (2026-12-30) added
+N=20 dedicated-network isolation + 3×3 controls, N=20 full-zero System RAM coverage, N=20
+`twin contain --isolate` unplug/restore, N=20 cold-boot clean-memory proofs, and live RFC 3161
+anchors on the P0 checkpoint (`results/boxd/hardening/`).
 
 ## Reporting a vulnerability
 
@@ -30,13 +35,28 @@ Protected (tested in `tests/tamper.rs`):
 - re-signing the whole chain with a different key fails at entry 0 when the original public key is
   pinned out-of-band;
 - a key holder rewriting history is caught by a checkpoint taken before the rewrite;
-- a tampered checkpoint body or signature is rejected.
+- a tampered checkpoint body or signature is rejected;
+- an RFC 3161 timestamp token is verified offline against pinned TSA roots (DER SHA-256 fingerprints
+  compiled into `src/anchor.rs`; a `--tsa-root` PEM is accepted only if every certificate matches a
+  pinned fingerprint), `messageImprint == SHA-256(checkpoint_hash)`, and `openssl ts -verify` with
+  `-attime genTime`; an unpinned root or token fails `anchor_chain_untrusted` (malformed/non-PEM
+  input fails `anchor_invalid`);
+- an anchor manifest is cross-checked against the token: `checkpoint_hash`, `gen_time`,
+  `token_sha256`, `token_bytes`, `tsa_subject` (canonical DN: whitespace around `=`/`,` normalized,
+  attribute types case-folded), `tsa_root_sha256`, `policy_oid`, `hash_alg`, `tsa_url` (must be a
+  known pinned TSA endpoint whose pinned root validated the token) and `query_sha256` (the DER
+  TimeStampReq rebuilt from `checkpoint_hash` plus the nonce echoed in the token TSTInfo);
+- `--require-anchor` fails closed with exit 3 `anchor_missing` when no anchor is supplied (with or
+  without a checkpoint).
 
 Not protected (documented limits):
 
 - **Signing-key compromise:** an attacker who holds the case key can rewrite the chain and sign a new
   checkpoint. Anchor checkpoints outside the ledger directory (separate repo, email, printed card,
-  future RFC 3161 timestamp) to bound this; use one key per case and keep it off shared storage.
+  RFC 3161 timestamp token + manifest verified offline with pinned TSA roots) to bound this; use one
+  key per case and keep it off shared storage. The anchor manifest is not signed: it is a convenience
+  binding recomputed against the token and pinned roots, so trust comes from the token + pinned root,
+  not the manifest file.
 - **Checkpoint-store compromise plus key compromise:** if both are attacker-controlled, nothing in
   the ledger can detect the rewrite.
 - **Verifier trust:** `twin verify` never trusts a public key found inside the ledger folder. Pass
@@ -64,10 +84,17 @@ Not protected (documented limits):
   them off the virtax pool; delete per-case forks, dumps and temporary copies after hashing and
   retention expiry; record the retention/delete action in the case ledger.
 - Run analysis in an isolated analyst OCI machine with `--egress eth0=none`, on a fresh network with
-  no public ports. The 2026-12-29 P0 run ran `twin analyze` on the boxd host (`analyst_location:
-  boxd-host` in the ledger); the isolated analyst OCI machine is planned packaging (`TODO(evidence)`).
-  The acquired dump is a LiME image of non-zero physical ranges (AVML elides all-zero 16 MiB blocks),
-  not a full RAM image; the point is retained as primary evidence.
+  no public ports. The 2026-12-29 P0 run and the hardening analysis ran `twin analyze` on the boxd
+  host (`analyst_location: boxd-host` in the ledger); the isolated analyst OCI machine is planned
+  packaging (`TODO(evidence)`).
+- The default acquisition is `twin-memcap` 1.0.0 full-zero: a LiME image of every byte of every
+  System RAM range including zero pages (2,147,085,408 B = 2,147,085,312 System RAM + 96 header
+  bytes on the OCI guest, 3 records, omitted ranges 0; no MMIO holes), with a coverage manifest and
+  `coverage_sha256` in the ledger. `--tool avml` and cold-boot proof dumps use AVML 0.22.0 coverage
+  mode: it elides all-zero 16 MiB blocks and fails closed if an elided System RAM chunk is non-zero
+  when checked (the 3,072 B low-memory kcore gap `0x9f000–0x9fbff` is all-zero via `/dev/mem`). The
+  dump is a fork-acquired replica of System RAM, not the original's memory at capture time; the
+  point is retained as primary evidence.
 - **Never use real malware or a real C2.** The controlled scenario uses a benign beacon
   (`scenario/beacon/beacon.c`) and a local mock listener (`scenario/mock_c2/mock_c2.py`) only.
 - Only run the workflow against machines you own or are explicitly authorized to investigate. The
@@ -94,7 +121,10 @@ Not protected (documented limits):
 
 - Rust crates are pinned by `Cargo.lock`; licences are listed in `NOTICE`. `cargo audit` is
   recommended before submission (TODO(evidence): record the audit output in `results/local/`).
-- Third-party tools (AVML 0.21.0, Volatility 3 2.28.2, YARA 4.5.0, LiME, OWASP Juice Shop / DVWA)
-  run as separate images/tools under their own licences; the P0 run recorded tool/ISF/rules hashes
-  in `results/boxd/` and `evidence/p0/`. The pinned Juice Shop image was shell-less, so the DVWA
-  fallback was used and recorded; Juice Shop is not claimed for that run.
+- Third-party tools (AVML 0.22.0, Volatility 3 2.28.2, YARA 4.6.0, YARA-X 1.25.0, LiME,
+  `twin-memcap` 1.0.0, OWASP Juice Shop / DVWA) run as separate images/tools under their own
+  licences; the P0 and hardening runs recorded tool/ISF/rules hashes in `results/boxd/` and
+  `evidence/p0/`. RFC 3161 anchor verification uses the local `openssl` CLI (OpenSSL 4.1.1 recorded
+  in `results/boxd/hardening/anchors/manifest-verify.log`) and the pinned roots in `certs/tsa/`. The
+  pinned Juice Shop image was shell-less, so the DVWA fallback was used and recorded; Juice Shop is
+  not claimed for that run.

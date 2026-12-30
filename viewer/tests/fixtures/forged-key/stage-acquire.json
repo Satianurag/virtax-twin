@@ -1,0 +1,40 @@
+{
+  "copyout_ms": 5442,
+  "dump_path": "/home/boxd/twin-cases/p0-1229215503-279870/out/mem.lime",
+  "ended_at": "2026-12-29T21:57:44Z",
+  "fork_id": "mch_d23ead9aea4e9997a9a8",
+  "hash_match": true,
+  "in_fork_path": "/mem-twin.lime",
+  "la57_flag": true,
+  "la57_lines": 2,
+  "ledger": {
+    "entry_hash": "234f624b1cb3378e0faaa150a641f1cabdad8529fe4374817b6e1a7a1b3cfed2",
+    "kind": "acquisition",
+    "payload_hash": "b4302c2cd0ac6f4e1cec87d11d0081f5f9433017aad5cc2abbe95b11e033f37a",
+    "seq": 3
+  },
+  "marker_counts": {
+    "TWINPROV_4412e0d5ac93ddfa090c7a43536571c1": 43
+  },
+  "marker_occurrences": 43,
+  "marker_token": "TWINPROV_4412e0d5ac93ddfa090c7a43536571c1",
+  "other_marker_occurrences": 0,
+  "other_markers_checked": 0,
+  "other_markers_found": [],
+  "point_id": "pnt_372464d4a2409b82fbdc",
+  "proc_version": "Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Mon Nov 30 11:54:05 UTC 2026",
+  "provenance_marker_ok": true,
+  "sha256_in_fork": "68b4c6c2f24dfe0683502b7765d03838e34fa57200555fbef2ec5666af1021a8",
+  "sha256_out_of_fork": "68b4c6c2f24dfe0683502b7765d03838e34fa57200555fbef2ec5666af1021a8",
+  "size_bytes": 2147086368,
+  "size_in_fork_bytes": 2147086368,
+  "source": "/proc/kcore",
+  "started_at": "2026-12-29T21:57:12Z",
+  "tool": "avml",
+  "tool_sha256": "e75597dcdcaaa8475fdc61643effb050f72aaa9cff677c7271386a9781bf4460",
+  "tool_size_bytes": 7581584,
+  "tool_version": "0.21.0",
+  "upload_ms": 176,
+  "wall_ms": 31759,
+  "worker": "worker-0"
+}

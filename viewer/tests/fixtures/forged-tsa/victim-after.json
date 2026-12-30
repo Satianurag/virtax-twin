@@ -1,0 +1,49 @@
+{
+  "id": "mch_360a72b985ef881a6878",
+  "inside": {
+    "args": [],
+    "command": [
+      "/main.sh"
+    ],
+    "env": {
+      "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    "envFrom": [],
+    "files": [],
+    "services": []
+  },
+  "labels": {},
+  "made": "2026-12-29T21:56:40.255658741Z",
+  "name": "p0-victim-1229215503-279870",
+  "needs": {
+    "architecture": "x86-64"
+  },
+  "on": "worker-0",
+  "phase": "running",
+  "shape": {
+    "cpus": 2,
+    "devices": [
+      {
+        "disk": "dsk_519766dee45ff8853682",
+        "kind": "block",
+        "name": "boot"
+      },
+      {
+        "address": "10.64.0.3",
+        "egress": true,
+        "kind": "net",
+        "name": "eth0",
+        "names": [],
+        "network": "net_cfbf07243ba73031d6ce"
+      }
+    ],
+    "kind": "oci",
+    "memory": 2147483648,
+    "most": {
+      "cpus": 2,
+      "memory": 2147483648
+    }
+  },
+  "tags": [],
+  "wanted": "running"
+}

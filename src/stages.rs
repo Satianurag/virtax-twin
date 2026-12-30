@@ -9,6 +9,7 @@
 //! Claims discipline: payload fields only contain values measured by this run
 //! (timings, hashes, ids, outputs); nothing is estimated.
 
+use crate::coverage;
 use crate::crypto::{KeyPair, sha256_hex};
 use crate::guest::{Guest, GuestOptions, sh_quote};
 use crate::ledger::{Entry, append_entry};
@@ -21,6 +22,7 @@ use crate::state::{
 };
 use crate::time::now_rfc3339;
 use crate::vx::{Vx, parse_kv_lines};
+use crate::yara_x;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::fs;
@@ -603,6 +605,16 @@ fn ensure_network(vx: &Vx, network: &str, reuse: bool) -> Result<(String, String
         let id = opt_str(found, "id");
         let name = opt_str(found, "name");
         if reuse || network.starts_with("net_") {
+            if !reuse {
+                let members = vx.network_members(&id)?;
+                if !members.is_empty() {
+                    return Err(format!(
+                        "preflight failed closed: network {id} already has {} member(s) ({}) — an isolated fork requires a freshly created network with no other members",
+                        members.len(),
+                        members.join(",")
+                    ));
+                }
+            }
             return Ok((id, name, false));
         }
         return Err(format!(
@@ -626,6 +638,16 @@ fn build_isolation_script(
     s.push_str("if [ -n \"$dns\" ]; then echo \"dns_example_com=OK $dns\"; else echo \"dns_example_com=FAIL\"; fi\n");
     s.push_str("if timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/80' 2>/dev/null; then echo \"tcp_1.1.1.1:80=OK\"; else echo \"tcp_1.1.1.1:80=FAIL\"; fi\n");
     s.push_str("if timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null; then echo \"tcp_1.1.1.1:443=OK\"; else echo \"tcp_1.1.1.1:443=FAIL\"; fi\n");
+    s.push_str("gw_hex=$(awk '$2==\"00000000\" {print $3; exit}' /proc/net/route 2>/dev/null)\n");
+    s.push_str("gw=\"\"\n");
+    s.push_str("if [ -n \"$gw_hex\" ] && [ ${#gw_hex} -eq 8 ]; then printf -v gw '%d.%d.%d.%d' \"0x${gw_hex:6:2}\" \"0x${gw_hex:4:2}\" \"0x${gw_hex:2:2}\" \"0x${gw_hex:0:2}\"; fi\n");
+    s.push_str("echo \"gateway=$gw\"\n");
+    s.push_str("if [ -n \"$gw\" ] && ping -c1 -W1 \"$gw\" >/dev/null 2>&1; then echo \"gateway_ping=OK\"; else echo \"gateway_ping=FAIL\"; fi\n");
+    for port in [22u16, 80, 443] {
+        s.push_str(&format!(
+            "if [ -n \"$gw\" ] && timeout 2 bash -c 'exec 3<>/dev/tcp/'\"$gw\"'/{port}' 2>/dev/null; then echo \"gateway_tcp_{port}=OK\"; else echo \"gateway_tcp_{port}=FAIL\"; fi\n"
+        ));
+    }
     if let Some(port) = probe_port {
         let path = probe_path.unwrap_or("/");
         s.push_str(&format!(
@@ -806,6 +828,34 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
             "fork {twin_id} did not reach running (phase={phase:?})"
         )));
     }
+    // Isolation assertions: the fresh network has exactly this fork as its
+    // only member, and no public port routes to the fork.
+    let member_ids = vx.network_members(&network_id).map_err(vx_fail)?;
+    if network_created && (member_ids.len() != 1 || member_ids[0] != twin_id) {
+        return Err(vx_fail(format!(
+            "preflight failed closed: fresh network {network_id} members are {:?}, expected only fork {twin_id}",
+            member_ids
+        )));
+    }
+    if !network_created && !member_ids.iter().any(|m| m == &twin_id) {
+        return Err(vx_fail(format!(
+            "preflight failed closed: fork {twin_id} is not a member of reused network {network_id} (members {:?})",
+            member_ids
+        )));
+    }
+    let ports = vx.machine_public_ports(&twin_id).map_err(vx_fail)?;
+    if !ports.is_empty() {
+        return Err(vx_fail(format!(
+            "preflight failed closed: fork {twin_id} has {} public port(s) routed to it: {}",
+            ports.len(),
+            serde_json::to_string(&ports).unwrap_or_default()
+        )));
+    }
+    if opts.egress == "eth0=none" && egress_all {
+        return Err(vx_fail(format!(
+            "preflight failed closed: fork {twin_id} reports control-plane eth0 egress all while --egress eth0=none was requested"
+        )));
+    }
 
     let guest = Guest::connect(&vx, &twin_id, &mg, &opts.guest).map_err(vx_fail)?;
     let guest_ready_ms = guest.wait_ready(Duration::from_secs(45)).map_err(vx_fail)?;
@@ -833,6 +883,11 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
         "network_id": network_id,
         "network_name": network_name,
         "network_created": network_created,
+        "network_fresh": network_created,
+        "network_members": member_ids.len(),
+        "network_member_ids": member_ids,
+        "public_ports": Vec::<Value>::new(),
+        "public_port_count": 0,
         "egress": opts.egress,
         "start_latency_ms": start_latency_ms,
         "disk_copy_ms": disk_copy_ms,
@@ -869,6 +924,8 @@ pub fn fork(opts: &ForkOptions, seal: &Seal) -> Result<StageResult, StageFailure
             address,
             worker,
             allow_non_none: opts.allow_non_none,
+            network_fresh: network_created,
+            network_members: member_ids.len() as u64,
         },
     );
     state.save(&state_path).map_err(io_fail)?;
@@ -888,10 +945,44 @@ pub struct AcquireOptions {
     pub tool: String,
     pub out: PathBuf,
     pub avml: Option<PathBuf>,
+    pub memcap: Option<PathBuf>,
+    pub full_zero: bool,
     pub in_fork_path: String,
     pub state: Option<PathBuf>,
     pub vx_bin: Option<String>,
     pub guest: GuestOptions,
+}
+
+fn find_in_path(name: &str) -> Option<PathBuf> {
+    let path = std::env::var_os("PATH")?;
+    for dir in std::env::split_paths(&path) {
+        let cand = dir.join(name);
+        if cand.is_file() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+pub fn resolve_yara(arg: Option<&Path>) -> PathBuf {
+    if let Some(p) = arg {
+        if p.components().count() > 1 || p.exists() {
+            return p.to_path_buf();
+        }
+        if let Some(found) = find_in_path(&p.to_string_lossy()) {
+            return found;
+        }
+        return p.to_path_buf();
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        for rel in ["bin/yara", "tf5/bin/yara"] {
+            let p = PathBuf::from(format!("{home}/{rel}"));
+            if p.is_file() {
+                return p;
+            }
+        }
+    }
+    find_in_path("yara").unwrap_or_else(|| PathBuf::from("yara"))
 }
 
 fn resolve_avml(arg: Option<&Path>) -> Result<PathBuf, String> {
@@ -914,16 +1005,48 @@ fn resolve_avml(arg: Option<&Path>) -> Result<PathBuf, String> {
     Err("cannot find avml binary: pass --avml <path> (e.g. ~/bin/avml)".to_string())
 }
 
+fn resolve_memcap(arg: Option<&Path>) -> Result<PathBuf, String> {
+    if let Some(p) = arg {
+        if p.exists() {
+            return Ok(p.to_path_buf());
+        }
+        return Err(format!("twin-memcap binary not found: {}", p.display()));
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        for rel in ["bin/twin-memcap", "tf5/twin-memcap", "twin-memcap"] {
+            let p = PathBuf::from(format!("{home}/{rel}"));
+            if p.exists() {
+                return Ok(p);
+            }
+        }
+    }
+    for rel in ["bin/twin-memcap", "tools/twin-memcap/twin-memcap"] {
+        let p = PathBuf::from(rel);
+        if p.exists() {
+            return Ok(p);
+        }
+    }
+    Err(
+        "cannot find twin-memcap binary: pass --memcap <path> or build tools/twin-memcap/build.sh"
+            .to_string(),
+    )
+}
+
 fn parse_size(s: &str) -> Option<u64> {
     s.trim().parse::<u64>().ok()
 }
 
 pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageFailure> {
-    if opts.tool != "avml" {
+    let tool_requested = if opts.full_zero {
+        "memcap".to_string()
+    } else {
+        opts.tool.clone()
+    };
+    if !matches!(tool_requested.as_str(), "avml" | "memcap" | "auto") {
         return Err(fail(
             EXIT_USAGE,
             format!(
-                "unsupported acquisition tool {:?}: P0 supports avml (v0.21.0 static)",
+                "unsupported acquisition tool {:?}: use auto, avml (AVML 0.22.0 coverage mode) or memcap (full-zero twin-memcap)",
                 opts.tool
             ),
         ));
@@ -965,8 +1088,38 @@ pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageF
         ));
     }
 
-    let avml_path = resolve_avml(opts.avml.as_deref()).map_err(io_fail)?;
-    let (tool_sha256, tool_size) = sha256_file(&avml_path).map_err(io_fail)?;
+    let memcap_path = resolve_memcap(opts.memcap.as_deref());
+    let use_memcap = match tool_requested.as_str() {
+        "memcap" => true,
+        "avml" => false,
+        _ => memcap_path.is_ok(),
+    };
+    let avml_path = if use_memcap {
+        None
+    } else {
+        Some(resolve_avml(opts.avml.as_deref()).map_err(io_fail)?)
+    };
+    let memcap_path = if use_memcap {
+        Some(memcap_path.map_err(io_fail)?)
+    } else {
+        memcap_path.ok()
+    };
+    let (tool_name, tool_path) = if use_memcap {
+        (
+            "twin-memcap".to_string(),
+            memcap_path.clone().expect("memcap path"),
+        )
+    } else {
+        ("avml".to_string(), avml_path.clone().expect("avml path"))
+    };
+    let (tool_sha256, tool_size) = sha256_file(&tool_path).map_err(io_fail)?;
+    let (memcap_sha256, _) = match &memcap_path {
+        Some(p) => {
+            let (h, s) = sha256_file(p).map_err(io_fail)?;
+            (h, s)
+        }
+        None => (String::new(), 0),
+    };
 
     let machine = vx.machine_get(&opts.fork).map_err(vx_fail)?;
     let phase = opt_str(&machine, "phase");
@@ -980,23 +1133,60 @@ pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageF
     let guest = Guest::connect(&vx, &opts.fork, &machine, &opts.guest).map_err(vx_fail)?;
     let guest_ready_ms = guest.wait_ready(Duration::from_secs(45)).map_err(vx_fail)?;
 
-    // Upload AVML into the fork and verify the in-fork binary hash.
+    // Upload the acquisition tool and the coverage helper into the fork and
+    // verify their in-fork hashes.
     let t_up = Instant::now();
-    guest
-        .put_file(&avml_path, "/tmp/avml", "755")
-        .map_err(vx_fail)?;
-    let upload_ms = t_up.elapsed().as_millis() as u64;
-    let avml_hash_out = guest.exec_ok("sha256sum /tmp/avml").map_err(vx_fail)?;
-    let avml_hash_in_fork = avml_hash_out.split_whitespace().next().unwrap_or("");
-    if avml_hash_in_fork != tool_sha256 {
-        return Err(vx_fail(format!(
-            "in-fork avml hash {avml_hash_in_fork} does not match host hash {tool_sha256}"
-        )));
+    if use_memcap {
+        guest
+            .put_file(&tool_path, "/tmp/twin-memcap", "755")
+            .map_err(vx_fail)?;
+        let h = guest
+            .exec_ok("sha256sum /tmp/twin-memcap")
+            .map_err(vx_fail)?;
+        let h_in = h.split_whitespace().next().unwrap_or("");
+        if h_in != tool_sha256 {
+            return Err(vx_fail(format!(
+                "in-fork twin-memcap hash {h_in} does not match host hash {tool_sha256}"
+            )));
+        }
+    } else {
+        guest
+            .put_file(&tool_path, "/tmp/avml", "755")
+            .map_err(vx_fail)?;
+        let h = guest.exec_ok("sha256sum /tmp/avml").map_err(vx_fail)?;
+        let h_in = h.split_whitespace().next().unwrap_or("");
+        if h_in != tool_sha256 {
+            return Err(vx_fail(format!(
+                "in-fork avml hash {h_in} does not match host hash {tool_sha256}"
+            )));
+        }
+        if let Some(mp) = &memcap_path {
+            guest
+                .put_file(mp, "/tmp/twin-memcap", "755")
+                .map_err(vx_fail)?;
+            let h2 = guest
+                .exec_ok("sha256sum /tmp/twin-memcap")
+                .map_err(vx_fail)?;
+            let h2_in = h2.split_whitespace().next().unwrap_or("");
+            if h2_in != memcap_sha256 {
+                return Err(vx_fail(format!(
+                    "in-fork twin-memcap hash {h2_in} does not match host hash {memcap_sha256}"
+                )));
+            }
+        }
     }
-    let version_out = guest.exec("/tmp/avml --version 2>&1").map_err(vx_fail)?;
+    let upload_ms = t_up.elapsed().as_millis() as u64;
+    let version_out = guest
+        .exec(if use_memcap {
+            "/tmp/twin-memcap --version 2>&1"
+        } else {
+            "/tmp/avml --version 2>&1"
+        })
+        .map_err(vx_fail)?;
     if version_out.status != 0 {
         return Err(vx_fail(format!(
-            "avml --version failed in fork: {}",
+            "{} --version failed in fork: {}",
+            tool_name,
             tail(&version_out.stderr, 300)
         )));
     }
@@ -1007,24 +1197,48 @@ pub fn acquire(opts: &AcquireOptions, seal: &Seal) -> Result<StageResult, StageF
         .unwrap_or("unknown")
         .to_string();
 
+    // Save /proc/iomem System RAM ranges and /proc/kcore PT_LOAD physical
+    // ranges before acquisition (coverage manifest inputs).
+    let inspect_out = guest.exec_ok("/tmp/twin-memcap inspect").map_err(vx_fail)?;
+    let inspect_json: Value = serde_json::from_str(inspect_out.trim()).map_err(|e| {
+        vx_fail(format!(
+            "twin-memcap inspect returned invalid JSON ({e}): {}",
+            tail(&inspect_out, 300)
+        ))
+    })?;
+    let inspect_path = opts.out.join("inspect.json");
+    fs::create_dir_all(&opts.out)
+        .map_err(|e| io_fail(format!("cannot create {}: {e}", opts.out.display())))?;
+    let inspect_text = format!(
+        "{}\n",
+        serde_json::to_string_pretty(&inspect_json).unwrap_or_default()
+    );
+    fs::write(&inspect_path, &inspect_text)
+        .map_err(|e| io_fail(format!("cannot write {}: {e}", inspect_path.display())))?;
+    let (inspect_sha256, _) = sha256_file(&inspect_path).map_err(io_fail)?;
+
     let in_path = opts.in_fork_path.clone();
     let clean = format!("rm -f {}", sh_quote(&in_path));
     guest.exec_ok(&clean).map_err(vx_fail)?;
 
-    // Run AVML inside the fork (keep the exec open until it exits).
+    // Run the acquisition tool inside the fork (keep the exec open until it exits).
     let started_at = now_rfc3339();
     let t_avml = Instant::now();
-    let avml = guest
-        .exec(&format!(
+    let acq_cmd = if use_memcap {
+        format!("/tmp/twin-memcap acquire {}", sh_quote(&in_path))
+    } else {
+        format!(
             "/tmp/avml acquire --source /proc/kcore {}",
             sh_quote(&in_path)
-        ))
-        .map_err(vx_fail)?;
+        )
+    };
+    let avml = guest.exec(&acq_cmd).map_err(vx_fail)?;
     let wall_ms = t_avml.elapsed().as_millis() as u64;
     let ended_at = now_rfc3339();
     if avml.status != 0 {
         return Err(vx_fail(format!(
-            "avml acquire failed in fork (exit {}): {}",
+            "{} acquire failed in fork (exit {}): {}",
+            tool_name,
             avml.status,
             tail(&avml.stderr, 500)
         )));
@@ -1074,6 +1288,76 @@ echo "LA57_LINES=$(grep -c la57 /proc/cpuinfo || true)"
     let (sha256_out_of_fork, size_out) = sha256_file(&dump_path).map_err(io_fail)?;
     let hash_match = sha256_in_fork == sha256_out_of_fork && size_in_fork == size_out;
 
+    // Coverage manifest: parse the LiME records and prove every emitted record
+    // lies inside System RAM; for any omitted System RAM range (AVML elides
+    // all-zero 16 MiB chunks) read /proc/kcore and require it to be all zero.
+    let (lime_records, bytes_emitted, headers_bytes) = coverage::parse_lime_records(&dump_path)
+        .map_err(|e| vx_fail(format!("coverage failed closed: {e}")))?;
+    let ram_ranges = inspect_json
+        .get("system_ram_ranges")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let mut ram_pairs: Vec<[u64; 2]> = Vec::new();
+    for r in &ram_ranges {
+        if let Some(pair) = r.as_array()
+            && pair.len() == 2
+            && let (Some(s), Some(e)) = (pair[0].as_u64(), pair[1].as_u64())
+        {
+            ram_pairs.push([s, e]);
+        }
+    }
+    let omitted = coverage::omitted_ranges(&ram_pairs, &lime_records);
+    let mut omitted_nonzero = false;
+    if !omitted.is_empty() && !use_memcap {
+        let mp = memcap_path.clone().ok_or_else(|| {
+            vx_fail(
+                "coverage failed closed: omitted System RAM ranges need twin-memcap to prove they are all-zero (pass --memcap)".to_string(),
+            )
+        })?;
+        if !memcap_sha256.is_empty() && mp != tool_path {
+            // already uploaded above as /tmp/twin-memcap
+        }
+        let mut args: Vec<String> = Vec::new();
+        for r in &omitted {
+            args.push(r[0].to_string());
+            args.push(r[1].to_string());
+        }
+        let check_cmd = format!("/tmp/twin-memcap check-zero {}", args.join(" "));
+        let check = guest.exec(&check_cmd).map_err(vx_fail)?;
+        if check.status == 3 || check.stdout.contains("NONZERO=1") {
+            omitted_nonzero = true;
+        } else if check.status != 0 || !check.stdout.contains("ZERO=1") {
+            return Err(vx_fail(format!(
+                "coverage failed closed: twin-memcap check-zero failed (exit {}): {}",
+                check.status,
+                tail(&check.stderr, 300)
+            )));
+        }
+    } else if !omitted.is_empty() {
+        omitted_nonzero = true;
+    }
+    let coverage_report = coverage::build_coverage(
+        &tool_name,
+        &tool_version,
+        &inspect_json,
+        &lime_records,
+        bytes_emitted,
+        headers_bytes,
+        &sha256_out_of_fork,
+        size_out,
+        omitted_nonzero,
+    )
+    .map_err(vx_fail)?;
+    let coverage_path = opts.out.join("coverage.json");
+    let coverage_text = format!(
+        "{}\n",
+        serde_json::to_string_pretty(&coverage_report).unwrap_or_default()
+    );
+    fs::write(&coverage_path, &coverage_text)
+        .map_err(|e| io_fail(format!("cannot write {}: {e}", coverage_path.display())))?;
+    let (coverage_sha256, coverage_bytes) = sha256_file(&coverage_path).map_err(io_fail)?;
+
     // #2966 provenance marker check on the acquired dump.
     let target_count = count_occurrences_file(&dump_path, &target_token).map_err(io_fail)?;
     let mut other_tokens: Vec<(String, String)> = Vec::new();
@@ -1098,10 +1382,30 @@ echo "LA57_LINES=$(grep -c la57 /proc/cpuinfo || true)"
     let marker_ok = provenance_ok(target_count, &other_counts);
 
     let mut payload = json!({
-        "tool": "avml",
+        "tool": tool_name,
         "tool_version": tool_version,
         "tool_sha256": tool_sha256,
         "tool_size_bytes": tool_size,
+        "memcap_sha256": memcap_sha256,
+        "full_zero": use_memcap,
+        "coverage_path": coverage_path.to_string_lossy(),
+        "coverage_sha256": coverage_sha256,
+        "coverage_bytes": coverage_bytes,
+        "coverage_ok": coverage_report.coverage_ok,
+        "coverage": {
+            "coverage": coverage_report.coverage,
+            "system_ram_ranges": coverage_report.system_ram_ranges,
+            "system_ram_bytes": coverage_report.system_ram_bytes,
+            "kcore_segments": coverage_report.kcore_segments,
+            "record_count": coverage_report.record_count,
+            "bytes_emitted": coverage_report.bytes_emitted,
+            "headers_bytes": coverage_report.headers_bytes,
+            "zero_chunks_elided_count": coverage_report.zero_chunks_elided.len(),
+            "omitted_ranges_count": coverage_report.omitted_ranges.len(),
+            "omitted_nonzero": coverage_report.omitted_nonzero,
+        },
+        "inspect_sha256": inspect_sha256,
+        "inspect_path": inspect_path.to_string_lossy(),
         "fork_id": opts.fork,
         "point_id": fork_rec.point_id,
         "source": "/proc/kcore",
@@ -1281,6 +1585,7 @@ pub struct AnalyzeOptions {
     pub vol5: Option<PathBuf>,
     pub vol_bin: Option<PathBuf>,
     pub yara_bin: Option<PathBuf>,
+    pub yara_x_bin: Option<PathBuf>,
     pub plugins: Option<String>,
     pub expect_banner: Option<String>,
     pub expect_pslist: Vec<String>,
@@ -1433,6 +1738,16 @@ fn parse_yara(text: &str) -> (Vec<String>, u64, u64) {
     (rules, rule_hits, string_hits)
 }
 
+fn yara_version(bin: &Path) -> String {
+    Command::new(bin)
+        .arg("--version")
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
 pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageFailure> {
     if !opts.dump.exists() {
         return Err(io_fail(format!("dump not found: {}", opts.dump.display())));
@@ -1459,10 +1774,8 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
         .vol_bin
         .clone()
         .unwrap_or_else(|| PathBuf::from(format!("{home}/vol/bin/vol")));
-    let yara_bin = opts
-        .yara_bin
-        .clone()
-        .unwrap_or_else(|| PathBuf::from("yara"));
+    let yara_bin = resolve_yara(opts.yara_bin.as_deref());
+    let yara_x_bin = yara_x::resolve_yara_x(opts.yara_x_bin.as_deref()).map_err(io_fail)?;
 
     // Decide the analysis path: OCI 6.18.66 (LA57 → vol5.py) or EFI Debian
     // (4-level → stock Volatility 3).
@@ -1635,6 +1948,31 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
     let (yara_sha, yara_bytes) = sha256_file(&yara_out_path).map_err(io_fail)?;
     outputs_for_manifest.push(("yara.txt".to_string(), yara_sha.clone(), yara_bytes));
 
+    // YARA-X 1.25.0 dual scan (independent second engine over the same dump).
+    let yara_x_out_path = opts.out.join("yara_x.json");
+    let yara_x_err_path = opts.out.join("yara_x.err");
+    let yara_x_time_path = opts.out.join("yara_x.time");
+    let yara_x_scan = yara_x::scan(
+        &yara_x_bin,
+        &opts.rules,
+        &opts.dump,
+        &yara_x_out_path,
+        &yara_x_err_path,
+        &yara_x_time_path,
+    )
+    .map_err(vx_fail)?;
+    peak_rss_kb = peak_rss_kb.max(yara_x_scan.max_rss_kb);
+    if yara_x_scan.rc != 0 {
+        all_rc_zero = false;
+        let err = fs::read_to_string(&yara_x_err_path).unwrap_or_default();
+        plugin_errors.push(format!("yara-x rc={}: {}", yara_x_scan.rc, tail(&err, 200)));
+    }
+    outputs_for_manifest.push((
+        "yara_x.json".to_string(),
+        yara_x_scan.output_sha256.clone(),
+        yara_x_scan.output_bytes,
+    ));
+
     // Manifest hash over all output files (sorted by file name).
     outputs_for_manifest.sort_by(|a, b| a.0.cmp(&b.0));
     let mut manifest = String::new();
@@ -1705,6 +2043,22 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
         true
     };
     let yara_match = yara_rule_ok && yara_strings_ok && yara_hits_ok;
+    let yara_x_rule_ok = match &opts.expect_yara_rule {
+        Some(rule) => yara_x_scan.rules_matched.iter().any(|r| r == rule),
+        None => true,
+    };
+    let yara_x_strings_ok = contains_all(&yara_x_scan.raw_text, &opts.expect_yara_string);
+    let yara_x_hits_ok = if opts.expect_yara_rule.is_some() || !opts.expect_yara_string.is_empty() {
+        yara_x_scan.rule_hits >= 1 && yara_x_scan.string_hits >= 1
+    } else {
+        true
+    };
+    let yara_x_match = yara_x_rule_ok && yara_x_strings_ok && yara_x_hits_ok;
+    let yara_agreement = if opts.expect_yara_rule.is_some() || !opts.expect_yara_string.is_empty() {
+        yara_match && yara_x_match
+    } else {
+        true
+    };
 
     let evaluated = !opts.expect_pslist.is_empty()
         || !opts.expect_bash.is_empty()
@@ -1727,7 +2081,7 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
         all_gt &= m;
     }
     if opts.expect_yara_rule.is_some() || !opts.expect_yara_string.is_empty() {
-        all_gt &= yara_match;
+        all_gt &= yara_agreement;
     }
     if opts.expect_banner.is_some() {
         all_gt &= banner_match;
@@ -1763,6 +2117,11 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
         "yara_rule_hits": yara_rule_hits,
         "yara_string_hits": yara_string_hits,
         "yara_match": yara_match,
+        "yara_x_rules_matched": yara_x_scan.rules_matched,
+        "yara_x_rule_hits": yara_x_scan.rule_hits,
+        "yara_x_string_hits": yara_x_scan.string_hits,
+        "yara_x_match": yara_x_match,
+        "yara_agreement": yara_agreement,
         "header_only_guard": pslist_rows_ok,
         "ground_truth_evaluated": evaluated,
         "ground_truth_match": ground_truth_match,
@@ -1783,6 +2142,9 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
         "plugins": plugins,
         "plugin_results": plugin_results,
         "yara": {
+            "version": yara_version(&yara_bin),
+            "binary": yara_bin.to_string_lossy(),
+            "binary_sha256": sha256_file(&yara_bin).map(|(h, _)| h).unwrap_or_default(),
             "rules_sha256": rules_sha256,
             "rule_hits": yara_rule_hits,
             "string_hits": yara_string_hits,
@@ -1792,6 +2154,22 @@ pub fn analyze(opts: &AnalyzeOptions, seal: &Seal) -> Result<StageResult, StageF
             "rc": yara_rc,
             "output_file": "yara.txt",
             "output_sha256": yara_sha,
+        },
+        "yara_x": {
+            "version": yara_x_scan.version,
+            "binary": yara_x_bin.to_string_lossy(),
+            "binary_sha256": yara_x_scan.binary_sha256,
+            "rules_sha256": rules_sha256,
+            "rule_hits": yara_x_scan.rule_hits,
+            "string_hits": yara_x_scan.string_hits,
+            "rules_matched": yara_x_scan.rules_matched,
+            "wall_ms": yara_x_scan.wall_ms,
+            "max_rss_kb": yara_x_scan.max_rss_kb,
+            "rc": yara_x_scan.rc,
+            "output_file": "yara_x.json",
+            "output_sha256": yara_x_scan.output_sha256,
+            "output_bytes": yara_x_scan.output_bytes,
+            "agreement": yara_agreement,
         },
         "output_sha256": output_sha256,
         "outputs": outputs_for_manifest.iter().map(|(n, s, b)| json!({"file": n, "sha256": s, "bytes": b})).collect::<Vec<_>>(),
