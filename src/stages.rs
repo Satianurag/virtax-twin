@@ -264,10 +264,7 @@ fn proof_matches_captured(entries: &[Entry], proof: &Value) -> bool {
         .get("of_machine")
         .and_then(|v| v.as_str())
         .unwrap_or("");
-    if cap_machine.is_empty() || cap_machine != proof_machine {
-        return false;
-    }
-    true
+    !(cap_machine.is_empty() || cap_machine != proof_machine)
 }
 
 fn proof_entry_authorizes(entries: &[Entry], entry: &Entry) -> Option<(bool, bool)> {
