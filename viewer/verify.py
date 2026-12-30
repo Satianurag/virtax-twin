@@ -1302,7 +1302,7 @@ def parse_tsr(tsr: bytes) -> dict[str, Any]:
             raise AnchorFailure("anchor_invalid", "SignerInfo signature is not an OCTET STRING", check="anchor_parse")
         signature = si[idx][1]
     except DerError as exc:
-        raise AnchorFailure("anchor_invalid", f"cannot parse RFC 3161 token: {exc}", check="anchor_parse")
+        raise AnchorFailure("anchor_invalid", f"cannot parse RFC 3161 token ({exc})", check="anchor_parse")
 
     return {
         "status": status,
@@ -1982,9 +1982,9 @@ def verify_bundle(
         if manifest.get("hash_alg") != parsed["imprint_alg"]:
             diffs.append("hash_alg")
         if diffs:
-            _check(checks, "anchor_manifest", "fail", "manifest disagrees with token: " + ", ".join(diffs), "anchor_manifest_mismatch")
+            _check(checks, "anchor_manifest", "fail", "manifest disagrees with token on " + ", ".join(diffs), "anchor_manifest_mismatch")
             result["anchor"].update({"state": "invalid", "reason_code": "anchor_manifest_mismatch"})
-            return finish("invalid", "anchor_manifest_mismatch", "anchor manifest disagrees with token: " + ", ".join(diffs))
+            return finish("invalid", "anchor_manifest_mismatch", "anchor manifest disagrees with token on " + ", ".join(diffs))
         manifest_checked = True
         _check(checks, "anchor_manifest", "pass", "manifest fields match token (checkpoint_hash, token hash/bytes, genTime, policy, hash alg)")
     else:

@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "dvwa-beacon-1798618788",
-  "generated_at": "2026-12-30T10:04:59Z",
+  "generated_at": "2026-12-30T11:22:30Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/anchor-token-mismatch",
-      "commit": "b3f94b4"
+      "commit": "c67898c"
     }
   },
   "case": {

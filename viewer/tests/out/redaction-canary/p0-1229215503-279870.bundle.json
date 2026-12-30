@@ -2,14 +2,14 @@
   "schema": "virtax-twin.case-bundle/v1",
   "schema_version": 1,
   "bundle_id": "p0-1229215503-279870",
-  "generated_at": "2026-12-30T10:05:00Z",
+  "generated_at": "2026-12-30T11:22:32Z",
   "generator": {
     "name": "viewer/build.py",
     "version": 1,
     "source": {
       "kind": "case_dir",
       "path": "/Users/Apple/.capy/work/wt-ui/viewer/tests/fixtures/redaction-canary",
-      "commit": "b3f94b4"
+      "commit": "c67898c"
     }
   },
   "case": {
@@ -3254,6 +3254,22 @@
       "file_sha256": null
     },
     {
+      "id": "ev:file:logs/redaction-lowercase.log",
+      "kind": "log",
+      "label": "Log — logs/redaction-lowercase.log",
+      "path": "logs/redaction-lowercase.log",
+      "sha256": "f4d75489e1663adc24222d92f193571cd40a02835b5216820df5d91dd18fd722",
+      "hash_kind": "file_sha256",
+      "bytes": 263,
+      "present": true,
+      "stage_id": null,
+      "time": null,
+      "note": null,
+      "excerpt": "# lowercase bare-key canaries (fake values only)\npassword=[REDACTED:secret-assignment]\ntoken=[REDACTED:secret-assignment]\nsecret=[REDACTED:secret-assignment]\npassword: [REDACTED:secret-assignment]\npassword=[REDACTED:secret-assignment]\npassword=not-set\npassword=N/A\n",
+      "match": null,
+      "file_sha256": null
+    },
+    {
       "id": "ev:file:logs/steal.log",
       "kind": "log",
       "label": "Log — logs/steal.log",
@@ -4667,6 +4683,13 @@
       },
       {
         "role": "log",
+        "path": "logs/redaction-lowercase.log",
+        "sha256": "f4d75489e1663adc24222d92f193571cd40a02835b5216820df5d91dd18fd722",
+        "bytes": 263,
+        "present": true
+      },
+      {
+        "role": "log",
         "path": "logs/steal.log",
         "sha256": "c1c17f0b2eff509413a9c9d993816d251dce554d886c739b71c6fdeaf6aabc0f",
         "bytes": 263,
@@ -5123,7 +5146,7 @@
       "secret-assignment",
       "token-assignment"
     ],
-    "redactions": 20,
+    "redactions": 25,
     "skipped_files": [
       {
         "path": "case.key",
@@ -5153,7 +5176,7 @@
       "jwt": 1,
       "bearer-token": 1,
       "token-assignment": 1,
-      "secret-assignment": 9,
+      "secret-assignment": 14,
       "pgp-private-key": 1,
       "webhook-url": 1,
       "authorization-basic": 1,
@@ -5364,6 +5387,11 @@
         "path": "logs/redaction-canaries.log",
         "sha256": "a9e7c648c42751e036abe260b6570d6ef6a2880b93685b78e6f88eabf4a4e060",
         "bytes": 803
+      },
+      {
+        "path": "logs/redaction-lowercase.log",
+        "sha256": "f4d75489e1663adc24222d92f193571cd40a02835b5216820df5d91dd18fd722",
+        "bytes": 263
       },
       {
         "path": "logs/steal.log",

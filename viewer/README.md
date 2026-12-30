@@ -8,7 +8,7 @@ un-anchored ledger as `VALID`.
 
 - Spec: [`docs/spec/case-bundle-v1.md`](../docs/spec/case-bundle-v1.md)
 - Schema: [`viewer/schema/case-bundle-v1.schema.json`](schema/case-bundle-v1.schema.json)
-- Tests: [`viewer/tests/test.sh`](tests/test.sh) (712 checks + optional headless-Chrome smoke)
+- Tests: [`viewer/tests/test.sh`](tests/test.sh) (736 checks + optional headless-Chrome smoke)
 
 ---
 
@@ -256,14 +256,18 @@ python3 viewer/tests/test_viewer.py
   → `invalid`/`anchor_chain_untrusted`, page pins stay test root). Also: no pins → `unknown`/
   `missing_pubkey_pin` in Python and JS; wrong key pin → `pubkey_pin_mismatch`; manifest
   `policy_oid` tamper → `anchor_manifest_mismatch` in Python and JS;
-- redaction canaries: 24 canary strings absent from HTML + JSON, `[REDACTED:*]` markers,
+- redaction canaries: 29 canary strings absent from HTML + JSON, `[REDACTED:*]` markers,
   skipped `case.key` / fake PEM log / fake `mem.lime`, sealed ledger/checkpoint/pubkey/token/
   pinned-root fields byte-exact, benign TWINPROV/TWIN_BENIGN tokens preserved; new shapes
   prove `DB_PASSWORD=`, `AWS_SECRET_ACCESS_KEY=`, `AWS_SESSION_TOKEN=`, `MYSQL_PASSWORD=`,
   `MY_TOKEN=`, bare `token:`, `Authorization: Basic`, URI userinfo `scheme://user:pass@`,
-  `Cookie:`, Slack webhook URL, JSON-quoted `password`/`api_key` and a PGP private-key block
-  are redacted (20 redactions); sealed-content secret matches are reported in
-  `redaction.warnings` and sealed bytes stay byte-exact;
+  `Cookie:`, Slack webhook URL, JSON-quoted `password`/`api_key`, a PGP private-key block,
+  and lowercase hyphen/underscore bare-key values (`password=my-secret-value`,
+  `token=abc-def123`, `secret=foo-bar`, `password: correct-horse-battery-staple`,
+  `password=not-a-secret`) are redacted (25 redactions); only explicit benign placeholders
+  (`not-set`, `not-applicable`, `n/a`, `none`, `null`, `missing`, `unknown`, `redacted`,
+  `unset`) are preserved; sealed-content secret matches are reported in `redaction.warnings`
+  and sealed bytes stay byte-exact;
 - hostile-XSS escaping: raw `<script>`, `<img onerror>`, `<svg onload>`, `<iframe>`, raw
   `onerror="`, raw bidi controls absent; exactly 3 inline script tags; 0 img/iframe; payload
   rendered as literal text;
@@ -292,7 +296,7 @@ in-page verifier, walks the 5-step tour, asserts verifier agreement, checks the 
 show `externally anchored` + TSA/genTime and the hardening stages, and confirms the hostile
 fixture executes no script and renders the payload as text.
 
-Current result: **712/712 checks passed**, `node --check` OK, browser smoke OK (8 pages).
+Current result: **736/736 checks passed**, `node --check` OK, browser smoke OK (8 pages).
 (On a machine without Chrome the browser step is skipped with a clear message.)
 
 ---
@@ -309,7 +313,12 @@ Outlook/Telegram), `authorization-basic`, `bearer-token`, `uri-userinfo` (`schem
 `cookie-header`, `secret-assignment` (quoted or bare keys ending in password/passwd/pwd/
 passphrase/secret/token/api_key/access_key/secret_key/private_key/credential(s)/cookie/
 session_id, including underscore env prefixes such as `DB_PASSWORD`, `AWS_SECRET_ACCESS_KEY`,
-`MYSQL_PASSWORD`, `MY_TOKEN`, and JSON-quoted keys) and `token-assignment` (JSON `"token"`).
+`MYSQL_PASSWORD`, `MY_TOKEN`, JSON-quoted keys, and lowercase hyphen/underscore values such
+as `password=my-secret-value`, `token=abc-def123`, `secret=foo-bar`,
+`password: correct-horse-battery-staple`) and `token-assignment` (JSON `"token"`). Only
+explicit benign placeholders (`not-set`, `not-applicable`, `n/a`, `none`, `null`, `missing`,
+`unknown`, `redacted`, `unset`), 32–64 hex values, `[REDACTED:*]` markers and
+`TWINPROV_*`/`TWIN_BENIGN_*` tokens are preserved.
 
 **Sealed-ledger exception (explicit):** sealed cryptographic fields —
 `verification.ledger.content`, `verification.checkpoint.content`,
@@ -324,11 +333,13 @@ reported in `redaction.warnings` so the producer can see it.
 The `redaction-canary` fixture proves this end to end: fake password/token/GitHub/AWS/
 OpenAI/JWT/Bearer canaries in `logs/operator-notes.log` plus `logs/redaction-canaries.log`
 (underscore env keys, bare `token:`, JSON-quoted keys, `Authorization: Basic`, URI userinfo,
-`Cookie:`, Slack webhook URL, PGP private-key block), a fake `case.key`, a fake PEM block in
-`logs/leaked-notes.log` and a fake `mem.lime` are excluded/redacted (24 canary strings absent,
-20 redactions across 12 rules, 3 skipped files), while the sealed ledger/checkpoint/token/
-pinned root still verify `VALID` against the test anchor and benign `TWINPROV_*` /
-`TWIN_BENIGN_*` markers survive.
+`Cookie:`, Slack webhook URL, PGP private-key block) and `logs/redaction-lowercase.log`
+(lowercase hyphen/underscore bare-key values, including `not-a-secret` canaries, with
+`password=not-set` / `password=N/A` placeholders preserved), a fake `case.key`, a fake PEM
+block in `logs/leaked-notes.log` and a fake `mem.lime` are excluded/redacted (29 canary
+strings absent, 25 redactions across 12 rules, 3 skipped files), while the sealed ledger/
+checkpoint/token/pinned root still verify `VALID` against the test anchor and benign
+`TWINPROV_*` / `TWIN_BENIGN_*` markers survive.
 
 ---
 
