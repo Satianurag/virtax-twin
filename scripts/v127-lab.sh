@@ -268,14 +268,18 @@ phase_wipe_or_clean() {
     remote_run "wipe $MACHINE (keeps boxd VM, ssh, ~/.ssh/twin_efi, kernel and headers)" <<'EOF'
 set -euo pipefail
 sudo systemctl disable --now virtax-control virtax-worker virtax-storage virtax-ingress virtax-console virtax-single-node 2>/dev/null || true
+# Stopping the units can leave orphan virtax-vmm processes holding virtax_host (seen on 0.1.26 -> 0.1.27 wipe);
+# kill them before unloading so the module refcount drops to 0.
+sudo pkill -9 -f '/usr/local/bin/virtax-vmm' 2>/dev/null || true
+sleep 1
 sudo rmmod virtax_host 2>/dev/null || true
 sudo apt-get purge -y virtax-host-dkms 2>/dev/null || true
 sudo rm -f /etc/systemd/system/virtax-*.service
 sudo rm -rf /etc/systemd/system/virtax-*.service.d /etc/systemd/system/multi-user.target.wants/virtax-*
 sudo systemctl daemon-reload
 sudo ip netns del vx-ingress 2>/dev/null || true
-sudo rm -rf /etc/virtax /var/lib/virtax /usr/local/bin/virtax-* /usr/src/virtax-host-* /var/log/virtax* 2>/dev/null || true
-rm -rf "$HOME/virtax-twin" "$HOME/p1" "$HOME/cases" "$HOME/hard" "$HOME/bin" "$HOME/tf5" \
+sudo rm -rf /etc/virtax /var/lib/virtax /usr/local/bin/virtax-* /usr/src/virtax-host-* /var/log/virtax* /run/virtax 2>/dev/null || true
+rm -rf "$HOME/virtax-twin" "$HOME/virtax-twin-src" "$HOME/p1" "$HOME/cases" "$HOME/hard" "$HOME/bin" "$HOME/tf5" \
   "$HOME/evidence" "$HOME/vol" "$HOME/.cargo" "$HOME/.rustup" "$HOME/.local/bin/vx" \
   "$HOME/.virtax-api-key" "$HOME/virtax-one"* "$HOME/v127" "$HOME/v127-preflight" 2>/dev/null || true
 docker image prune -af 2>/dev/null || true
