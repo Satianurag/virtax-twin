@@ -211,6 +211,41 @@ pub struct BranchFork {
     pub transport: String,
     pub worker: String,
     pub guest: Guest,
+    pub create_request: Vec<String>,
+}
+
+fn create_arg_value(args: &[String], flag: &str) -> Option<String> {
+    args.iter()
+        .position(|a| a == flag)
+        .and_then(|i| args.get(i + 1))
+        .cloned()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CreateProvenance {
+    created_with_point: bool,
+    point_id: Option<String>,
+    boot_kind: &'static str,
+    memory_backing: &'static str,
+}
+
+fn create_provenance(create_request: &[String]) -> CreateProvenance {
+    let point_id = create_arg_value(create_request, "--point");
+    let created_with_point = point_id.is_some();
+    CreateProvenance {
+        created_with_point,
+        point_id,
+        boot_kind: if created_with_point {
+            "point_restore"
+        } else {
+            "cold"
+        },
+        memory_backing: if created_with_point {
+            "point"
+        } else {
+            "fresh_anonymous"
+        },
+    }
 }
 
 /// Fork a branch from a point: copy every disk of the point (boot + seed),
@@ -341,6 +376,7 @@ pub fn fork_branch(
         transport: guest.transport.as_str().to_string(),
         worker,
         guest,
+        create_request: args.clone(),
     })
 }
 
@@ -460,7 +496,7 @@ pub fn cold_boot_branch(
         network_created: true,
         network_members: member_ids.len() as u64,
         public_ports: ports.len() as u64,
-        egress: "eth0=none".to_string(),
+        egress: create_arg_value(&args, "--egress").unwrap_or_default(),
         disk_copy_ids,
         fork_ms,
         disk_copy_ms,
@@ -468,6 +504,7 @@ pub fn cold_boot_branch(
         transport: guest.transport.as_str().to_string(),
         worker,
         guest,
+        create_request: args.clone(),
     })
 }
 
@@ -1181,17 +1218,18 @@ pub struct ContainOptions {
 pub const CONTAIN_SCOPE_STATEMENT: &str = "vx machine egress <machine> eth0 --none cuts outbound internet only (per net device): curl to the internet times out and external DNS returns NXDOMAIN; it does NOT isolate the machine from same-network peers (they stay reachable in both directions) — use a separate network or unplug/network move for lateral isolation";
 pub const CONTAIN_ISOLATE_STATEMENT: &str = "vx machine egress <machine> eth0 --none cuts outbound internet only; with --isolate, twin contain additionally runs vx machine unplug <machine> eth0: the net device is removed, the machine keeps running, the local app still answers 200 (OCI vx exec or EFI serial console), internet/DNS and same-network peers are unreachable in both directions; restore by plugging a new network (vx machine plug <machine> net eth0 <network>)";
 
-fn net_device_count(machine: &Value) -> u64 {
-    machine
+fn net_device_count(machine: &Value) -> Result<u64, String> {
+    let devices = machine
         .get("shape")
         .and_then(|s| s.get("devices"))
         .and_then(|d| d.as_array())
-        .map(|arr| {
-            arr.iter()
-                .filter(|d| d.get("kind").and_then(|k| k.as_str()) == Some("net"))
-                .count() as u64
-        })
-        .unwrap_or(0)
+        .ok_or_else(|| {
+            "machine JSON has no shape.devices array; cannot count net devices".to_string()
+        })?;
+    Ok(devices
+        .iter()
+        .filter(|d| d.get("kind").and_then(|k| k.as_str()) == Some("net"))
+        .count() as u64)
 }
 
 /// Capture the EFI serial console for a few seconds via a pty (`script`).
@@ -1399,6 +1437,8 @@ echo MONITOR_ARMED=1"#,
                 .map(|r| r.status == 0 && r.stdout.contains("MONITOR_ARMED=1"))
                 .unwrap_or(false);
         }
+        let mg_before_unplug = vx.machine_get(&machine_id).map_err(vx_fail)?;
+        let net_devices_before_unplug = net_device_count(&mg_before_unplug).map_err(vx_fail)?;
         let t_unplug = Instant::now();
         vx.run_ok(&["machine", "unplug", &machine_id, &opts.net])
             .map_err(vx_fail)?;
@@ -1410,7 +1450,7 @@ echo MONITOR_ARMED=1"#,
         std::thread::sleep(Duration::from_secs(2));
         let mg_unplug = vx.machine_get(&machine_id).map_err(vx_fail)?;
         let phase_unplug = opt_str(&mg_unplug, "phase");
-        let net_devices_unplug = net_device_count(&mg_unplug);
+        let net_devices_unplug = net_device_count(&mg_unplug).map_err(vx_fail)?;
 
         let mut iso_health = String::from("fail");
         let mut iso_curl = String::from("fail");
@@ -1475,6 +1515,7 @@ echo MONITOR_ARMED=1"#,
             || iso_curl.starts_with("nxdomain");
         let dns_failed = iso_dns == "nxdomain" || iso_dns == "fail";
         isolate_ok = phase_unplug == "running"
+            && net_devices_before_unplug >= 1
             && net_devices_unplug == 0
             && iso_health == "200"
             && external_failed
@@ -1487,6 +1528,7 @@ echo MONITOR_ARMED=1"#,
         isolate_obj = json!({
             "unplug_ms": unplug_ms,
             "phase_after_unplug": phase_unplug,
+            "net_devices_before_unplug": net_devices_before_unplug,
             "net_devices_after_unplug": net_devices_unplug,
             "local_health": iso_health,
             "external_curl_result": iso_curl,
@@ -2392,10 +2434,11 @@ pub fn remediate(opts: &RemediateOptions, seal: &Seal) -> Result<StageResult, St
             }
         }
 
+        let cold_prov = create_provenance(&cold.create_request);
         yara_proof_obj = json!({
-            "boot_kind": "cold",
-            "point_id": Value::Null,
-            "memory_backing": "fresh_anonymous",
+            "boot_kind": cold_prov.boot_kind,
+            "point_id": cold_prov.point_id,
+            "memory_backing": cold_prov.memory_backing,
             "rules": yp.rules.to_string_lossy(),
             "rules_sha256": rules_sha256,
             "pre_fix": {
@@ -2419,11 +2462,12 @@ pub fn remediate(opts: &RemediateOptions, seal: &Seal) -> Result<StageResult, St
                 "fork_ip": cold.ip,
                 "network_id": cold.network_id,
                 "network_name": cold.network_name,
-                "network_fresh": true,
+                "network_fresh": cold.network_created,
                 "network_members": cold.network_members,
                 "public_ports": cold.public_ports,
-                "egress": "eth0=none",
-                "created_with_point": false,
+                "egress": cold.egress,
+                "create_request": cold.create_request,
+                "created_with_point": cold_prov.created_with_point,
                 "source_boot_disk_id": source_boot_disk_id,
                 "source_boot_disk_size_bytes": source_boot_disk_size,
                 "source_disks": source_disks_info,
@@ -2434,6 +2478,7 @@ pub fn remediate(opts: &RemediateOptions, seal: &Seal) -> Result<StageResult, St
                 "boot_id": cold_boot_id,
                 "boot_id_before": fix_boot_id,
                 "boot_id_changed": boot_id_changed,
+                "boot_id_changed_note": "supporting evidence only: a warm reboot also changes boot_id; the gate is the point-free cold create, marker absence and clean dumps",
                 "kernel_release": cold_kernel,
                 "cmdline": cold_cmdline,
                 "probe": probe_cold,
@@ -2486,7 +2531,7 @@ pub fn remediate(opts: &RemediateOptions, seal: &Seal) -> Result<StageResult, St
             "yara_clean_cold": yara_clean_cold,
             "marker_zero": cold_dump_marker_zero,
             "proof_ok": yara_proof_ok,
-            "note": "Cold boot is the clean-memory pass gate: the patched disk is booted as a fresh machine with no --point on a fresh network (eth0=none), so virtax backs guest RAM with fresh anonymous zero-filled pages; the dump must show 0 YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, 0 Vol3 beacon processes and 0 occurrences of a random marker planted only in the stopped fix fork's memory. Warm reboot is an opt-in diagnostic (warm_reboot_diagnostic), never a pass gate.",
+            "note": "Cold boot is the clean-memory pass gate: the patched disk is booted as a fresh machine with no --point on a fresh network (eth0=none), so virtax backs guest RAM with fresh anonymous zero-filled pages; the dump must show 0 YARA 4.6.0 hits, 0 YARA-X 1.25.0 hits, 0 Vol3 beacon processes and 0 occurrences of a random marker planted only in the stopped fix fork's memory. Provenance fields (created_with_point, boot_kind, memory_backing, egress) are derived from the recorded vx machine create request; boot_id_changed is supporting evidence only. Warm reboot is an opt-in diagnostic (warm_reboot_diagnostic), never a pass gate.",
         });
         if !yp.keep_dumps {
             let _ = fs::remove_file(&d_cold.path);
@@ -2722,5 +2767,54 @@ mod tests {
         assert!(CONTAIN_SCOPE_STATEMENT.contains("outbound internet only"));
         assert!(CONTAIN_SCOPE_STATEMENT.contains("NOT isolate"));
         assert!(CONTAIN_SCOPE_STATEMENT.contains("separate network"));
+    }
+
+    #[test]
+    fn net_device_count_fails_closed_when_devices_missing() {
+        assert!(net_device_count(&json!({})).is_err());
+        assert!(net_device_count(&json!({"shape": {}})).is_err());
+        assert!(net_device_count(&json!({"shape": {"devices": "not-an-array"}})).is_err());
+        let machine =
+            json!({"shape": {"devices": [{"kind": "net"}, {"kind": "disk"}, {"kind": "net"}]}});
+        assert_eq!(net_device_count(&machine).unwrap(), 2);
+    }
+
+    #[test]
+    fn create_provenance_is_derived_from_create_request() {
+        let cold = vec![
+            "machine".to_string(),
+            "create".to_string(),
+            "dsk_1".to_string(),
+            "--net".to_string(),
+            "eth0=net_1".to_string(),
+            "--egress".to_string(),
+            "eth0=none".to_string(),
+            "--wait".to_string(),
+            "--json".to_string(),
+        ];
+        let p = create_provenance(&cold);
+        assert!(!p.created_with_point);
+        assert_eq!(p.point_id, None);
+        assert_eq!(p.boot_kind, "cold");
+        assert_eq!(p.memory_backing, "fresh_anonymous");
+        assert_eq!(
+            create_arg_value(&cold, "--egress").as_deref(),
+            Some("eth0=none")
+        );
+
+        let with_point = vec![
+            "machine".to_string(),
+            "create".to_string(),
+            "dsk_1".to_string(),
+            "--point".to_string(),
+            "pnt_1".to_string(),
+            "--egress".to_string(),
+            "eth0=none".to_string(),
+        ];
+        let p = create_provenance(&with_point);
+        assert!(p.created_with_point);
+        assert_eq!(p.point_id.as_deref(), Some("pnt_1"));
+        assert_eq!(p.boot_kind, "point_restore");
+        assert_eq!(p.memory_backing, "point");
     }
 }
