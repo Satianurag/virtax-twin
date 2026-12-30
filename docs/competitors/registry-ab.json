@@ -1,0 +1,1309 @@
+[
+  {
+    "id": "A1",
+    "lane": "A",
+    "name": "Uchron",
+    "capability": "HTTP gate + journal for a live server; takes a virtax point of the running server (memory, disk, all); forks it into witness (as it was), never-attacked and patched twins, each on its own egress-less network; replays the recorded HTTP request journal into all three with clocks held; compares answers without application-specific tests (witness must answer as the machine did; patched twin must answer like the never-attacked one); patched twin takes over traffic, original is shut in, `uchron undo` rolls back; `uchron blame` locates the request that introduced an observed page change; `uchron audit` tests security updates against yesterday's traffic; `--with db` spans two machines; agent hiring/sandboxing.",
+    "repo_url": "https://github.com/Shenhan01-sys/uchron",
+    "default_branch": "main",
+    "commit_sha": "d0578661597e3d55e40a955b405511570f9a53f0",
+    "commit_date": "2026-12-29T00:23:13Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "docs/results.md",
+        "lines": "6-15, 26-36, 47-95, 190-234",
+        "what": "78-round series, 9,011 records, 81 cutovers, 273 unpatched-twin tries, store run, blame"
+      },
+      {
+        "path": "docs/limits.md",
+        "lines": "5-13, 30-31, 79-90",
+        "what": "cannot bring back stolen data, OCI only, non-HTTP writes lost, catch-up budget, HTTP/1.1-only, journal sensitivity"
+      },
+      {
+        "path": "README.md",
+        "lines": "7-14, 26-61, 120-131",
+        "what": "how it works, 300-shopper store claim, witness/never-attacked/patched twin, clocks held, swap/undo"
+      },
+      {
+        "path": "docs/audit.md",
+        "lines": "1-183",
+        "what": "security-update audit against recorded traffic"
+      }
+    ],
+    "license": {
+      "spdx": "Apache-2.0",
+      "license_file": "LICENSE (202 lines, Apache License 2.0)",
+      "evidence": "LICENSE:1-202; GitHub API license.spdx_id=Apache-2.0",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "Apache-2.0 is compatible with Twin's Apache-2.0: code reuse allowed with LICENSE + NOTICE attribution. Independent implementation recommended for claim discipline and because Twin does not need the HTTP gate/swap."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "On 28 December it ran each of 26 kinds of rounds three times, every time with other visitors: **all 78 rounds passed**.",
+        "path": "docs/results.md",
+        "lines": "7-8"
+      },
+      {
+        "text": "The applications had promised to keep 9,011 tasks, issues, commits and orders. None was lost and none doubled. By the reports that the rounds left behind, patched machines took over 81 times, and in each of 273 tries to patch the unpatched twin showed that the replay could be trusted.",
+        "path": "docs/results.md",
+        "lines": "12-14"
+      },
+      {
+        "text": "Three times in a row the patch went in from before that. Visitors waited 0.6 seconds at most for the swap, and all 173 orders that anybody was promised were there, once, with the things they were for, and none of them at $1.00.",
+        "path": "README.md",
+        "lines": "11-14"
+      },
+      {
+        "text": "Of the 195, two may write. A twin without the second of them never came to show the text. It was the right one.",
+        "path": "docs/results.md",
+        "lines": "229"
+      },
+      {
+        "text": "All of it took **36.5 seconds**.",
+        "path": "docs/results.md",
+        "lines": "230"
+      }
+    ],
+    "test_conditions": {
+      "workload": "26 kinds of rounds on real applications (Kanboard unchanged, Gitea 28.4.0→28.5.0, OpenCart 4.1.0.4 + MariaDB with 300 simulated shoppers and 1,200 catalogue items); 14 further jobs draw 500 synthetic histories by lot; store runs: 56,718/77,422/53,535 requests at 116/117/115 req/s, 51/67/55 promised orders.",
+      "hardware": "GitHub Actions clean x86-64 servers (workflow .github/workflows/x86-64.yml), virtax 0.1.23, code at d75ba27 (d75ba27c7a91de3d7733f7e7be482e18e9702672); store runs on a boxd machine with 16 processors, 27 Dec, code ea63b61.",
+      "n": "78/78 rounds (26 scenarios × 3); 9,011 promised records; 81 cutovers; 273 unpatched-twin tries; 3 store runs (173 orders, 0 lost, 0 doubled); blame 1 request among 50,108 in 36.5 s."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C5",
+        "C7",
+        "C21"
+      ],
+      "results_files": [
+        "results/boxd/replay.csv",
+        "results/boxd/remediation.csv",
+        "results/boxd/incident/inc-2/summary.md",
+        "results/boxd/incident/inc-3/summary.md"
+      ],
+      "note": "Twin C5: 20/20 branching-replay differential (R1 isolated 60 attempts/0 answered; R2 control 123/129 ACK lines; R1b same-net 122/126; conntrack flush). Twin C7: 20/20 remediation differential (probe fails on patched proof twin, passes on unpatched; original untouched; rollback). Twin C21: 2/2 one-command incident runs. Twin does NOT have an HTTP journal, clock hold, hot traffic swap, undo, or blame."
+    },
+    "implementation_delta": "PROPOSED: (1) src/p1.rs `remediate` — add a never-attacked control fork from the same pre-fix point, run the same probe script on never-attacked and patched proof forks, and record canonical response equivalence (shared with T2 src/diff.rs). (2) src/stages.rs `capture` — add an optional quiesce hook (`--quiesce-cmd` / scenario hook) that stops app writes before `vx machine capture` and verifies no write occurred between quiesce and point ready (payload fields `quiesced`, `writes_during_capture`). Full HTTP gate/journal/clock-hold/swap/blame (src/journal.rs, src/gate.rs) is NOT proposed for the deadline.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-A1 specified",
+    "lab_experiment_id": "LAB-A1",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Shenhan01-sys_uchron/docs/results.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Shenhan01-sys_uchron/docs/limits.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Shenhan01-sys_uchron/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Shenhan01-sys_uchron/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Shenhan01-sys_uchron/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Only HTTP/1.1 without TLS; WebSockets not passed; SSE only beginning recorded (limits.md:82-85). Needs a point before the break-in and a continuous journal since (limits.md:6-7); OCI machines only, no EFI (limits.md:11-12). Cannot see what no answer shows (limits.md:15-18); non-journal writes (cron, SSH) are lost after swap (limits.md:30-31); cannot bring back stolen data (limits.md:5). Journal holds passwords/customer data (limits.md:87-90). Catch-up needs ~7× the app's busy processors; swap refused after 15 min (limits.md:79-81). Results.md itself reports 29/33 historical series with mismatches and two bad patches admitted; public code is a hackathon project, not a shipping product.",
+    "priority": "P1",
+    "priority_reason": "Adopt response-equivalence between never-attacked and patched twins + capture quiesce barrier (forensic correctness of remediation proof); full live-swap/blame is a different product and is deferred."
+  },
+  {
+    "id": "A2",
+    "lane": "A",
+    "name": "RewindLens",
+    "capability": "Captures a running program just before an incident (memory + unfinished work) and replays subsets of the recorded event trace on fresh forks of that moment; dependency-aware delta debugging (ddmin) respects event dependencies; strict mode requires two agreeing replays per verdict; reports 1-minimal witness and optional exhaustive global minimum; checks 17 provenance marks of the captured moment on every fork; tests repairs in forks; smoke tests can be Ed25519-signed, diagnoses/benchmarks carry digests only.",
+    "repo_url": "https://github.com/alexandrubala/RewindLens",
+    "default_branch": "main",
+    "commit_sha": "247d301b7676caf03c00a9c82db0a9d1023148d1",
+    "commit_date": "2026-12-27T23:28:41Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "src/causal/search.ts",
+        "lines": "1-523 (verdicts 5-12, options 36-59, Reduction/Deletion 61-76, ExactResult 85-97, SearchResult 99-118, MOST_CONCURRENT=4 120, CONFIRMATIONS 122, MOST_EVENTS_EXACT=24 126, Oracle 160-290, search() 317-506, split() 508-523)",
+        "what": "dependency-aware ddmin, exact enumeration, strict confirmations, budget/remembering"
+      },
+      {
+        "path": "src/causal/report.ts",
+        "lines": "1-181",
+        "what": "report rendering"
+      },
+      {
+        "path": "README.md",
+        "lines": "3-9, 30-45, 70-87, 93-131, 345-400, 522-577, 1106-1135, 1155-1162",
+        "what": "method, 14→3 / 70 shorter / 140 replays / 184 marks, provenance, limits, licence"
+      },
+      {
+        "path": "package.json",
+        "lines": "1-40",
+        "what": "license: UNLICENSED; virtax 0.1.21 dependency"
+      }
+    ],
+    "license": {
+      "spdx": "NO LICENSE FILE FOUND (package.json: \"license\": \"UNLICENSED\"; README:1160-1162 \"No licence has been chosen. All rights are reserved\")",
+      "license_file": "none at pinned SHA 247d301b7676caf03c00a9c82db0a9d1023148d1",
+      "evidence": "tree.json: no LICENSE/LICENCE/COPYING/NOTICE blob; package.json:5 \"license\": \"UNLICENSED\"; README.md:1160-1162",
+      "code_reuse": "not_allowed",
+      "compliance": "No license grant: all rights reserved. Do NOT copy code; the concept (dependency-aware ddmin, strict confirmations, 1-minimal/exact) must be independently implemented."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "With it `orders`, on a real PostgreSQL, went from 14 events to exactly 3, in two whole runs with the same conclusions: 70 shorter selections ruled out by 140 replays, and 22/22 tests of repairs, controls and fresh starts confirmed by 44. 184/184 forks had all 17 marks of the captured moment.",
+        "path": "README.md",
+        "lines": "77-78"
+      },
+      {
+        "text": "`holds`, our own small model of a race that others reported against WooCommerce, went from 14 to exactly 3, and two of its five repairs hold. WooCommerce itself did not run on Virtax.",
+        "path": "README.md",
+        "lines": "79-80"
+      },
+      {
+        "text": "Earlier versions, with one replay for most shorter selections, took `checkout` from 13 events to exactly 3 and `inventory` from 12 to 4 (1-minimal).",
+        "path": "README.md",
+        "lines": "81"
+      },
+      {
+        "text": "orders | I `4de835e` | `20261227T214221Z-f4881733` | 14 → 3, the global minimum for this trace: all 70 shorter selections that can happen were ruled out, each by 2 replays that agreed, and 22/22 tests of repairs, controls and fresh starts were confirmed in the same way. 184/184 forks had all 17 marks | 200 | 210.382 s | 607 removed, 0 left",
+        "path": "README.md",
+        "lines": "129"
+      }
+    ],
+    "test_conditions": {
+      "workload": "Synthetic incidents `orders` (PostgreSQL 17.12, open transaction / double charge) and `holds` (model of a WooCommerce race); real PostgreSQL in local containers and on real Virtax 0.1.21; 14-event trace reduced to 3; 70 admissible shorter selections ruled out twice each; 22/22 repair/control/fresh-start tests; 184/184 forks with all 17 provenance marks.",
+      "hardware": "Virtax 0.1.21 on a dedicated 4-core Linux x86-64 host with hard disks (README:93); version I code commit 4de835e (4de835e1d91c06416523ed5fed7397cb7d15dedb); inspected HEAD 247d301 is later.",
+      "n": "2 strict `orders` runs (200 replays each, 210.382 s and 208.213 s), 1 `holds` run (170 replays, 199.851 s); 70/49 shorter selections × 2 replays; 22/22 and 26/26 repair/control tests."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C5",
+        "C11"
+      ],
+      "results_files": [
+        "results/boxd/replay.csv",
+        "results/boxd/acquisition.csv",
+        "results/boxd/summary.md"
+      ],
+      "note": "Twin C5: 20/20 branching replay differential (3 fixed branches R1/R2/R1b, not a reducer). Twin C11: per-machine memory marker verified in 20/20 dumps + held.json guard, target marker present, 0 other markers (one marker family, not 17 marks). Twin has no minimal-event-set reduction and no strict two-replay confirmation."
+    },
+    "implementation_delta": "PROPOSED: new src/reduce.rs implementing dependency-aware ddmin over replay steps with strict confirmations (2 agreeing replays per verdict), `one_minimal` and optional bounded `exact` mode, budget and memoisation; src/p1.rs `replay` — expose step-level trace (probe/connect/drop/retry events) and call reducer; payload fields `witness`, `deletions`, `one_minimal`, `exact`, `runs`, `charged`; src/main.rs — new `twin reduce --point ... --trace ... --max-runs 40`; src/stages.rs `acquire`/`capture` — extend provenance marker check from 1 token to a multi-mark checklist (shared with T4).",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-A2 specified",
+    "lab_experiment_id": "LAB-A2",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/alexandrubala_RewindLens/src/causal/search.ts",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/alexandrubala_RewindLens/src/causal/report.ts",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/alexandrubala_RewindLens/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/alexandrubala_RewindLens/package.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/alexandrubala_RewindLens/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "All incidents synthetic; applications must have gates placed in their source; only what lies between gates is separated (README:1125-1127); MOCK captures no memory (1123-1124); first three incidents share app/host process (1128-1130); `fixes` = four rehearsals passed, not a guarantee (1131-1132); diagnoses/benchmarks have digests only, not signatures (73); no memory acquisition/Vol3/YARA/containment/takeover; UNLICENSED code.",
+    "priority": "P1",
+    "priority_reason": "Adopt bounded dependency-aware causal reduction + strict confirmations + multi-mark provenance (forensic minimal-attack-sequence evidence); concept only, no code reuse (UNLICENSED)."
+  },
+  {
+    "id": "A3",
+    "lane": "A",
+    "name": "ForkProof",
+    "capability": "Forks one live virtax microVM three ways to test a committed-but-lost-reply checkout: A delivers the queued reply, B drops it and retries blindly (duplicate order, stock 8), C drops it and retries idempotently (receipt #1, stock 9); a cold control boots copies of both disks without the point and loses the queued reply; a reducer shrinks the event sequence (probe→drop→probe→legacy→probe to drop→legacy) with repeat sampling; invariant checks (at-most-once, physical-ledger, logical-conservation, request-index); journals resource intents and verifies zero leftovers.",
+    "repo_url": "https://github.com/ledondev520/ForkProof",
+    "default_branch": "main",
+    "commit_sha": "a9486711236504fa83d1e2f5f7f008577b3bf6b2",
+    "commit_date": "2026-12-25T04:30:38Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "examples/real-virtax-0.1.20-run/report.md",
+        "lines": "1-55",
+        "what": "PASS table A/B/C/cold/source, 1-minimal suffix, per-branch ms, captureToReady 1550"
+      },
+      {
+        "path": "examples/real-virtax-0.1.20-run/validation.json",
+        "lines": "1-273",
+        "what": "23 machines/46 disks/23 networks, 18 trials/9 candidates, oneMinimal true, 24 source checks"
+      },
+      {
+        "path": "README.md",
+        "lines": "1-20, 55-115",
+        "what": "cold control loses queued reply, blind vs idempotent retry, 1.55 s capture, conditions, 1-minimal caveat"
+      },
+      {
+        "path": "src/model.ts",
+        "lines": "42-106",
+        "what": "invariants (at-most-once/logical-conservation), coldControl, shrink reducer"
+      }
+    ],
+    "license": {
+      "spdx": "MIT",
+      "license_file": "LICENSE (21 lines, MIT, Copyright (c) 2026 ForkProof contributors)",
+      "evidence": "LICENSE:1-21; GitHub API license.spdx_id=MIT",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "MIT is compatible with Twin's Apache-2.0: reuse allowed with copyright + permission notice (add to NOTICE). Independent Rust implementation recommended."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "On **Virtax 0.1.20**, whole-machine capture took **1.55 seconds**. Delivery left **9** units, a blind retry left **8**, and an idempotent retry returned receipt #1 with **9** left. Eighteen more forks reduced the failure to two events, **`[\"drop\", \"legacy\"]`**.",
+        "path": "README.md",
+        "lines": "7"
+      },
+      {
+        "text": "Across nine candidates sampled twice, **8** produced duplicates, **6** had invalid event order and **4** only lost the receipt. Transport failures abort the experiment. Neither remaining event can be deleted while retaining the failure, so the result is **1-minimal** for this scenario and sample count. This does not establish a global minimum or deterministic CPU replay.",
+        "path": "README.md",
+        "lines": "95"
+      },
+      {
+        "text": "The source, three warm branches, cold control and 18 trials account for **23 microVMs, 46 writable disks and 23 networks**.",
+        "path": "README.md",
+        "lines": "101"
+      },
+      {
+        "text": "**The cold boot control tested this directly** on copies of the very same frozen boot and data disks. The ledger survived, the process nonce changed, the sequence counter went from 1 to 0 and the pending queue went from one to zero. There was no longer a reply to drop.",
+        "path": "README.md",
+        "lines": "38"
+      }
+    ],
+    "test_conditions": {
+      "workload": "SQLite committed order #1, stock 10→9, receipt queued in RAM; branches A deliver / B drop+legacy / C drop+safe; cold control from both disks without the point; 5-event reducer with 9 candidates × 2 samples.",
+      "hardware": "One Linux 7.0 host with nested KVM, virtax_host ABI 2, 64 GiB pool; source 1 vCPU / 1 GiB RAM; Virtax 0.1.20; memory layer 225,005,568 bytes; single run including controller overhead.",
+      "n": "1 complete checkout run (260.296 s), 23 microVMs, 46 disks, 23 networks, 1 point; 18 reduction trials, 9 candidates × 2 samples; 24 source checks; 21/21 RAM match; zero leftovers."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C16",
+        "C5",
+        "C7"
+      ],
+      "results_files": [
+        "results/boxd/replay.csv",
+        "results/boxd/remediation.csv",
+        "results/boxd/summary.md",
+        "docs/isolation.md"
+      ],
+      "note": "Twin C16 (fork fidelity, DESIGN + N=1): fork gets new address/MAC/hostname/clock, reseeds RNG, copies machine-id/SSH keys, inherits conntrack; dump is a fork-acquired replica. Twin C5/C7: warm-fork replay and patched-twin differential. Twin has NO cold-restored disk-only control branch and NO queued-in-RAM lost-reply fixture."
+    },
+    "implementation_delta": "PROPOSED: new scenario fixture scenario/ledger/ (SQLite or JSON ledger with legacy/safe retry handlers + queued reply, or extend scenario/beacon with a pending reply file in tmpfs); src/scenario.rs — add `ReplaySpec.cold_control` and `ledger` fields; src/p1.rs `replay` — fork a cold branch (`vx machine create` without `--point` from a disk copy), record `cold_restore_lost_pending`, `blind_retry_duplicated`, `idempotent_retry_ok`; src/incident.rs — include cold-control evidence in summary; scenario/ground_truth.json — expected values.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-A3 specified",
+    "lab_experiment_id": "LAB-A3",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/ledondev520_ForkProof/examples/real-virtax-0.1.20-run/report.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/ledondev520_ForkProof/examples/real-virtax-0.1.20-run/validation.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/ledondev520_ForkProof/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/ledondev520_ForkProof/src/model.ts",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/ledondev520_ForkProof/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/ledondev520_ForkProof/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Single scenario, single run on one nested-KVM host; 1-minimal for this scenario/sample count only, not global minimum and not deterministic CPU replay (README:95); serial branch execution; reducer tries single deletions only (src/model.ts:83-106); no memory forensics/Vol3/YARA, containment, or Ed25519 ledger; archive aliases resource IDs.",
+    "priority": "P1",
+    "priority_reason": "Adopt the cold-restored disk-only control branch + lost-reply / blind-vs-idempotent retry fixture; directly proves the forensic value of a memory-warm point fork over disk snapshots."
+  },
+  {
+    "id": "A4",
+    "lane": "A",
+    "name": "ForkDiff",
+    "capability": "Replays one fixed HTTP trace against branches forked from the same virtax Point (v1/v1 control and v1/v2 seeded bug), canonicalises responses (sorted keys, volatile fields timestamp/request_id/trace_id/duration_ms stripped), computes a step-by-step diff with first divergent step/field, and enforces an isolation marker that every diff lands on the seeded field suffixes (discount_cents/total_cents).",
+    "repo_url": "https://github.com/Eren-dotcom/forkdiff-virtax",
+    "default_branch": "main",
+    "commit_sha": "a5704d54d6a24a76dd214e948dfd2be9583bcb19",
+    "commit_date": "2026-12-27T14:33:29Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "forkdiff/compare.py",
+        "lines": "1-52 (VOLATILE 8, ISOLATION_SUFFIXES 9, canonicalize 12-17, _diff 20-30, compare_runs 33-52)",
+        "what": "canonical comparator, first divergence, isolation marker"
+      },
+      {
+        "path": "forkdiff/trace.py",
+        "lines": "1-53",
+        "what": "fixed trace replay; local mode labelled not Virtax proof"
+      },
+      {
+        "path": "README.md",
+        "lines": "9-15, 50-78, 126-136",
+        "what": "real Virtax proof (Actions run #10), 0 diffs control, 6 diffs regression, first divergence step 3, limitations"
+      },
+      {
+        "path": "SUBMISSION.md",
+        "lines": "29-65",
+        "what": "proof summary; claims 12/12 local tests"
+      },
+      {
+        "path": "FORM-ANSWERS.md",
+        "lines": "15-32",
+        "what": "form answer; hairpin limit"
+      }
+    ],
+    "license": {
+      "spdx": "MIT",
+      "license_file": "LICENSE (9 lines, MIT, Copyright (c) 2026 Tofik Hashmi)",
+      "evidence": "LICENSE:1-9; GitHub API license.spdx_id=NOASSERTION because the file is a short MIT text, but the file itself is the MIT License",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "MIT is compatible with Twin's Apache-2.0: reuse allowed with copyright + permission notice (add to NOTICE). Independent Rust implementation is small and recommended."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "Control gate v1/v1 | **0 diffs** — identical responses from two forks of one Point",
+        "path": "README.md",
+        "lines": "63"
+      },
+      {
+        "text": "Regression gate v1/v2 | **6 diffs**, first divergence step 3 `apply_save10`, `seeded_diff_isolated=true`, suffixes `[discount_cents, total_cents]`",
+        "path": "README.md",
+        "lines": "64"
+      },
+      {
+        "text": "Verified local result (2026-12-27): **11/12 tests pass**; v1-vs-v1 diff = 0; v1-vs-v2 = 6 diffs, first divergence at step 3 (`apply_save10`), `seeded_diff_isolated: true`, every diff on `discount_cents`/`total_cents` (450→900, 4050→3600 across coupon/view/checkout steps).",
+        "path": "README.md",
+        "lines": "44-47"
+      },
+      {
+        "text": "ForkDiff replays one fixed HTTP trace against two versions of a service forked from the same Virtax Point, then canonical-compares every response to localise the first behavioural divergence.",
+        "path": "README.md",
+        "lines": "3-6"
+      }
+    ],
+    "test_conditions": {
+      "workload": "Deterministic guest-cart HTTP service v1 (SAVE10 10%) vs v2 (SAVE10 20% seeded bug); fixed 6-step trace create guest → add 2× widget → add 1× gadget → apply SAVE10 → view cart → checkout; v1/v1 control and v1/v2 regression, 3 forks from one Point.",
+      "hardware": "GitHub Actions run #10 (commit ebbf4a7 = ebbf4a733918a289d0d5f50fe74c4a6bc6d6cd46, 1m50s), ubuntu-26.04, kernel 7.0.0-1024-azure, /dev/kvm rw, Virtax 0.1.23 single-node cluster; inspected HEAD a5704d5 is later.",
+      "n": "1 measured Virtax proof run: 3 branches (v1a, v1b, v2), 6 steps each; v1/v1 0 diffs; v1/v2 6 diffs, first divergence step 3; warmed=true on all 3; local unit tests 11/12 per README (SUBMISSION says 12/12 — discrepancy recorded)."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C5",
+        "C7"
+      ],
+      "results_files": [
+        "results/boxd/replay.csv",
+        "results/boxd/remediation.csv"
+      ],
+      "note": "Twin C5 compares ACK-line counts and probe status across R1/R2/R1b (20/20 differential), not canonical per-response diffs. Twin C7 compares probe labels beacon_absent_app_200 vs beacon_present_app_200 (20/20), not full response equivalence. No canonical diff module or first-divergence field exists in src/."
+    },
+    "implementation_delta": "PROPOSED: new src/diff.rs (canonicalize JSON: sorted keys, strip volatile field list configurable; recursive diff with path, step, a/b; first_divergence_step/field; isolation_suffixes check); src/p1.rs `replay` — record per-step HTTP/JSON responses from branches and emit `response_diffs`, `first_divergence_step`, `first_divergence_field`, `seeded_diff_isolated`; `remediate` — same comparator for never-attacked vs patched twin; src/main.rs — `twin diff a.json b.json`; tests/diff_vectors.rs; scenario/ground_truth.json — trace steps.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-A4 specified",
+    "lab_experiment_id": "LAB-A4",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/forkdiff/compare.py",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/forkdiff/trace.py",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/SUBMISSION.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/FORM-ANSWERS.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Eren-dotcom_forkdiff-virtax/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Demo cart service, not a production store (README:136); comparator strips a fixed volatile-field list that must be extended per service (134-135); public ingress hairpin so branches reached on guest eth0 directly (131-133); local mode is labelled NOT VIRTAX PROOF; README says 11/12 local tests while SUBMISSION says 12/12 (44 vs 50); no memory forensics/Vol3/YARA/containment/ledger.",
+    "priority": "P0",
+    "priority_reason": "Adopt canonical response diff + first-divergence + isolation marker into replay/remediation; cheapest high-value upgrade to differential evidence."
+  },
+  {
+    "id": "A5",
+    "lane": "A",
+    "name": "Fission",
+    "capability": "Counterfactual branching for live multi-VM systems on Virtax: coordinates a consistent point across cooperating microVMs while PostgreSQL transactions, row locks and framed TCP streams are open (barrier + framed CRC32/ACK relay); forks isolated child universes; executes divergent endings/failure injections; F63 stress-tests 65 live forked PostgreSQL 15 microVMs with actual-vs-logical memory accounting; uncoordinated capture negative control fails.",
+    "repo_url": "https://github.com/sameerbandaru/fission",
+    "default_branch": "master",
+    "commit_sha": "a5a21452d97bf50247e249be10b86898111ecea4",
+    "commit_date": "2026-12-28T14:12:42Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "docs/evidence/F63-live-virtax-density.json",
+        "lines": "1-199 (logicalPerVmMemoryBytes 6, targetRestoredVms 7, waveSize 8, restoredVmsVerified 9, maxSimultaneousVms 10, captureMs 12, totalBootMs 13, latencySummary 23-30, waves 31-192, cleanup 194-199)",
+        "what": "65-VM density run"
+      },
+      {
+        "path": "docs/evidence/F55-live-virtax-negative.json",
+        "lines": "1-72 (uncoordinatedCapture 6-16, tamperedReceiptRejection 17-47)",
+        "what": "uncoordinated capture negative control + tampered receipt rejection"
+      },
+      {
+        "path": "README.md",
+        "lines": "3-15, 25-42, 114-118",
+        "what": "benchmark table, negative control, host/OS/kernel"
+      },
+      {
+        "path": "docs/release-manifest.json",
+        "lines": "1-504",
+        "what": "release manifest"
+      }
+    ],
+    "license": {
+      "spdx": "MIT",
+      "license_file": "LICENSE (21 lines, MIT, Copyright (c) 2026 Sameer Bandaru)",
+      "evidence": "LICENSE:1-21; GitHub API license.spdx_id=MIT",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "MIT is compatible with Twin's Apache-2.0: reuse allowed with copyright + permission notice (add to NOTICE). Scale/consistent-cut code is deferred; accounting fields independently implemented."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "**High-density stress test (65 live forked PostgreSQL 15 microVMs):** 64/64 restored & verified `balance=1000` (`n=64`: `p50=4.09 s`, `p95=5.53 s`, `p99=5.99 s`), **3.90 GiB real RAM vs 16.25 GiB logical (`4.2×` shared)**, linear **`+64 MiB/disk`**, Wave-7 inflection at `25→29` VMs, full teardown in **`9.46 s`** (`poolUsed=0`).",
+        "path": "README.md",
+        "lines": "35"
+      },
+      {
+        "text": "**Negative & tamper proofs:** uncoordinated capture without barrier failed (`inspectFailed=true`, `commitFailed=true`, `exit=128`); live tampered receipt `app(448/762)` vs `db(762/447)` failed closed with `0` points created and source resumed intact (`1000`).",
+        "path": "README.md",
+        "lines": "28"
+      },
+      {
+        "text": "Without FISSION relay rebind, restored child cannot complete SQL over the stranded inter-VM TCP socket.",
+        "path": "docs/evidence/F55-live-virtax-negative.json",
+        "lines": "15"
+      }
+    ],
+    "test_conditions": {
+      "workload": "F63: 64 forked PostgreSQL 15 guest VMs (image fission-guest:f43-phase2), wave size 4, max 65 simultaneous VMs, each logical 256 MiB (268,435,456 B), restore latency measured per VM; F55: uncoordinated two-VM capture without barrier and tampered receipt.",
+      "hardware": "boxd cloud, 16 vCPU / 32 GiB, Ubuntu 24.04.5, kernel 6.18.0-boxd6, Virtax 0.1.21 (README:117; F63 poolTotalBytes 51,539,607,552 ≈ 48 GiB, linuxMemTotalBytes 33,677,037,568 ≈ 31.4 GiB); image 10.45.225.97:5000/fission-guest:f43-phase2.",
+      "n": "F63 run f63-a22ef7: 64/64 restored and verified, min 1461.76 ms, p50 4090.09 ms, p95 5532.15 ms, p99/max 5994.96 ms, captureMs 656.82, totalBootMs 60615.51, cleanup 9456.92 ms; wave 16 poolUsedBytes 5,435,817,984 (5.06 GiB), linuxMemDeltaBytes 4,183,846,912 (3.90 GiB), logicalMemBytes 17,448,304,640 (16.25 GiB). F55: 1 negative control, 1 tampered-receipt test."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C1",
+        "C3",
+        "C12",
+        "C13"
+      ],
+      "results_files": [
+        "results/boxd/capture_fork.csv",
+        "results/boxd/summary.md",
+        "results/boxd/environment.txt"
+      ],
+      "note": "Twin C1/C3: N=100 on one 16 vCPU / 32 GiB boxd machine (twin-a): capture pause median 5 ms / p95 8 ms / worst 9 ms; fork ready median 98 ms / p95 121 ms / worst 141 ms; fork isolation checks 100/100; pool accounting appears in notes (pool_before/after, mem_avail_mib) but is not a structured ledger field. Twin is single-VM per case; no multi-VM consistent cut or 65-VM density run."
+    },
+    "implementation_delta": "PROPOSED: src/stages.rs `capture`/`fork` payloads — structured memory accounting fields `guest_logical_mem_bytes`, `pool_used_bytes`, `pool_total_bytes`, `linux_mem_available_bytes` (parse from vx output/guest /proc/meminfo), and `memory_sharing_ratio`; scripts/bench_emit.py — aggregate. Multi-VM consistent cut/barrier and 65-VM density are NOT proposed (deferred).",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-A5 specified (only the memory-accounting subset; scale/consistent-cut DEFERRED)",
+    "lab_experiment_id": "LAB-A5",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/sameerbandaru_fission/docs/evidence/F63-live-virtax-density.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/sameerbandaru_fission/docs/evidence/F55-live-virtax-negative.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/sameerbandaru_fission/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/sameerbandaru_fission/docs/release-manifest.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/sameerbandaru_fission/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/sameerbandaru_fission/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "65-VM run on a 32 GiB host with 256 MiB guests and a multi-VM PostgreSQL coordinator; not a forensic IR product; no memory acquisition/Vol3/YARA/containment/ledger; wave-7 latency inflection (25→29 VMs); two-machine coordination relies on in-guest framed relay; scale is untestable in a 2-host lab without altering Twin's single-VM scope.",
+    "priority": "P2",
+    "priority_reason": "Adopt actual-vs-logical memory accounting only; multi-VM consistent cut and 65-VM scale are out of scope for a single-VM 2-host lab and deferred."
+  },
+  {
+    "id": "A6",
+    "lane": "A",
+    "name": "Multiverse",
+    "capability": "Live branching and TCP-preserving socket virtualization for multi-VM clusters on Virtax: an eBPF gate on each member's eth0 keeps a per-connection CUT_LEDGER in TCP sequence space; after closing gates the coordinator reads each ledger and checks consistent-cut invariants (no orphan-data, orphan-ack, orphan-connection); paused, running and apart (negative control) capture modes; fork restores the checked ledger; six-machine mesh benchmark.",
+    "repo_url": "https://github.com/rhedwan/multiverse",
+    "default_branch": "main",
+    "commit_sha": "5731558aed0e3f05f6b5c88622d0061f55b9b81b",
+    "commit_date": "2026-12-25T16:40:11Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "docs/consistent-cuts.md",
+        "lines": "1-137 (ledger 12-39, three readings 56-72, capture modes 74-82, tests 84-99, results 101-134)",
+        "what": "TCP sequence-space consistent-cut proof and benchmark"
+      },
+      {
+        "path": "crates/multiverse-core/src/cut.rs",
+        "lines": "1-80 (module doc 1-14, Entry 29-44, incarnations_differ 48-53, Kind 65-74, Violation 76-80)",
+        "what": "pure cut check"
+      },
+      {
+        "path": "README.md",
+        "lines": "3-11, 43-53, 221-295",
+        "what": "overview, capture table, run instructions"
+      }
+    ],
+    "license": {
+      "spdx": "MIT",
+      "license_file": "LICENSE (21 lines, MIT, Copyright (c) 2026 Ridwan Adeyemo)",
+      "evidence": "LICENSE:1-21; GitHub API license.spdx_id=MIT",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "MIT is compatible with Twin's Apache-2.0: reuse allowed with copyright + permission notice (add to NOTICE). Deferred; no code proposed."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "| `paused` | 24 | 24 of 24 consistent | 24 of 24 | 1,253 ms (2,893 ms) | 1,498 ms (3,204 ms) |",
+        "path": "docs/consistent-cuts.md",
+        "lines": "111"
+      },
+      {
+        "text": "| `running` | 16 (2 aborted) | 14 of 14 consistent | 14 of 14 | 1,140 ms (1,481 ms) | 1,297 ms (1,729 ms) |",
+        "path": "docs/consistent-cuts.md",
+        "lines": "112"
+      },
+      {
+        "text": "| `apart` | 8 | 8 of 8 inconsistent (30 to 30 violations each) | 0 of 8 | 551 ms (1,641 ms) | 690 ms (1,643 ms) |",
+        "path": "docs/consistent-cuts.md",
+        "lines": "113"
+      },
+      {
+        "text": "Every published snapshot was sealed when its gates opened, and every fork, the `apart` ones included, restored exactly the ledger its cut was checked with (46 of 46).",
+        "path": "docs/consistent-cuts.md",
+        "lines": "119-121"
+      },
+      {
+        "text": "Run on the 2-vCPU, 7.8 GiB test worker (nested KVM, Virtax 0.1.20): six 1-vCPU machines with 256 MiB each, every pair streaming 500 records a second each way.",
+        "path": "docs/consistent-cuts.md",
+        "lines": "103-105"
+      }
+    ],
+    "test_conditions": {
+      "workload": "Six 1-vCPU, 256 MiB machines; every pair streams hash-chained records over one TCP connection per pair (15 connections, 30 directed streams, 500 records/s each way); paused/running/apart capture modes round by round; each round removes its fork and snapshot.",
+      "hardware": "2-vCPU, 7.8 GiB test worker (nested KVM, Virtax 0.1.20), six 1-vCPU 256 MiB guests; raw rows results/cut/bench.json.",
+      "n": "paused 24 rounds (24/24 consistent, 24/24 forks all streams carried on); running 16 rounds, 2 aborted (14/14 consistent, 14/14 forks); apart 8 rounds (8/8 inconsistent, 30 violations each, 0/8 streams); 46/46 forks restored exact ledger; parent 30 streams unbroken through all 48 captures."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C5",
+        "C13",
+        "C16"
+      ],
+      "results_files": [
+        "results/boxd/replay.csv",
+        "docs/isolation.md",
+        "results/boxd/summary.md"
+      ],
+      "note": "Twin C5: 20/20 single-VM branching replay differential with conntrack flush; C13: fresh network `--egress eth0=none`; C16: fork fidelity (new address/MAC/hostname/clock, conntrack inherited). Twin does NOT capture multi-VM consistent cuts, preserve TCP connections across fork, or run an in-guest eBPF ledger."
+    },
+    "implementation_delta": "PROPOSED: none for the deadline. If multi-VM is ever added: new src/cut.rs (pure TCP sequence-space ledger check, independently implemented from the published invariant), in-guest guestd/eBPF hooks (out of scope for stock 0.1.26 API and EFI guests), src/p1.rs multi-point capture barrier.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-A6 specified (DEFERRED: not run on twin-a/twin-b)",
+    "lab_experiment_id": "LAB-A6",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/rhedwan_multiverse/docs/consistent-cuts.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/rhedwan_multiverse/crates/multiverse-core/src/cut.rs",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/rhedwan_multiverse/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/rhedwan_multiverse/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/rhedwan_multiverse/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Does not cover UDP/ICMP or connections to addresses outside the branch (counted external) or connections with no packet since boot (consistent-cuts.md:34-37); requires the multiverse guest service/eBPF in every member; two of 16 running captures aborted at the 2 s gate budget (131-134); cluster fork/TCP-preserving debugging, not forensic IR; no memory acquisition/Vol3/YARA/containment/ledger.",
+    "priority": "defer",
+    "priority_reason": "Requires in-guest eBPF guest service and multi-VM cluster cuts; out of scope for Twin's single-VM 2-host lab and stock 0.1.26 API."
+  },
+  {
+    "id": "B1",
+    "lane": "B",
+    "name": "Rewind (helenn-szn)",
+    "capability": "Fake SSH server that gives each attacker a private fork of a running machine, guards its host TAP with eBPF (drops everything except ARP/DHCP and records attempted names/addresses/ports), saves the whole machine after every command, replays a timeline, forks one moment twice for what-if (no internet vs pretend internet), and checks the saved disk from a clean machine to find files hidden from the attacker's own tools. `rewind prove` runs 23 checks: 5 concurrent copies with same process/memory secret/deleted open file, 20 pairwise lateral negatives, 100 successive saves past virtax's 64 layers with old/middle/newest reopened, source immutability, interruption atomicity, cleanup.",
+    "repo_url": "https://github.com/helenn-szn/Rewind",
+    "default_branch": "main",
+    "commit_sha": "408295527313b1d7a4bdee87ff76fb4312165b09",
+    "commit_date": "2026-12-29T20:22:33Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "src/prove.mjs",
+        "lines": "1-126 (defaults copies=5, saves=100 line 10; checks 30-118)",
+        "what": "23-check proof harness"
+      },
+      {
+        "path": "README.md",
+        "lines": "48-61, 82-111, 135-142, 159-161",
+        "what": "measured table, 23/23 proof, limitations, mixed licence"
+      },
+      {
+        "path": "src/report.mjs",
+        "lines": "1-30",
+        "what": "standalone report"
+      },
+      {
+        "path": "test/practice.test.mjs",
+        "lines": "1-100",
+        "what": "tests against deliberately broken machines"
+      }
+    ],
+    "license": {
+      "spdx": "MIT AND GPL-2.0-only (mixed: MIT for the repo; guard/guard.bpf.c and test/server/guard.bpf.c are GPL-2.0)",
+      "license_file": "LICENSE (MIT, Team Spiral) + LICENSE-GPL-2.0 (GNU GPL v2)",
+      "evidence": "LICENSE:1-21; LICENSE-GPL-2.0; README.md:161 \"The eBPF programs, `guard/guard.bpf.c` and `test/server/guard.bpf.c`, are [GPL-2.0](LICENSE-GPL-2.0), as the kernel functions they use ask for.\"",
+      "code_reuse": "partial_mit_only",
+      "compliance": "MIT parts may be reused with copyright + permission notice; GPL-2.0-only eBPF files must NOT be copied into Apache-2.0 Twin. Independent implementation recommended; do not derive from guard/*.bpf.c."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "On our boxd machine, 29 December 2026: **23 of 23 passed**.",
+        "path": "README.md",
+        "lines": "94"
+      },
+      {
+        "text": "Five copies trying each other, 20 ways | None got through",
+        "path": "README.md",
+        "lines": "101"
+      },
+      {
+        "text": "100 saves in a row | None refused. Median of the first ten 32 ms, of the last ten 36 ms, slowest 65 ms",
+        "path": "README.md",
+        "lines": "106"
+      },
+      {
+        "text": "Left behind | Nothing: 19 machines, 105 saves, 18 networks and 131 disks made and removed",
+        "path": "README.md",
+        "lines": "109"
+      },
+      {
+        "text": "On one boxd machine (16 vCPU, 32 GB, itself a virtual machine), virtax 0.1.25, 28 and 29 December 2026:",
+        "path": "README.md",
+        "lines": "50"
+      }
+    ],
+    "test_conditions": {
+      "workload": "`rewind prove` defaults: 5 copies of one moment running at once, 20 pairwise lateral tries, 2 machines on one network as positive control, 100 consecutive saves of one machine (old/middle/newest reopened), machine stopped during a save, attacker hides a file by swapping ls and checking saved disk from outside.",
+      "hardware": "One boxd machine 16 vCPU, 32 GB, itself a virtual machine; Virtax 0.1.25; 28-29 December 2026 (README:50).",
+      "n": "23/23 checks passed; 5 copies; 20 pairwise negatives; 100 saves (32 ms median first ten, 36 ms last ten, 65 ms slowest); 4,949 and 4,990 files compared; 19 machines, 105 saves, 18 networks, 131 disks removed; fork 76-96 ms, 20 copies median 128 ms/slowest 168 ms, save 43-97 ms, restore 104-149 ms."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C1",
+        "C2",
+        "C3",
+        "C7",
+        "C11"
+      ],
+      "results_files": [
+        "results/boxd/capture_fork.csv",
+        "results/boxd/acquisition.csv",
+        "results/boxd/remediation.csv",
+        "results/boxd/summary.md",
+        "results/boxd/failure_injection.log"
+      ],
+      "note": "Twin C1: 100/100 captures on ONE machine (100 unique points; sequential) — 100 captures in a row is already measured; Twin C3: 100/100 forks with isolation checks (dns/tcp/local) but one fork per trial, not 5 concurrent siblings × 20 pairwise lateral tries; C11: single provenance marker family; C7: 20/20 original untouched; E10: SIGKILL mid-AVML → re-fork + retry OK. Twin does NOT reopen old/middle/newest points after 100 saves, does not run pairwise sibling matrix, and does not check a disk from outside for hidden files."
+    },
+    "implementation_delta": "PROPOSED: src/stages.rs `capture` — replace single-marker check with multi-mark fidelity map (`marker_token`, beacon pid, open socket, cron sha256, bash-history line, uptime/clock, la57) and record `fidelity_marks_ok`; src/p1.rs or scripts/sibling-matrix.sh — fork 5 concurrent siblings from one point on fresh egress-none networks, run N*(N-1)=20 pairwise TCP probes + internet/DNS negatives + positive control; scripts/retention.sh — 100 consecutive `twin capture` calls on one machine, reopen points 1, 51, 100 via fork+probe; src/incident.rs summary fields.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B1 specified",
+    "lab_experiment_id": "LAB-B1",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/helenn-szn_Rewind/src/prove.mjs",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/helenn-szn_Rewind/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/helenn-szn_Rewind/src/report.mjs",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/helenn-szn_Rewind/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/helenn-szn_Rewind/LICENSE-GPL-2.0",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/helenn-szn_Rewind/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Prototype; front door listens on 127.0.0.1 on purpose (README:137); virtax keeps up to 64 memory layers, past 32 it merges old ones even while saves hold them (138); virtax counts a copy's full 1 GiB when deciding capacity (139); careful attacker may detect VM (140); what-if output is read inside the copy and can be misled; disk check misses /tmp and /run (141); pretend internet only common TCP ports/DNS, cannot read TLS (142); GPL-2.0 eBPF files.",
+    "priority": "P0",
+    "priority_reason": "Adopt multi-mark fork fidelity, concurrent sibling pairwise isolation matrix, and 100-save old/middle/newest retention check; hardens the core isolation/fidelity claims cheaply."
+  },
+  {
+    "id": "B2",
+    "lane": "B",
+    "name": "Plainsight",
+    "capability": "Reads a running virtax machine from outside through the host module (no in-guest agent): processes, sockets, modules, command lines; shares pages across a family of forks; validates its readings against the machine's own `/proc` before and after each read with randomized harmless sentinel processes and ports across five images; reports strict (matches both before and after) and between (matches at least one) scores honestly.",
+    "repo_url": "https://github.com/arasakaxx/plainsight",
+    "default_branch": "main",
+    "commit_sha": "0450ee17d3ce5f0ece31d12073b9a71c127bc37b",
+    "commit_date": "2026-12-29T17:28:47Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "evidence/known-answer.sh",
+        "lines": "1-54 (5 images 14-20, random sentinel name/port 31, before/after truth 37-39, strict compare 40-45)",
+        "what": "randomized sentinel ground-truth harness"
+      },
+      {
+        "path": "evidence/sentinel.sh",
+        "lines": "1-20",
+        "what": "known-name processes, users, states, zombie, TCP/UDP/loopback/netns ports"
+      },
+      {
+        "path": "evidence/truth.sh",
+        "lines": "1-24",
+        "what": "guest /proc truth: pid/ppid/uid/state/threads/name, sockets per netns, fds, modules, cmdlines"
+      },
+      {
+        "path": "evidence/compare.py",
+        "lines": "1-148",
+        "what": "strict/between comparison"
+      },
+      {
+        "path": "README.md",
+        "lines": "56-64, 81-130, 174-188",
+        "what": "module hash, evidence table, strict/between results, limits, licence"
+      },
+      {
+        "path": "NOTICE",
+        "lines": "1-7",
+        "what": "virtax ABI layouts used under MIT"
+      }
+    ],
+    "license": {
+      "spdx": "Apache-2.0 (NOTICE: three ioctl numbers/arg layouts from virtax abi.h used under its GPL-2.0-only OR MIT option, taken under MIT)",
+      "license_file": "LICENSE (202 lines, Apache License 2.0) + NOTICE",
+      "evidence": "LICENSE:1-202; NOTICE:1-7; GitHub API license.spdx_id=Apache-2.0",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "Apache-2.0 is compatible with Twin's Apache-2.0: reuse allowed with LICENSE + NOTICE attribution; keep the virtax MIT notice if ABI layouts are reused. Independent implementation recommended (Twin reads via guest /proc, not host module)."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "| All | 50 | **43** | **50** | **44** | **47** |",
+        "path": "README.md",
+        "lines": "98"
+      },
+      {
+        "text": "| redis 8-alpine | 10 | **3** | 10 | **5** | **8** |",
+        "path": "README.md",
+        "lines": "97"
+      },
+      {
+        "text": "Five answers were made wrong on purpose, and the scorer caught all five.",
+        "path": "README.md",
+        "lines": "104"
+      },
+      {
+        "text": "`evidence/known-answer.sh`: 5 images, 10 rounds each. In each round the test starts a process with a new name and a random port, ends the last round's, and asks the machine for its own `/proc` before and after the reading.",
+        "path": "README.md",
+        "lines": "87"
+      },
+      {
+        "text": "**All timings here were taken in nested virtualization three levels deep** (Windows, WSL, a VM as the worker, virtax's machines), on a desktop in use. They say what costs more than what.",
+        "path": "README.md",
+        "lines": "83"
+      }
+    ],
+    "test_conditions": {
+      "workload": "5 images (busybox 1.37, alpine 3.22, nginx 1.29-alpine, python 3.13-alpine, redis 8-alpine), 10 rounds each; each round creates a process named `r$n-$RANDOM` and a random port 20000-29999, ends the previous round's, reads guest `/proc` truth before and after Plainsight `ps --json`; 512M machines; EFI Debian 13 6 rounds separately.",
+      "hardware": "Nested virtualization three levels deep (Windows, WSL, a VM as the worker, virtax's machines) on a desktop in use (README:83); pinned to virtax module source hash 5b7bd35a4814320595fe3b185d9e370b0499db61b681d5a56c6b6036241926d8 (README:56).",
+      "n": "Run 1: strict 43/50, between 50/50; Run 2 (code as it is now, command lines compared): strict 44/50, between 47/50; redis 5/10 strict in run 2; 5 deliberately wrong answers caught 5/5; EFI 3/6 strict; 2,400 cases not applicable (that is Underglass)."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C4",
+        "C20",
+        "C2"
+      ],
+      "results_files": [
+        "results/boxd/analysis.csv",
+        "results/boxd/summary.md",
+        "results/boxd/p1-analysis-summary.txt",
+        "scenario/ground_truth.json"
+      ],
+      "note": "Twin C4: analysis ground-truth match 15/20 (banner/pslist/bash/malfind/YARA 20/20; linux.sockstat 15/20 timing-sensitive) — ground truth is static expectations in scenario/ground_truth.json, not guest-observed before/after truth. Twin C20: EFI N=1 dump ground truth true. Twin C2: 20/20 hash-match + provenance marker. Twin has NO randomized sentinel before/after guest truth harness and NO strict/between scoring."
+    },
+    "implementation_delta": "PROPOSED: new scenario/guest/sentinel.sh + truth.sh (or scripts/guest-truth.sh) that plant a random-named harmless process and random port before acquisition and read guest `/proc` before/after; src/stages.rs `analyze` — accept `--guest-truth-before/after` JSON, compare Vol3 linux.pslist/linux.psaux/linux.sockstat rows against guest truth, emit `strict_match`, `between_match`, `sentinel_process`, `sentinel_port`, `guest_truth_before_sha256`, `guest_truth_after_sha256`; scenario/ground_truth.json — expected block update; src/incident.rs — summary fields; docs/claims.md C4 wording update (strict N/M, between N/M, failures kept).",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B2 specified",
+    "lab_experiment_id": "LAB-B2",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/evidence/known-answer.sh",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/evidence/sentinel.sh",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/evidence/truth.sh",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/evidence/compare.py",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/NOTICE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/arasakaxx_plainsight/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Strict matches are not perfect: 44/50 run 2 (redis 5/10; busybox 9/10; between 47/50) (README:91-104); timings in nested virtualization three levels deep, not comparable to bare metal; pinned to one virtax host-module hash and guest kernel 6.18.66 (README:56, 61); `between` score added after seeing run 1 (README:100); EFI 3/6 strict (README:108-112); reads listing, not a forensic memory image; no Vol3/YARA/replay/ledger.",
+    "priority": "P0",
+    "priority_reason": "Adopt randomized harmless sentinel before/after guest ground truth and strict/between scoring in analyze; directly fixes Twin's weakest evidence (static expectations, 15/20 sockstat)."
+  },
+  {
+    "id": "B3",
+    "lane": "B",
+    "name": "Underglass",
+    "capability": "Host-side diagnostics for unresponsive virtax guests: a read-only daemon reads running machine memory from outside through /dev/virtax-control (three ioctls: regions, holds, read), lists processes/sockets/modules, detects hidden processes/modules via slab/run-queue and address-tree views; bounded parsers with no `unsafe` in parsing crates; seccomp filter; 2,400 damaged memory/profile copies run through every reader with panic/timeout/heap bounds.",
+    "repo_url": "https://github.com/caelum0x/underglass",
+    "default_branch": "main",
+    "commit_sha": "1b950bb26d60cabe1096999943dd3b498b300f4d",
+    "commit_date": "2026-12-27T14:52:23Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "docs/threat-model.md",
+        "lines": "1-49 (trusted parties 3-9, hostile machine table 11-23, daemon lockdown 27-42, what it is not 44-49)",
+        "what": "threat model and non-claims"
+      },
+      {
+        "path": "README.md",
+        "lines": "105-142",
+        "what": "damaged-memory 2,400 cases, results, what it cannot see"
+      },
+      {
+        "path": "DESIGN.md",
+        "lines": "1-218",
+        "what": "bounded walks and design"
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "lines": "1-60",
+        "what": "virtax ABI layouts under MIT; Linux kernel structures GPL-2.0 referenced, not copied"
+      }
+    ],
+    "license": {
+      "spdx": "Apache-2.0 (THIRD_PARTY_NOTICES: virtax ABI layouts under GPL-2.0-only OR MIT, taken under MIT; Linux kernel structures described, no kernel code in repo)",
+      "license_file": "LICENSE (202 lines, Apache License 2.0) + THIRD_PARTY_NOTICES.md",
+      "evidence": "LICENSE:1-202; THIRD_PARTY_NOTICES.md:1-60; GitHub API license.spdx_id=Apache-2.0",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "Apache-2.0 is compatible with Twin's Apache-2.0: reuse allowed with LICENSE + NOTICE attribution. Host-module reader is out of scope; damaged-dump test concept independently implemented."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "`ug-damage` makes 2,400 damaged copies of a real machine's memory and of the profile (bits flipped, pages wiped, huge lengths, crossed and circular pointers, memory cut short, broken profile files) and runs every reader on each. It fails a case for a panic, a reader over 1 s or a heap over 1 GB.",
+        "path": "README.md",
+        "lines": "115-117"
+      },
+      {
+        "text": "On 27 December: 2,400 cases on the memory of a real virtax 0.1.23 machine, none failed; the slowest reader took 0.34 s and the heap stayed under 239 MB.",
+        "path": "README.md",
+        "lines": "123-124"
+      },
+      {
+        "text": "This is one seed of random damage, not a hostile guest.",
+        "path": "README.md",
+        "lines": "126-127"
+      },
+      {
+        "text": "To loop or crash the reader with forged pointers and counts | bounded walks, no cycles, no `unsafe` in the crates that parse guest memory | 2,400 damaged copies of a real machine's memory and profile (`ug-damage`); **not attacked by a hostile guest**",
+        "path": "docs/threat-model.md",
+        "lines": "18"
+      }
+    ],
+    "test_conditions": {
+      "workload": "2,400 damaged copies of a real virtax 0.1.23 machine's memory and profile (bit flips, wiped pages, huge lengths, crossed/circular pointers, truncated memory, broken profiles); every reader run on each; failure = panic, >1 s, or heap >1 GB.",
+      "hardware": "Real virtax 0.1.23 machine memory + profile; 27 December; one random-damage seed; single worker, largest fleet measured 12 machines (README:142).",
+      "n": "2,400/2,400 cases passed; slowest reader 0.34 s; heap <239 MB; not attacked by a hostile guest."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C4",
+        "C16"
+      ],
+      "results_files": [
+        "results/boxd/analysis.csv",
+        "results/boxd/summary.md",
+        "results/boxd/p1-analysis-summary.txt"
+      ],
+      "note": "Twin C4 analyses a LiME dump with stock Volatility 3 2.28.2 + YARA 4.5.0 (ground truth 15/20; wall median 70.6 s, peak RSS 2,061.9 MiB) and does not implement its own memory parser; no damaged-dump negative-control suite exists. Twin C16 documents fork fidelity limits. Twin does not use /dev/virtax-control host-module ioctls."
+    },
+    "implementation_delta": "PROPOSED: new scripts/damaged-dump.sh — derive mutated dumps from a real acquisition (bit flips, truncate to 0/4 KiB/1 MiB, overwrite header, append garbage; never commit dumps), run `twin analyze` with a hard timeout, record exit code, wall time, peak RSS and error line; src/stages.rs `analyze` — ensure non-zero exit and recorded `error`/`bounded` fields on malformed input; tests/ or results/local/damaged-dump.txt; docs/claims.md C4 limits note. Host-module reader is NOT proposed.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B3 specified",
+    "lab_experiment_id": "LAB-B3",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/caelum0x_underglass/docs/threat-model.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/caelum0x_underglass/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/caelum0x_underglass/DESIGN.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/caelum0x_underglass/THIRD_PARTY_NOTICES.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/caelum0x_underglass/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/caelum0x_underglass/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Worker/kernel/root trusted (threat-model.md:5-9); not attestation (nothing signed); not general rootkit detector; not a consistent snapshot; hostile machine can hide between scans or forge views (21-23); damaged copies are not a hostile guest (README:126-127); only two guest kernel builds covered (6.18.66 0.1.20/0.1.21 and 0.1.23; 0.1.22 refused); no arm64; 12 machines max; depends on /dev/virtax-control host module.",
+    "priority": "P2",
+    "priority_reason": "Adopt only the damaged-dump negative-control discipline for the analysis pipeline; the host-module reader itself is out of scope (kernel-module ABI coupling, not stock 0.1.26 API)."
+  },
+  {
+    "id": "B4",
+    "lane": "B",
+    "name": "Shade",
+    "capability": "Zero-inspection host-side abuse detection for virtax microVMs: passive TCX eBPF header accounting, KVM exit tracepoints, per-vCPU PMU counters, /proc stats (no guest RAM/disk/L7/DNS QNAME reads); ML two-head fusion classifier; on AMBER/RED or sibling drift, boots a live-memory shadow fork into an egress fail-closed sinkhole, detonates and verifies with a host-physics specialist, early-exits 4-15 s, destroys the clone, and applies surgical reversible egress containment while retaining the forensic Point.",
+    "repo_url": "https://github.com/whp-wessel/shade",
+    "default_branch": "main",
+    "commit_sha": "e064c71459bcdaee58f87ee8131a54e228c3a8ed",
+    "commit_date": "2026-12-23T11:08:37Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "docs/UPSTREAM_INTEGRATION.md",
+        "lines": "1-64 (4 seams 20-56, safety guarantees 60-64)",
+        "what": "upstream integration RFC, 30-40 µs claim, zero-inspection guarantees"
+      },
+      {
+        "path": "README.md",
+        "lines": "56-71, 75-125, 154-179",
+        "what": "privacy invariants, benchmarks on AMD Ryzen 7 7700, accuracy summary"
+      },
+      {
+        "path": "ml/eval_report.md",
+        "lines": "1-69",
+        "what": "locked test metrics, hard-negative FPR, public dataset benchmarks"
+      },
+      {
+        "path": "ml/eval_report_v2_holdout.md",
+        "lines": "1-100",
+        "what": "v2 holdout report"
+      }
+    ],
+    "license": {
+      "spdx": "Apache-2.0 OR MIT (dual-licensed at your option)",
+      "license_file": "LICENSE (23 lines: \"Dual-licensed under the Apache License, Version 2.0 or the MIT License, at your option\" + MIT text)",
+      "evidence": "LICENSE:1-23; GitHub API license.spdx_id=NOASSERTION because of the dual header, but LICENSE text is explicit",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "Dual Apache-2.0 OR MIT is compatible with Twin's Apache-2.0 (choose Apache-2.0 or MIT with attribution). Deferred; no code proposed."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "Pure-Rust Inference Latency (`shade-core`, 50 mixed non-zero vectors) | `< 1 ms` | **`~30–40 µs / window`** (zero-alloc packed flat trees, Python↔Rust parity `max_diff = 1.15e-7`)",
+        "path": "README.md",
+        "lines": "92"
+      },
+      {
+        "text": "Measured Benchmarks (Live Bare-Metal Virtax 0.1.16, AMD Ryzen 7 7700, Linux 7.3.4)",
+        "path": "README.md",
+        "lines": "75"
+      },
+      {
+        "text": "| **Frozen Champion (`Iter 24` Pass-2)** | **0.9905** | **0.9887** | **0.73%** | **0.0141** | **0.0389** | **100.0%** | **0.0%** |",
+        "path": "ml/eval_report.md",
+        "lines": "14"
+      },
+      {
+        "text": "UNSW-NB15 (Official Test — Unseen Domain!) | 3839 | `{'windows': 3839, 'classes': ['benign', 'net_scanner', 'c2_beacon'], 'macro_f1_present': 0.3153, 'abuse_recall': 0.4939, 'benign_fpr': 0.1233}`",
+        "path": "ml/eval_report.md",
+        "lines": "68"
+      },
+      {
+        "text": "**Virtax Holdout (`virtax_locked_test.csv`):** `540` windows across `24` unseen VM runs (SHA-256 `d975978809564408...`), scored **ONCE** after freezing `v4c_31`.",
+        "path": "ml/eval_report.md",
+        "lines": "4"
+      },
+      {
+        "text": "**Public Locked Test (`public_locked_test.csv`):** `7434` windows across `1754` disjoint runs/blocks, SHA-256 `2cdf3ef182b41740...`.",
+        "path": "ml/eval_report.md",
+        "lines": "5"
+      },
+      {
+        "text": "**Zero-Inspection Verified:** 0 B guest RAM, 0 B guest disk content, 0 B L7 payload, 0 DNS QNAME strings.",
+        "path": "ml/eval_report.md",
+        "lines": "6"
+      }
+    ],
+    "test_conditions": {
+      "workload": "Latency: 50 mixed non-zero feature vectors; accuracy: virtax_locked_test.csv 540 windows across 24 unseen VM runs, public locked test 7,434 windows across 1,754 runs/blocks; training 96 independent real-binary Virtax VM runs (2,130 windows) + DI-cryptominingdetection, CTU-13, CIC-IDS2017; UNSW-NB15 out-of-domain; 6-VM live demo (llama.cpp, gcc, XMRig, Nmap, C2/exfil).",
+      "hardware": "Live bare-metal Virtax 0.1.16, AMD Ryzen 7 7700, Linux 7.3.4 (README:75); different hardware from Twin's boxd 16 vCPU/32 GiB cloud machine.",
+      "n": "50 vectors → ~30-40 µs/window; 540 windows / 24 VMs → PMU Macro F1 0.9905, no-PMU 0.9887, benign FPR 0.73%, VM false-fork FPR 0.0%; 7,434 public windows; 6-VM demo early exits 4-15 s; 110 stealth windows."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C6",
+        "C3"
+      ],
+      "results_files": [
+        "results/boxd/containment.csv",
+        "results/boxd/capture_fork.csv"
+      ],
+      "note": "Twin C6: containment 20/20 (egress flip 6-10 ms; curl blocked_timeout, DNS nxdomain, original HTTP 200, same-network peer still reachable). Twin C3: 100/100 fork ready median 98 ms on fresh egress-none networks. Twin has no host-side classifier, PMU/eBPF telemetry, sinkhole detonation, or ML; Shade has no memory forensics/Vol3/YARA/replay/patched-twin proof/ledger."
+    },
+    "implementation_delta": "PROPOSED: none. Detection/classifier is orthogonal to Twin's incident-response loop; Twin starts from a known incident. Optional P2: a static privacy test asserting the analyst/host path never reads guest RAM except the fork-acquired dump (no code from Shade).",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B4 specified (DEFERRED: not run on twin-a/twin-b)",
+    "lab_experiment_id": "LAB-B4",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/whp-wessel_shade/docs/UPSTREAM_INTEGRATION.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/whp-wessel_shade/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/whp-wessel_shade/ml/eval_report.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/whp-wessel_shade/ml/eval_report_v2_holdout.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/whp-wessel_shade/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/whp-wessel_shade/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "ML accuracy is self-reported on synthetic/simulated workloads and 3 public datasets; out-of-domain UNSW-NB15 macro F1 0.3153 (eval_report.md:68); latency 30-40 µs measured on AMD Ryzen 7 7700 bare metal, not comparable to Twin's boxd host; Virtax 0.1.16; detection/quarantine only — no memory acquisition, Vol3/YARA, attack replay, patched-twin proof, or offline Ed25519 incident ledger; shadow-fork early exits 4-15 s; requires eBPF/PMU host access.",
+    "priority": "defer",
+    "priority_reason": "ML accuracy and 30-40 µs on different hardware are not reproducible on a 2-host lab and detection is orthogonal to the IR loop; defer."
+  },
+  {
+    "id": "B5",
+    "lane": "B",
+    "name": "PointSafe",
+    "capability": "Security and live state-inspection toolkit for virtax Points: boots air-gapped (egress:false) ephemeral clones, collects disk + live /proc runtime state (environ, cmdline, listening sockets, processes, packages, configs, SUID/cron), diffs against an approved baseline (PointDiff), scans for exposed secrets/sensitive artifacts (PointScan), redacts secrets, and emits text/json/markdown/html/SARIF reports with CI fail-on gates and cleanup.",
+    "repo_url": "https://github.com/Pranav1632/pointsafe",
+    "default_branch": "main",
+    "commit_sha": "58e47cce36bad6015389197a1fb5a67bb075ec67",
+    "commit_date": "2026-12-30T07:27:57Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "package.json",
+        "lines": "1-26 (license \"Apache-2.0\" line 5; virtax ^0.1.27)",
+        "what": "package metadata"
+      },
+      {
+        "path": "src/scan/redact.ts",
+        "lines": "1-209 (fingerprintSecret 5, maskSecret 13, redactText 136, stripControlChars 160, shannonEntropy 181, looksLikePlaceholder 200)",
+        "what": "redaction engine"
+      },
+      {
+        "path": "src/diff/engine.ts",
+        "lines": "1-429 (lcsOps 77, unifiedDiff 147, diffPoints 280)",
+        "what": "LCS unified diff and drift"
+      },
+      {
+        "path": "src/report/model.ts",
+        "lines": "1-140 (computeRiskLevel 38, evaluatePolicy 49, buildReport 99)",
+        "what": "report model and policy gating"
+      },
+      {
+        "path": "README.md",
+        "lines": "6-35, 143-167",
+        "what": "capability, live receipt (commit fcb48e6), limitations, license"
+      }
+    ],
+    "license": {
+      "spdx": "NO LICENSE FILE FOUND at pinned SHA (package.json:5 declares \"Apache-2.0\"; README:165-167 says Apache-2.0)",
+      "license_file": "none at pinned SHA 58e47cce36bad6015389197a1fb5a67bb075ec67 (tree.json shows no LICENSE/LICENCE/COPYING/NOTICE)",
+      "evidence": "tree.json: no license-like file; package.json:5 \"license\": \"Apache-2.0\"; README.md:165-167 \"## License\\n\\nApache-2.0\"; GitHub API license.spdx_id=null",
+      "code_reuse": "concept_only_pending_license_file",
+      "compliance": "SPDX declaration in package.json + README is a grant signal but no LICENSE text is present at the pinned commit. Conservative: treat as concept-only and independently implement until a LICENSE file is confirmed; do not copy code."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "Recorded receipt from baseline run [`52687209743`](https://github.com/Pranav1632/pointsafe/actions/runs/52687209743) (commit `fcb48e6`, also `CI` run `52687209696` — both green):",
+        "path": "README.md",
+        "lines": "16"
+      },
+      {
+        "text": "| Inspection wall time | 2560 ms |",
+        "path": "README.md",
+        "lines": "20"
+      },
+      {
+        "text": "| Live-only secret detection | `RUNTIME_API_KEY` found in `/proc/10(sh)/environ` and `/proc/12(nc)/environ` (missed by disk-only scanners) |",
+        "path": "README.md",
+        "lines": "25"
+      },
+      {
+        "text": "| Raw canary leaks | **0** across `text`, `json`, `markdown`, `html`, `sarif` (5 canary secrets checked) |",
+        "path": "README.md",
+        "lines": "27"
+      },
+      {
+        "text": "| PointDiff drift | 15 changes: +4 files, ~1 file, new `tcp6 :::9099` port, SUID `/usr/local/bin/ps-rogue`, new cron file, +5 env keys |",
+        "path": "README.md",
+        "lines": "26"
+      }
+    ],
+    "test_conditions": {
+      "workload": "GitHub Actions Virtax Live KVM Proof: single-node Virtax on ubuntu-26.04 KVM runner, clean and mutated Alpine Points, air-gapped inspection, 5 report formats checked for 5 canary secrets, leftover inventory; local mock/Windows checks 40 tests / 9 suites.",
+      "hardware": "GitHub Actions ubuntu-26.04 KVM runner (live receipt at commit fcb48e6 = fcb48e64ea5b41c1305a3b7df328920445d133ed, 2026-12-30T05:30:13Z; pinned HEAD 58e47cc is later); local Windows Node v22.13.1.",
+      "n": "1 recorded live receipt: inspection wall 2560 ms, clone boot 174/169 ms, collector 2251/2271 ms, 8 PointScan findings (3 critical, 3 high, 2 medium), 15 drift changes, 0 raw canary leaks across 5 formats, machines 0→0, disks 2→2; live claims NOT independently verified."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C4",
+        "C21"
+      ],
+      "results_files": [
+        "results/boxd/analysis.csv",
+        "results/boxd/incident/inc-2/summary.md"
+      ],
+      "note": "Twin C4: Vol3/YARA findings + hashes; C21: incident summary.json/summary.md. Twin has no redaction engine, no SARIF/HTML output, no baseline drift of disk/config, and no CI fail-on policy gate. PointSafe has no memory image, Vol3/YARA, attack replay, containment, remediation proof, or Ed25519 ledger."
+    },
+    "implementation_delta": "PROPOSED: new src/redact.rs (regex + entropy redaction for tokens/PEM/URL credentials/CLI flags/Authorization headers, control/bidi stripping, SHA-256 fingerprints); new src/report.rs (SARIF 2.1.0 with logicalLocations + HTML + Markdown; escaping; `--fail-on high`); src/stages.rs `analyze` — redact previews, include `redaction_summary`; src/main.rs — `twin analyze --format sarif|html --out`; tests/report_tests.rs.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B5 specified",
+    "lab_experiment_id": "LAB-B5",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Pranav1632_pointsafe/package.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Pranav1632_pointsafe/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Pranav1632_pointsafe/src/scan/redact.ts",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Pranav1632_pointsafe/src/diff/engine.ts",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Pranav1632_pointsafe/src/report/model.ts",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/Pranav1632_pointsafe/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "No LICENSE file at pinned SHA (package.json/README declare Apache-2.0); live receipt is from earlier commit fcb48e6 and not independently verified; OCI Points only; air gap is network-level; cleanup best-effort; not a vulnerability scanner, does not prove absence of malware, does not inspect arbitrary kernel memory or external services (README:143-150); disk + /proc state, not a memory image.",
+    "priority": "P1",
+    "priority_reason": "Adopt redaction engine + SARIF/HTML reports + fail-on gating (forensic report hygiene and CI use); full disk/config baseline drift is deferred (not memory IR)."
+  },
+  {
+    "id": "B6",
+    "lane": "B",
+    "name": "Kiln",
+    "capability": "Fork-tree build/test engine for virtax microVMs: builds once, forks live RAM across N shards, enforces fail-closed eBPF zero-egress, records in-guest eBPF syscall/file/signal forensics, runs fail-closed supply-chain policy, and emits broker-signed Ed25519 DSSE / in-toto v1 attestations binding policy sha256, virtax version, kernel release, stage Merkle keys, base Point, BPF prog IDs, reproducible artifact hashes, per-shard results, provenance chain head; offline verification with pinned public key; `kiln diff` forensic HTML diff of two Points.",
+    "repo_url": "https://github.com/kabirrajsingh/kiln",
+    "default_branch": "main",
+    "commit_sha": "65aa9a9242dbc371c3ca6d92682205bce784027d",
+    "commit_date": "2026-12-26T11:51:09Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "docs/supply-chain-attestation.json",
+        "lines": "1-107 (stage_merkle_keys 6-9, base_point_id 10, kernel_release 11, bpf_prog_ids 12-16, policy_sha256 19, virtax_version 20, artifacts_reproducible 21-25, provenance_chain_head 26, shards 27-92, signing_alg 93, key_id 94, public_key_pem 95, dsse 96-105, statement_sha256 106)",
+        "what": "Ed25519 DSSE / in-toto v1 attestation"
+      },
+      {
+        "path": "README.md",
+        "lines": "6-23, 50-60, 91-99, 122-138",
+        "what": "claims, Proof 10, attestation verification, architecture"
+      },
+      {
+        "path": "internal/broker/provenance.go",
+        "lines": "1-224",
+        "what": "provenance chain implementation"
+      },
+      {
+        "path": "docs/attest-ed25519.pub",
+        "lines": "1",
+        "what": "pinned public key"
+      }
+    ],
+    "license": {
+      "spdx": "Apache-2.0",
+      "license_file": "LICENSE (17 lines, Apache License 2.0 notice, Copyright 2026 Kabir Raj Singh)",
+      "evidence": "LICENSE:1-17; GitHub API license.spdx_id=NOASSERTION because it is a short Apache notice, text is Apache-2.0",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "Apache-2.0 is compatible with Twin's Apache-2.0: reuse allowed with LICENSE + NOTICE attribution. Independent Rust DSSE/in-toto implementation recommended (Twin already has Ed25519 in src/crypto.rs)."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "| 10. eBPF Policy & Attestation | Fail-closed `[policy]` + reproducible artifacts + `ed25519-dsse` attestation | clean violations=`0` · reproducible=`True` (`2` files) · verify=`True` · tamper rejected=`True` · attack blocked=`True` (write=`True`, exec=`True`, connect=`True`, frozen=`True` · long-path=`True` · ipv6=`True` · attach-imm=`True` · nondet-blocked=`True` · sig-caught=`True`) | PASS |",
+        "path": "README.md",
+        "lines": "59"
+      },
+      {
+        "text": "`kiln verify-attestation` requires `--pub-key` by default (refusing untrusted embedded `public_key_pem` unless `--allow-self-signed` is explicitly passed) and broker `POST /admin/v1/attest` rejects forged `provenance_chain_head` values with HTTP `400`.",
+        "path": "README.md",
+        "lines": "98"
+      },
+      {
+        "text": "Clean builds emit [`docs/supply-chain-attestation.json`](docs/supply-chain-attestation.json) bound to `policy_sha256`, `virtax_version: \"v0.1.21 (8c7846ee18fee6db)\"`, Merkle keys, per-shard BPF prog IDs, and provenance chain head.",
+        "path": "README.md",
+        "lines": "98"
+      },
+      {
+        "text": "\"signing_alg\": \"ed25519-dsse\",",
+        "path": "docs/supply-chain-attestation.json",
+        "lines": "93"
+      },
+      {
+        "text": "\"payloadType\": \"application/vnd.in-toto+json\",",
+        "path": "docs/supply-chain-attestation.json",
+        "lines": "97"
+      },
+      {
+        "text": "\"statement_sha256\": \"ed7ba0c8644202ac42e1b27b182d5522b6ad5a254f28ecb13fccfa90ea3f8bf0\"",
+        "path": "docs/supply-chain-attestation.json",
+        "lines": "106"
+      }
+    ],
+    "test_conditions": {
+      "workload": "Proof 10 on examples/supply-chain-policy: fail-closed eBPF [policy] + reproducible artifacts (2 files: dist/manifest.txt, dist/release.bin) + broker-signed ed25519-dsse in-toto v1 attestation; 4 shards all passed, 0 violations; single-byte tamper rejected; attack suite blocked.",
+      "hardware": "GitHub Actions ubuntu-26.04 KVM runners, stock Virtax v0.1.21 (README:17), run-20261226T101932Z-110eab64b373, kernel 6.18.66, project supply-chain-policy, base point pnt_89a0ab668f981afc6fdc.",
+      "n": "4 shards (indices 0-3) all status passed, violation_count 0, identical artifact hashes; 2 reproducible artifacts; 1 attestation statement; 1 tamper test rejected."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C8",
+        "C14",
+        "C19",
+        "C4"
+      ],
+      "results_files": [
+        "tests/tamper.rs",
+        "results/local/tamper-suite.txt",
+        "scripts/verify_reference.py",
+        "docs/ledger.md",
+        "results/boxd/analysis.csv"
+      ],
+      "note": "Twin C8: hash-chained Ed25519 ledger + signed Merkle checkpoints + offline verify (21-case tamper suite, tail truncation). Twin C19: independent Python reference verifier agrees. Twin C4 records Vol3/ISF/rules hashes in analysis payload. Twin has NO DSSE/in-toto envelope export, NO separate attestation statement binding subjects/artifacts/policy, and NO `verify-attestation --pub-key` command."
+    },
+    "implementation_delta": "PROPOSED: new src/attest.rs — build in-toto v1 Statement (subjects: dump sha256, patch sha, scenario, artifacts; predicate: case id, tool versions/ISF/rules sha256, ledger head/root, stage results) and DSSE envelope signed with existing Ed25519 key (src/crypto.rs), PAE per DSSE v1; src/main.rs — `twin attest export --case <dir> --out attestation.json` and `twin attest verify --file ... --pub-key ...`; src/verify.rs — DSSE verify; tests/attest_tests.rs; docs/ledger.md section.",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B6 specified",
+    "lab_experiment_id": "LAB-B6",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/kabirrajsingh_kiln/docs/supply-chain-attestation.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/kabirrajsingh_kiln/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/kabirrajsingh_kiln/internal/broker/provenance.go",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/kabirrajsingh_kiln/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/kabirrajsingh_kiln/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Fork-tree build/CI engine, not an incident-response loop; no AVML/Vol3/YARA memory forensics, no containment of the original, no patched-twin remediation proof; attestation covers build/policy artifacts and shard results, not an eight-stage incident ledger; Go toolchain; Virtax v0.1.21; in-guest eBPF forensics depends on guest kernel/BTF support.",
+    "priority": "P2",
+    "priority_reason": "Adopt in-toto v1 Statement + DSSE export/verify with pinned key (evidence interoperability with existing Ed25519); P1-if-time, not on the critical path."
+  },
+  {
+    "id": "B7",
+    "lane": "B",
+    "name": "Mitosis",
+    "capability": "Treats Points as git/speculative futures for running machines: branch, three-way merge, crash-safe cluster commit, PRECOG/SENTINEL/EVOLVE experiments; controller-signed records; RFC 3161 external timestamp (DigiCert) over an 87-file evidence manifest; offline verifier replaying 4,671 assertions; archived replay dashboard (`make replay`) and live dashboard.",
+    "repo_url": "https://github.com/zalana28/mitosis",
+    "default_branch": "main",
+    "commit_sha": "3f0d892de24b1f81e4e68c25445663827396f644",
+    "commit_date": "2026-12-26T00:15:41Z",
+    "inspected_at": "2026-12-30T08:20:15Z",
+    "files": [
+      {
+        "path": "README.md",
+        "lines": "5-25, 192-215, 244-260, 355-385",
+        "what": "make verify 64 tests/4,671 assertions, make replay, evidence table, honest limits"
+      },
+      {
+        "path": "docs/EVIDENCE.md",
+        "lines": "479-495",
+        "what": "RFC 3161 timestamp (87 files, DigiCert, gen_time, serial, policy, openssl ts -verify, scope note), verifier output"
+      },
+      {
+        "path": "evidence/timestamp.json",
+        "lines": "1-22",
+        "what": "TSA metadata: manifest_sha256, response_sha256, gen_time Dec 25 20:38:44 2026 GMT, serial, policy 2.16.840.1.114412.7.1, note"
+      },
+      {
+        "path": "evidence/MANIFEST.sha256",
+        "lines": "1-87",
+        "what": "evidence manifest hashes"
+      },
+      {
+        "path": "evidence/MANIFEST.tsq",
+        "lines": "1",
+        "what": "RFC 3161 query"
+      }
+    ],
+    "license": {
+      "spdx": "MIT",
+      "license_file": "LICENSE (21 lines, MIT, Copyright (c) 2026 MITOSIS contributors)",
+      "evidence": "LICENSE:1-21; GitHub API license.spdx_id=MIT",
+      "code_reuse": "allowed_with_attribution",
+      "compliance": "MIT is compatible with Twin's Apache-2.0: reuse allowed with copyright + permission notice (add to NOTICE). RFC 3161 stamp script independently implemented with openssl."
+    },
+    "benchmark_quotes": [
+      {
+        "text": "**How to run:** `make verify` (no cluster: compile + 64 unit tests + an offline verifier that replays 4,671 assertions over the evidence); `make replay` (the whole dashboard from archived evidence, no network); `lab/` (rebuild the live lab on any Linux + KVM host and re-run every demo).",
+        "path": "README.md",
+        "lines": "19-21"
+      },
+      {
+        "text": "`scripts/stamp_evidence.py` hashes every evidence file (87 files) into `MANIFEST.sha256`, sends an RFC 3161 query to DigiCert, and saves the Granted response + metadata. The timestamp covers the manifest digest at **Dec 25 20:38:44 2026 GMT**, serial `0x6100489C34A8E6DB03B9886848F6B8FC`, policy `2.16.840.1.114412.7.1`. `verify_evidence.py` checks every manifest hash and runs `openssl ts -verify -in MANIFEST.tsr -queryfile MANIFEST.tsq -CAfile <local CA>` (locally and in the guest: **Verification: OK**).",
+        "path": "docs/EVIDENCE.md",
+        "lines": "481-486"
+      },
+      {
+        "text": "Scope: proves the manifest existed at that time, not that the operator's observations are true; re-stamp with `make stamp` after evidence changes.",
+        "path": "docs/EVIDENCE.md",
+        "lines": "486-487"
+      },
+      {
+        "text": "**Nested lab.** All timings come from Virtax 0.1.16 running inside a QEMU/KVM guest on a Boxd VM (8 vCPU / 32 GiB, Frankfurt), driven by the official SDK 0.1.18. They are slower than bare metal and are not Virtax benchmarks.",
+        "path": "README.md",
+        "lines": "359-361"
+      }
+    ],
+    "test_conditions": {
+      "workload": "87-file evidence manifest hashed to MANIFEST.sha256, RFC 3161 query to http://timestamp.digicert.com, Granted response MANIFEST.tsr verified with openssl ts -verify; offline verifier replays 4,671 assertions over 10 runs/4 lineage nodes/2 cluster nodes/etc.; dashboard runs from archived evidence (`make replay`).",
+      "hardware": "Virtax 0.1.16 inside a QEMU/KVM guest on a Boxd VM 8 vCPU / 32 GiB, Frankfurt, SDK 0.1.18 (README:359-361); TSA gen_time Dec 25 20:38:44 2026 GMT.",
+      "n": "87 files in manifest; 1 RFC 3161 timestamp (serial 0x6100489C34A8E6DB03B9886848F6B8FC, policy 2.16.840.1.114412.7.1, sha256); 64 unit tests; 4,671 verifier assertions; 22-tab dashboard."
+    },
+    "twin_baseline": {
+      "claim_rows": [
+        "C8",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "results_files": [
+        "tests/tamper.rs",
+        "results/local/tamper-suite.txt",
+        "scripts/verify_reference.py",
+        "docs/ledger.md",
+        "docs/claims.md"
+      ],
+      "note": "Twin C8/C14: hash-chained Ed25519 ledger + signed Merkle checkpoints + offline verify, tamper-evident not tamper-proof; C15 explicitly says key compromise and checkpoint-store compromise are out of scope; no external TSA and no independent time anchor exist in Twin. Twin has summary.json/summary.md, not an archived replay dashboard."
+    },
+    "implementation_delta": "PROPOSED: scripts/stamp-checkpoint.sh — `openssl ts -query -data checkpoint.json -sha256 -cert` to a TSA, save `.tsq`/`.tsr` + metadata (tsa_url, gen_time, serial, policy, response_sha256); src/ledger.rs / src/main.rs — `twin ledger stamp --checkpoint checkpoint.json --tsa <url> --out stamp/`; src/verify.rs — optional `--tsr`/`--tsq` check (invoke `openssl ts -verify` or record external verification result), never fail-open; docs/ledger.md — scope note (attests existence/time, not truth).",
+    "independent_verification": "NOT REPRODUCED YET — lab experiment LAB-B7 specified",
+    "lab_experiment_id": "LAB-B7",
+    "raw_artifact_paths": [
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/README.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/docs/EVIDENCE.md",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/evidence/timestamp.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/evidence/MANIFEST.sha256",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/evidence/MANIFEST.tsq",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/evidence/lineage.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/LICENSE",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/zalana28_mitosis/tree.json",
+      "~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-136/raw/repo-meta.txt"
+    ],
+    "limitations": "Not security IR: no memory acquisition/Vol3/YARA/attack replay/containment/remediation; timings are nested-lab, not Virtax benchmarks (README:359-361); single-node; PRECOG/SENTINEL/EVOLVE are toy-workload experiments with honest limits (365-385); RFC 3161 proves the manifest existed at gen_time, not that observations are true (EVIDENCE.md:486-487); timestamp requires network to DigiCert; evidence is from an earlier commit/run.",
+    "priority": "P1",
+    "priority_reason": "Adopt optional RFC 3161 timestamp over the ledger checkpoint/head with offline verify — cheap independent time anchor for chain of custody; dashboard/speculative features deferred."
+  }
+]
