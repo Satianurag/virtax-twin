@@ -67,9 +67,12 @@ Third-party tools used by the planned Twin workflow (not bundled here)
 - AVML 0.22.0 — Microsoft, MIT License. Static memory acquisition binary run
   inside the disposable fork (`avml acquire --source /proc/kcore`), used for
   cold-boot proof dumps and available as `twin acquire --tool avml` with the
-  coverage manifest. Built from the v0.22.0 source tarball with
-  `cargo build --release --target x86_64-unknown-linux-musl`; measured binary
-  sha256 `8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4`.
+  coverage manifest. Built from the v0.22.0 source tarball (sha256
+  `8566ffc3459dc4f504d9c50859d8f8ae459dc970a4a1333d93f28cd24937a584`) with
+  `cargo build --release --target x86_64-unknown-linux-musl`; the binary
+  sha256 is build-dependent (rustc toolchain): measured `8da12698…` on the
+  2026-12-30 host build, `6a8d375b…` on twin-a and `13637086…` on twin-b, and
+  recorded per host in each preflight/ledger.
 - twin-memcap 1.0.0 — Virtax Twin authors, Apache-2.0 (source in
   `tools/twin-memcap/`). Static full-zero LiME acquisition helper reading
   `/proc/iomem` System RAM + `/proc/kcore` PT_LOAD segments (with a `/dev/mem`

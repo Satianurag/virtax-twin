@@ -439,7 +439,7 @@ Ed25519 strict, Merkle root/inclusion, DER/CMS/TSR parsers, base64). The browser
 
 ### `viewer/tests/test.sh`
 
-Runs `test_viewer.py` (builds all 12 fixtures into `viewer/tests/out/`, cross-checks Python
+Runs `test_viewer.py` (builds all 12 fixtures into a temporary output dir via `VIEWER_TEST_OUT`, cross-checks Python
 vs JavaScript states/checks on every fixture, TCJ/Merkle/Ed25519 vectors, schema validation,
 clean anchor + openssl cross-check, forged-bundle negative fixtures + missing/wrong pins +
 `policy_oid` manifest tamper, redaction canaries (29 canaries, 25 redactions, 12 rules) +
@@ -489,7 +489,7 @@ SIMULATED on the mock C2, NOT RUN on absent stages.
 
 ---
 
-## 9. Test fixtures (committed under `viewer/tests/fixtures/`, outputs in `viewer/tests/out/`)
+## 9. Test fixtures (committed under `viewer/tests/fixtures/`; test outputs go to a temporary dir via `VIEWER_TEST_OUT`, never committed)
 
 Most fixtures derive from the real P0 case (`evidence/p0`, 7 entries, checkpoint_hash
 `c7cd6af1…499f90`). The anchored P0 fixtures add a **test-only** RFC 3161 token

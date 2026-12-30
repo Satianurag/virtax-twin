@@ -707,15 +707,15 @@ for f in os.listdir(path("src")):
     if f.endswith(".rs") and f != "lib.rs":
         unit += open(path("src", f)).read().count("#[test]")
 out["computed"]["tests"] = {"unit": unit, "integration": tests, "total": unit + sum(tests.values())}
-check("README", "make test total 86", out["computed"]["tests"]["total"], 86, "README.md:86 claims 86 tests (46 unit + 5 CLI + 2 Merkle + 33 tamper)")
+check("README", "make test total 121", out["computed"]["tests"]["total"], 121, "README.md:86 claims 121 tests (62 unit + 5 CLI/ledger roundtrip + 2 Merkle vectors + 19 rel + 33 tamper)")
 
 # Docs counts that disagree with the current tree (recorded as findings, not pass/fail)
 out["computed"]["docs_counts"] = {
-    "readme_make_test_claimed": 86,
+    "readme_make_test_claimed": 121,
     "actual_tests": out["computed"]["tests"]["total"],
-    "readme_viewer_checks_claimed": 712,
+    "readme_viewer_checks_claimed": 736,
     "viewer_readme_checks_claimed": 736,
-    "submission_viewer_checks_claimed": 712,
+    "submission_viewer_checks_claimed": 736,
     "results_local_viewer_tests_committed": open(path("results/local/viewer-tests.txt")).read().strip().splitlines()[-1] if os.path.exists(path("results/local/viewer-tests.txt")) else None,
 }
 

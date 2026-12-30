@@ -7,6 +7,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
+# Fixture outputs go to a temp dir (never the tracked tree); override with VIEWER_TEST_OUT.
+if [ -z "${VIEWER_TEST_OUT:-}" ]; then
+  VIEWER_TEST_OUT="$(mktemp -d "${TMPDIR:-/tmp}/virtax-twin-viewer-tests.XXXXXX")"
+  trap 'rm -rf "$VIEWER_TEST_OUT"' EXIT
+fi
+export VIEWER_TEST_OUT
+
 echo "== viewer test suite (offline)"
 python3 viewer/tests/test_viewer.py
 
@@ -30,10 +37,10 @@ fi
 if [ -n "$CHROME_BIN" ] && [ -x "$CHROME_BIN" ] && command -v node >/dev/null 2>&1; then
   echo "== headless browser smoke test (optional; Chrome found)"
   CHROME_BIN="$CHROME_BIN" node viewer/tests/browser_smoke.mjs \
-    "viewer/tests/out/clean/case-p0-1229215503-279870.html:valid" \
-    "viewer/tests/out/hostile-XSS/case-p0-1229215503-279870.html:valid" \
-    "viewer/tests/out/anchor-token-mismatch/case-dvwa-beacon-1798618788.html:invalid" \
-    "viewer/tests/out/forged-tsa/case-p0-1229215503-279870.html:invalid" \
+    "$VIEWER_TEST_OUT/clean/case-p0-1229215503-279870.html:valid" \
+    "$VIEWER_TEST_OUT/hostile-XSS/case-p0-1229215503-279870.html:valid" \
+    "$VIEWER_TEST_OUT/anchor-token-mismatch/case-dvwa-beacon-1798618788.html:invalid" \
+    "$VIEWER_TEST_OUT/forged-tsa/case-p0-1229215503-279870.html:invalid" \
     "viewer/dist/case-dvwa-beacon-1798618788.html:valid" \
     "viewer/dist/case-dvwa-beacon-1798619110.html:valid" \
     "viewer/dist/case-p0-1229215503-279870.html:valid" \

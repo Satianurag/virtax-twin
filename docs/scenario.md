@@ -257,9 +257,10 @@ committed). The case evidence written to `<case>/`: `ledger.jsonl`, `checkpoint.
   acquisition is `twin-memcap` 1.0.0 full-zero: every byte of every System RAM range including zero
   pages (2,147,085,408 B = System RAM 2,147,085,312 + 96 header bytes on OCI, 3 records, omitted 0;
   no MMIO holes). AVML 0.22.0 is used for cold-boot proof dumps and `--tool avml` coverage mode:
-  it elides all-zero 16 MiB blocks and fails closed if an elided System RAM chunk is non-zero when
-  checked (on the active OCI guest it fails closed; the 3,072 B low-memory kcore gap `0x9f000–0x9fbff`
-  is all-zero via `/dev/mem`). The point remains primary evidence.
+  it elides all-zero 16 MiB blocks and its check-zero code path fails closed if an elided System
+  RAM chunk is non-zero (code path in `src/coverage.rs`; not claimed as a measured run; the 3,072 B
+  low-memory kcore gap `0x9f000–0x9fbff` is emitted as a LiME record by `twin-memcap` full-zero,
+  not measured via `/dev/mem`). The point remains primary evidence.
 - The beacon's marker strings are intentional and public — this is a controlled scenario, not a
   detection benchmark. Do not present it as malware detection.
 - **EFI scenario (twin-b) deviations, recorded honestly:** victim and mock C2 share network

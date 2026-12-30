@@ -4,9 +4,12 @@
 # cloud-init seed:
 #
 #   debian-13-efi.raw  (scripts/build-efi-image.sh from Debian 13
-#                       genericcloud; the sha256 depends on the Debian image
-#                       snapshot and build: 7da0709b... on 2026-12-29,
-#                       a15d9740... on 2026-12-30)
+#                       genericcloud; the sha256 is build-dependent — it
+#                       depends on the baked AVML binary, efi-collector.sh and
+#                       the Debian snapshot/toolchain — so measure it after
+#                       each build. Measured: b874a1a2... on the fresh
+#                       2026-12-30 build; earlier builds gave 7da0709b...
+#                       (2026-12-29) and a15d9740... (2026-12-30))
 #   seed.iso           (scripts/build-efi-seed.sh: user `twin`, passwordless
 #                       sudo, SSH key matching ~/.ssh/twin_efi; the sha256
 #                       depends on your key)
@@ -79,7 +82,7 @@ V_SEED=$V_SEED
 EOV
 cat "$P1/state.env"
 
-SSH=(ssh -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR)
+SSH=(ssh -n -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR)
 for ip in "$C2IP" "$VIP"; do
   ok=0
   for _ in $(seq 1 80); do

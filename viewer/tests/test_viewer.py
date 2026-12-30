@@ -24,7 +24,8 @@ HERE = Path(__file__).resolve().parent
 VIEWER = HERE.parent
 ROOT = VIEWER.parent
 FIX = HERE / "fixtures"
-OUT = HERE / "out"
+_OUT_ENV = os.environ.get("VIEWER_TEST_OUT")
+OUT = Path(_OUT_ENV) if _OUT_ENV else Path(tempfile.mkdtemp(prefix="virtax-twin-viewer-tests-"))
 DIST = VIEWER / "dist"
 sys.path.insert(0, str(VIEWER))
 import verify as V  # noqa: E402
@@ -344,7 +345,7 @@ def main() -> int:
     (rc_dir / "mem.lime").write_text("FAKE RAW DUMP FIXTURE — CANARY_RAW_DUMP_DO_NOT_INCLUDE_5e10\n", encoding="utf-8")
 
     # ------------------------------------------------------------------
-    section("1. build all fixtures into viewer/tests/out/ and verify with Python + JavaScript")
+    section("1. build all fixtures into the temporary output dir and verify with Python + JavaScript")
     # ------------------------------------------------------------------
     OUT.mkdir(parents=True, exist_ok=True)
     built: dict[str, tuple[Path, Path]] = {}
@@ -934,6 +935,8 @@ def main() -> int:
     check((FIX / "redaction-canary" / "case.key").read_text(encoding="utf-8").startswith("FAKE FIXTURE KEY FILE"), "canary case.key must be clearly fake")
     print("  no private keys in fixtures outputs; canary files are clearly fake")
 
+    if not _OUT_ENV:
+        shutil.rmtree(OUT, ignore_errors=True)
     print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
         print(f"{len(FAILURES)} FAILURES:")

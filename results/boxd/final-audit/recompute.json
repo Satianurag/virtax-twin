@@ -1,5 +1,5 @@
 {
- "all_ok": false,
+ "all_ok": true,
  "checks": [
   {
    "expected": 100,
@@ -2612,11 +2612,11 @@
    "section": "viewer"
   },
   {
-   "expected": 86,
+   "expected": 121,
    "got": 121,
-   "name": "make test total 86",
-   "note": "README.md:86 claims 86 tests (46 unit + 5 CLI + 2 Merkle + 33 tamper)",
-   "ok": false,
+   "name": "make test total 121",
+   "note": "README.md:86 claims 121 tests (62 unit + 5 CLI/ledger roundtrip + 2 Merkle vectors + 19 rel + 33 tamper)",
+   "ok": true,
    "section": "README"
   }
  ],
@@ -2709,10 +2709,10 @@
   },
   "docs_counts": {
    "actual_tests": 121,
-   "readme_make_test_claimed": 86,
-   "readme_viewer_checks_claimed": 712,
+   "readme_make_test_claimed": 121,
+   "readme_viewer_checks_claimed": 736,
    "results_local_viewer_tests_committed": "== all viewer tests passed",
-   "submission_viewer_checks_claimed": 712,
+   "submission_viewer_checks_claimed": 736,
    "viewer_readme_checks_claimed": 736
   },
   "efix1": {

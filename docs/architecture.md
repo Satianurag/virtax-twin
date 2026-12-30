@@ -13,7 +13,7 @@ N=20 acquisition/analysis on `twin-a` (`results/boxd/summary.md`, analysis groun
 timing-sensitive `linux.sockstat`); N=20 branching replay (20/20), N=20 containment (20/20) and
 N=20 remediation proof (20/20) on `twin-b` EFI Debian 13 (`results/boxd/{replay,containment,remediation}.csv`);
 one-command `twin incident` runs on `twin-b` EFI (`results/boxd/incident/`). OCI image packaging
-remains `TODO(evidence)`; the public CI run ([52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956))
+remains `TODO(evidence)`; the public CI run ([52758097593](https://github.com/Satianurag/virtax-twin/actions/runs/52758097593), head `6f259c1`)
 is green and the demo video is recorded ([docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4)).
 
 ## 1. The loop
@@ -66,10 +66,10 @@ tools on the boxd host (`twin-b`).
 | Evidence ledger + checkpoints + RFC 3161 anchor | `src/ledger.rs`, `src/merkle.rs`, `src/verify.rs`, `src/anchor.rs`, `certs/tsa/`, `docs/ledger.md` | **real**, 33-case tamper suite (21 ledger/checkpoint + 12 RFC 3161 anchor cases); pinned Sectigo/DigiCert/FreeTSA roots; anchor manifests cross-checked with canonical DN, policy_oid, tsa_url and query_sha256 |
 | Independent reference verifier | `scripts/verify_reference.py` | **real** (Python stdlib, pure-Python Ed25519) |
 | Controlled scenario | `scenario/`, `docs/scenario.md` | **fixtures real** (beacon static build, mock C2, persistence, YARA rule); P0 OCI DVWA victim pinned by digest (Juice Shop fallback) and EFI `dvwa-beacon` profile (DVWA 2.5 on Debian 13, victim/mock-C2/network, expected analysis/replay/containment/remediation values); digests + runtime values in `scenario/ground_truth.json`; EFI bring-up `scripts/efi-scenario-up.sh` + `scripts/p1-setup-scenario.sh` |
-| Acquisition (`twin-memcap` 1.0.0 full-zero + AVML 0.22.0 coverage mode) | `tools/twin-memcap/`, `src/coverage.rs` | **ran twin-memcap full-zero in-fork** on twin-a OCI (default `twin acquire --tool auto`: every byte of every System RAM range including zero pages, `coverage.json` manifest, N=20) and AVML 0.22.0 in-fork for cold-boot proof dumps on twin-b EFI (N=20) and `--tool avml` coverage mode (fails closed if an elided zero chunk changed before verification); OCI image packaging `TODO(evidence)` |
+| Acquisition (`twin-memcap` 1.0.0 full-zero + AVML 0.22.0 coverage mode) | `tools/twin-memcap/`, `src/coverage.rs` | **ran twin-memcap full-zero in-fork** on twin-a OCI (default `twin acquire --tool auto`: every byte of every System RAM range including zero pages, `coverage.json` manifest, N=20) and AVML 0.22.0 in-fork for cold-boot proof dumps on twin-b EFI (N=20) and `--tool avml` coverage mode (elides all-zero chunks; the check-zero code path fails closed if an elided chunk changed before verification — code path only, not a measured run); OCI image packaging `TODO(evidence)` |
 | Analyst image (Volatility 3 2.28.2 + YARA 4.6.0 + YARA-X 1.25.0 + ISF) | planned OCI image | **ran `twin analyze` on the boxd host** (`twin-a` OCI: Vol3 2.28.2 + vol5.py + ISF + YARA; `twin-b` EFI: stock Vol3 2.28.2 + Debian dbgsym ISF `6.12.122+deb13-cloud-amd64.json` + YARA 4.6.0 + YARA-X 1.25.0, agreement required on the scenario rule/strings; isolated analyst OCI image `TODO(evidence)`) |
 | Packaging | OCI images + `twin` CLI + optional host/guest service (`cluster.toml`) | `TODO(evidence)`; no App manifest claim |
-| CI | `.github/workflows/ci.yml` | workflow committed; latest run green: [run 52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956) |
+| CI | `.github/workflows/ci.yml` | workflow committed; latest run green: [run 52758097593](https://github.com/Satianurag/virtax-twin/actions/runs/52758097593) (head `6f259c1`) |
 
 ## 3. Stage-by-stage contract
 
@@ -343,7 +343,7 @@ one-command loop is `src/incident.rs` (`twin incident --scenario dvwa-beacon --c
 EFI). Raw logs/CSVs under `results/boxd/`, raw P0 bundle under `evidence/p0/`. The clean-host
 rerun is done (wiped `twin-a` → verified incident PASS in 21m59s on 2026-12-30 — historical 8-entry ledger, before the `point.proof` stage; see
 `docs/fresh-host-quickstart.md`, `docs/quickstart-validation.md`, `results/boxd/quickstart.log`).
-Remaining `TODO(evidence)`: OCI image packaging (public CI is green — run 52712915956 — and the demo video is recorded). Keep secrets
+Remaining `TODO(evidence)`: OCI image packaging (public CI is green — run 52758097593 — and the demo video is recorded). Keep secrets
 (API key, tokens, signing key) out of every file.
 
 **EFI control channel (twin-b):** EFI machines have no virtax guest channel, so `src/guest.rs` uses

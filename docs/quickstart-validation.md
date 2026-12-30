@@ -9,10 +9,13 @@ pre-run wipe of the previous cluster). No hidden state from the earlier Gate F
 install was used; the previous cluster, packages, Rust toolchain, repo copy,
 tools and Docker images were removed first.
 
-**Historical note (2026-12-30 hardening):** this validation was recorded with AVML 0.21.0 and YARA
-4.5.0. The current loop defaults to `twin-memcap` 1.0.0 full-zero, AVML 0.22.0 (cold-boot proof),
-YARA 4.6.0 + YARA-X 1.25.0 dual scan and RFC 3161 anchoring; tool hashes are in
-[NOTICE](../NOTICE) and the hardening evidence is under [results/boxd/hardening/](../results/boxd/hardening/).
+**Historical note (2026-12-30 hardening):** this validation was recorded with virtax 0.1.26 on
+kernel `6.18.0-boxd6`, AVML 0.21.0 and YARA 4.5.0. The current loop pins virtax 0.1.27 and
+`6.18.0-boxd7` (needs `nf_conntrack_netlink`), defaults to `twin-memcap` 1.0.0 full-zero, AVML
+0.22.0 (cold-boot proof), YARA 4.6.0 + YARA-X 1.25.0 dual scan and RFC 3161 anchoring; tool hashes
+are in [NOTICE](../NOTICE), the hardening evidence is under
+[results/boxd/hardening/](../results/boxd/hardening/), and the current-version rerun on `twin-b`
+is recorded below and in [results/boxd/final-audit/](../results/boxd/final-audit/).
 
 Raw command log: [results/boxd/quickstart.log](../results/boxd/quickstart.log).
 Committed case evidence: [results/boxd/quickstart/](../results/boxd/quickstart/)
@@ -141,16 +144,39 @@ hashes.
 10. **`results/README.md` claimed no `boxd/` files existed**; updated to the
     current files and added `quickstart.log`/`quickstart/`.
 
+## Current-version rerun — 2026-12-30 on `twin-b` (virtax 0.1.27, `6.18.0-boxd7`, repo `6f259c1`)
+
+**Verdict: PASS.** A wiped `twin-b` (`10.44.85.84`, boxd VM `863009f0-f8d4-4f45-ba05-19f266905900`,
+16 vCPU / 32 GiB) was rebooted from `6.18.0-boxd6` to `6.18.0-boxd7` at 15:48:34Z (boxd6 lacks
+`CONFIG_NF_CT_NETLINK`, which virtax 0.1.27's `up` preflight requires; boxd7 has it builtin) and
+taken through the fresh-host path on pinned virtax 0.1.27 (build `c4473dc9b62ba4b2`, rules 15) and
+final main `6f259c1`:
+
+| Run | Wall | Result |
+|---|---:|---|
+| `scripts/v127-lab.sh --wipe --apply --run-incident` (attempt 3) | **894 s** (15:56:18Z→16:11:12Z; wipe→verified anchored incident 890 s) | rc 0; phases: wipe 13 s, prereqs 4, host addr 2, installer 3, cluster up 60, key/vx/verify 8, repo build 47, tools 97, vol5 4, EFI image/seed/HTTP 18, proxy 1, scenario 288, cleanup 3, incident 344, final verify 2. Attempt 1 failed on a dirty `viewer/tests/out` worktree (now fixed: fixture outputs go to a temp dir) and attempt 2 on a missing `~/.ssh/twin_efi.pub` (now derived by the script); logs kept under `results/boxd/final-audit/logs/`. |
+| Fresh-lab incident `dvwa-beacon-1798646729` | **338 s** | PASS, **9 entries** (`case.open`, `point.captured`, `point.proof`, `fork.created`, `acquisition`, `analysis`, `replay`, `containment`, `remediation`); `point.proof` seq 2 `memory_resumed=true`, `boot_id_matches=true`; capture pause 5 ms, point ready 1,644 ms, fork 104 ms, guest ready 1,516 ms; full-zero dump 2,143,334,496 B sha `a996a63b…`, acquire 41,204 ms, copy-out 9,158 ms, coverage sha `d506c5c4…`; analysis 74,540 ms (pslist 109 / bash 8 / sockstat 233 / malfind 0; YARA 4.6.0 + YARA-X 1.25.0 both 1 rule / 70 strings, agreement true); replay 1/1 (R1 2/0, R2 6/8, R1b 5/7); contain flip 4 ms; cold boot `boot_kind=cold`, `point_id=null`, `memory_backing=fresh_anonymous`, `create_request` recorded (no `--point`), AVML 0.22.0 wall 31,606 ms, dump 1,086,371,904 B sha `eadc524f…`, pslist rows 107 beacon 0, marker 0, probe `pid=none bin=no cron=no app=200`; head `9c192e607ccb95fdc0c1b1941357026c7690f9f8bed117c5a64051f82d57fa2b`, root `a87e3342cfd07e83a61a370d2b9748cf6732bc57d4615d4a6b18936818c23172`, key fp `f3ee59f0d7b55aae`; Sectigo genTime `2026-12-30T16:11:07Z`, token 6,636 B sha `91fcbddc…`, root `e793c9b0…`, `manifest_checked=true`; anchored verify rc 0 `externally_anchored=true`, `verify_reference.py` OK, `openssl ts -verify` OK; tamper line 2 `payload_hash_mismatch`, truncation `tail_truncation`; cleanup 2 machines / 1 network / 0 points. |
+| Doc-literal quickstart incident `dvwa-beacon-1798647672` (§7 commands as originally written) | **334 s** (16:21:11Z→16:26:45Z) | PASS, **9 entries**; head `755333affc0bce6b1f68b4dbde48ce522650039af58a8776a659a7c8f2d850fa`, root `55c07068e772ceddbdefea66f7d6a5b1cddaccbd903c28d7a6046d97527bf5c9`, key fp `b2ed9208bac36d6b`; Sectigo genTime `2026-12-30T16:26:45Z`, token 6,636 B sha `6cbd7f72…`; dump 2,143,334,496 B sha `1ae94183…`, coverage `9321df78…`, analysis 75,312 ms (pslist 105 / bash 8 / sockstat 233 / malfind 0; both 1 rule / 1,808 strings); replay 1/1 (R1 2/0, R2 6/8, R1b 6/7); contain flip 4 ms; cold dump 952,153,920 B; tamper rc 1 line 2, truncation rc 1 (8 vs 9 entries); §8 cleanup rc 0 → 0 machines / points / networks / disks (7 s). The doc-literal verify exits 0 but `externally_anchored=false` (`external_anchor_absent`); the anchored verify rc 0 `externally_anchored=true` `manifest_checked=true` — §7 now includes `--anchor checkpoint.tsr --anchor-manifest checkpoint.anchor.json --require-anchor`. |
+
+Toolchain on the rerun: AVML 0.22.0 binary sha `13637086…` (source tarball `8566ffc3…`; binary sha is
+build-dependent), YARA `ddb0887c…`, YARA-X `5f50312c…`, twin-memcap `1507377d…`, EFI image sha
+`b874a1a2…` (build-dependent — measure it). Tests on the prepared Debian 13 / OpenSSL 3.0.13 host:
+tamper 33/33 pass incl. `anchor_fixture_verifies_offline_externally_anchored` (fixed by `227bdc4`);
+`cargo test --all-targets` online 87 passed / 1 failed because `~/bin/twin-memcap` existed (rel test
+`acquire_witness_markers_pass_and_refuse_post_marker`; passes with a HOME without it; fixed by
+`fb45864`), offline `--all-targets` needs dev-dep `bitflags` v2.13.3; macOS device 121/121. Raw
+evidence: [results/boxd/final-audit/](../results/boxd/final-audit/) (`summary.json`, `timing.json`,
+`cleanup.json`, `incident/`, `incident-doc-literal/`, `logs/`).
+
 ## Remaining gaps a judge would hit
 
 - **Boxd platform prerequisites are external to the repo:** an SSH alias to the
   boxd machine, the `boxd` CLI for the raw proxy used by `vx disk from-url`, and
   passwordless sudo. Documented, not automated.
-- **`virtax-install up` returns exit 1 on boxd 6.18.0-boxd6** after the 120 s
-  ingress-0 wait timeout even though control + worker are healthy and serving
-  (`ingress-0` is not listed in `vx node list` and is not needed by the
-  incident path). A `set -e` script must special-case this exact error; docs
-  now say so.
+- **`virtax-install up` returned exit 1 on boxd 6.18.0-boxd6** after the 120 s
+  ingress-0 wait timeout even though control + worker were healthy and serving
+  (historical 0.1.26/boxd6; on 0.1.27 + `6.18.0-boxd7` the fresh-lab run completed with `up`
+  succeeding and ingress healthy).
 - **Rebuilt hashes differ from twin-b recorded values** (image, beacon, ISF;
   table above). `preflight.victim.scenario_beacon_sha_match` is `false` and the
   analysis `isf_sha256` is `dff0c8ea…` rather than `a4c9265a…`; both are
@@ -173,5 +199,5 @@ hashes.
   The validation run used `--keep-dump` to exercise `efi-analyze.sh` and
   `efi-collector.sh`, then removed the dumps.
 - **Only OCI packaging** remains `TODO(evidence)`; the public CI run
-  ([52712915956](https://github.com/Satianurag/virtax-twin/actions/runs/52712915956)) is green and the
+  ([52758097593](https://github.com/Satianurag/virtax-twin/actions/runs/52758097593)) is green and the
   demo video is recorded ([docs/media/virtax-twin-demo.mp4](media/virtax-twin-demo.mp4)).

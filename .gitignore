@@ -31,3 +31,6 @@ dumps/
 # python bytecode
 __pycache__/
 *.pyc
+
+# viewer test fixture outputs (written to a temp dir by default)
+viewer/tests/out/

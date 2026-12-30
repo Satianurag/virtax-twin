@@ -3,7 +3,7 @@
   "title": "Competitor intelligence registry \u2014 lanes C (reliability, recoverability, safety) and D (platform engineering and efficiency)",
   "generated_at": "2026-12-30T08:44:14Z",
   "repo": "github.com/Satianurag/virtax-twin",
-  "baseline_commit": "681652b3fa41a57d6332db7c68f1935e8ed02f44",
+  "baseline_commit": "6f259c1134b9cfea9258c20395558668cc3d3916",
   "scope": "21 public Virtax Holiday Hackathon competitor repos (12 lane C + 9 lane D) inspected at pinned commit SHAs via the GitHub API on 2026-12-30; no boxd machines woken; device-only research.",
   "verification_statement": "Every row's independently verified result is 'NOT REPRODUCED YET \u2014 lab experiment <id> specified'. Nothing in this registry has been re-run on twin-a/twin-b; competitor figures are their own reported figures (verbatim), not Twin measurements. Twin baselines are quoted from docs/claims.md and results/boxd/.",
   "license_policy": {

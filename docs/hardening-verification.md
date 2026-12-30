@@ -25,15 +25,14 @@ This checklist re-proves the owner's §2 list independently on v0.1.27:
 9. old vs new results kept separate (old v0.1.26 rows preserved; new results only under
    `results/boxd/v127/`).
 
-**Status at preparation:** HOME-332's hardening was uncommitted WIP in the primary checkout
-(`src/anchor.rs`, `src/coverage.rs`, `src/yara_x.rs`, `tools/twin-memcap/`, `certs/tsa/`,
-`tests/fixtures/anchor/`, `results/boxd/hardening/`, edits to `src/{main,stages,p1,incident,verify,
-state,guest,vx}.rs`, docs, `tests/tamper.rs`). The flags/fields below follow that WIP and HOME-133
-§1–§5. **Before starting, check out the commit where HOME-332 has landed and run `twin --help`,
-`twin verify --help`, `twin ledger anchor --help`, `twin contain --help`, `twin acquire --help`,
-`twin remediate --help`, `twin incident --help`; save the output to
-`results/boxd/v127/lab-preflight/cli.txt` and map any renamed flag in
-`lab-preflight/cli-mapping.md`.** If a field required by a pass rule is missing, that item is
+**Status (updated 2026-12-30):** HOME-332's hardening is committed on main and the checklist was
+executed on two fresh v0.1.27 labs: `twin-a` (HOME-144 / LAB-V127; P0 + Items A/B/C/D/E/F/H/I PASS,
+Item G FAIL on that code; `results/boxd/v127/`) and `twin-b` on final main `6f259c1` (HOME-369 /
+final-audit: fresh-lab provisioning 894 s, 9-entry incident 338 s, doc-literal quickstart 334 s,
+tamper 33/33 on Debian 13 OpenSSL 3.0.13 — Item G fixture fixed by `227bdc4`;
+`results/boxd/final-audit/`). The flags/fields below are the ones the runs confirmed; the saved
+CLI help is in `results/boxd/v127/lab-preflight/cli.txt` (map any renamed flag in
+`lab-preflight/cli-mapping.md`). If a field required by a pass rule is missing, that item is
 **INCONCLUSIVE** until the code records it — do not infer or fill in numbers.
 
 ## 0. Evidence rules (read before running)
@@ -578,12 +577,12 @@ Record in `results/boxd/v127/lab-preflight/toolchain.txt` (and verify against ea
 | host module | source sha `3e0e4824860261181ae1f0ac42622632d3787df7dc1b79e33959c40934783ec7` | `modinfo -F virtax_source virtax_host` |
 | guest bundle | `guest_library e2674252…`, `guest_source 8cf190ff…`, `guest_files 5356df2c…`, tar sha `9750654a…` | manifest/preflight |
 | `vx` | `vx 0.1.27`, tarball sha `ca399501…` (linux-x86_64) / `1183d1ef…` (darwin-arm64) | `vx version`, preflight |
-| AVML | `0.22.0`; source tarball sha `8566ffc3…`; measured binary sha (expected `8da12698…`) | `stage-acquire.json` `tool_version`, `tool_sha256`; cold-boot `rem.json` `avml_sha256`; preflight |
+| AVML | `0.22.0`; source tarball sha `8566ffc3…`; measured binary sha is build-dependent — measured `6a8d375b…` (twin-a), `13637086…` (twin-b), `8da12698…` (host build); record the measured hash | `stage-acquire.json` `tool_version`, `tool_sha256`; cold-boot `rem.json` `avml_sha256`; preflight |
 | YARA | `4.6.0`; source tarball sha `61ab8008…`; measured binary sha (expected `ddb0887c…`) | `stage-analyze.json` `yara.version`, `yara.binary_sha256`; cold-boot rem.json; preflight |
 | YARA-X | `1.25.0`; tarball sha `d41f47bf…`; binary sha `5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3` | `stage-analyze.json` `yara_x.version`, `yara_x.binary_sha256`; cold-boot rem.json; preflight |
 | `twin-memcap` | `1.0.0`; binary sha `1507377d…`; source sha `4fe66355…` (WIP) | `stage-acquire.json` `memcap_sha256`, `tool_sha256`; preflight |
 | Volatility 3 | `2.28.2` | `stage-analyze.json` `volatility_version`; preflight |
-| `vol5.py` | sha `09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6` | preflight; used via `--vol5 ~/evidence/vol5.py` for OCI |
+| `vol5.py` | sha `09051f9f629772855484624afadfdbe6325ef80c494c45768159a90ce3da73b6` (committed at `scripts/vol5.py`) | preflight; used via `--vol5 ~/evidence/vol5.py` for OCI |
 | dwarf2json | `0.9.0`, sha `e2e75ba5…` | preflight |
 | Debian dbgsym deb | sha `c357a073cb93061bbfb831f37e0e8f0118ce1a64fb820a416311f414abda45ac` | preflight |
 | EFI ISF | `6.12.122+deb13-cloud-amd64.json`; metadata vmlinux sha `fb730410…`; measured ISF sha256 | `stage-analyze.json` `isf_sha256`, `isf_file`; preflight |

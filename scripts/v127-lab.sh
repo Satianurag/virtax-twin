@@ -830,7 +830,12 @@ if [ ! -f "$HOME/p1/www/debian-13-efi.raw" ]; then
   mv "$HOME/p1/www/debian-13-genericcloud-amd64.raw" "$HOME/p1/www/debian-13-efi.raw"
 fi
 
-[ -f "$HOME/.ssh/twin_efi" ] || ssh-keygen -t ed25519 -f "$HOME/.ssh/twin_efi" -N '' -C twin-efi
+if [ ! -f "$HOME/.ssh/twin_efi" ]; then
+  ssh-keygen -t ed25519 -f "$HOME/.ssh/twin_efi" -N '' -C twin-efi
+fi
+if [ ! -f "$HOME/.ssh/twin_efi.pub" ]; then
+  ssh-keygen -y -f "$HOME/.ssh/twin_efi" > "$HOME/.ssh/twin_efi.pub"
+fi
 if [ ! -f "$HOME/p1/www/seed.iso" ]; then
   scripts/build-efi-seed.sh "$HOME/.ssh/twin_efi.pub" "$HOME/p1/www/seed.iso"
 fi

@@ -1,6 +1,6 @@
 == viewer test suite (offline)
 
-== 1. build all fixtures into viewer/tests/out/ and verify with Python + JavaScript
+== 1. build all fixtures into the temporary output dir and verify with Python + JavaScript
   clean              valid      ok                     entries=7
   unanchored         unanchored anchor_absent          entries=7
   tail-truncated     invalid    tail_truncation        entries=0
@@ -29,7 +29,7 @@
 == 5. unanchored fixture must never be reported as valid
 
 == 6. redaction canaries and sealed-field preservation
-  24 canaries absent; 20 redactions; 3 files skipped; sealed fields byte-exact + warnings
+  29 canaries absent; 25 redactions; 3 files skipped; sealed fields byte-exact + warnings
 
 == 7. hostile-XSS escaping and zero-network HTML checks
   hostile payloads escaped; all 12 fixture HTML files have CSP, 3 inline scripts and zero network APIs
@@ -53,7 +53,7 @@
 == 11. fixtures / outputs hygiene
   no private keys in fixtures outputs; canary files are clearly fake
 
-712/712 checks passed
+736/736 checks passed
 == JavaScript syntax checks
   node --check viewer/verify.js viewer/ui/app.js: OK
 == headless browser smoke test (optional; Chrome found)

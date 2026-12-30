@@ -1,6 +1,6 @@
 # Competitor intelligence registry — lanes C and D (Virtax Twin)
 
-_Generated 2026-12-30T08:44:14Z from GitHub API pinned commits; baseline Virtax Twin `main` 681652b._
+_Generated 2026-12-30T08:44:14Z from GitHub API pinned commits; rows updated for the 9-entry/`point.proof` pipeline on 2026-12-30; baseline Virtax Twin `main` 6f259c1._
 
 **Scope.** 21 public Virtax Holiday Hackathon repos: lane C (reliability, recoverability, safety) 12 rows; lane D (platform engineering, efficiency) 9 rows. Every row was inspected at an exact commit SHA fetched via the GitHub API on 2026-12-30 (device-only; no boxd machines woken). Raw fetched files (LICENSE, README, benchmark artifacts, source files) are stored under `~/.capy/artifacts/captain-captain-52d7kf/handoffs/HOME-137/raw/<slug>/` with sha256 in each `meta.json`; the JSON mirror of this table is [`registry-cd.json`](registry-cd.json).
 

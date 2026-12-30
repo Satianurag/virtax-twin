@@ -236,7 +236,7 @@ dumps and private keys are never included — hashes/sizes only.
 python3 viewer/tests/test_viewer.py
 ```
 
-`test_viewer.py` rebuilds every fixture into `viewer/tests/out/`, then checks:
+`test_viewer.py` rebuilds every fixture into a temporary output directory (`VIEWER_TEST_OUT`, default `mktemp -d`; never the tracked tree), then checks:
 
 - all 12 fixture states + reason codes + exact failure locations (`line 4 seq 3`
   `payload_hash_mismatch`, `line 1 seq 0` `key_mismatch`, `seq 6` `tail_truncation`,

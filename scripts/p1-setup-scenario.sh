@@ -14,6 +14,8 @@ for f in "$P1/state.env" "$P1/dvwa-2.5.tar.gz" "$P1/bin/beacon" \
 done
 source "$P1/state.env"
 SSH=(ssh -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR)
+# Non-heredoc calls must not consume this script's stdin (it may be a `bash -s` heredoc).
+SSH_N=(ssh -n -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR)
 SCP=(scp -i "$HOME/.ssh/twin_efi" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
 OUT="$P1/out/logs"
 mkdir -p "$OUT"
@@ -111,7 +113,7 @@ EOS
 say "installing benign beacon + persistence + history"
 "${SCP[@]}" "$P1/bin/beacon" "twin@$VIP:/tmp/beacon"
 "${SCP[@]}" "$P1/scenario/persistence/persistence.sh" "twin@$VIP:/tmp/persistence.sh"
-"${SSH[@]}" "twin@$VIP" "sed 's/10\\.64\\.0\\.50/$C2IP/g' /tmp/persistence.sh > /tmp/persistence.sh.new && mv /tmp/persistence.sh.new /tmp/persistence.sh && printf '%s\n' '* * * * * root /opt/beacon/beacon --host $C2IP --port 4444 --attempts 3 --log /var/log/twin-beacon.log >> /var/log/twin-beacon.log 2>&1' | sudo tee /etc/cron.d/twin-beacon >/dev/null && sudo chmod 644 /etc/cron.d/twin-beacon && sudo install -m 0755 /tmp/beacon /opt/beacon/beacon 2>/dev/null || (sudo mkdir -p /opt/beacon && sudo install -m 0755 /tmp/beacon /opt/beacon/beacon); sha256sum /opt/beacon/beacon /etc/cron.d/twin-beacon" 2>&1 | tee -a "$LOG"
+"${SSH_N[@]}" "twin@$VIP" "sed 's/10\\.64\\.0\\.50/$C2IP/g' /tmp/persistence.sh > /tmp/persistence.sh.new && mv /tmp/persistence.sh.new /tmp/persistence.sh && printf '%s\n' '* * * * * root /opt/beacon/beacon --host $C2IP --port 4444 --attempts 3 --log /var/log/twin-beacon.log >> /var/log/twin-beacon.log 2>&1' | sudo tee /etc/cron.d/twin-beacon >/dev/null && sudo chmod 644 /etc/cron.d/twin-beacon && sudo install -m 0755 /tmp/beacon /opt/beacon/beacon 2>/dev/null || (sudo mkdir -p /opt/beacon && sudo install -m 0755 /tmp/beacon /opt/beacon/beacon); sha256sum /opt/beacon/beacon /etc/cron.d/twin-beacon" 2>&1 | tee -a "$LOG"
 
 "${SSH[@]}" "twin@$VIP" 'bash -s' <<EOS 2>&1 | tee -a "$LOG"
 set -e
@@ -143,6 +145,6 @@ ps -eo pid,ppid,user,comm,args | grep -E "beacon|apache|php|mariadb|tmux" | grep
 EOS
 
 say "verifying scenario state (app, C2 hits, beacon)"
-"${SSH[@]}" "twin@$C2IP" "echo === c2log; sudo tail -5 /var/log/mock_c2.jsonl; sudo wc -l /var/log/mock_c2.jsonl" 2>&1 | tee -a "$LOG"
+"${SSH_N[@]}" "twin@$C2IP" "echo === c2log; sudo tail -5 /var/log/mock_c2.jsonl; sudo wc -l /var/log/mock_c2.jsonl" 2>&1 | tee -a "$LOG"
 curl -s -o /dev/null -w 'victim_http_from_host=%{http_code}\n' "http://$VIP:8080/login.php" | tee -a "$LOG"
 say "scenario setup done"

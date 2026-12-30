@@ -16,7 +16,7 @@ committed). Tests build/verify them against genuine out-of-band pins (`clean/cas
 (`pubkey_pin_mismatch` / `anchor_chain_untrusted`), while their HTML page pins carry the
 genuine pins rather than the forged bundle claims. They are committed as complete case
 directories so `viewer/tests/test_viewer.py` can rebuild them offline with `viewer/build.py`
-into `viewer/tests/out/<fixture>/`.
+into a temporary output directory (`$VIEWER_TEST_OUT/<fixture>/`, default `mktemp -d`).
 
 The anchored fixtures add the public test-only RFC 3161 material from `test-tsa/`:
 `checkpoint.tsr` (DER TimeStampResp), `checkpoint.anchor.json` (manifest) and `tsa-root.pem`
