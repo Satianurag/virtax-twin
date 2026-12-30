@@ -1,0 +1,16 @@
+checked_at=2026-12-30T12:18:20Z
+dump=~/v127/keep/cold-01.lime
+recorded_sha256=ac9111351309ac259d9683fdbbd24eb005d5e63b77edbb56d3451479dae06b3f
+measured_sha256=ac9111351309ac259d9683fdbbd24eb005d5e63b77edbb56d3451479dae06b3f
+size_bytes=1019262912
+yara_version=4.6.0
+yara_binary_sha256=ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704
+yara_output:
+yara_lines=0
+yara_x_version=yara-x-cli 1.25.0
+yara_x_binary_sha256=5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3
+yara_x_output:
+{
+  "version": "1.25.0",
+  "matches": []
+}

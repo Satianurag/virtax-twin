@@ -892,7 +892,7 @@ def item_e(root):
             fails.append(f"cold_network_fresh={row['cold_network_fresh']!r}")
         if str(row["cold_network_members"]) != "1":
             fails.append(f"cold_network_members={row['cold_network_members']}")
-        if row["cold_public_ports"] not in ("[]", "0", ""):
+        if str(row["cold_public_ports"]) not in ("[]", "0", ""):
             fails.append(f"cold_public_ports={row['cold_public_ports']}")
         if row["cold_created_with_point"] is not False:
             fails.append(f"cold_created_with_point={row['cold_created_with_point']!r}")
@@ -956,6 +956,7 @@ def item_e(root):
         cb = yp.get("cold_boot", {}) or {}
         mk = yp.get("marker", {}) or {}
         extra[n] = {
+            "duration_s": next((r["duration_s"] for r in rows if r["trial"] == n), None),
             "marker_stop_ms": mk.get("stop_ms"),
             "cold_disk_copy_ms": cb.get("disk_copy_ms"),
             "cold_create_ms": cb.get("create_ms"),
@@ -975,6 +976,7 @@ def item_e(root):
         "pass": len(rows) == 20 and all(not r["failure_reasons"] for r in rows),
         "verdict": "PASS" if (len(rows) == 20 and all(not r["failure_reasons"] for r in rows)) else ("INCONCLUSIVE" if len(rows) < 20 else "FAIL"),
         "stats": {m: stats([extra.get(r["trial"], {}).get(m) for r in rows]) for m in metrics},
+        "distinct_cold_dump_sha256": len(set(r["cold_dump_sha256"] for r in rows if r["cold_dump_sha256"])),
         "checks": {
             "probe_differential_ok": sum(1 for r in rows if r["probe_differential_ok"] is True),
             "original_untouched": sum(1 for r in rows if r["original_untouched"] is True),
@@ -987,7 +989,7 @@ def item_e(root):
             "hash_match": sum(1 for r in rows if r["cold_hash_match"] is True),
             "boot_id_changed": sum(1 for r in rows if r["cold_boot_id_changed"] is True),
             "network_members_one": sum(1 for r in rows if str(r["cold_network_members"]) == "1"),
-            "public_ports_zero": sum(1 for r in rows if r["cold_public_ports"] in ("[]", "0", "")),
+            "public_ports_zero": sum(1 for r in rows if str(r["cold_public_ports"]) in ("[]", "0", "")),
         },
         "notes": [
             "Cold-boot proof uses AVML 0.22.0 (zero-page elision): remediate cold_boot JSON carries no coverage manifest; the full-zero coverage manifest is proven for twin-memcap acquisitions in Item B.",
