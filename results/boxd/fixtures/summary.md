@@ -2,11 +2,14 @@
 
 Host: boxd `twin-b` (16 vCPU / 32 GiB, kernel 6.18.0-boxd6, virtax 0.1.26 single-node,
 worker-0), EFI Debian 13 guest (`6.12.122+deb13-cloud-amd64`), fixtures at `/opt/fixtures`.
-Everything synthetic and benign (`scenario/fixtures/journal_app` + `causal`). Runner scripts:
-`scripts/fixtures-lab/` (committed on `swarm/lab-fix`). Raw per-run JSON/CSV/logs:
-`results/boxd/fixtures/{efix1,efix2,efix3,efix4,efix6}/`; cleanup record: `cleanup.json`.
-Run window: 2026-12-30 08:58–10:29 UTC. All rows below are measured on this lab; failures are
-kept (there were none in the main rows; every negative control behaved as specified).
+Everything synthetic and benign (`scenario/fixtures/journal_app` + `causal` + `sentinels`).
+Runner scripts: `scripts/fixtures-lab/` (E-FIX-1..4/6 committed on `swarm/lab-fix`; E-FIX-5
+on `swarm/lab-t1`). Raw per-run JSON/CSV/logs: `results/boxd/fixtures/{efix1,efix2,efix3,efix4,efix5,efix6}/`;
+cleanup records: `cleanup.json` (E-FIX-1..4/6) and `efix5/cleanup.json` + `efix5/cleanup_session.json`.
+Run windows: E-FIX-1..4/6 2026-12-30 08:58–10:29 UTC; E-FIX-5 11:03–12:40 UTC (final dataset
+11:17–12:40 UTC). All rows below are measured on this lab; failures are kept (there were none in
+the main rows; every negative control behaved as specified except one extra scorer probe noted
+under E-FIX-5).
 
 ## Headline
 
@@ -23,6 +26,10 @@ kept (there were none in the main rows; every negative control behaved as specif
 | **E-FIX-6** Rewind sibling isolation | triples A (mutator) / B (observer) / C (after A+B) | 10 | 10 | 0 | 0 | **pass** |
 | E-FIX-6 negative controls | A2/B2 on the SAME network | 3 | 3 | 0 | 0 | **pass** |
 | E-FIX-6 identity sub-claim | distinct hostnames / machine-ids | 10 | 0 | 10 | 0 | **fail (measured deviation: copied unchanged)** |
+| **E-FIX-5** sentinels + external truth + strict score | 20 seeds (1001–1020), full-zero twin-memcap, Vol3 + YARA 4.6.0 + YARA-X 1.25.0 | 20 | 20 | 0 | 0 | **pass (strict 20/20, between 20/20)** |
+| E-FIX-5 wrong-answer controls | wrong sentinel pid/name/nonce or wrong port fed to score.py | 5 | 5 | 0 | 0 | **pass (5/5 FAIL)** |
+| E-FIX-5 killed-sentinel controls | sentinel killed before dump (seeds 3001–3003) | 3 | 3 | 0 | 0 | **pass (truth incomplete, Vol3 absent, score != pass, expected-present FAIL)** |
+| E-FIX-5 no-sentinel control | no sentinel planted (seed 4001), excluded from sentinel gate | 1 | 1 | 0 | 0 | **control_ok (sentinel_process=null)** |
 
 ## E-FIX-2 — ForkProof cold-restored vs memory-warm
 
@@ -165,7 +172,117 @@ probes; original checks.
 - Timings: capture 97–670 ms (median 114), A+B ready 2198–2539 ms (median 2358.5), C ready
   1600–1764 ms (median 1700).
 
-## Cleanup and lab state (twin-b left running)
+## E-FIX-5 — Plainsight-style randomized harmless sentinels + external before/after truth
+
+Run on the same twin-b EFI lab with the hardened `twin` built from worktree commit
+`193976ad59b19055a220561224ff2b7c2fc7dbfa` (`~/virtax-twin-labt1/target/release/twin`, sha256
+`d7e86713000cc5e5ee4497a08fdb26baf250c012d999dbe19c3d6732056f8874`, `--full-zero` + `--yara-x`).
+Victim `p1-victim` (`mch_f2803f3e902f7cb7a5de`, 10.64.0.3); point
+`pnt_d993dbdb1dc9b734d5ce` (capture_pause_ms 9, point_ready_ms 79, marker pid 22170, victim HTTP
+200 before/after capture). Tools: twin-memcap 1.0.0 (`1507377d…`), AVML 0.22.0 (`8da12698…`,
+not used for acquisition), YARA 4.6.0 (`ddb0887c…`), YARA-X 1.25.0 (`5f50312c…`), Volatility 3
+2.28.2 + ISF `6.12.122+deb13-cloud-amd64.json`. Raw evidence: `results/boxd/fixtures/efix5/`
+(`run-01..run-20/`, `control-killed-01..03/`, `control-nosentinel/`, `control-wrong-01..05/`,
+`control-wrong-extra-local-port/`, `results.json`, `summary.csv`, `summary.md`, `run.log`,
+`cleanup.json`, `cleanup_session.json`).
+
+Per main run (N=20, seeds 1001–1020, each a fresh sentinel fixture):
+1. `twin fork` from `pnt_d993…` on a fresh network `efix5-net-run-NN` with `--egress eth0=none`:
+   `network_fresh=true` 20/20, `network_members=1` 20/20, `public_port_count=0` 20/20,
+   `egress=eth0=none` 20/20, `control_plane_eth0_egress=false` 20/20 (fork wall 15,263–15,482 ms,
+   median 15,347.5 — includes the twin isolation probes).
+2. `generate.py --seed S --ttl 1800 --transport ssh` inside the fork: cmdline sleeper, env sleeper
+   (`TWIN_SENTINEL_ENV`), tmpfs file `/dev/shm/...`, disk file `/var/tmp/twin-sentinels-<seed>/files/...`,
+   decoy nonce, `sentinels.yar`; per-run seed + manifest sha256 + yara sha256 recorded in
+   `summary.csv`/`run.json` (manifest differs per invocation because it records `created_utc`).
+   Plus a randomized harmless TCP listener `TWINSENT_<6hex>` on a random port 20000–29999
+   (`prctl PR_SET_NAME` so `comm` = the name; pid/port recorded) for the LISTEN sockstat gate.
+3. `collect.py snapshot --phase before` (external POSIX-sh observer over SSH; no Vol3/YARA):
+   cmdline, env, tmpfs file hash+nonce, and LISTEN socket (`0.0.0.0:<port>`, `0.0.0.0:0`, LISTEN)
+   all observed in the before snapshot 20/20.
+4. `twin acquire --fork <id> --tool memcap --full-zero` (full-zero twin-memcap default on this
+   binary): `hash_match` 20/20, `provenance_marker_ok` 20/20 (marker occurrences 4–6, other
+   markers 0), `coverage_ok` 20/20, coverage `every_byte_of_system_ram_including_zero_pages`
+   (0 omitted ranges, 3 LiME records, system RAM 2,143,334,400 B, dump 2,143,334,496 B,
+   headers 96 B), 20 distinct dump sha256; acquire wall 45,268–47,299 ms (median 46,074),
+   copy-out 9,019–11,049 ms (median 9,664).
+5. `collect.py snapshot --phase after` (after the dump): all four sentinel channels + LISTEN
+   socket observed 20/20; `collect.py compare --scope memory`: truth `complete=true` 20/20
+   (7 expectations each: cmdline, env, tmpfs, socket, decoy-absent, malfind-empty required;
+   file-disk optional under memory scope; 0 errors).
+6. `twin analyze` (stock Vol3 EFI path, plugins `banners,linux.pslist,linux.psaux,linux.envars,linux.bash,linux.sockstat,linux.malfind`,
+   rules = per-run `sentinels.yar`; YARA 4.6.0 + YARA-X 1.25.0 dual scan):
+   - `banner_match` 20/20 (`Linux version 6.12.122+deb13-cloud-amd64…`);
+   - `pslist_match` 20/20 (sentinel cmdline nonce in psaux; pslist 118 rows, bash 8 rows,
+     sockstat 232 rows, malfind 0 rows 20/20);
+   - `bash_match` 20/20 (`wget -qO /tmp/beacon` in the 8 bash rows);
+   - `sockstat_match` 20/20 (listener name in a LISTEN row);
+   - `malfind_match` empty 20/20 (0 rows);
+   - `yara_match` 20/20 and `yara_x_match` 20/20: rule `Twin_Sentinel_Nonces` 1 rule hit,
+     5–9 string hits in both engines, identical counts; `yara_agreement` 20/20;
+     `ground_truth_match` 20/20; analyze wall 77,228–83,453 ms (median 79,346).
+7. `findings_from_vol.py` → `findings.json`; `score.py --scope memory`: **PASS 20/20**
+   (pass 6 / fail 0 / inconclusive 0 required; optional `file-disk` inconclusive
+   "files channel missing" as expected for a memory-only analysis).
+8. Per-channel measured counts: sentinel process pid in `pslist` 20/20; cmdline nonce in
+   `psaux` 20/20; env nonce in `envars` 20/20; tmpfs nonce in YARA strings 20/20; LISTEN row
+   with listener pid + remote `0.0.0.0:0` + state `LISTEN` 20/20 and **local port matches the
+   planted port 20/20**; decoy absent 20/20; `strict_match` (matched in both before and after
+   truth) **20/20**; `between_match` (at least one) **20/20**.
+   Per-run wall 159,770–168,539 ms (median 162,793, ~2.7 min).
+
+**Controls (all kept):**
+- **Wrong-answer controls 5/5 caught (FAIL)**: truth-side wrong answers scored against the real
+  findings (`run-01..05`): wrong cmdline pid, wrong cmdline nonce, wrong env nonce, wrong socket
+  remote port, wrong socket pid → `score.py` verdict `fail` (exit 1) 5/5.
+- **Extra scorer probe (honest gap, not one of the five)**: changing the LISTEN expectation's
+  `local` port to a wrong port (`0.0.0.0:20022` → `0.0.0.0:21047`) still scores `PASS` (exit 0):
+  `score.py`'s socket evaluator compares pid + remote + state only, and for a LISTEN socket
+  remote is `0.0.0.0:0`, so the local port is not checked by `score.py`. The run-level
+  `strict_match` checker does compare the local port (`sockstat_listen_port`) and would fail a
+  wrong local port; proposed fix (not applied here): compare normalized local address/port when
+  both expectation and row carry it.
+- **Killed-sentinel controls 3/3 pass** (seeds 3001–3003): sentinels + listener killed after the
+  before snapshot and before the dump. Before observed all true 3/3; after observed all false
+  3/3; `collect.py compare` exit 2, truth `complete=false` with errors
+  `sentinel_cmdline_missing`, `sentinel_env_missing`, `expected_socket_missing` 3/3; Vol3 shows
+  no sentinel (pslist pid / psaux nonce / envars nonce / sockstat LISTEN all false) 3/3; YARA
+  still matches the tmpfs nonce 3/3 (the file remains; freed-page copies can persist — control 3
+  also matched the disk-file nonce; cmdline/env nonces not matched by YARA in these 3); standard
+  score (after truth) **INCONCLUSIVE** (`observer_truth_incomplete`) 3/3 — never pass;
+  expected-present truth built from the pre-kill snapshot scores **FAIL** 3/3 (sentinel
+  expectations miss) — scorer marks miss, not pass.
+- **No-sentinel control 1/1** (seed 4001, no sentinels planted): acquire ok, analyze rc 0 with
+  the scenario `twin_beacon.yar` rule (`Twin_Benign_Beacon_Strings` 1 rule hit / 14,800 string
+  hits in both YARA and YARA-X; banner/bash/pslist/malfind/ground_truth_match true);
+  `sentinel_process=null`, `sentinel_port=null`, excluded from the sentinel gate, reported
+  separately.
+
+**Legacy oracle v1 (kept separate, never merged):** `results/boxd/analysis.csv`
+`ep-aa-001..020` remains **15/20** full match (banner/pslist/bash/malfind/YARA 20/20;
+`linux.sockstat` 15/20; failed rows `ep-aa-004`, `ep-aa-005`, `ep-aa-016`, `ep-aa-017`,
+`ep-aa-019`). E-FIX-5 rows are a separate table and do not re-score or merge with them.
+
+**E-FIX-5 cleanup and spend:** final dataset 24 runs (20 main + 3 killed + 1 no-sentinel) each
+created and removed 1 machine, 2 disk copies and 1 fresh network (24 machines / 48 disks /
+24 networks); the shared point `pnt_d993…` was removed at final cleanup; the provenance marker
+(pid 22170, `/dev/shm/twin-provenance-TWINPROV_…`) was killed/removed; **0 efix5-* resources
+remain** (`efix5/cleanup.json`, `efix5/cleanup_session.json`). Preserved: `p1-victim` running
+(HTTP 8080 → 200, beacon pid 13461), `p1-c2` running, network `p1-open`, point `cold-point`;
+twin-b left running. Earlier smoke/aborted-restart artifacts were cleaned (fresh start removed
+1 machine, 2 disks, 1 network, 1 point; smoke fork/point removed). Pool free 34.41 GiB before →
+34.36 GiB after (pool.img 48 GiB logical); host disk 60.6 GiB free. `boxd machine usage twin-b`
+at 12:56:04Z: **$3.21** estimated (window 2026-12-29T20:00Z → 12:56:04Z) vs $2.62 at 11:00:21Z
+→ **+$0.59** estimated for this thread (~1h53m window; active lab 11:03–12:40 UTC); no subagents.
+
+**E-FIX-5 limits:** observer truth is guest-level `/proc` (not hypervisor) collected over SSH;
+analysis ran on the twin-b host, not an isolated analyst machine; one EFI guest type (Debian 13
+6.12.122); the TCP listener sentinel is added by the runner (fixture `generate.py` itself plants
+no port); `freeze_mid_connect.sh` was not used (the sentinel suite uses its own deterministic
+LISTEN socket; legacy `SYN_SENT` timing rows remain separate); `score.py` LISTEN local-port gap
+above; killed controls leave tmpfs/file nonce strings findable by YARA (Vol3 absent, as gated).
+
+## Cleanup and lab state — E-FIX-1..4/6 (twin-b left running)
 
 - Per-seed teardown removed every fork, disk copy, point and fresh network in `finally`
   blocks; `cleanup.py --prefix efix` then removed the reusable victim: **1 machine, 0 points,
@@ -181,9 +298,10 @@ probes; original checks.
 
 ## Not run / limits (no overclaim)
 
-- E-FIX-5 (sentinels + external truth + freeze mid-connect) and the 2-VM consistent-cut live
-  experiment were not in this lane and were not run.
+- E-FIX-5 ran separately in the LAB-T1 lane (see the E-FIX-5 section above; 11:03–12:40 UTC).
+  The 2-VM consistent-cut live experiment was not run.
 - E-FIX-4 ran host-side (fresh loopback `journal_app` per candidate), not fork-per-candidate.
-- N=10 per experiment on one EFI guest type (Debian 13, kernel 6.12.122) and one boxd host;
-  no OCI twin-a runs; no multi-host / scale claims.
+- N=10 per E-FIX-1..4/6 experiment and N=20 main (+ controls) for E-FIX-5 on one EFI guest type
+  (Debian 13, kernel 6.12.122) and one boxd host; no OCI twin-a runs; no multi-host / scale
+  claims.
 - Fork identity caveat above (hostname/machine-id copied unchanged) is measured, not assumed.

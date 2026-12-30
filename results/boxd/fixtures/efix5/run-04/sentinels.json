@@ -1,0 +1,69 @@
+{
+  "schema": "twin-sentinels-v1",
+  "fixture_id": "sentinel-1004-6bced784",
+  "seed": 1004,
+  "created_utc": "2026-12-30T11:25:40Z",
+  "transport": "ssh",
+  "ttl_seconds": 1800,
+  "workdir": "/var/tmp/twin-sentinels-1004",
+  "env_var": "TWIN_SENTINEL_ENV",
+  "nonces": {
+    "cmdline": "TWIN_SENTINEL_CMDLINE_9cffeb71b8004092f9e22b921b38eefa",
+    "env": "TWIN_SENTINEL_ENV_8244d5acab4d6d46b16b38cb8a296267",
+    "tmpfs": "TWIN_SENTINEL_TMPFS_d482dde9c5cc618b30146b25a3327f4a",
+    "file": "TWIN_SENTINEL_FILE_35aa31d8c662866ad84cf328e92d124d",
+    "decoy": "TWIN_SENTINEL_DECOY_b348eecb0f8e2042a6884813576f4ecf"
+  },
+  "processes": [
+    {
+      "pid": 22270,
+      "channel": "cmdline",
+      "nonce": "TWIN_SENTINEL_CMDLINE_9cffeb71b8004092f9e22b921b38eefa",
+      "name_arg": "twin-sentinel-cmdline",
+      "cmdline": "sh -c 'sleep 1800 & wait' twin-sentinel-cmdline TWIN_SENTINEL_CMDLINE_9cffeb71b8004092f9e22b921b38eefa"
+    },
+    {
+      "pid": 22271,
+      "channel": "env",
+      "nonce": "TWIN_SENTINEL_ENV_8244d5acab4d6d46b16b38cb8a296267",
+      "env_var": "TWIN_SENTINEL_ENV",
+      "name_arg": "twin-sentinel-env",
+      "cmdline": "sh -c 'sleep 1800 & wait' twin-sentinel-env"
+    }
+  ],
+  "files": [
+    {
+      "path": "/dev/shm/twin-sentinel-sentinel-1004-6bced784-tmpfs.txt",
+      "channel": "tmpfs",
+      "storage": "tmpfs",
+      "nonce": "TWIN_SENTINEL_TMPFS_d482dde9c5cc618b30146b25a3327f4a",
+      "sha256": "aaffbd98872775d2f171f7fd2bf0c479480e59fe34434a4417911fc75ddde215",
+      "size": 72,
+      "content": "TWIN_SENTINEL_FILE TWIN_SENTINEL_TMPFS_d482dde9c5cc618b30146b25a3327f4a\n"
+    },
+    {
+      "path": "/var/tmp/twin-sentinels-1004/files/twin-sentinel-sentinel-1004-6bced784-file.txt",
+      "channel": "file",
+      "storage": "disk",
+      "nonce": "TWIN_SENTINEL_FILE_35aa31d8c662866ad84cf328e92d124d",
+      "sha256": "7a688e2d753f81a8c7b278d2b2be7274fd889599fae028efa47ed038e81d996e",
+      "size": 71,
+      "content": "TWIN_SENTINEL_FILE TWIN_SENTINEL_FILE_35aa31d8c662866ad84cf328e92d124d\n"
+    }
+  ],
+  "yara_rule": {
+    "path": "sentinels.yar",
+    "sha256": "1d3dbd12b696bc270691699356852c40e9e82acae5f9c51243c332881c448aba"
+  },
+  "cleanup": {
+    "stop_command": "python3 generate.py stop --manifest sentinels.json --transport ssh",
+    "pids": [
+      22270,
+      22271
+    ],
+    "files": [
+      "/dev/shm/twin-sentinel-sentinel-1004-6bced784-tmpfs.txt",
+      "/var/tmp/twin-sentinels-1004/files/twin-sentinel-sentinel-1004-6bced784-file.txt"
+    ]
+  }
+}

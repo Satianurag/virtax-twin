@@ -1,0 +1,67 @@
+{
+  "schema": "twin-efix5-cleanup-session-v1",
+  "generated_utc": "2026-12-30T12:56:05Z",
+  "window_utc": [
+    "2026-12-30T11:03:35Z",
+    "2026-12-30T12:40:41Z"
+  ],
+  "accounting": {
+    "final_dataset_runs": {
+      "machines_created_and_removed": 24,
+      "disks_created_and_removed": 48,
+      "networks_created_and_removed": 24,
+      "points_created_and_removed": 1
+    },
+    "nosentinel_rerun": {
+      "machines_created_and_removed": 1,
+      "disks_created_and_removed": 2,
+      "networks_created_and_removed": 1,
+      "points_created_and_removed": 1
+    },
+    "fresh_start_cleanup": {
+      "machines_removed": 1,
+      "points_removed": 1,
+      "disks_removed": 2,
+      "networks_removed": 1,
+      "note": "leftover from aborted run-02 after clean restart"
+    },
+    "smoke_run": {
+      "machines_created_and_removed": 1,
+      "disks_created_and_removed": 2,
+      "networks_created_and_removed": 1,
+      "points_created_and_removed": 1,
+      "note": "single-run smoke; results superseded by --fresh full run"
+    }
+  },
+  "per_run_teardown_errors": 0,
+  "remaining_efix5": {
+    "machines": [],
+    "points": [],
+    "disks": [],
+    "networks": []
+  },
+  "preserved": {
+    "p1_victim": [
+      "p1-victim"
+    ],
+    "p1_c2": [
+      "p1-c2"
+    ],
+    "p1_open": [
+      "p1-open"
+    ],
+    "cold_point": [
+      "cold-point"
+    ]
+  },
+  "all_machines": [
+    "p1-c2",
+    "p1-victim"
+  ],
+  "all_points": [
+    "cold-point"
+  ],
+  "all_networks": [
+    "p1-open"
+  ]
+}

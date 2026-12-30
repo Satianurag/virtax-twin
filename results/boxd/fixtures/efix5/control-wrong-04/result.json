@@ -1,0 +1,58 @@
+{
+  "control": "wrong_socket_port",
+  "description": "wrong sentinel port (remote) in expected truth",
+  "source_run": "run-04",
+  "expectation_kind": "socket",
+  "field": "remote",
+  "original_value": "0.0.0.0:0",
+  "wrong_value": "0.0.0.0:12345",
+  "expected": "fail",
+  "verdict": "fail",
+  "score_exit_code": 1,
+  "caught": true,
+  "reasons": [],
+  "expectations": [
+    {
+      "id": "cmdline-22270",
+      "kind": "process_cmdline",
+      "verdict": "pass",
+      "detail": "process_cmdline pid=22270"
+    },
+    {
+      "id": "env-22271",
+      "kind": "process_env",
+      "verdict": "pass",
+      "detail": "process_env pid=22271"
+    },
+    {
+      "id": "file-tmpfs",
+      "kind": "string_in_memory",
+      "verdict": "pass",
+      "detail": "sentinel nonce in YARA match"
+    },
+    {
+      "id": "file-disk",
+      "kind": "file_hash",
+      "verdict": "inconclusive",
+      "detail": "files channel missing"
+    },
+    {
+      "id": "socket-22288-0.0.0.0:0-LISTEN",
+      "kind": "socket",
+      "verdict": "fail",
+      "detail": "expected pid=22288 remote=0.0.0.0:12345 state=LISTEN; observed: no rows for pid/remote"
+    },
+    {
+      "id": "decoy-absent",
+      "kind": "absent",
+      "verdict": "pass",
+      "detail": "decoy nonce absent from findings"
+    },
+    {
+      "id": "malfind-empty",
+      "kind": "empty",
+      "verdict": "pass",
+      "detail": "malfind empty as expected"
+    }
+  ]
+}

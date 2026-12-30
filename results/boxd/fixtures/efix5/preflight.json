@@ -1,0 +1,96 @@
+{
+  "schema": "twin-efix5-preflight-v1",
+  "started_utc": "2026-12-30T12:37:55Z",
+  "twin": {
+    "path": "/home/boxd/virtax-twin-labt1/target/release/twin",
+    "sha256": "d7e86713000cc5e5ee4497a08fdb26baf250c012d999dbe19c3d6732056f8874",
+    "version": "twin 0.1.0",
+    "has_full_zero": true,
+    "has_yara_x": true
+  },
+  "tools": {
+    "twin-memcap": {
+      "path": "/home/boxd/bin/twin-memcap",
+      "sha256": "1507377d85f362a92abaf0942c07bc4ad43813c1a2bdaf2eeed8f0746923f74f",
+      "version": "twin-memcap 1.0.0"
+    },
+    "avml": {
+      "path": "/home/boxd/bin/avml",
+      "sha256": "8da126983e6c31508b3cd09d180799eacfa61f4933f3c0bc44d57570e264ecc4",
+      "version": "avml 0.22.0"
+    },
+    "yara": {
+      "path": "/home/boxd/bin/yara",
+      "sha256": "ddb0887c8c5904b59d31f2d0ac4e3b758d4b54d3903527427b6cf64d2ecfa704",
+      "version": "4.6.0"
+    },
+    "yara-x": {
+      "path": "/home/boxd/bin/yr",
+      "sha256": "5f50312c9f838956eff6c394fdcc6b684c9f4c50718e8086baccbb79871644f3",
+      "version": "yara-x-cli 1.25.0"
+    },
+    "vol": {
+      "path": "/home/boxd/tf5/venv/bin/vol",
+      "exists": true
+    },
+    "isf_dir": {
+      "path": "/home/boxd/tf5/isf",
+      "exists": true,
+      "files": [
+        "6.12.122+deb13-cloud-amd64.json"
+      ],
+      "json_sha256": "a4c9265a256f2c3b2da6f3b443ecd408c66d4146b0642c3c65315ca6a64054e7"
+    },
+    "fixtures": {
+      "path": "/home/boxd/fixtures-lab/fixtures/sentinels",
+      "exists": true
+    }
+  },
+  "lab": {
+    "victim": {
+      "name": "p1-victim",
+      "id": "mch_f2803f3e902f7cb7a5de",
+      "ip": "10.64.0.3"
+    },
+    "c2": {
+      "name": "p1-c2",
+      "id": "mch_703568cfcdbe9bee80b0"
+    },
+    "open_network": {
+      "name": "p1-open",
+      "id": "net_ac8aa2ccad3936ac84b9"
+    }
+  },
+  "victim_http_before": "200",
+  "victim_guest": [
+    "GUEST_OK",
+    "6.12.122+deb13-cloud-amd64",
+    "p1-victim",
+    "92128caff83e87deb8e60c47f10fedc0",
+    "/usr/bin/ss",
+    "/usr/bin/python3",
+    "13461"
+  ],
+  "beacon_pid": "13461",
+  "pool_before": {
+    "path": "/var/lib/virtax/pool.img",
+    "logical_bytes": 51539607552,
+    "allocated_bytes": 14645243904,
+    "free_est_gib": 34.36
+  },
+  "host_before": {
+    "free_gib": 60.64
+  },
+  "capacity_check_before": {
+    "context": "preflight",
+    "pool": {
+      "path": "/var/lib/virtax/pool.img",
+      "logical_bytes": 51539607552,
+      "allocated_bytes": 14645243904,
+      "free_est_gib": 34.36
+    },
+    "host": {
+      "free_gib": 60.64
+    }
+  }
+}

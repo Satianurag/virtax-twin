@@ -1,0 +1,2 @@
+/home/boxd/tf5/venv/lib/python3.12/site-packages/volatility3/framework/deprecation.py:28: FutureWarning: This API (volatility3.plugins.linux.malware.malfind.Malfind.run) will be removed in the first release after 2026-06-07. This plugin has been renamed, please call volatility3.plugins.linux.malware.malfind.Malfind rather than volatility3.plugins.linux.malfind.Malfind.
+  warnings.warn(

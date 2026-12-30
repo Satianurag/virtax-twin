@@ -1,0 +1,9 @@
+FIXTURE sentinel-3003-8e4e20af VERDICT=FAIL pass=3 fail=3 inconclusive=0 optional=1
+  [FAIL] cmdline-22270 (process_cmdline, required): process_cmdline pid=22270
+  [FAIL] env-22271 (process_env, required): process_env pid=22271
+  [PASS] file-tmpfs (string_in_memory, required): sentinel nonce in YARA match
+  [INCONCLUSIVE] file-disk (file_hash, optional): files channel missing
+  [FAIL] socket-22288-0.0.0.0:0-LISTEN (socket, required): expected pid=22288 remote=0.0.0.0:0 state=LISTEN; observed: no rows for pid/remote
+  [PASS] decoy-absent (absent, required): decoy nonce absent from findings
+  [PASS] malfind-empty (empty, required): malfind empty as expected
+SUMMARY fixtures=1 pass=0 fail=1 inconclusive=0

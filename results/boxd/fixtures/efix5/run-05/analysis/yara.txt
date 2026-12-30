@@ -1,0 +1,6 @@
+Twin_Sentinel_Nonces /home/boxd/fixtures-lab/results/efix5/run-05/acq/mem.lime
+0x611ddee8:$cmdline: TWIN_SENTINEL_CMDLINE_8996cb6e662e0001e6f57713ca1ebac9
+0x611a5f08:$env: TWIN_SENTINEL_ENV_92ba69d4f1657729e04a52fd6919ffeb
+0x61253f0b:$env: TWIN_SENTINEL_ENV_92ba69d4f1657729e04a52fd6919ffeb
+0x6ccdb053:$tmpfs: TWIN_SENTINEL_TMPFS_5b819e5d4ce92b19fe991d62a341f7d1
+0x58bea053:$file: TWIN_SENTINEL_FILE_7d00644f2dca9d6ea967229b8cb367e3
